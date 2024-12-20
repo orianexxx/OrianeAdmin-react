@@ -1,6 +1,8 @@
 export interface ProtectedUser {
   id: string;
   username: string;
+  fullname: string;
+  mediaCount: number;
   platform: string;
   is_verified: boolean;
   description: string | null;
@@ -9,11 +11,14 @@ export interface ProtectedUser {
   following: number;
   created_at: string;
   updated_at: string;
+  is_private: boolean;
 }
 
 export interface WatchedUser {
   id: string;
   username: string;
+  fullname: string;
+  mediaCount: number;
   platform: string;
   is_verified: boolean;
   description: string | null;

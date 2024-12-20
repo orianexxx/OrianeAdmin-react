@@ -7,15 +7,16 @@ import apiPost from "@/api/post";
 import apiPut from "@/api/put";
 import { normalizeUrl } from "@/lib/utils";
 
-const baseURL = import.meta.env.VITE_API_URL || "No API URL set";
+const baseURL =
+  import.meta.env.MODE === "development"
+    ? "http://localhost:3000"
+    : import.meta.env.VITE_API_URL || "No API URL set";
 
-// Crear instancia de Axios
 export const apiClient = axios.create({
   baseURL: normalizeUrl(baseURL),
   timeout: 10000,
 });
 
-// Interceptor para configurar los encabezados antes de cada solicitud
 apiClient.interceptors.request.use(
   (config) => {
     const token = localStorage.getItem("access_token");
@@ -31,7 +32,6 @@ apiClient.interceptors.request.use(
   (error) => Promise.reject(error)
 );
 
-// Manejo global de errores en respuestas
 apiClient.interceptors.response.use(
   (response) => response,
   (error) => {
@@ -46,12 +46,10 @@ apiClient.interceptors.response.use(
 const useApi = () => {
   const navigate = useNavigate();
 
-  // Función para configurar el token manualmente
   const setAuthorization = (token: string) => {
     localStorage.setItem("access_token", token);
   };
 
-  // Métodos de la API organizados por tipo de solicitud
   const get = apiGet(apiClient, navigate);
   const post = apiPost(apiClient, navigate);
   const put = apiPut(apiClient, navigate);

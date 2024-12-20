@@ -26,49 +26,52 @@ export default function CreatorsList() {
   const [error, setError] = useState<string | null>(null);
   console.log(error);
 
-  const headers = [
-    "Username",
-    "Content Count",
-    "Alerts",
-    "Created Date",
-    "Status",
-    "Actions",
-  ];
-
   const rows = activeTab === "watched" ? watchedCreators : creators;
 
   useEffect(() => {
     const fetchCreatorsData = async () => {
       setIsLoading(true);
       try {
-        // Fetch data from `protected_users`
         const protectedUsers = await api.get.protectedUsers();
-        const transformedProtectedCreators: Creator[] = protectedUsers.map(
-          (user: ProtectedUser) => ({
-            id: user.id,
-            username: user.username || "Unknown",
-            contentCount: 0,
-            alerts: 0,
-            createdDate: new Date(user.created_at).toLocaleDateString("en-GB"),
-            status: "Active",
+
+        const protectedCreatorsWithContent = await Promise.all(
+          protectedUsers.map(async (user: ProtectedUser) => {
+            const protectedContent = await api.get.protectedContent(user.id);
+
+            return {
+              id: user.id,
+              username: user.username || "Unknown",
+              fullname: user.fullname || "Unknown",
+              followers: user.followers || 0,
+              following: user.following || 0,
+              mediaCount: user.mediaCount || 0,
+              contentCount: protectedContent.length,
+              alerts: 0,
+              createdDate: new Date(user.created_at).toLocaleDateString(
+                "en-GB"
+              ),
+              status: user.is_private ? "Private" : "Public",
+            };
           })
         );
 
-        // Fetch data from `watched_users`
         const watchedUsers = await api.get.watchedUsers();
         const transformedWatchedCreators: Creator[] = watchedUsers.map(
           (user: WatchedUser) => ({
             id: user.id,
             username: user.username || "Unknown",
+            fullname: user.fullname || "Unknown",
+            followers: user.followers || 0,
+            following: user.following || 0,
+            mediaCount: user.mediaCount || 0,
             contentCount: 0,
             alerts: 0,
             createdDate: new Date(user.created_at).toLocaleDateString("en-GB"),
-            status: "Watched",
+            status: user.is_verified ? "Verified" : "Unverified",
           })
         );
 
-        // Update state
-        setCreators(transformedProtectedCreators);
+        setCreators(protectedCreatorsWithContent);
         setWatchedCreators(transformedWatchedCreators);
         setError(null);
       } catch (err) {
@@ -80,7 +83,7 @@ export default function CreatorsList() {
     };
 
     fetchCreatorsData();
-  }, [api]);
+  }, [api.get]);
 
   const filteredRows = rows.filter((creator) =>
     creator.username.toLowerCase().includes(searchTerm.toLowerCase())
@@ -113,15 +116,21 @@ export default function CreatorsList() {
           />
         </div>
 
-        <TabsContent value="watched" className="border rounded-lg">
+        <TabsContent value="protected" className="border rounded-lg">
           <Table>
             <TableHeader className="bg-gray-50">
               <TableRow>
-                {headers.map((header) => (
-                  <TableHead key={header} className="text-center p-4">
-                    {header}
-                  </TableHead>
-                ))}
+                <TableHead className="text-center p-4">Username</TableHead>
+                <TableHead className="text-center p-4">Full Name</TableHead>
+                <TableHead className="text-center p-4">Followers</TableHead>
+                <TableHead className="text-center p-4">Following</TableHead>
+                <TableHead className="text-center p-4">Media Count</TableHead>
+                <TableHead className="text-center p-4">
+                  Protected Content
+                </TableHead>
+                <TableHead className="text-center p-4">Created Date</TableHead>
+                <TableHead className="text-center p-4">Status</TableHead>
+                <TableHead className="text-center p-4">Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -131,7 +140,82 @@ export default function CreatorsList() {
                     {creator.username}
                   </TableCell>
                   <TableCell className="text-center">
+                    {creator.fullname}
+                  </TableCell>
+                  <TableCell className="text-center">
+                    {creator.followers}
+                  </TableCell>
+                  <TableCell className="text-center">
+                    {creator.following}
+                  </TableCell>
+                  <TableCell className="text-center">
+                    {creator.mediaCount}
+                  </TableCell>
+                  <TableCell className="text-center">
                     {creator.contentCount}
+                  </TableCell>
+                  <TableCell className="text-center">
+                    {creator.createdDate}
+                  </TableCell>
+                  <TableCell className="text-center">
+                    <Badge
+                      variant={
+                        creator.status === "Active" ? "default" : "destructive"
+                      }
+                    >
+                      {creator.status}
+                    </Badge>
+                  </TableCell>
+                  <TableCell className="text-center">
+                    <div className="flex gap-2 justify-center">
+                      <Link to={`/creators/${creator.id}`}>
+                        <Button variant="outline" size="sm">
+                          View
+                        </Button>
+                      </Link>
+                      <Button variant="destructive" size="sm">
+                        Delete
+                      </Button>
+                    </div>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </TabsContent>
+
+        <TabsContent value="watched" className="border rounded-lg">
+          <Table>
+            <TableHeader className="bg-gray-50">
+              <TableRow>
+                <TableHead className="text-center p-4">Username</TableHead>
+                <TableHead className="text-center p-4">Full Name</TableHead>
+                <TableHead className="text-center p-4">Followers</TableHead>
+                <TableHead className="text-center p-4">Following</TableHead>
+                <TableHead className="text-center p-4">Media Count</TableHead>
+                <TableHead className="text-center p-4">Alerts</TableHead>
+                <TableHead className="text-center p-4">Created Date</TableHead>
+                <TableHead className="text-center p-4">Status</TableHead>
+                <TableHead className="text-center p-4">Actions</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {filteredRows.map((creator) => (
+                <TableRow key={creator.id}>
+                  <TableCell className="text-center">
+                    {creator.username}
+                  </TableCell>
+                  <TableCell className="text-center">
+                    {creator.fullname}
+                  </TableCell>
+                  <TableCell className="text-center">
+                    {creator.followers}
+                  </TableCell>
+                  <TableCell className="text-center">
+                    {creator.following}
+                  </TableCell>
+                  <TableCell className="text-center">
+                    {creator.mediaCount}
                   </TableCell>
                   <TableCell className="text-center">
                     {creator.alerts}
