@@ -5,17 +5,14 @@ const apiPut = (
   apiClient: AxiosInstance,
   navigate?: (path: string) => void
 ) => {
-  const updateProtectedUser = async (id: string, data: object) =>
+  const updateInstagramUser = async (id: string, data: object) =>
     await apiCall(
       apiClient,
-      `/api/users/protected/${id}`,
+      `/api/users/instagram/${id}`,
       navigate,
       "PUT",
       data
     );
-
-  const updateWatchedUser = async (id: string, data: object) =>
-    await apiCall(apiClient, `/api/users/watched/${id}`, navigate, "PUT", data);
 
   const updateProtectedContent = async (id: string, data: object) =>
     await apiCall(
@@ -36,8 +33,7 @@ const apiPut = (
     );
 
   return {
-    updateProtectedUser,
-    updateWatchedUser,
+    updateInstagramUser,
     updateProtectedContent,
     updateWatchedContent,
   };

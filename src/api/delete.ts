@@ -9,16 +9,12 @@ const apiDelete = (
     const { data } = await apiClient.delete("/api/auth/logout");
     return data;
   };
-  const protectedUsers = async (id: string) =>
-    await apiCall(apiClient, `/api/users/protected/${id}`, navigate, "DELETE");
-
-  const watchedUsers = async (id: string) =>
-    await apiCall(apiClient, `/api/users/watched/${id}`, navigate, "DELETE");
+  const instaUsers = async (id: string) =>
+    await apiCall(apiClient, `/api/users/instagram/${id}`, navigate, "DELETE");
 
   return {
     logout,
-    protectedUsers,
-    watchedUsers,
+    instaUsers,
   };
 };
 
