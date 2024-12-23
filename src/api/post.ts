@@ -15,11 +15,25 @@ const apiPost = (
     });
   };
 
-  const protectedUsers = async (data: object) =>
-    await apiCall(apiClient, "/api/users/protected", navigate, "POST", data);
+  const addHandle = async (data: {
+    username: string;
+    check_frequency: number;
+    priority: string;
+    environment: string;
+    is_creator: boolean;
+    is_deactivated: boolean;
+  }) => {
+    return await apiCall(
+      apiClient,
+      `/api/handles/add`,
+      undefined,
+      "POST",
+      data
+    );
+  };
 
-  const watchedUsers = async (data: object) =>
-    await apiCall(apiClient, "/api/users/watched", navigate, "POST", data);
+  const instagramUsers = async (data: object) =>
+    await apiCall(apiClient, "/api/users/instagram", navigate, "POST", data);
 
   const protectedContent = async (data: object) =>
     await apiCall(apiClient, "/api/content/protected", navigate, "POST", data);
@@ -29,10 +43,10 @@ const apiPost = (
 
   return {
     login,
-    protectedUsers,
-    watchedUsers,
+    instagramUsers,
     protectedContent,
     watchedContent,
+    addHandle,
   };
 };
 

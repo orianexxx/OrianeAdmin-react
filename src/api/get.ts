@@ -1,8 +1,8 @@
 import type { AxiosInstance } from "axios";
 import { apiCall } from "@/utils/api";
 import type {
-  ProtectedUser,
-  WatchedUser,
+  OrianeUser,
+  InstagramProfile,
   ProtectedContent,
   WatchedContent,
   MatchedContent,
@@ -14,11 +14,27 @@ const apiGet = (
   apiClient: AxiosInstance,
   navigate?: (path: string) => void
 ) => {
-  const protectedUsers = async (): Promise<ProtectedUser[]> =>
-    await apiCall<ProtectedUser[]>(apiClient, `/api/users/protected`, navigate);
+  const orianeUsers = async (
+    environment: string = "dev"
+  ): Promise<OrianeUser[]> => {
+    const url = `/api/handles/list?environment=${encodeURIComponent(
+      environment
+    )}`;
+    return await apiCall<OrianeUser[]>(apiClient, url, navigate);
+  };
 
-  const watchedUsers = async (): Promise<WatchedUser[]> =>
-    await apiCall<WatchedUser[]>(apiClient, `/api/users/watched`, navigate);
+  const instagramUsers = async (
+    profileId?: string
+  ): Promise<InstagramProfile | InstagramProfile[]> => {
+    const url = profileId
+      ? `/api/users/instagram/${profileId}`
+      : `/api/users/instagram`;
+    return await apiCall<InstagramProfile | InstagramProfile[]>(
+      apiClient,
+      url,
+      navigate
+    );
+  };
 
   const protectedContent = async (
     searchTerm: string = "",
@@ -58,13 +74,22 @@ const apiGet = (
     }
   };
 
+  const startScraping = async (username: string): Promise<void> => {
+    await apiCall<void>(
+      apiClient,
+      `/handle-scheduler/run-user?username=${username}`,
+      navigate
+    );
+  };
+
   return {
-    protectedUsers,
-    watchedUsers,
+    orianeUsers,
+    instagramUsers,
     protectedContent,
     watchedContent,
     matchedContent,
     auth,
+    startScraping,
   };
 };
 

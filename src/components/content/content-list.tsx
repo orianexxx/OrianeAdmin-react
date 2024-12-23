@@ -40,8 +40,8 @@ export default function ProtectedContentList() {
             thumbnail: item.url || "/placeholder.svg",
             caption: item.caption || "No caption provided",
             engagement: {
-              views: 0, // Asegúrate de que "views" exista en ProtectedContent
-              comments: 0, // Asegúrate de que "comments" exista
+              views: 0,
+              comments: 0,
               shares: 0,
               likes: 0,
             },
@@ -60,7 +60,7 @@ export default function ProtectedContentList() {
         console.error("Error fetching content:", error);
       }
     },
-    [get, fetchTotalContents] // Dependencias relevantes
+    [get, fetchTotalContents]
   );
 
   useEffect(() => {

@@ -5,7 +5,6 @@ interface ProtectedRouteProps {
   children: React.ReactNode;
 }
 
-// Componente para proteger rutas
 const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children }) => {
   const token = localStorage.getItem("accessToken");
 

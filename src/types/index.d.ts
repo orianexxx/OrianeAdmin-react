@@ -39,6 +39,10 @@ interface DownloadCSVButtonProps {
 interface Creator {
   id: string;
   username: string;
+  fullname: string;
+  followers: number;
+  following: number;
+  mediaCount: number;
   contentCount: number;
   alerts: number;
   createdDate: string;

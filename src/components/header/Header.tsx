@@ -30,7 +30,7 @@ const Header = () => {
     };
 
     fetchUser();
-  }, [api, token]);
+  }, []);
 
   const handleLogout = async () => {
     try {
