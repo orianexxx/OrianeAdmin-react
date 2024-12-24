@@ -16,6 +16,7 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { IconLockPassword, IconMessage } from "@tabler/icons-react";
 import useApi from "@/hooks/useApi";
 import { useAuth } from "@/hooks/useAuth";
+import { toast } from "@/hooks/use-toast";
 
 export default function LoginForm() {
   const api = useApi();
@@ -34,6 +35,11 @@ export default function LoginForm() {
 
     if (!email || !password) {
       setError("Please fill in all fields");
+      toast({
+        variant: "destructive",
+        title: "Error",
+        description: "Please fill in all fields.",
+      });
       setLoading(false);
       return;
     }
@@ -41,21 +47,54 @@ export default function LoginForm() {
     try {
       const response = await login(email, password);
       const { access_token } = response;
-      console.log(access_token);
+
       if (access_token) {
-        setToken(response.access_token);
-        console.log("Token saved to localStorage:", access_token);
+        // Almacenar el token en localStorage y contexto de la app
+        setToken(access_token);
+        localStorage.setItem("authToken", access_token);
+
+        toast({
+          title: "Login Successful",
+          description: "You have been logged in successfully.",
+        });
+
+        // Redirigir al dashboard
         navigate("/dashboard");
       } else {
         console.error("No access token received");
+        toast({
+          variant: "destructive",
+          title: "Login Failed",
+          description: "No access token received. Please try again.",
+        });
       }
     } catch (err: unknown) {
       if (axios.isAxiosError(err)) {
-        setError(err.response?.data?.message || "Invalid email or password");
+        const errorMessage =
+          err.response?.data?.message || "Invalid email or password";
+        setError(errorMessage);
+
+        toast({
+          variant: "destructive",
+          title: "Login Failed",
+          description: errorMessage,
+        });
       } else if (err instanceof Error) {
         setError(err.message);
+
+        toast({
+          variant: "destructive",
+          title: "Login Failed",
+          description: err.message,
+        });
       } else {
         setError("An unexpected error occurred");
+
+        toast({
+          variant: "destructive",
+          title: "Error",
+          description: "An unexpected error occurred. Please try again.",
+        });
       }
     } finally {
       setLoading(false);

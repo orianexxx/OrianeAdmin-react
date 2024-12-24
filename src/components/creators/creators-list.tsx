@@ -17,6 +17,7 @@ import { OrianeUser, InstagramProfile } from "@/types/database.types";
 import AddUser from "./addUser";
 import EditUserModal from "./editUser";
 import { Pencil } from "lucide-react";
+import { AxiosError } from "axios";
 
 export default function CreatorsList() {
   const api = useApi();
@@ -98,11 +99,30 @@ export default function CreatorsList() {
       });
       setIsAddModalOpen(false);
     } catch (error) {
-      toast({
-        variant: "destructive",
-        title: "Error",
-        description: "Failed to add the user. Please try again.",
-      });
+      if (error instanceof AxiosError && error.response) {
+        const errorMessage =
+          error.response?.data?.message || "Failed to add the user. Try again.";
+        if (errorMessage.includes("already exists")) {
+          toast({
+            variant: "destructive",
+            title: "Error",
+            description: "This user already exists in the database.",
+          });
+        } else if (errorMessage.includes("invalid data")) {
+          toast({
+            variant: "destructive",
+            title: "Error",
+            description:
+              "The provided data is invalid. Please check your input.",
+          });
+        } else {
+          toast({
+            variant: "destructive",
+            title: "Error",
+            description: errorMessage,
+          });
+        }
+      }
     }
   };
 
