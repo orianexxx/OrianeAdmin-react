@@ -11,6 +11,7 @@ import {
 } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { toast } from "@/hooks/use-toast";
 import useApi from "@/hooks/useApi";
 import { OrianeUser, InstagramProfile } from "@/types/database.types";
 import AddUser from "./addUser";
@@ -22,6 +23,7 @@ export default function CreatorsList() {
 
   const [users, setUsers] = useState<OrianeUser[]>([]);
   const [searchTerm, setSearchTerm] = useState("");
+  const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [selectedProfile, setSelectedProfile] =
     useState<InstagramProfile | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -52,6 +54,11 @@ export default function CreatorsList() {
       } catch (err) {
         console.error("Error fetching users:", err);
         setError("Failed to fetch users.");
+        toast({
+          variant: "destructive",
+          title: "Error",
+          description: "Failed to fetch users. Please try again.",
+        });
       } finally {
         setIsLoading(false);
       }
@@ -70,20 +77,70 @@ export default function CreatorsList() {
     setIsEditModalOpen(true);
   };
 
-  const handleSaveUser = async (updatedUser: OrianeUser) => {
+  const handleAddUser = async (newUser: {
+    username: string;
+    priority: string;
+    is_creator: boolean;
+    environment: string;
+  }) => {
     try {
-      await api.patch.patchOrianeUser(updatedUser.username, {
-        checkFrequency: updatedUser.check_frequency,
-        priority: updatedUser.priority,
-        isCreator: updatedUser.is_creator,
-      });
+      const userToAdd = {
+        ...newUser,
+        check_frequency: 43200,
+        is_deactivated: false,
+      };
 
+      await api.post.addHandle(userToAdd);
       await refreshUsers();
-      alert("Usuario actualizado con éxito.");
+      toast({
+        title: "Success",
+        description: "User added successfully.",
+      });
+      setIsAddModalOpen(false);
+    } catch (error) {
+      toast({
+        variant: "destructive",
+        title: "Error",
+        description: "Failed to add the user. Please try again.",
+      });
+    }
+  };
+
+  const handleEditUser = async (updatedUser: OrianeUser) => {
+    if (!selectedUser) {
+      console.error("No user selected to edit.");
+      return;
+    }
+
+    const payload = {
+      currentUsername: `${selectedUser.username}`,
+      updates: {
+        username: updatedUser.username,
+        check_frequency: updatedUser.check_frequency,
+        priority: updatedUser.priority,
+        is_creator: updatedUser.is_creator,
+      },
+    };
+
+    console.log(
+      "Payload enviado al backend:",
+      JSON.stringify(payload, null, 2)
+    );
+
+    try {
+      await api.patch.patchOrianeUser(selectedUser.username, payload);
+      await refreshUsers();
+      toast({
+        title: "Success",
+        description: "User updated successfully.",
+      });
       closeEditModal();
     } catch (error) {
-      console.error("Error al actualizar el usuario:", error);
-      alert("Cannot upgrade user now.");
+      toast({
+        variant: "destructive",
+        title: "Error",
+        description: "Failed to update the user. Please try again.",
+      });
     }
   };
 
@@ -97,8 +154,19 @@ export default function CreatorsList() {
             : user
         )
       );
+      toast({
+        title: "Success",
+        description: `User has been ${
+          isDeactivated ? "activated" : "deactivated"
+        } successfully.`,
+      });
     } catch (err) {
       console.error("Error toggling deactivate:", err);
+      toast({
+        variant: "destructive",
+        title: "Error",
+        description: "Failed to toggle deactivate status.",
+      });
     }
   };
 
@@ -118,11 +186,51 @@ export default function CreatorsList() {
   const startScraping = async (username: string) => {
     setLoadingScraping(username);
     try {
-      await api.get.startScraping(username);
-      const updatedUsers = await api.get.orianeUsers();
-      setUsers(updatedUsers);
+      const result = await api.get.runUserScraping(username);
+
+      if (result.success) {
+        toast({
+          title: "Success",
+          description: result.message,
+        });
+
+        setUsers((prevUsers) =>
+          prevUsers.map((user) =>
+            user.username === username
+              ? { ...user, account_status: "checked", state_error: false }
+              : user
+          )
+        );
+      } else {
+        toast({
+          variant: "destructive",
+          title: "Error",
+          description: result.message,
+        });
+
+        setUsers((prevUsers) =>
+          prevUsers.map((user) =>
+            user.username === username
+              ? { ...user, account_status: "error", state_error: true }
+              : user
+          )
+        );
+      }
     } catch (err) {
       console.error("Error starting scraping:", err);
+      toast({
+        variant: "destructive",
+        title: "Error",
+        description: "Failed to start scraping.",
+      });
+
+      setUsers((prevUsers) =>
+        prevUsers.map((user) =>
+          user.username === username
+            ? { ...user, account_status: "error", state_error: true }
+            : user
+        )
+      );
     } finally {
       setLoadingScraping(null);
     }
@@ -137,12 +245,20 @@ export default function CreatorsList() {
         setSelectedProfile(null);
       } else {
         setProfileError(false);
-        setSelectedProfile(profile);
+        const proxyUrl = `/proxy?url=${encodeURIComponent(
+          profile.profile_pic || "/placeholder.svg"
+        )}`;
+        setSelectedProfile({ ...profile, profile_pic: proxyUrl });
       }
     } catch (err) {
       console.error("Error fetching profile:", err);
       setProfileError(true);
       setSelectedProfile(null);
+      toast({
+        variant: "destructive",
+        title: "Error",
+        description: "Failed to load profile.",
+      });
     } finally {
       setIsModalOpen(true);
     }
@@ -202,7 +318,12 @@ export default function CreatorsList() {
           onChange={(e) => setSearchTerm(e.target.value)}
         />
         <div className="flex">
-          <AddUser onUserAdded={refreshUsers} />
+          <Button
+            onClick={() => setIsAddModalOpen(true)}
+            className="ml-2 bg-blue-500 text-white"
+          >
+            Add User
+          </Button>
         </div>
       </div>
 
@@ -212,6 +333,9 @@ export default function CreatorsList() {
             <TableRow className="border-b">
               <TableHead className="text-center p-4 font-medium text-gray-500">
                 Username
+              </TableHead>
+              <TableHead className="text-center p-4 font-medium text-gray-500">
+                Account Status
               </TableHead>
               <TableHead className="text-center p-4 font-medium text-gray-500">
                 Check Frequency
@@ -239,6 +363,20 @@ export default function CreatorsList() {
                 <TableCell className="p-2 text-purple-600 text-center">
                   {user.username}
                 </TableCell>
+                <TableCell className="p-2 text-center">
+                  <Badge
+                    className={`px-2 py-1 rounded-full ${
+                      user.state_error
+                        ? "bg-red-100 text-red-700"
+                        : user.account_status === "checked"
+                        ? "bg-green-100 text-green-700"
+                        : "bg-gray-100 text-gray-700"
+                    }`}
+                  >
+                    {user.state_error ? "Error" : user.account_status}
+                  </Badge>
+                </TableCell>
+
                 <TableCell className="p-2 text-center">
                   {formatCheckFrequency(user.check_frequency)}
                 </TableCell>
@@ -285,8 +423,8 @@ export default function CreatorsList() {
                       disabled={loadingScraping === user.username}
                     >
                       {loadingScraping === user.username
-                        ? "Scrapping..."
-                        : "Start Scrapping"}
+                        ? "Scraping..."
+                        : "Start Scrape"}
                     </Button>
                     <Button
                       variant="outline"
@@ -380,11 +518,16 @@ export default function CreatorsList() {
           </div>
         </div>
       )}
+      <AddUser
+        isOpen={isAddModalOpen}
+        onClose={() => setIsAddModalOpen(false)}
+        onUserAdded={handleAddUser}
+      />
       <EditUserModal
         isOpen={isEditModalOpen}
         user={selectedUser}
         onClose={closeEditModal}
-        onSave={handleSaveUser}
+        onSave={handleEditUser}
       />
     </div>
   );

@@ -74,11 +74,14 @@ const apiGet = (
     }
   };
 
-  const startScraping = async (username: string): Promise<void> => {
-    await apiCall<void>(
+  const runUserScraping = async (
+    username: string
+  ): Promise<{ success: boolean; message: string }> => {
+    return await apiCall(
       apiClient,
       `/handle-scheduler/run-user?username=${username}`,
-      navigate
+      undefined,
+      "GET"
     );
   };
 
@@ -89,7 +92,7 @@ const apiGet = (
     watchedContent,
     matchedContent,
     auth,
-    startScraping,
+    runUserScraping,
   };
 };
 

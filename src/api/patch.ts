@@ -15,17 +15,24 @@ const apiPatch = (
     );
 
   const patchOrianeUser = async (
-    username: string,
-    updates: {
-      checkFrequency?: number;
-      priority?: string;
-      isCreator?: boolean;
+    _currentUsername: string,
+    data: {
+      currentUsername: string;
+      updates: {
+        username?: string;
+        checkFrequency?: number;
+        priority?: string;
+        isCreator?: boolean;
+      };
     }
   ) => {
-    return await apiCall(apiClient, `/api/handles/update`, navigate, "PATCH", {
-      username,
-      updates,
-    });
+    return await apiCall(
+      apiClient,
+      `/api/handles/update`,
+      navigate,
+      "PATCH",
+      data
+    );
   };
 
   const patchProtectedContent = async (id: string, data: object) =>

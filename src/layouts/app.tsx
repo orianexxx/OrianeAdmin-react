@@ -5,6 +5,7 @@ import {
   SidebarBody,
   SidebarLink,
 } from "@/components/sidebar/Sidebar";
+import { Toaster } from "@/components/ui/toaster";
 import { useNavItems } from "@/router/nav";
 
 const AppLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
@@ -34,7 +35,8 @@ const AppLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
             </div>
           </SidebarBody>
         </Sidebar>
-        <div className="flex-1">{children}</div>
+        <main className="flex-1">{children}</main>
+        <Toaster />
       </div>
     </div>
   );

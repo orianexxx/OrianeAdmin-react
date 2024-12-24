@@ -23,7 +23,7 @@ export async function apiCall<T>(
     return response.data;
   } catch (error) {
     if (navigate) {
-      navigate("/error");
+      console.log("API call failed, but navigate was provided:", error);
     }
     throw error;
   }

@@ -1,119 +1,149 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
-import { useState } from "react";
-import { Input } from "@/components/ui/input";
+import React, { useState } from "react";
+import axios from "axios";
 import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
-import useApi from "@/hooks/useApi";
-import { PlusIcon } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { Alert, AlertDescription } from "../ui/alert";
 
-export default function AddUser({ onUserAdded }: { onUserAdded: () => void }) {
-  const api = useApi();
-  const [isModalOpen, setIsModalOpen] = useState(false);
-  const [formData, setFormData] = useState({
-    username: "",
-    is_creator: false,
-  });
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+interface AddUserProps {
+  isOpen: boolean;
+  onClose: () => void;
+  onUserAdded: (newUser: {
+    username: string;
+    priority: string;
+    is_creator: boolean;
+    environment: string;
+  }) => Promise<void>;
+}
 
-  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const { name, value, type, checked } = e.target;
-    setFormData((prevData) => ({
-      ...prevData,
-      [name]: type === "checkbox" ? checked : value,
-    }));
-  };
+const AddUser: React.FC<AddUserProps> = ({ isOpen, onClose, onUserAdded }) => {
+  const [username, setUsername] = useState("");
+  const [priority, setPriority] = useState("low");
+  const [isCreator, setIsCreator] = useState(false);
+  const [error, setError] = useState("");
 
-  const handleSubmit = async () => {
-    setLoading(true);
-    setError(null);
+  const handleSave = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError("");
+
+    if (!username.trim()) {
+      setError("You must provide a username.");
+      return;
+    }
+
+    if (username.startsWith("@")) {
+      setError("Please enter the username without the '@' symbol.");
+      return;
+    }
 
     try {
-      await api.post.addHandle({
-        ...formData,
-        check_frequency: 43200,
-        priority: "medium",
+      await onUserAdded({
+        username,
+        priority,
+        is_creator: isCreator,
         environment: "dev",
-        is_deactivated: false,
       });
+      onClose();
+    } catch (err: unknown) {
+      if (axios.isAxiosError(err)) {
+        const errorMessage = err.response?.data?.message;
 
-      setIsModalOpen(false);
-      setFormData({ username: "", is_creator: false });
-      onUserAdded();
-    } catch (err) {
-      console.error("Error adding user:", err);
-      setError("Failed to add user. Please try again.");
-    } finally {
-      setLoading(false);
+        if (errorMessage === "User already exists") {
+          setError("This username already exists on the database.");
+        } else {
+          setError(errorMessage || "An unexpected error occurred.");
+        }
+      } else if (err instanceof Error) {
+        setError(err.message);
+      } else {
+        setError("An unknown error occurred.");
+      }
     }
   };
 
+  if (!isOpen) return null;
+
   return (
-    <>
-      <Button
-        variant="outline"
-        className="bg-purple-200 hover:bg-purple-600"
-        onClick={() => setIsModalOpen(true)}
-      >
-        <PlusIcon className="mr-2 h-4 w-4" />
-        Add User
-      </Button>
-
-      <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Add New User</DialogTitle>
-          </DialogHeader>
-
-          <div className="space-y-4">
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Username
-              </label>
-              <Input
-                name="username"
-                value={formData.username}
-                onChange={handleInputChange}
-                placeholder="Enter Instagram username"
-                required
-              />
-            </div>
-
-            <div className="flex items-center gap-2">
-              <label className="block text-sm font-medium text-gray-700">
-                Is Creator?
-              </label>
-              <input
-                type="checkbox"
-                name="is_creator"
-                checked={formData.is_creator}
-                onChange={handleInputChange}
-                className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
-              />
-            </div>
-
-            {error && <p className="text-red-600 text-sm mt-2">{error}</p>}
-
-            <div className="flex justify-end gap-2">
-              <Button variant="outline" onClick={() => setIsModalOpen(false)}>
-                Cancel
-              </Button>
-              <Button
-                variant="default"
-                onClick={handleSubmit}
-                disabled={loading || !formData.username}
-              >
-                {loading ? "Adding..." : "Add User"}
-              </Button>
-            </div>
+    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
+      <div className="bg-white rounded-lg shadow-xl max-w-md w-full overflow-hidden">
+        <div className="flex justify-between items-center p-4 border-b">
+          <h2 className="text-xl font-semibold">Add New User</h2>
+          <button
+            onClick={onClose}
+            className="text-gray-500 hover:text-gray-700"
+          >
+            ✖
+          </button>
+        </div>
+        <div className="p-4">
+          <div className="mb-4">
+            <label className="block text-gray-700">Username</label>
+            <Input
+              value={username}
+              onChange={(e) => setUsername(e.target.value.replace(/@/g, ""))}
+              onKeyDown={(e) => {
+                if (e.key === "@") {
+                  e.preventDefault();
+                }
+              }}
+              onBeforeInput={(
+                e: React.FormEvent<HTMLInputElement> & { data?: string }
+              ) => {
+                if (e.data === "@") {
+                  e.preventDefault();
+                }
+              }}
+              placeholder="Enter username (without '@')"
+            />
           </div>
-        </DialogContent>
-      </Dialog>
-    </>
+
+          <div className="mb-4">
+            <label className="block text-gray-700">Priority</label>
+            <select
+              value={priority}
+              onChange={(e) => setPriority(e.target.value)}
+              className="w-full border border-gray-300 rounded-lg px-3 py-2"
+            >
+              <option value="low">Low</option>
+              <option value="medium">Medium</option>
+              <option value="high">High</option>
+            </select>
+          </div>
+
+          <div className="mb-4 flex items-center">
+            <input
+              type="checkbox"
+              checked={isCreator}
+              onChange={(e) => setIsCreator(e.target.checked)}
+              className="mr-2"
+            />
+            <label className="text-gray-700">Is this a creator account?</label>
+          </div>
+
+          <div className="mb-4">
+            <label className="block text-gray-700">Environment</label>
+            <Input
+              value="dev"
+              disabled
+              className="cursor-not-allowed bg-gray-100"
+            />
+          </div>
+
+          {error && (
+            <Alert variant="destructive">
+              <AlertDescription>{error}</AlertDescription>
+            </Alert>
+          )}
+        </div>
+
+        <div className="flex justify-end p-4 border-t">
+          <Button variant="outline" onClick={onClose} className="mr-2">
+            Cancel
+          </Button>
+          <Button onClick={handleSave}>Save</Button>
+        </div>
+      </div>
+    </div>
   );
-}
+};
+
+export default AddUser;

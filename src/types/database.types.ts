@@ -10,6 +10,8 @@ export interface OrianeUser {
   last_checked: Date;
   profile_id: string;
   is_deactivated: boolean;
+  state_error: boolean;
+  account_status: string;
   insta_profiles?: {
     id: string;
     username: string;
