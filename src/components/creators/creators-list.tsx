@@ -450,6 +450,7 @@ export default function CreatorsList() {
                       variant="outline"
                       size="sm"
                       onClick={() => openProfileModal(user.username)}
+                      disabled={user.account_status === "error"}
                     >
                       View Profile
                     </Button>

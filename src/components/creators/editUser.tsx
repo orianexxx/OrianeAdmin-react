@@ -98,7 +98,7 @@ const EditUserModal: React.FC<EditUserModalProps> = ({
             <Input
               value={username}
               onChange={(e) => setUsername(e.target.value)}
-              placeholder="Enter new username"
+              placeholder={user?.username || "Enter new username"}
             />
           </div>
 
