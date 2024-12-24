@@ -60,6 +60,7 @@ const EditUserModal: React.FC<EditUserModalProps> = ({
         check_frequency: frequencyInMinutes,
         priority,
         is_creator: isCreator,
+        account_status: "not checked",
       } as OrianeUser & { currentUsername: string };
 
       await onSave(userWithCurrentUsername);
@@ -91,6 +92,7 @@ const EditUserModal: React.FC<EditUserModalProps> = ({
           </button>
         </div>
         <div className="p-4">
+          {/* Username Input */}
           <div className="mb-4">
             <label className="block text-gray-700">Username</label>
             <Input
@@ -100,6 +102,7 @@ const EditUserModal: React.FC<EditUserModalProps> = ({
             />
           </div>
 
+          {/* Check Frequency Input */}
           <div className="mb-4">
             <label className="block text-gray-700">Check Frequency</label>
             <div className="flex items-center">
@@ -131,6 +134,7 @@ const EditUserModal: React.FC<EditUserModalProps> = ({
             </div>
           </div>
 
+          {/* Priority Select */}
           <div className="mb-4">
             <label className="block text-gray-700">Priority</label>
             <select
@@ -144,6 +148,7 @@ const EditUserModal: React.FC<EditUserModalProps> = ({
             </select>
           </div>
 
+          {/* Creator Checkbox */}
           <div className="mb-4 flex items-center">
             <input
               type="checkbox"
@@ -154,6 +159,7 @@ const EditUserModal: React.FC<EditUserModalProps> = ({
             <label className="text-gray-700">Is this a creator account?</label>
           </div>
 
+          {/* Error Alert */}
           {error && (
             <Alert variant="destructive">
               <AlertDescription>{error}</AlertDescription>
