@@ -49,7 +49,6 @@ export default function LoginForm() {
       const { access_token } = response;
 
       if (access_token) {
-        // Almacenar el token en localStorage y contexto de la app
         setToken(access_token);
         localStorage.setItem("authToken", access_token);
 
@@ -57,8 +56,6 @@ export default function LoginForm() {
           title: "Login Successful",
           description: "You have been logged in successfully.",
         });
-
-        // Redirigir al dashboard
         navigate("/dashboard");
       } else {
         console.error("No access token received");

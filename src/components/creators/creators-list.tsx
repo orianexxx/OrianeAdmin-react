@@ -9,6 +9,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import axios from "axios";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/hooks/use-toast";
@@ -139,6 +140,8 @@ export default function CreatorsList() {
         check_frequency: updatedUser.check_frequency,
         priority: updatedUser.priority,
         is_creator: updatedUser.is_creator,
+        account_status: "Unchecked",
+        state_error: false,
       },
     };
 
@@ -148,19 +151,48 @@ export default function CreatorsList() {
     );
 
     try {
-      await api.patch.patchOrianeUser(selectedUser.username, payload);
+      const response = await api.patch.patchOrianeUser(
+        selectedUser.username,
+        payload
+      );
+      console.log("Respuesta del backend:", response);
+
       await refreshUsers();
       toast({
         title: "Success",
-        description: "User updated successfully.",
+        description: `User "${updatedUser.username}" updated successfully.`,
       });
       closeEditModal();
     } catch (error) {
-      toast({
-        variant: "destructive",
-        title: "Error",
-        description: "Failed to update the user. Please try again.",
-      });
+      console.error("Error al actualizar el usuario:", error);
+
+      if (axios.isAxiosError(error)) {
+        const errorMessage = error.response?.data?.message || "Unknown error.";
+        toast({
+          variant: "destructive",
+          title: "Error",
+          description: errorMessage,
+        });
+      } else {
+        toast({
+          variant: "destructive",
+          title: "Error",
+          description: "Failed to update the user. Please try again.",
+        });
+      }
+    }
+  };
+
+  const fetchImageUrl = (encodedUrl: string | null): string | undefined => {
+    if (!encodedUrl) {
+      return undefined;
+    }
+    try {
+      const decodedUrl = decodeURIComponent(encodedUrl);
+      return `/proxy?url=${encodeURIComponent(decodedUrl)}`;
+    } catch (err) {
+      console.error("Failed to decode URL:", err);
+      return undefined;
     }
   };
 
@@ -205,6 +237,7 @@ export default function CreatorsList() {
 
   const startScraping = async (username: string) => {
     setLoadingScraping(username);
+
     try {
       const result = await api.get.runUserScraping(username);
 
@@ -217,7 +250,7 @@ export default function CreatorsList() {
         setUsers((prevUsers) =>
           prevUsers.map((user) =>
             user.username === username
-              ? { ...user, account_status: "checked", state_error: false }
+              ? { ...user, account_status: "Checked", state_error: false }
               : user
           )
         );
@@ -231,17 +264,16 @@ export default function CreatorsList() {
         setUsers((prevUsers) =>
           prevUsers.map((user) =>
             user.username === username
-              ? { ...user, account_status: "error", state_error: true }
+              ? { ...user, account_status: "Error", state_error: true }
               : user
           )
         );
       }
     } catch (err) {
-      console.error("Error starting scraping:", err);
       toast({
         variant: "destructive",
         title: "Error",
-        description: "Failed to start scraping.",
+        description: "An unexpected error occurred during scraping.",
       });
 
       setUsers((prevUsers) =>
@@ -268,6 +300,7 @@ export default function CreatorsList() {
         const proxyUrl = `/proxy?url=${encodeURIComponent(
           profile.profile_pic || "/placeholder.svg"
         )}`;
+        console.log(proxyUrl);
         setSelectedProfile({ ...profile, profile_pic: proxyUrl });
       }
     } catch (err) {
@@ -393,7 +426,7 @@ export default function CreatorsList() {
                         : "bg-gray-100 text-gray-700"
                     }`}
                   >
-                    {user.state_error ? "Error" : user.account_status}
+                    {user.state_error ? "error" : user.account_status}
                   </Badge>
                 </TableCell>
 
@@ -450,7 +483,7 @@ export default function CreatorsList() {
                       variant="outline"
                       size="sm"
                       onClick={() => openProfileModal(user.username)}
-                      disabled={user.account_status === "error"}
+                      disabled={user.account_status !== "checked"}
                     >
                       View Profile
                     </Button>
@@ -497,7 +530,7 @@ export default function CreatorsList() {
                 <div>
                   <div className="flex items-center space-x-4 mb-4">
                     <img
-                      src={selectedProfile.profile_pic || "/placeholder.svg"}
+                      src={fetchImageUrl(selectedProfile.profile_pic)}
                       alt="Profile"
                       className="w-20 h-20 rounded-full object-cover border-2 border-gray-200"
                     />
