@@ -1,1 +1,2 @@
 /*    /index.html   200
+/proxy/* https://oriane-backend.onrender.com/proxy/:splat 200

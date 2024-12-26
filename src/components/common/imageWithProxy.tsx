@@ -15,10 +15,13 @@ const ImageWithProxy: React.FC<ImageWithProxyProps> = ({
 
   useEffect(() => {
     if (imageUrl) {
-      if (!imageUrl.startsWith("http://localhost:3001/proxy")) {
-        setProxyUrl(
-          `http://localhost:3001/proxy?url=${encodeURIComponent(imageUrl)}`
-        );
+      const baseProxyUrl =
+        process.env.NODE_ENV === "development"
+          ? "http://localhost:3001/proxy"
+          : "https://oriane-backend.onrender.com/proxy";
+
+      if (!imageUrl.startsWith(baseProxyUrl)) {
+        setProxyUrl(`${baseProxyUrl}?url=${encodeURIComponent(imageUrl)}`);
       } else {
         setProxyUrl(imageUrl);
       }
