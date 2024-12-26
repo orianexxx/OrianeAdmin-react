@@ -12,6 +12,7 @@ export interface OrianeUser {
   is_deactivated: boolean;
   state_error: boolean;
   account_status: string;
+  error_message?: string;
   insta_profiles?: {
     id: string;
     username: string;

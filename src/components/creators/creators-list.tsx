@@ -1,5 +1,11 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
 import { useState, useEffect } from "react";
+import {
+  Tooltip,
+  TooltipProvider,
+  TooltipTrigger,
+  TooltipContent,
+} from "@/components/ui/tooltip";
 import { Input } from "@/components/ui/input";
 import {
   Table,
@@ -19,6 +25,7 @@ import AddUser from "./addUser";
 import EditUserModal from "./editUser";
 import { Pencil } from "lucide-react";
 import { AxiosError } from "axios";
+import ImageWithProxy from "../common/imageWithProxy";
 
 export default function CreatorsList() {
   const api = useApi();
@@ -35,6 +42,7 @@ export default function CreatorsList() {
   const [profileError, setProfileError] = useState(false);
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [selectedUser, setSelectedUser] = useState<OrianeUser | null>(null);
+  const [_imageSrc, setImageSrc] = useState<string | null>(null);
 
   const closeEditModal = () => {
     setIsEditModalOpen(false);
@@ -142,6 +150,7 @@ export default function CreatorsList() {
         is_creator: updatedUser.is_creator,
         account_status: "Unchecked",
         state_error: false,
+        error_message: "",
       },
     };
 
@@ -180,19 +189,6 @@ export default function CreatorsList() {
           description: "Failed to update the user. Please try again.",
         });
       }
-    }
-  };
-
-  const fetchImageUrl = (encodedUrl: string | null): string | undefined => {
-    if (!encodedUrl) {
-      return undefined;
-    }
-    try {
-      const decodedUrl = decodeURIComponent(encodedUrl);
-      return `/proxy?url=${encodeURIComponent(decodedUrl)}`;
-    } catch (err) {
-      console.error("Failed to decode URL:", err);
-      return undefined;
     }
   };
 
@@ -250,7 +246,12 @@ export default function CreatorsList() {
         setUsers((prevUsers) =>
           prevUsers.map((user) =>
             user.username === username
-              ? { ...user, account_status: "Checked", state_error: false }
+              ? {
+                  ...user,
+                  account_status: "Checked",
+                  state_error: false,
+                  error_message: "",
+                }
               : user
           )
         );
@@ -264,12 +265,19 @@ export default function CreatorsList() {
         setUsers((prevUsers) =>
           prevUsers.map((user) =>
             user.username === username
-              ? { ...user, account_status: "Error", state_error: true }
+              ? {
+                  ...user,
+                  account_status: "Error",
+                  state_error: true,
+                  error_message: result.message,
+                }
               : user
           )
         );
       }
-    } catch (err) {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    } catch (err: any) {
+      const errorMsg = err.response?.data?.message || "Unknown error occurred";
       toast({
         variant: "destructive",
         title: "Error",
@@ -279,7 +287,12 @@ export default function CreatorsList() {
       setUsers((prevUsers) =>
         prevUsers.map((user) =>
           user.username === username
-            ? { ...user, account_status: "error", state_error: true }
+            ? {
+                ...user,
+                account_status: "error",
+                state_error: true,
+                error_message: errorMsg,
+              }
             : user
         )
       );
@@ -297,7 +310,7 @@ export default function CreatorsList() {
         setSelectedProfile(null);
       } else {
         setProfileError(false);
-        const proxyUrl = `/proxy?url=${encodeURIComponent(
+        const proxyUrl = `http://localhost:3001/proxy?url=${encodeURIComponent(
           profile.profile_pic || "/placeholder.svg"
         )}`;
         console.log(proxyUrl);
@@ -400,7 +413,7 @@ export default function CreatorsList() {
                 Creator
               </TableHead>
               <TableHead className="text-center p-4 font-medium text-gray-500">
-                Last Checked
+                Last Time Checked
               </TableHead>
               <TableHead className="text-center p-4 font-medium text-gray-500">
                 Next Check
@@ -417,17 +430,30 @@ export default function CreatorsList() {
                   {user.username}
                 </TableCell>
                 <TableCell className="p-2 text-center">
-                  <Badge
-                    className={`px-2 py-1 rounded-full ${
-                      user.state_error
-                        ? "bg-red-100 text-red-700"
-                        : user.account_status === "checked"
-                        ? "bg-green-100 text-green-700"
-                        : "bg-gray-100 text-gray-700"
-                    }`}
-                  >
-                    {user.state_error ? "error" : user.account_status}
-                  </Badge>
+                  {user.account_status === "Error" ? (
+                    <TooltipProvider>
+                      <Tooltip>
+                        <TooltipTrigger>
+                          <Badge className="px-2 py-1 rounded-full bg-red-100 text-red-700">
+                            Error
+                          </Badge>
+                        </TooltipTrigger>
+                        <TooltipContent className="px-2 py-1 rounded-full bg-red-100 text-red-700">
+                          <span>{user.error_message || "Unknown error"}</span>
+                        </TooltipContent>
+                      </Tooltip>
+                    </TooltipProvider>
+                  ) : (
+                    <Badge
+                      className={`px-2 py-1 rounded-full ${
+                        user.account_status === "Checked"
+                          ? "bg-green-100 text-green-700"
+                          : "bg-gray-100 text-gray-700"
+                      }`}
+                    >
+                      {user.account_status}
+                    </Badge>
+                  )}
                 </TableCell>
 
                 <TableCell className="p-2 text-center">
@@ -483,7 +509,7 @@ export default function CreatorsList() {
                       variant="outline"
                       size="sm"
                       onClick={() => openProfileModal(user.username)}
-                      disabled={user.account_status !== "checked"}
+                      disabled={user.account_status !== "Checked"}
                     >
                       View Profile
                     </Button>
@@ -529,11 +555,16 @@ export default function CreatorsList() {
               ) : selectedProfile ? (
                 <div>
                   <div className="flex items-center space-x-4 mb-4">
-                    <img
-                      src={fetchImageUrl(selectedProfile.profile_pic)}
-                      alt="Profile"
-                      className="w-20 h-20 rounded-full object-cover border-2 border-gray-200"
+                    <ImageWithProxy
+                      imageUrl={
+                        selectedProfile?.profile_pic || "/placeholder.svg"
+                      }
+                      altText={`${
+                        selectedProfile?.username || "Profile"
+                      }'s profile picture`}
+                      className="w-32 h-32 rounded-full border-2 border-pink-500 p-1 mr-8"
                     />
+
                     <div>
                       <h3 className="text-xl font-semibold">
                         {selectedProfile.full_name}
@@ -572,6 +603,7 @@ export default function CreatorsList() {
           </div>
         </div>
       )}
+
       <AddUser
         isOpen={isAddModalOpen}
         onClose={() => setIsAddModalOpen(false)}
