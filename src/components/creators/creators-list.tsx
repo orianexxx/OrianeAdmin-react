@@ -43,7 +43,7 @@ export default function CreatorsList() {
   const [profileError, setProfileError] = useState(false);
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [selectedUser, setSelectedUser] = useState<OrianeUser | null>(null);
-  const [_imageSrc, setImageSrc] = useState<string | null>(null);
+  const [_imageSrc, _setImageSrc] = useState<string | null>(null);
 
   const closeEditModal = () => {
     setIsEditModalOpen(false);
