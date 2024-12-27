@@ -149,12 +149,11 @@ export default function CreatorsList() {
       currentUsername: `${selectedUser.username}`,
       updates: {
         username: updatedUser.username,
-        check_frequency: updatedUser.check_frequency,
         priority: updatedUser.priority,
         is_creator: updatedUser.is_creator,
-        account_status: "Unchecked",
-        state_error: false,
-        error_message: "",
+        account_status: "Unchecked", // Asegurar el campo
+        state_error: false, // Asegurar el campo
+        error_message: "", // Asegurar el campo
       },
     };
 
