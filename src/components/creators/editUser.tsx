@@ -22,7 +22,7 @@ const EditUserModal: React.FC<EditUserModalProps> = ({
   const [checkFrequencyValue, setCheckFrequencyValue] = useState<number | "">(
     ""
   );
-  const [checkFrequencyUnit, setCheckFrequencyUnit] = useState<
+  const [checkFrequencyUnit, _setCheckFrequencyUnit] = useState<
     "hours" | "days" | "weeks" | "months"
   >("months");
   const [priority, setPriority] = useState("low");
@@ -130,37 +130,6 @@ const EditUserModal: React.FC<EditUserModalProps> = ({
                 {validationErrors.username}
               </p>
             )}
-          </div>
-
-          <div className="mb-4">
-            <label className="block text-gray-700">Check Frequency</label>
-            <div className="flex items-center">
-              <Input
-                type="number"
-                value={checkFrequencyValue}
-                onChange={(e) =>
-                  setCheckFrequencyValue(
-                    e.target.value ? parseFloat(e.target.value) : ""
-                  )
-                }
-                placeholder="1 (default is 1 month)"
-                className="mr-2"
-              />
-              <select
-                value={checkFrequencyUnit}
-                onChange={(e) =>
-                  setCheckFrequencyUnit(
-                    e.target.value as typeof checkFrequencyUnit
-                  )
-                }
-                className="border border-gray-300 rounded-lg px-3 py-2"
-              >
-                <option value="hours">Hours</option>
-                <option value="days">Days</option>
-                <option value="weeks">Weeks</option>
-                <option value="months">Months</option>
-              </select>
-            </div>
           </div>
 
           <div className="mb-4">
