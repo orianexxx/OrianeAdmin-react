@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
 import React, { useState, useEffect } from "react";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
@@ -9,7 +8,7 @@ interface EditUserModalProps {
   user: OrianeUser | null;
   onClose: () => void;
   onSave: (updatedUser: OrianeUser) => Promise<void>;
-  existingUsers: OrianeUser[]; // Lista de usuarios existentes
+  existingUsers: OrianeUser[];
 }
 
 const EditUserModal: React.FC<EditUserModalProps> = ({
@@ -20,28 +19,15 @@ const EditUserModal: React.FC<EditUserModalProps> = ({
   existingUsers,
 }) => {
   const [username, setUsername] = useState("");
-  const [checkFrequencyValue, setCheckFrequencyValue] = useState<number | "">(
-    ""
-  );
-  const [checkFrequencyUnit, _setCheckFrequencyUnit] = useState<
-    "hours" | "days" | "weeks" | "months"
-  >("months");
   const [priority, setPriority] = useState("low");
   const [isCreator, setIsCreator] = useState(false);
   const [validationErrors, setValidationErrors] = useState<{
     username?: string;
   }>({});
-  const [originalUser, setOriginalUser] = useState<OrianeUser | null>(null);
-  const [_updatedUser, setUpdatedUser] = useState<OrianeUser | null>(null);
 
   useEffect(() => {
     if (user) {
       setUsername(user.username || "");
-      setUpdatedUser({ ...user });
-      setOriginalUser({ ...user });
-      setCheckFrequencyValue(
-        user.check_frequency ? user.check_frequency / 43200 : ""
-      );
       setPriority(user.priority || "low");
       setIsCreator(user.is_creator || false);
     }
@@ -49,42 +35,6 @@ const EditUserModal: React.FC<EditUserModalProps> = ({
 
   const handleSave = async () => {
     setValidationErrors({});
-
-    const frequencyInMinutes =
-      checkFrequencyValue && checkFrequencyUnit === "hours"
-        ? checkFrequencyValue * 60
-        : checkFrequencyValue && checkFrequencyUnit === "days"
-        ? checkFrequencyValue * 1440
-        : checkFrequencyValue && checkFrequencyUnit === "weeks"
-        ? checkFrequencyValue * 10080
-        : checkFrequencyValue && checkFrequencyUnit === "months"
-        ? checkFrequencyValue * 43200
-        : 43200;
-
-    const updatedUser: OrianeUser = {
-      ...user!,
-      username,
-      check_frequency: frequencyInMinutes,
-      priority,
-      is_creator: isCreator,
-      account_status: "Unchecked",
-      state_error: false,
-      error_message: "",
-    };
-
-    if (!updatedUser || !originalUser) return;
-
-    const isEqual =
-      JSON.stringify(updatedUser) === JSON.stringify(originalUser);
-    if (isEqual) {
-      setValidationErrors({ username: "No changes were made." });
-      return;
-    }
-
-    const isDuplicate = existingUsers.some(
-      (existingUser) =>
-        existingUser.username === username && existingUser.id !== user?.id
-    );
 
     if (!username.trim()) {
       setValidationErrors({ username: "Username cannot be empty." });
@@ -96,12 +46,33 @@ const EditUserModal: React.FC<EditUserModalProps> = ({
       return;
     }
 
+    const isDuplicate = existingUsers.some(
+      (existingUser) =>
+        existingUser.username === username && existingUser.id !== user?.id
+    );
+
     if (isDuplicate) {
       setValidationErrors({ username: "This username is already taken." });
       return;
     }
 
+    if (
+      username === user?.username &&
+      priority === user.priority &&
+      isCreator === user.is_creator
+    ) {
+      setValidationErrors({ username: "No changes were made." });
+      return;
+    }
+
     try {
+      const updatedUser: OrianeUser = {
+        ...user!,
+        username,
+        priority,
+        is_creator: isCreator,
+      };
+
       await onSave(updatedUser);
       onClose();
     } catch (error) {
