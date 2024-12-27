@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-unused-vars */
 import React, { useState, useEffect } from "react";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
@@ -30,10 +31,14 @@ const EditUserModal: React.FC<EditUserModalProps> = ({
   const [validationErrors, setValidationErrors] = useState<{
     username?: string;
   }>({});
+  const [originalUser, setOriginalUser] = useState<OrianeUser | null>(null);
+  const [_updatedUser, setUpdatedUser] = useState<OrianeUser | null>(null);
 
   useEffect(() => {
     if (user) {
       setUsername(user.username || "");
+      setUpdatedUser({ ...user });
+      setOriginalUser({ ...user });
       setCheckFrequencyValue(
         user.check_frequency ? user.check_frequency / 43200 : ""
       );
@@ -43,28 +48,7 @@ const EditUserModal: React.FC<EditUserModalProps> = ({
   }, [user]);
 
   const handleSave = async () => {
-    setValidationErrors({}); // Limpiar errores previos
-
-    // Validar si el nombre de usuario ya existe
-    const isDuplicate = existingUsers.some(
-      (existingUser) =>
-        existingUser.username === username && existingUser.id !== user?.id
-    );
-
-    if (!username.trim()) {
-      setValidationErrors({ username: "Username cannot be empty." });
-      return;
-    }
-
-    if (username.startsWith("@")) {
-      setValidationErrors({ username: "Username cannot start with '@'." });
-      return;
-    }
-
-    if (isDuplicate) {
-      setValidationErrors({ username: "This username is already taken." });
-      return;
-    }
+    setValidationErrors({});
 
     const frequencyInMinutes =
       checkFrequencyValue && checkFrequencyUnit === "hours"
@@ -87,6 +71,35 @@ const EditUserModal: React.FC<EditUserModalProps> = ({
       state_error: false,
       error_message: "",
     };
+
+    if (!updatedUser || !originalUser) return;
+
+    const isEqual =
+      JSON.stringify(updatedUser) === JSON.stringify(originalUser);
+    if (isEqual) {
+      setValidationErrors({ username: "No changes were made." });
+      return;
+    }
+
+    const isDuplicate = existingUsers.some(
+      (existingUser) =>
+        existingUser.username === username && existingUser.id !== user?.id
+    );
+
+    if (!username.trim()) {
+      setValidationErrors({ username: "Username cannot be empty." });
+      return;
+    }
+
+    if (username.startsWith("@")) {
+      setValidationErrors({ username: "Username cannot start with '@'." });
+      return;
+    }
+
+    if (isDuplicate) {
+      setValidationErrors({ username: "This username is already taken." });
+      return;
+    }
 
     try {
       await onSave(updatedUser);
