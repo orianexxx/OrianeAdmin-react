@@ -3,9 +3,11 @@ import axios from "axios";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Alert, AlertDescription } from "../ui/alert";
+import { OrianeUser } from "@/types/database.types";
 
 interface AddUserProps {
   isOpen: boolean;
+  user: OrianeUser | null;
   onClose: () => void;
   onUserAdded: (newUser: {
     username: string;
@@ -13,9 +15,16 @@ interface AddUserProps {
     is_creator: boolean;
     environment: string;
   }) => Promise<void>;
+  existingUsers: OrianeUser[];
 }
 
-const AddUser: React.FC<AddUserProps> = ({ isOpen, onClose, onUserAdded }) => {
+const AddUser: React.FC<AddUserProps> = ({
+  isOpen,
+  user,
+  onClose,
+  onUserAdded,
+  existingUsers,
+}) => {
   const [username, setUsername] = useState("");
   const [priority, setPriority] = useState("low");
   const [isCreator, setIsCreator] = useState(false);
@@ -32,6 +41,16 @@ const AddUser: React.FC<AddUserProps> = ({ isOpen, onClose, onUserAdded }) => {
 
     if (username.startsWith("@")) {
       setError("Please enter the username without the '@' symbol.");
+      return;
+    }
+
+    const isDuplicate = existingUsers.some(
+      (existingUser) =>
+        existingUser.username === username && existingUser.id !== user?.id
+    );
+
+    if (isDuplicate) {
+      setError("This username is already taken.");
       return;
     }
 

@@ -100,7 +100,7 @@ export default function CreatorsList() {
     try {
       const userToAdd = {
         ...newUser,
-        check_frequency: 43200,
+        check_frequency: 60,
         is_deactivated: false,
       };
 
@@ -151,9 +151,9 @@ export default function CreatorsList() {
         username: updatedUser.username,
         priority: updatedUser.priority,
         is_creator: updatedUser.is_creator,
-        account_status: "Unchecked", // Asegurar el campo
-        state_error: false, // Asegurar el campo
-        error_message: "", // Asegurar el campo
+        account_status: "Unchecked",
+        state_error: false,
+        error_message: "",
       },
     };
 
@@ -607,8 +607,10 @@ export default function CreatorsList() {
 
       <AddUser
         isOpen={isAddModalOpen}
+        user={selectedUser}
         onClose={() => setIsAddModalOpen(false)}
         onUserAdded={handleAddUser}
+        existingUsers={users}
       />
       <EditUserModal
         isOpen={isEditModalOpen}
