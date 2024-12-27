@@ -44,6 +44,9 @@ export default function CreatorsList() {
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [selectedUser, setSelectedUser] = useState<OrianeUser | null>(null);
   const [_imageSrc, _setImageSrc] = useState<string | null>(null);
+  const [_validationErrors, setValidationErrors] = useState<{
+    username?: string;
+  }>({});
 
   const closeEditModal = () => {
     setIsEditModalOpen(false);
@@ -174,21 +177,19 @@ export default function CreatorsList() {
       });
       closeEditModal();
     } catch (error) {
-      console.error("Error al actualizar el usuario:", error);
-
       if (axios.isAxiosError(error)) {
         const errorMessage = error.response?.data?.message || "Unknown error.";
-        toast({
-          variant: "destructive",
-          title: "Error",
-          description: errorMessage,
-        });
+        setValidationErrors((prevErrors) => ({
+          ...prevErrors,
+          username: errorMessage.includes("username")
+            ? errorMessage
+            : undefined,
+        }));
       } else {
-        toast({
-          variant: "destructive",
-          title: "Error",
-          description: "Failed to update the user. Please try again.",
-        });
+        setValidationErrors((prevErrors) => ({
+          ...prevErrors,
+          username: "Failed to update the user. Please try again.",
+        }));
       }
     }
   };
@@ -387,7 +388,7 @@ export default function CreatorsList() {
         <div className="flex">
           <Button
             onClick={() => setIsAddModalOpen(true)}
-            className="ml-2 bg-blue-500 text-white"
+            className="ml-2 bg-purple-500 text-white"
           >
             Add User
           </Button>
@@ -615,6 +616,7 @@ export default function CreatorsList() {
         user={selectedUser}
         onClose={closeEditModal}
         onSave={handleEditUser}
+        existingUsers={users}
       />
     </div>
   );

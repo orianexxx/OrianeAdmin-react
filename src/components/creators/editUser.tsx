@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
-import { Alert, AlertDescription } from "../ui/alert";
 import { OrianeUser } from "@/types/database.types";
 
 interface EditUserModalProps {
@@ -9,6 +8,7 @@ interface EditUserModalProps {
   user: OrianeUser | null;
   onClose: () => void;
   onSave: (updatedUser: OrianeUser) => Promise<void>;
+  existingUsers: OrianeUser[]; // Lista de usuarios existentes
 }
 
 const EditUserModal: React.FC<EditUserModalProps> = ({
@@ -16,6 +16,7 @@ const EditUserModal: React.FC<EditUserModalProps> = ({
   user,
   onClose,
   onSave,
+  existingUsers,
 }) => {
   const [username, setUsername] = useState("");
   const [checkFrequencyValue, setCheckFrequencyValue] = useState<number | "">(
@@ -26,8 +27,10 @@ const EditUserModal: React.FC<EditUserModalProps> = ({
   >("months");
   const [priority, setPriority] = useState("low");
   const [isCreator, setIsCreator] = useState(false);
-  const [error, setError] = useState("");
-  
+  const [validationErrors, setValidationErrors] = useState<{
+    username?: string;
+  }>({});
+
   useEffect(() => {
     if (user) {
       setUsername(user.username || "");
@@ -40,15 +43,26 @@ const EditUserModal: React.FC<EditUserModalProps> = ({
   }, [user]);
 
   const handleSave = async () => {
-    setError("");
+    setValidationErrors({}); // Limpiar errores previos
+
+    // Validar si el nombre de usuario ya existe
+    const isDuplicate = existingUsers.some(
+      (existingUser) =>
+        existingUser.username === username && existingUser.id !== user?.id
+    );
 
     if (!username.trim()) {
-      setError("Username cannot be empty.");
+      setValidationErrors({ username: "Username cannot be empty." });
       return;
     }
 
     if (username.startsWith("@")) {
-      setError("Username cannot start with '@'.");
+      setValidationErrors({ username: "Username cannot start with '@'." });
+      return;
+    }
+
+    if (isDuplicate) {
+      setValidationErrors({ username: "This username is already taken." });
       return;
     }
 
@@ -63,29 +77,22 @@ const EditUserModal: React.FC<EditUserModalProps> = ({
         ? checkFrequencyValue * 43200
         : 43200;
 
-    try {
-      const userWithCurrentUsername = {
-        ...user!,
-        currentUsername: user?.username,
-        username,
-        check_frequency: frequencyInMinutes,
-        priority,
-        is_creator: isCreator,
-        account_status: "not checked",
-        state_error: false,
-      } as OrianeUser & { currentUsername: string };
+    const updatedUser: OrianeUser = {
+      ...user!,
+      username,
+      check_frequency: frequencyInMinutes,
+      priority,
+      is_creator: isCreator,
+      account_status: "Unchecked",
+      state_error: false,
+      error_message: "",
+    };
 
-      await onSave(userWithCurrentUsername);
+    try {
+      await onSave(updatedUser);
       onClose();
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    } catch (err: any) {
-      if (err.response?.data?.message === "Username already exists") {
-        setError("The username you are trying to set already exists.");
-      } else {
-        setError(
-          err.response?.data?.message || "An unexpected error occurred."
-        );
-      }
+    } catch (error) {
+      console.error("Error saving user:", error);
     }
   };
 
@@ -108,9 +115,21 @@ const EditUserModal: React.FC<EditUserModalProps> = ({
             <label className="block text-gray-700">Username</label>
             <Input
               value={username}
-              onChange={(e) => setUsername(e.target.value)}
-              placeholder={user?.username || "Enter new username"}
+              onChange={(e) => {
+                setUsername(e.target.value);
+                setValidationErrors((prev) => ({
+                  ...prev,
+                  username: undefined,
+                }));
+              }}
+              placeholder="Enter new username"
+              className="w-full"
             />
+            {validationErrors.username && (
+              <p className="text-red-500 text-sm mt-1">
+                {validationErrors.username}
+              </p>
+            )}
           </div>
 
           <div className="mb-4">
@@ -166,18 +185,14 @@ const EditUserModal: React.FC<EditUserModalProps> = ({
             />
             <label className="text-gray-700">Is this a creator account?</label>
           </div>
-
-          {error && (
-            <Alert variant="destructive">
-              <AlertDescription>{error}</AlertDescription>
-            </Alert>
-          )}
         </div>
         <div className="flex justify-end p-4 border-t">
           <Button variant="outline" onClick={onClose} className="mr-2">
             Cancel
           </Button>
-          <Button onClick={handleSave}>Save</Button>
+          <Button onClick={handleSave} disabled={!!validationErrors.username}>
+            Save
+          </Button>
         </div>
       </div>
     </div>
