@@ -16,12 +16,15 @@ jobs:
 
       # Step 2: Install Bun
       - name: Install Bun
-        run: curl -fsSL https://bun.sh/install | bash
+        run: |
+          curl -fsSL https://bun.sh/install | bash
+          echo 'export PATH="$HOME/.bun/bin:$PATH"' >> $GITHUB_ENV
+          source $GITHUB_ENV
+          bun --version
 
       # Step 3: Install dependencies and build the React app
       - name: Install dependencies and build
         run: |
-          export PATH="/home/runner/.bun/bin:$PATH"
           bun install
           bun vite build
 
@@ -29,16 +32,16 @@ jobs:
       - name: Deploy to S3
         uses: jakejarvis/s3-sync-action@v0.5.1
         with:
-          args: --acl public-read --delete
+          args: --acl public-read --delete dist/
         env:
           AWS_S3_BUCKET: ${{ secrets.S3_BUCKET_NAME_DEV }}
           AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
           AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
           AWS_REGION: ${{ secrets.AWS_REGION }}
-          SOURCE_DIR: dist/
 
       # Step 5: Invalidate CloudFront Cache
       - name: Invalidate CloudFront Cache
+        if: success()
         uses: awact/cloudfront-invalidate-action@v0.2.1
         with:
           distribution-id: ${{ secrets.CLOUDFRONT_DISTRIBUTION_ID }}
