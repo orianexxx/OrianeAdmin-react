@@ -2,6 +2,7 @@ export interface OrianeUser {
   id: string;
   username: string;
   is_creator: boolean;
+  is_watched: boolean;
   next_check_at: Date;
   check_frequency: number;
   priority: string;

@@ -95,6 +95,7 @@ export default function CreatorsList() {
     username: string;
     priority: string;
     is_creator: boolean;
+    is_watched: boolean;
     environment: string;
   }) => {
     try {
@@ -362,15 +363,26 @@ export default function CreatorsList() {
     }
   };
 
-  const renderCreatorBadge = (isCreator: boolean) => {
+  const renderRoleBadge = (isCreator: boolean, isWatched: boolean) => {
+    let label = "";
+    let badgeClass = "";
+
+    if (isCreator && isWatched) {
+      label = "Both";
+      badgeClass = "bg-purple-100 text-purple-700";
+    } else if (isCreator) {
+      label = "Creator";
+      badgeClass = "bg-blue-100 text-blue-700";
+    } else if (isWatched) {
+      label = "Watched";
+      badgeClass = "bg-green-100 text-green-700";
+    } else {
+      label = "None";
+      badgeClass = "bg-gray-100 text-gray-700";
+    }
+
     return (
-      <Badge
-        className={`px-2 py-1 rounded-full ${
-          isCreator ? "bg-blue-100 text-blue-700" : "bg-gray-100 text-gray-700"
-        }`}
-      >
-        {isCreator ? "True" : "False"}
-      </Badge>
+      <Badge className={`px-2 py-1 rounded-full ${badgeClass}`}>{label}</Badge>
     );
   };
 
@@ -411,7 +423,7 @@ export default function CreatorsList() {
                 Priority
               </TableHead>
               <TableHead className="text-center p-4 font-medium text-gray-500">
-                Creator
+                Role
               </TableHead>
               <TableHead className="text-center p-4 font-medium text-gray-500">
                 Last Time Checked
@@ -464,7 +476,7 @@ export default function CreatorsList() {
                   {getPriorityBadge(user.priority)}
                 </TableCell>
                 <TableCell className="p-2 text-center">
-                  {renderCreatorBadge(user.is_creator || false)}
+                  {renderRoleBadge(user.is_creator, user.is_watched)}
                 </TableCell>
                 <TableCell className="p-2 text-center">
                   {user.last_checked

@@ -13,6 +13,7 @@ interface AddUserProps {
     username: string;
     priority: string;
     is_creator: boolean;
+    is_watched: boolean;
     environment: string;
   }) => Promise<void>;
   existingUsers: OrianeUser[];
@@ -27,8 +28,10 @@ const AddUser: React.FC<AddUserProps> = ({
 }) => {
   const [username, setUsername] = useState("");
   const [priority, setPriority] = useState("low");
-  const [isCreator, setIsCreator] = useState(false);
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const [_isCreator, setIsCreator] = useState(false);
   const [error, setError] = useState("");
+  const [role, setRole] = useState<"creator" | "watched" | "both">("creator");
 
   useEffect(() => {
     if (!isOpen) {
@@ -67,7 +70,8 @@ const AddUser: React.FC<AddUserProps> = ({
       await onUserAdded({
         username,
         priority,
-        is_creator: isCreator,
+        is_creator: role === "creator" || role === "both",
+        is_watched: role === "watched" || role === "both",
         environment: "dev",
       });
       onClose();
@@ -138,13 +142,18 @@ const AddUser: React.FC<AddUserProps> = ({
           </div>
 
           <div className="mb-4 flex items-center">
-            <input
-              type="checkbox"
-              checked={isCreator}
-              onChange={(e) => setIsCreator(e.target.checked)}
-              className="mr-2"
-            />
-            <label className="text-gray-700">Is this a creator account?</label>
+            <label className="block text-gray-700">Role</label>
+            <select
+              value={role}
+              onChange={(e) =>
+                setRole(e.target.value as "creator" | "watched" | "both")
+              }
+              className="w-full border border-gray-300 rounded-lg px-3 py-2"
+            >
+              <option value="creator">Creator</option>
+              <option value="watched">Watched</option>
+              <option value="both">Both</option>
+            </select>
           </div>
 
           <div className="mb-4">
