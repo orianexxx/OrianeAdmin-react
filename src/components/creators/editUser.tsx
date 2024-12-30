@@ -151,8 +151,8 @@ const EditUserModal: React.FC<EditUserModalProps> = ({
               }
               className="w-full border border-gray-300 rounded-lg px-3 py-2"
             >
-              <option value="none">None</option>
-              <option value="creator">Creator</option>
+              <option value="both">Both</option>
+              <option value="creator">User</option>
               <option value="watched">Watched</option>
             </select>
           </div>
