@@ -152,6 +152,7 @@ export default function CreatorsList() {
         username: updatedUser.username,
         priority: updatedUser.priority,
         is_creator: updatedUser.is_creator,
+        is_watched: updatedUser.is_watched,
         account_status: "Unchecked",
         state_error: false,
         error_message: "",
