@@ -513,8 +513,8 @@ export default function CreatorsList() {
                       disabled={loadingScraping === user.username}
                     >
                       {loadingScraping === user.username
-                        ? "Scraping..."
-                        : "Start Scrape"}
+                        ? "Refreshing..."
+                        : "Refresh Profile"}
                     </Button>
                     <Button
                       variant="outline"
