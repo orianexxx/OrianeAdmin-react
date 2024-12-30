@@ -52,7 +52,7 @@ const EditUserModal: React.FC<EditUserModalProps> = ({
     );
 
     if (isDuplicate) {
-      setValidationErrors({ username: "This username is already taken." });
+      setValidationErrors({ username: "This handle already exists." });
       return;
     }
 

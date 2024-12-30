@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import axios from "axios";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -30,6 +30,15 @@ const AddUser: React.FC<AddUserProps> = ({
   const [isCreator, setIsCreator] = useState(false);
   const [error, setError] = useState("");
 
+  useEffect(() => {
+    if (!isOpen) {
+      setUsername("");
+      setPriority("low");
+      setIsCreator(false);
+      setError("");
+    }
+  }, [isOpen]);
+
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
@@ -50,7 +59,7 @@ const AddUser: React.FC<AddUserProps> = ({
     );
 
     if (isDuplicate) {
-      setError("This username is already taken.");
+      setError("This handle already exists.");
       return;
     }
 
@@ -67,7 +76,7 @@ const AddUser: React.FC<AddUserProps> = ({
         const errorMessage = err.response?.data?.message;
 
         if (errorMessage === "User already exists") {
-          setError("This username already exists on the database.");
+          setError("This handle already exists.");
         } else {
           setError(errorMessage || "An unexpected error occurred.");
         }

@@ -119,7 +119,7 @@ export default function CreatorsList() {
           toast({
             variant: "destructive",
             title: "Error",
-            description: "This user already exists in the database.",
+            description: "This handle already exists.",
           });
         } else if (errorMessage.includes("invalid data")) {
           toast({
@@ -205,8 +205,9 @@ export default function CreatorsList() {
       );
       toast({
         title: "Success",
-        description: `User has been ${isDeactivated ? "activated" : "deactivated"
-          } successfully.`,
+        description: `User has been ${
+          isDeactivated ? "activated" : "deactivated"
+        } successfully.`,
       });
     } catch (err) {
       console.error("Error toggling deactivate:", err);
@@ -247,11 +248,11 @@ export default function CreatorsList() {
           prevUsers.map((user) =>
             user.username === username
               ? {
-                ...user,
-                account_status: "Checked",
-                state_error: false,
-                error_message: "",
-              }
+                  ...user,
+                  account_status: "Checked",
+                  state_error: false,
+                  error_message: "",
+                }
               : user
           )
         );
@@ -266,11 +267,11 @@ export default function CreatorsList() {
           prevUsers.map((user) =>
             user.username === username
               ? {
-                ...user,
-                account_status: "Error",
-                state_error: true,
-                error_message: result.message,
-              }
+                  ...user,
+                  account_status: "Error",
+                  state_error: true,
+                  error_message: result.message,
+                }
               : user
           )
         );
@@ -288,11 +289,11 @@ export default function CreatorsList() {
         prevUsers.map((user) =>
           user.username === username
             ? {
-              ...user,
-              account_status: "error",
-              state_error: true,
-              error_message: errorMsg,
-            }
+                ...user,
+                account_status: "error",
+                state_error: true,
+                error_message: errorMsg,
+              }
             : user
         )
       );
@@ -364,8 +365,9 @@ export default function CreatorsList() {
   const renderCreatorBadge = (isCreator: boolean) => {
     return (
       <Badge
-        className={`px-2 py-1 rounded-full ${isCreator ? "bg-blue-100 text-blue-700" : "bg-gray-100 text-gray-700"
-          }`}
+        className={`px-2 py-1 rounded-full ${
+          isCreator ? "bg-blue-100 text-blue-700" : "bg-gray-100 text-gray-700"
+        }`}
       >
         {isCreator ? "True" : "False"}
       </Badge>
@@ -444,10 +446,11 @@ export default function CreatorsList() {
                     </TooltipProvider>
                   ) : (
                     <Badge
-                      className={`px-2 py-1 rounded-full ${user.account_status === "Checked"
+                      className={`px-2 py-1 rounded-full ${
+                        user.account_status === "Checked"
                           ? "bg-green-100 text-green-700"
                           : "bg-gray-100 text-gray-700"
-                        }`}
+                      }`}
                     >
                       {user.account_status}
                     </Badge>
@@ -472,8 +475,8 @@ export default function CreatorsList() {
                   {user.is_deactivated
                     ? "N/A"
                     : user.next_check_at
-                      ? new Date(user.next_check_at).toLocaleString()
-                      : "N/A"}
+                    ? new Date(user.next_check_at).toLocaleString()
+                    : "N/A"}
                 </TableCell>
                 <TableCell className="p-2 text-center">
                   <div className="flex gap-2 justify-center">
@@ -557,8 +560,9 @@ export default function CreatorsList() {
                       imageUrl={
                         selectedProfile?.profile_pic || "/placeholder.svg"
                       }
-                      altText={`${selectedProfile?.username || "Profile"
-                        }'s profile picture`}
+                      altText={`${
+                        selectedProfile?.username || "Profile"
+                      }'s profile picture`}
                       className="w-32 h-32 rounded-full border-2 border-pink-500 p-1 mr-8"
                     />
 
@@ -569,6 +573,16 @@ export default function CreatorsList() {
                       <p className="text-gray-500">
                         @{selectedProfile.username}
                       </p>
+                      {selectedProfile.username && (
+                        <a
+                          href={`https://www.instagram.com/${selectedProfile.username}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-blue-500 hover:underline mt-2 inline-block"
+                        >
+                          View Instagram Profile
+                        </a>
+                      )}
                     </div>
                   </div>
                   <div className="flex justify-between mb-4">
