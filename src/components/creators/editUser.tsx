@@ -20,16 +20,26 @@ const EditUserModal: React.FC<EditUserModalProps> = ({
 }) => {
   const [username, setUsername] = useState("");
   const [priority, setPriority] = useState("low");
-  const [isCreator, setIsCreator] = useState(false);
   const [validationErrors, setValidationErrors] = useState<{
     username?: string;
   }>({});
+  const [role, setRole] = useState<"creator" | "watched" | "both" | "none">(
+    "none"
+  );
 
   useEffect(() => {
     if (user) {
       setUsername(user.username || "");
       setPriority(user.priority || "low");
-      setIsCreator(user.is_creator || false);
+      if (user.is_creator && user.is_watched) {
+        setRole("both");
+      } else if (user.is_creator) {
+        setRole("creator");
+      } else if (user.is_watched) {
+        setRole("watched");
+      } else {
+        setRole("none");
+      }
     }
   }, [user]);
 
@@ -59,7 +69,10 @@ const EditUserModal: React.FC<EditUserModalProps> = ({
     if (
       username === user?.username &&
       priority === user.priority &&
-      isCreator === user.is_creator
+      ((user.is_creator && user.is_watched && role === "both") ||
+        (user.is_creator && !user.is_watched && role === "creator") ||
+        (!user.is_creator && user.is_watched && role === "watched") ||
+        (!user.is_creator && !user.is_watched && role === "none"))
     ) {
       setValidationErrors({ username: "No changes were made." });
       return;
@@ -70,7 +83,8 @@ const EditUserModal: React.FC<EditUserModalProps> = ({
         ...user!,
         username,
         priority,
-        is_creator: isCreator,
+        is_creator: role === "creator" || role === "both",
+        is_watched: role === "watched" || role === "both",
       };
 
       await onSave(updatedUser);
@@ -129,14 +143,22 @@ const EditUserModal: React.FC<EditUserModalProps> = ({
             </select>
           </div>
 
-          <div className="mb-4 flex items-center">
-            <input
-              type="checkbox"
-              checked={isCreator}
-              onChange={(e) => setIsCreator(e.target.checked)}
-              className="mr-2"
-            />
-            <label className="text-gray-700">Is this a creator account?</label>
+          <div className="mb-4">
+            <label className="block text-gray-700">Role</label>
+            <select
+              value={role}
+              onChange={(e) =>
+                setRole(
+                  e.target.value as "creator" | "watched" | "both" | "none"
+                )
+              }
+              className="w-full border border-gray-300 rounded-lg px-3 py-2"
+            >
+              <option value="none">None</option>
+              <option value="creator">Creator</option>
+              <option value="watched">Watched</option>
+              <option value="both">Both</option>
+            </select>
           </div>
         </div>
         <div className="flex justify-end p-4 border-t">
