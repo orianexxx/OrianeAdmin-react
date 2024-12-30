@@ -377,9 +377,6 @@ export default function CreatorsList() {
     } else if (isWatched) {
       label = "Watched";
       badgeClass = "bg-green-100 text-green-700";
-    } else {
-      label = "None";
-      badgeClass = "bg-gray-100 text-gray-700";
     }
 
     return (

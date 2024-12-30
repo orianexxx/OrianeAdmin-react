@@ -150,7 +150,7 @@ const AddUser: React.FC<AddUserProps> = ({
               }
               className="w-full border border-gray-300 rounded-lg px-3 py-2"
             >
-              <option value="creator">Creator</option>
+              <option value="creator">User</option>
               <option value="watched">Watched</option>
               <option value="both">Both</option>
             </select>

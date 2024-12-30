@@ -71,8 +71,7 @@ const EditUserModal: React.FC<EditUserModalProps> = ({
       priority === user.priority &&
       ((user.is_creator && user.is_watched && role === "both") ||
         (user.is_creator && !user.is_watched && role === "creator") ||
-        (!user.is_creator && user.is_watched && role === "watched") ||
-        (!user.is_creator && !user.is_watched && role === "none"))
+        (!user.is_creator && user.is_watched && role === "watched"))
     ) {
       setValidationErrors({ username: "No changes were made." });
       return;
@@ -148,16 +147,13 @@ const EditUserModal: React.FC<EditUserModalProps> = ({
             <select
               value={role}
               onChange={(e) =>
-                setRole(
-                  e.target.value as "creator" | "watched" | "both" | "none"
-                )
+                setRole(e.target.value as "creator" | "watched" | "both")
               }
               className="w-full border border-gray-300 rounded-lg px-3 py-2"
             >
               <option value="none">None</option>
               <option value="creator">Creator</option>
               <option value="watched">Watched</option>
-              <option value="both">Both</option>
             </select>
           </div>
         </div>
