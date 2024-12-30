@@ -141,7 +141,7 @@ const AddUser: React.FC<AddUserProps> = ({
             </select>
           </div>
 
-          <div className="mb-4 flex items-center">
+          <div className="mb-4">
             <label className="block text-gray-700">Role</label>
             <select
               value={role}
