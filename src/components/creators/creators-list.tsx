@@ -372,7 +372,7 @@ export default function CreatorsList() {
       label = "Both";
       badgeClass = "bg-purple-100 text-purple-700";
     } else if (isCreator) {
-      label = "Creator";
+      label = "User";
       badgeClass = "bg-blue-100 text-blue-700";
     } else if (isWatched) {
       label = "Watched";
