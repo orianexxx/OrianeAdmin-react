@@ -17,10 +17,7 @@ const Header = () => {
       try {
         if (!token) return;
 
-        console.log("Access token in useAuth:", token);
-
         const response = await api.get.auth();
-        console.log("User data fetched:", response);
 
         setUserEmail(response.email || "Unknown");
       } catch (error) {

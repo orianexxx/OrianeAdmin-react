@@ -159,17 +159,11 @@ export default function CreatorsList() {
       },
     };
 
-    console.log(
-      "Payload enviado al backend:",
-      JSON.stringify(payload, null, 2)
-    );
-
     try {
       const response = await api.patch.patchOrianeUser(
         selectedUser.username,
         payload
       );
-      console.log("Respuesta del backend:", response);
 
       await refreshUsers();
       toast({
@@ -316,7 +310,6 @@ export default function CreatorsList() {
         const proxyUrl = `${config.proxyUrl}?url=${encodeURIComponent(
           profile.profile_pic || "/placeholder.svg"
         )}`;
-        console.log(proxyUrl);
         setSelectedProfile({ ...profile, profile_pic: proxyUrl });
       }
     } catch (err) {
