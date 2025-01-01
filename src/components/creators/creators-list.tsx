@@ -164,6 +164,7 @@ export default function CreatorsList() {
         selectedUser.username,
         payload
       );
+      console.log("Backend response:", response);
 
       await refreshUsers();
       toast({
@@ -310,6 +311,7 @@ export default function CreatorsList() {
         const proxyUrl = `${config.proxyUrl}?url=${encodeURIComponent(
           profile.profile_pic || "/placeholder.svg"
         )}`;
+        console.log(proxyUrl);
         setSelectedProfile({ ...profile, profile_pic: proxyUrl });
       }
     } catch (err) {
