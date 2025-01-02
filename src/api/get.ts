@@ -15,7 +15,7 @@ const apiGet = (
   navigate?: (path: string) => void
 ) => {
   const orianeUsers = async (
-    environment: string = "dev"
+    environment: string = "prod"
   ): Promise<OrianeUser[]> => {
     const url = `/api/handles/list?environment=${encodeURIComponent(
       environment
