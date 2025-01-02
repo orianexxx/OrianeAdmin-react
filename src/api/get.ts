@@ -14,9 +14,7 @@ const apiGet = (
   apiClient: AxiosInstance,
   navigate?: (path: string) => void
 ) => {
-  const orianeUsers = async (
-    environment: string = "prod"
-  ): Promise<OrianeUser[]> => {
+  const orianeUsers = async (environment: string): Promise<OrianeUser[]> => {
     const url = `/api/handles/list?environment=${encodeURIComponent(
       environment
     )}`;

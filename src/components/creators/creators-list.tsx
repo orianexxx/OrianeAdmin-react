@@ -27,10 +27,11 @@ import { Pencil } from "lucide-react";
 import { AxiosError } from "axios";
 import ImageWithProxy from "../common/imageWithProxy";
 import config from "@/utils/config";
+import { useEnvironment } from "@/context/EnvironmentContext";
 
 export default function CreatorsList() {
   const api = useApi();
-
+  const { currentEnvironment } = useEnvironment();
   const [users, setUsers] = useState<OrianeUser[]>([]);
   const [searchTerm, setSearchTerm] = useState("");
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
@@ -54,7 +55,7 @@ export default function CreatorsList() {
   };
 
   const refreshUsers = async () => {
-    const fetchedUsers = await api.get.orianeUsers();
+    const fetchedUsers = await api.get.orianeUsers(currentEnvironment);
     setUsers(fetchedUsers);
   };
 
@@ -62,7 +63,7 @@ export default function CreatorsList() {
     const fetchUsersData = async () => {
       setIsLoading(true);
       try {
-        const fetchedUsers = await api.get.orianeUsers();
+        const fetchedUsers = await api.get.orianeUsers(currentEnvironment);
         setUsers(fetchedUsers);
         setError(null);
       } catch (err) {
@@ -79,7 +80,7 @@ export default function CreatorsList() {
     };
 
     fetchUsersData();
-  }, []);
+  }, [currentEnvironment]);
 
   const filteredUsers = users.filter((user) =>
     user.username.toLowerCase().includes(searchTerm.toLowerCase())

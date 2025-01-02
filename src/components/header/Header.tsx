@@ -5,6 +5,7 @@ import { MenuIcon, MailIcon, BellIcon } from "lucide-react";
 import logo from "@/assets/logo.svg";
 import useApi from "@/hooks/useApi";
 import { useAuth } from "@/hooks/useAuth";
+import EnvironmentSelector from "./EnvironmentSelector";
 
 const Header = () => {
   const navigate = useNavigate();
@@ -50,6 +51,7 @@ const Header = () => {
         Asset Collector
       </h1>
       <div className="ml-auto flex items-center gap-4">
+        <EnvironmentSelector />
         <Button
           variant="ghost"
           size="icon"
