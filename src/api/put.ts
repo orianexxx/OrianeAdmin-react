@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import type { AxiosInstance } from "axios";
 import { apiCall } from "@/utils/api";
 
@@ -14,14 +15,16 @@ const apiPut = (
       data
     );
 
-  const updateProtectedContent = async (id: string, data: object) =>
-    await apiCall(
-      apiClient,
+  const updateProtectedContent = async (
+    id: string,
+    content: any
+  ): Promise<any> => {
+    const response = await apiClient.put(
       `/api/content/protected/${id}`,
-      navigate,
-      "PUT",
-      data
+      content
     );
+    return response.data;
+  };
 
   const updateWatchedContent = async (id: string, data: object) =>
     await apiCall(

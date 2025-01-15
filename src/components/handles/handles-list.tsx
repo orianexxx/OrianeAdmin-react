@@ -19,6 +19,7 @@ import axios from "axios";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/hooks/use-toast";
+import { useNavigate } from "react-router-dom";
 import useApi from "@/hooks/useApi";
 import { OrianeUser, InstagramProfile } from "@/types/database.types";
 import AddUser from "./addUser";
@@ -31,6 +32,7 @@ import { useEnvironment } from "@/context/EnvironmentContext";
 
 export default function CreatorsList() {
   const api = useApi();
+  const navigate = useNavigate();
   const { currentEnvironment } = useEnvironment();
   const [users, setUsers] = useState<OrianeUser[]>([]);
   const [searchTerm, setSearchTerm] = useState("");
@@ -520,6 +522,17 @@ export default function CreatorsList() {
                     >
                       View Profile
                     </Button>
+                    {user.is_creator && user.account_status === "Checked" && (
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() =>
+                          navigate(`/creator-menu/${user.username}`)
+                        }
+                      >
+                        Creator Menu
+                      </Button>
+                    )}
                   </div>
                 </TableCell>
               </TableRow>
@@ -562,15 +575,19 @@ export default function CreatorsList() {
               ) : selectedProfile ? (
                 <div>
                   <div className="flex items-center space-x-4 mb-4">
-                    <ImageWithProxy
-                      imageUrl={
-                        selectedProfile?.profile_pic || "/placeholder.svg"
-                      }
-                      altText={`${
-                        selectedProfile?.username || "Profile"
-                      }'s profile picture`}
-                      className="w-32 h-32 rounded-full border-2 border-pink-500 p-1 mr-8"
-                    />
+                    <div className="relative">
+                      <div className="w-40 h-40 rounded-full bg-gradient-to-r p-1 from-pink-500 via-red-500 to-yellow-500">
+                        <div className="w-full h-full rounded-full bg-white flex items-center justify-center">
+                          <ImageWithProxy
+                            imageUrl={
+                              selectedProfile?.profile_pic || "/placeholder.svg"
+                            }
+                            altText={`Profile picture`}
+                            className="w-36 h-36 rounded-full object-cover"
+                          />
+                        </div>
+                      </div>
+                    </div>
 
                     <div>
                       <h3 className="text-xl font-semibold">

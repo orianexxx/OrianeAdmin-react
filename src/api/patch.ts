@@ -35,15 +35,6 @@ const apiPatch = (
     );
   };
 
-  const patchProtectedContent = async (id: string, data: object) =>
-    await apiCall(
-      apiClient,
-      `/api/content/protected/${id}`,
-      navigate,
-      "PATCH",
-      data
-    );
-
   const patchWatchedContent = async (id: string, data: object) =>
     await apiCall(
       apiClient,
@@ -74,7 +65,6 @@ const apiPatch = (
 
   return {
     patchInstagramUser,
-    patchProtectedContent,
     patchWatchedContent,
     patchMatchedContent,
     toggleDeactivate,

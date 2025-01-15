@@ -9,15 +9,10 @@ export interface OrianeUser {
   environment: string;
   last_cursor: string;
   last_checked: Date;
-  profile_id: string;
   is_deactivated: boolean;
   state_error: boolean;
   account_status: string;
-  error_message?: string;
-  insta_profiles?: {
-    id: string;
-    username: string;
-  } | null;
+  error_message: string;
 }
 export interface InstagramProfile {
   id: string;
@@ -46,12 +41,14 @@ export interface InstagramProfile {
   full_name: string;
   is_private: boolean;
   media_count: number;
-  is_creator: boolean;
+  oriane_user_id: string;
+  user_id: string;
 }
 
 export interface ProtectedContent {
   id: string;
-  user_id: string;
+  user_id: number;
+  username: string;
   url: string;
   caption: string | null;
   created_at: string;
@@ -60,11 +57,16 @@ export interface ProtectedContent {
   likes_count: number;
   comments_count: number;
   views_count: number;
+  media_id: number;
+  thumbnail_url: string;
+  media_type: number;
+  status: string;
 }
 
 export interface WatchedContent {
   id: string;
-  user_id: string;
+  user_id: number;
+  username: string;
   url: string;
   caption: string | null;
   created_at: string;
@@ -73,6 +75,19 @@ export interface WatchedContent {
   likes_count: number;
   comments_count: number;
   views_count: number;
+  media_id: number;
+  thumbnail_url: string;
+  media_type: number;
+  status: string;
+}
+
+export interface Comments {
+  id: string;
+  text: string;
+  created_at: Date;
+  media_id: number;
+  user_id: number;
+  username: string;
 }
 
 export interface MatchedContent {

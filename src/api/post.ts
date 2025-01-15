@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import type { AxiosInstance } from "axios";
 import { apiCall } from "@/utils/api";
 
@@ -5,13 +6,23 @@ const apiPost = (
   apiClient: AxiosInstance,
   navigate?: (path: string) => void
 ) => {
-  const login = async (
-    email: string,
-    password: string
-  ): Promise<LoginResponse> => {
+  const login = async (email: string, password: string): Promise<any> => {
     return await apiCall(apiClient, "/api/auth/login", undefined, "POST", {
       email,
       password,
+    });
+  };
+
+  const signUp = async (email: string, password: string): Promise<any> => {
+    return await apiCall(apiClient, "/api/auth/signup", undefined, "POST", {
+      email,
+      password,
+    });
+  };
+
+  const forgotPassword = async (email: string): Promise<any> => {
+    return await apiCall(apiClient, "/api/auth/recover", undefined, "POST", {
+      email,
     });
   };
 
@@ -35,16 +46,20 @@ const apiPost = (
   const instagramUsers = async (data: object) =>
     await apiCall(apiClient, "/api/users/instagram", navigate, "POST", data);
 
-  const protectedContent = async (data: object) =>
-    await apiCall(apiClient, "/api/content/protected", navigate, "POST", data);
+  const createProtectedContent = async (content: any): Promise<any> => {
+    const response = await apiClient.post(`/api/content/protected`, content);
+    return response.data;
+  };
 
   const watchedContent = async (data: object) =>
     await apiCall(apiClient, "/api/content/watched", navigate, "POST", data);
 
   return {
     login,
+    signUp,
+    forgotPassword,
     instagramUsers,
-    protectedContent,
+    createProtectedContent,
     watchedContent,
     addHandle,
   };

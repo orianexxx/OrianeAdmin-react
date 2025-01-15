@@ -1,8 +1,8 @@
 import React from "react";
-import ContentList from "@/components/content/content-list";
+import ProtectedContentList from "@/components/content/content-list";
 
 const ContentPage: React.FC = () => {
-  return <ContentList />;
+  return <ProtectedContentList />;
 };
 
 export default ContentPage;

@@ -1,14 +1,12 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import type { AxiosInstance } from "axios";
 import { apiCall } from "@/utils/api";
 import type {
   OrianeUser,
-  InstagramProfile,
-  ProtectedContent,
   WatchedContent,
   MatchedContent,
   AuthenticatedUser,
 } from "@/types/database.types";
-import { ITEMS_PER_PAGE } from "@/constants";
 
 const apiGet = (
   apiClient: AxiosInstance,
@@ -21,26 +19,88 @@ const apiGet = (
     return await apiCall<OrianeUser[]>(apiClient, url, navigate);
   };
 
-  const instagramUsers = async (
-    profileId?: string
-  ): Promise<InstagramProfile | InstagramProfile[]> => {
+  const instagramUsers = async (profileId?: string): Promise<any> => {
     const url = profileId
       ? `/api/users/instagram/${profileId}`
       : `/api/users/instagram`;
-    return await apiCall<InstagramProfile | InstagramProfile[]>(
-      apiClient,
-      url,
-      navigate
-    );
+    return await apiCall(apiClient, url, navigate);
   };
 
-  const protectedContent = async (
+  const getUserMedias = async (
+    userId: string,
+    pageId?: string
+  ): Promise<any> => {
+    const url = `/tasks/hiker-api-client/user/medias?user_id=${encodeURIComponent(
+      userId
+    )}${pageId ? `&page_id=${encodeURIComponent(pageId)}` : ""}`;
+
+    return await apiCall(apiClient, url, navigate);
+  };
+
+  const getMediaComments = async (
+    mediaId: string,
+    pageId?: string
+  ): Promise<any> => {
+    const url = `/tasks/hiker-api-client/media/comments?id=${encodeURIComponent(
+      mediaId
+    )}${pageId ? `&page_id=${encodeURIComponent(pageId)}` : ""}`;
+
+    return await apiCall(apiClient, url, navigate);
+  };
+
+  const getUserClips = async (
+    userId: string,
+    pageId?: string
+  ): Promise<any> => {
+    const url = `/tasks/hiker-api-client/user/clips?user_id=${encodeURIComponent(
+      userId
+    )}${pageId ? `&page_id=${encodeURIComponent(pageId)}` : ""}`;
+
+    return await apiCall(apiClient, url, navigate);
+  };
+
+  const getMediaLikers = async (mediaId: string): Promise<any> => {
+    const url = `/tasks/hiker-api-client/media/likers?id=${encodeURIComponent(
+      mediaId
+    )}`;
+
+    return await apiCall(apiClient, url, navigate);
+  };
+
+  const getMediaInfoByUrl = async (url: string): Promise<any> => {
+    const query = `/tasks/hiker-api-client/media/info/by-url?url=${encodeURIComponent(
+      url
+    )}`;
+
+    return await apiCall(apiClient, query, navigate);
+  };
+
+  const getMediaInfoById = async (mediaId: string): Promise<any> => {
+    const url = `/tasks/hiker-api-client/media/info/by-id?id=${encodeURIComponent(
+      mediaId
+    )}`;
+
+    return await apiCall(apiClient, url, navigate);
+  };
+
+  const fetchAllProtectedContent = async () => {
+    try {
+      const response = await apiClient.get("/api/content/protected/all");
+      console.log("All protected content:", response);
+      return response?.data || [];
+    } catch (error) {
+      console.error("Error fetching all protected content:", error);
+    }
+  };
+
+  const getAllProtectedContentById = async (
+    userId: string,
     searchTerm: string = "",
     offset: number = 0,
-    limit: number = ITEMS_PER_PAGE
-  ): Promise<ProtectedContent[]> => {
+    limit: number = 10
+  ): Promise<{ contents: any[]; total: number }> => {
     const response = await apiClient.get(`/api/content/protected`, {
-      params: { searchTerm, offset, limit },
+      params: { userId, searchTerm, offset, limit },
     });
     return response.data;
   };
@@ -85,12 +145,19 @@ const apiGet = (
 
   return {
     orianeUsers,
+    getUserMedias,
+    getMediaLikers,
     instagramUsers,
-    protectedContent,
+    fetchAllProtectedContent,
+    getMediaInfoByUrl,
+    getMediaInfoById,
+    getAllProtectedContentById,
     watchedContent,
     matchedContent,
     auth,
     runUserScraping,
+    getMediaComments,
+    getUserClips,
   };
 };
 

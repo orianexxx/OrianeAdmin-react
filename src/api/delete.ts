@@ -12,9 +12,14 @@ const apiDelete = (
   const instaUsers = async (id: string) =>
     await apiCall(apiClient, `/api/users/instagram/${id}`, navigate, "DELETE");
 
+  const deleteProtectedContent = async (id: string): Promise<void> => {
+    await apiClient.delete(`/api/content/protected/${id}`);
+  };
+
   return {
     logout,
     instaUsers,
+    deleteProtectedContent,
   };
 };
 
