@@ -10,7 +10,6 @@ import {
   Grid,
   Film,
   Eye,
-  Play,
   Lock,
   LockOpen,
 } from "lucide-react";
