@@ -1,5 +1,6 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
 import { useState, useEffect } from "react";
+import { useLocation } from "react-router-dom";
 import {
   Tooltip,
   TooltipProvider,
@@ -33,9 +34,12 @@ import { useEnvironment } from "@/context/EnvironmentContext";
 export default function CreatorsList() {
   const api = useApi();
   const navigate = useNavigate();
+  const location = useLocation();
+  const queryParams = new URLSearchParams(location.search);
+  const filter = queryParams.get("filter");
   const { currentEnvironment } = useEnvironment();
   const [users, setUsers] = useState<OrianeUser[]>([]);
-  const [searchTerm, setSearchTerm] = useState("");
+  const [searchTerm, setSearchTerm] = useState(filter || "");
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [selectedProfile, setSelectedProfile] =
     useState<InstagramProfile | null>(null);

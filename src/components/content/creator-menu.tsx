@@ -10,7 +10,6 @@ import {
   Grid,
   Film,
   Eye,
-  Play,
   Lock,
   LockOpen,
 } from "lucide-react";
@@ -317,10 +316,10 @@ export default function ProfileMenu({ username }: { username: string }) {
                     key={post.media_id}
                     className={`overflow-hidden group relative ${
                       post.is_protected
-                        ? "border border-yellow-500 bg-yellow-50" // Protegido
+                        ? "border border-yellow-500 bg-yellow-50"
                         : selectedContents.includes(post.media_id)
-                        ? "border border-blue-500 bg-blue-50" // Seleccionado
-                        : "bg-white" // No protegido
+                        ? "border border-blue-500 bg-blue-50"
+                        : "bg-white"
                     }`}
                     onClick={() =>
                       setSelectedContents((prev) =>

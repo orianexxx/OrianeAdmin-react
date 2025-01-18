@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 interface SidebarContextProps {
   open: boolean;
   setOpen: React.Dispatch<React.SetStateAction<boolean>>;
@@ -14,6 +15,87 @@ interface ChartData {
   month: string;
   value: number;
   percentageChange?: number;
+}
+
+interface Creator {
+  username: string;
+  profileUrl: string;
+}
+
+interface ContentItem {
+  id: string;
+  thumbnail: string;
+  caption: string;
+  engagement: {
+    views: number;
+    comments: number;
+    shares: number;
+    likes: number;
+  };
+  igCreatedDate: string;
+  creator: string;
+  creators: Creator[];
+  protectedBy: string;
+  nbAlerts: number;
+  createdDate: string;
+  status: string;
+  media_id: string;
+  media_type: number;
+  created_at?: string;
+  updated_at?: string;
+  protected_date?: string;
+  protected_by: string;
+  code?: string;
+  user_id?: string;
+  username?: string;
+  owner_pk?: string;
+  owner_username?: string;
+  owner_full_name?: string;
+  owner_is_private?: boolean;
+  owner_is_verified?: boolean;
+  engagement_rate?: number;
+  like_count?: number;
+  comment_count?: number;
+  views_count?: number;
+  play_count?: number;
+  ig_play_count?: number;
+  fb_play_count?: number;
+  share_count?: number;
+  thumbnail_url?: string;
+  video_url?: string;
+  duration?: number;
+  video_type?: string;
+  video_width?: number;
+  video_height?: number;
+  video_dash_manifest?: string;
+  scrubber_spritesheet_info_candidates?: any;
+  location_pk?: string;
+  location_name?: string;
+  location_address?: string;
+  location_city?: string;
+  usertags?: Array<{
+    user: {
+      pk: string;
+      username: string;
+      full_name: string;
+    };
+    position: {
+      x: number;
+      y: number;
+    };
+    categories: string[];
+  }>;
+  music_canonical_id?: string;
+  music_audio_type?: string;
+  music_is_explicit?: boolean;
+  music_artist?: string;
+  music_album?: string;
+  clips_original_sound?: string;
+  clips_duration_ms?: number;
+  clips_audio_asset_id?: string;
+  mezql_token?: string;
+  integrity_review_decision?: string;
+  is_visual_reply_commenter_notice_enabled?: boolean;
 }
 
 type MetricType = "detected-value" | "alerts-accuracy" | "creators";

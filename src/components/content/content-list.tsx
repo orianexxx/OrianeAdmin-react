@@ -4,7 +4,23 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@radix-ui/react-label";
 import { IconBrandInstagram } from "@tabler/icons-react";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { Trash } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
+import {
+  Tooltip,
+  TooltipProvider,
+  TooltipTrigger,
+  TooltipContent,
+} from "@/components/ui/tooltip";
 import {
   Table,
   TableBody,
@@ -13,36 +29,36 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import {
+  Pagination,
+  PaginationContent,
+  PaginationEllipsis,
+  PaginationItem,
+  PaginationLink,
+  PaginationNext,
+  PaginationPrevious,
+} from "@/components/ui/pagination";
+
 import useApi from "@/hooks/useApi";
 import ImageWithProxy from "../common/imageWithProxy";
-
-interface ContentItem {
-  id: string;
-  thumbnail: string;
-  caption: string;
-  engagement: {
-    views: number;
-    comments: number;
-    shares: number;
-    likes: number;
-  };
-  igCreatedDate: string;
-  creator: string;
-  protectedBy: string;
-  nbAlerts: number;
-  createdDate: string;
-  status: string;
-}
+import { Badge } from "../ui/badge";
+import { AlertDialogDescription } from "@radix-ui/react-alert-dialog";
 
 export default function ContentTable() {
-  const { get, post } = useApi();
+  const { get, post, del } = useApi();
   const [searchTerm, setSearchTerm] = useState("");
   const [data, setData] = useState<ContentItem[]>([]);
   const [loading, setLoading] = useState(false);
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [error, setError] = useState("");
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [url, setUrl] = useState("");
   const [username, setUsername] = useState("");
+  const [selectedContent, setSelectedContent] = useState<ContentItem | null>(
+    null
+  );
+  const [currentPage, setCurrentPage] = useState(1);
+  const rowsPerPage = 4;
 
   const handleAddContent = async () => {
     setLoading(true);
@@ -67,15 +83,61 @@ export default function ContentTable() {
         thumbnail_url: mediaOrAd?.image_versions2?.candidates?.[0]?.url || "",
         like_count: mediaOrAd?.like_count || 0,
         comment_count: mediaOrAd?.comment_count || 0,
+        views_count: mediaOrAd?.view_count || 0,
         created_at: new Date(mediaOrAd?.taken_at * 1000).toISOString(),
-        video_url: mediaOrAd?.video_url || null,
+        updated_at: new Date().toISOString(),
+        video_url: mediaOrAd?.video_versions?.[0]?.url || null,
+        duration: mediaOrAd?.video_duration || 0,
         play_count: mediaOrAd?.play_count || 0,
         share_count: mediaOrAd?.reshare_count || 0,
         ig_play_count: mediaOrAd?.ig_play_count || 0,
         fb_play_count: mediaOrAd?.fb_aggregated_like_count || 0,
-        protected_date: new Date().toISOString(),
+        engagement_rate: mediaOrAd?.engagement_rate || null,
+        coauthor_producers: mediaOrAd?.coauthor_producers || [],
         status: mediaOrAd?.status || "",
+        protected_date: new Date().toISOString(),
         protected_by: username,
+        last_updated: new Date().toISOString(),
+        location_pk: mediaOrAd?.location?.pk || null,
+        location_name: mediaOrAd?.location?.name || "",
+        location_address: mediaOrAd?.location?.address || "",
+        location_city: mediaOrAd?.location?.city || "",
+        owner_pk: mediaOrAd?.owner?.pk || null,
+        owner_username: mediaOrAd?.owner?.username || "",
+        owner_full_name: mediaOrAd?.owner?.full_name || "",
+        owner_is_private: mediaOrAd?.owner?.is_private || false,
+        owner_is_verified: mediaOrAd?.owner?.is_verified || false,
+        code: mediaOrAd?.code || "",
+        usertag_user_pk: mediaOrAd?.usertags?.[0]?.user?.pk || null,
+        usertag_user_username: mediaOrAd?.usertags?.[0]?.user?.username || "",
+        usertag_user_full_name: mediaOrAd?.usertags?.[0]?.user?.full_name || "",
+        usertag_position_x: mediaOrAd?.usertags?.[0]?.position?.x || 0,
+        usertag_position_y: mediaOrAd?.usertags?.[0]?.position?.y || 0,
+        usertag_categories:
+          mediaOrAd?.usertags?.[0]?.categories?.length > 0
+            ? mediaOrAd.usertags[0].categories
+            : [],
+        original_width: mediaOrAd?.original_width || 0,
+        original_height: mediaOrAd?.original_height || 0,
+        video_type: mediaOrAd?.video_versions?.[0]?.type || 0,
+        video_width: mediaOrAd?.video_versions?.[0]?.width || 0,
+        video_height: mediaOrAd?.video_versions?.[0]?.height || 0,
+        clips_original_sound_title:
+          mediaOrAd?.clips_metadata?.original_sound_title || "",
+        clips_duration_ms: mediaOrAd?.clips_metadata?.duration_ms || 0,
+        clips_audio_asset_id: mediaOrAd?.clips_metadata?.audio_asset_id || "",
+        music_canonical_id: mediaOrAd?.music_metadata?.music_canonical_id || "",
+        music_audio_type: mediaOrAd?.music_metadata?.audio_type || "",
+        music_is_explicit: mediaOrAd?.music_metadata?.is_explicit || false,
+        music_artist: mediaOrAd?.music_info?.artist || "",
+        music_album: mediaOrAd?.music_info?.album || "",
+        mezql_token: mediaOrAd?.mezql_token || "",
+        integrity_review_decision: mediaOrAd?.integrity_review_decision || "",
+        is_visual_reply_commenter_notice_enabled:
+          mediaOrAd?.is_visual_reply_commenter_notice_enabled || false,
+        video_dash_manifest: mediaOrAd?.video_dash_manifest || "",
+        scrubber_spritesheet_info_candidates:
+          JSON.stringify(mediaOrAd?.scrubber_spritesheet_info_candidates) || "",
       };
 
       const instagramUsers = await get.instagramUsers();
@@ -121,10 +183,15 @@ export default function ContentTable() {
       }
       await post.createProtectedContent(contentToSave);
 
+      const updatedData = await fetchProtectedContent();
+
+      setData(updatedData);
+
       toast({
         title: "Successful",
         description: "Content added!",
       });
+      await fetchProtectedContent();
       setUrl("");
       setIsModalOpen(false);
     } catch (error) {
@@ -132,7 +199,7 @@ export default function ContentTable() {
       toast({
         variant: "destructive",
         title: "Error",
-        description: "Failed to add content. Please try again.",
+        description: `This media has already been protected by ${username}`,
       });
     } finally {
       setLoading(false);
@@ -144,14 +211,22 @@ export default function ContentTable() {
     handleAddContent();
   };
 
-  useEffect(() => {
-    const fetchProtectedContent = async () => {
-      setLoading(true);
-      setError("");
+  const fetchProtectedContent = async () => {
+    setLoading(true);
+    setError("");
 
-      try {
-        const response = await get.fetchAllProtectedContent();
-        const fetchedData = response.map((item: any) => ({
+    try {
+      const response = await get.fetchAllProtectedContent();
+      console.log(response);
+
+      const fetchedData = response.map((item: any) => {
+        const coauthors =
+          item.coauthor_producers?.map((coauthor: any) => ({
+            username: coauthor.username,
+            profileUrl: `https://www.instagram.com/${coauthor.username}`,
+          })) || [];
+
+        return {
           id: item.id,
           thumbnail: item.thumbnail_url,
           caption: item.caption || "No caption",
@@ -163,38 +238,147 @@ export default function ContentTable() {
           },
           igCreatedDate: new Date(item.created_at).toLocaleDateString(),
           protectedBy: item.protected_by,
-          creator: item.username || "Unknown",
+          creators: [
+            {
+              username: item.username || "Unknown",
+              profileUrl: `https://www.instagram.com/${item.username}`,
+            },
+            ...coauthors,
+          ],
           nbAlerts: item.nb_alerts || 0,
-          createdDate: new Date(item.protected_date).toLocaleDateString(),
+          createdDate: new Date(item.protected_date).toISOString(),
           status: item.status || "Active",
-        }));
-        setData(fetchedData);
-      } catch (err) {
-        console.error("Error fetching protected content:", err);
-        setError("Failed to load protected content.");
-      } finally {
-        setLoading(false);
-      }
-    };
+          media_id: item.media_id || "",
+          media_type: item.media_type || null,
+          created_at: item.created_at || "",
+          updated_at: item.updated_at || "",
+          video_url: item.video_url || null,
+          duration: item.video_duration || 0,
+          play_count: item.play_count || 0,
+          ig_play_count: item.ig_play_count || 0,
+          fb_play_count: item.fb_aggregated_like_count || 0,
+          engagement_rate: item.engagement_rate || null,
+          location_pk: item.location?.pk || "",
+          location_name: item.location?.name || "",
+          location_address: item.location?.address || "",
+          location_city: item.location?.city || "",
+          owner_pk: item.owner?.pk || "",
+          owner_username: item.owner?.username || "",
+          owner_full_name: item.owner?.full_name || "",
+          owner_is_private: item.owner?.is_private || false,
+          owner_is_verified: item.owner?.is_verified || false,
+          code: item.code || "",
+          usertag_user_pk: item.usertags?.[0]?.user?.pk || "",
+          usertag_user_username: item.usertags?.[0]?.user?.username || "",
+          usertag_user_full_name: item.usertags?.[0]?.user?.full_name || "",
+          usertag_position_x: item.usertags?.[0]?.position?.x || 0,
+          usertag_position_y: item.usertags?.[0]?.position?.y || 0,
+          usertag_categories:
+            item.usertags?.[0]?.categories?.length > 0
+              ? item.usertags[0].categories
+              : [],
+          original_width: item.original_width || 0,
+          original_height: item.original_height || 0,
+          video_type: item.video_versions?.[0]?.type || 0,
+          video_width: item.video_versions?.[0]?.width || 0,
+          video_height: item.video_versions?.[0]?.height || 0,
+          clips_original_sound_title:
+            item.clips_metadata?.original_sound_title || "",
+          clips_duration_ms: item.clips_metadata?.duration_ms || 0,
+          clips_audio_asset_id: item.clips_metadata?.audio_asset_id || "",
+          music_canonical_id: item.music_metadata?.music_canonical_id || "",
+          music_audio_type: item.music_metadata?.audio_type || "",
+          music_is_explicit: item.music_metadata?.is_explicit || false,
+          music_artist: item.music_info?.artist || "",
+          music_album: item.music_info?.album || "",
+          mezql_token: item.mezql_token || "",
+          integrity_review_decision: item.integrity_review_decision || "",
+          is_visual_reply_commenter_notice_enabled:
+            item.is_visual_reply_commenter_notice_enabled || false,
+          video_dash_manifest: item.video_dash_manifest || "",
+          scrubber_spritesheet_info_candidates:
+            JSON.stringify(item.scrubber_spritesheet_info_candidates) || "",
+        };
+      });
 
+      const sortedData = fetchedData.sort(
+        (
+          a: { createdDate: string | number | Date },
+          b: { createdDate: string | number | Date }
+        ) =>
+          new Date(b.createdDate).getTime() - new Date(a.createdDate).getTime()
+      );
+      setData(sortedData);
+      return sortedData;
+    } catch (err) {
+      console.error("Error fetching protected content:", err);
+      setError("Failed to load protected content.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleOpenDialog = (content: ContentItem) => {
+    setSelectedContent(content);
+    setIsDialogOpen(true);
+  };
+
+  const handleCloseDialog = () => {
+    setIsDialogOpen(false);
+    setSelectedContent(null);
+  };
+
+  const handleDelete = async () => {
+    if (!selectedContent) return;
+
+    try {
+      await del.deleteProtectedContent(selectedContent.id);
+      toast({
+        title: "Success",
+        description: `Content from "${selectedContent.protectedBy}" deleted successfully.`,
+      });
+      fetchProtectedContent();
+      handleCloseDialog();
+    } catch (error) {
+      console.error("Error deleting content:", error);
+      toast({
+        variant: "destructive",
+        title: "Error",
+        description: "Failed to delete content. Please try again.",
+      });
+    }
+  };
+
+  useEffect(() => {
     fetchProtectedContent();
   }, []);
 
   const formatNumber = (num: number) => {
-    if (num >= 1000) {
+    if (num >= 1000 && num < 1000000) {
       return `${(num / 1000).toFixed(0)}K`;
+    } else if (num >= 1000000) {
+      return `${(num / 1000000).toFixed(0)}M`;
     }
     return num.toString();
   };
 
-  const filteredData = data.filter((item) =>
-    item.caption.toLowerCase().includes(searchTerm.toLowerCase())
-  );
+  const filteredData = Array.isArray(data)
+    ? data.filter((item) =>
+        item.protectedBy.toLowerCase().includes(searchTerm.toLowerCase())
+      )
+    : [];
+
+  const paginatedData = Array.isArray(filteredData)
+    ? filteredData.slice(
+        (currentPage - 1) * rowsPerPage,
+        currentPage * rowsPerPage
+      )
+    : [];
 
   return (
     <div className="p-6">
       <div className="flex justify-between items-center mb-6">
-        <h1 className="text-2xl font-semibold">Contents</h1>
+        <h1 className="text-2xl font-semibold">Users Contents</h1>
         <div className="flex gap-3">
           <Button
             className="bg-purple-500 hover:bg-purple-600"
@@ -205,7 +389,34 @@ export default function ContentTable() {
         </div>
       </div>
 
-      {/* Modal */}
+      {selectedContent && (
+        <AlertDialog open={isDialogOpen} onOpenChange={handleCloseDialog}>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+
+              <AlertDialogDescription>
+                Do you really want to delete this media from{" "}
+                <strong>{selectedContent.protectedBy}</strong>? This action
+                cannot be undone.
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel onClick={handleCloseDialog}>
+                Cancel
+              </AlertDialogCancel>
+              <AlertDialogAction
+                className="bg-red-500 hover:bg-red-600 text-white"
+                onClick={handleDelete}
+              >
+                Confirm
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
+      )}
+
+      {/* Add Content Modal */}
       {isModalOpen && (
         <div
           className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50"
@@ -294,70 +505,211 @@ export default function ContentTable() {
         <p>Loading...</p>
       ) : error ? (
         <p className="text-red-500">{error}</p>
-      ) : (
-        <Table>
-          <TableHeader>
-            <TableRow className="bg-gray-50">
-              <TableHead className="w-[200px]">Thumbnail</TableHead>
-              <TableHead>IG Engagement</TableHead>
-              <TableHead>IG Created date</TableHead>
-              <TableHead>IG Creator</TableHead>
-              <TableHead>Protected By</TableHead>
-              <TableHead>Nb Alerts</TableHead>
-              <TableHead>Created Date</TableHead>
-              <TableHead>Status</TableHead>
-              <TableHead className="text-right">Actions</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {filteredData.map((item) => (
-              <TableRow key={item.id} className="hover:bg-gray-50">
-                <TableCell className="py-4">
-                  <div className="flex items-start space-x-4">
-                    <div className="relative w-20 h-20 flex-shrink-0 overflow-hidden rounded-lg border border-gray-200">
-                      <ImageWithProxy
-                        imageUrl={item.thumbnail}
-                        altText={item.caption}
-                        className="rounded object-cover"
-                      />
-                    </div>
-                    <p className="text-sm text-gray-500 mt-1 truncate max-w-[100px]">
-                      {item.caption}
-                    </p>
-                  </div>
-                </TableCell>
-                <TableCell>
-                  <div className="space-y-1">
-                    <p>{formatNumber(item.engagement.views)} views</p>
-                    <p>{formatNumber(item.engagement.comments)} comments</p>
-                    <p>{formatNumber(item.engagement.shares)} shares</p>
-                    <p>{formatNumber(item.engagement.likes)} likes</p>
-                  </div>
-                </TableCell>
-                <TableCell>{item.igCreatedDate}</TableCell>
-                <TableCell>
-                  <span className="text-purple-600">{item.creator}</span>
-                </TableCell>
-                <TableCell>
-                  <span className="text-purple-600">{item.protectedBy}</span>
-                </TableCell>
-                <TableCell>{item.nbAlerts}</TableCell>
-                <TableCell>{item.createdDate}</TableCell>
-                <TableCell>{item.status}</TableCell>
-                <TableCell>
-                  <div className="flex items-center gap-2">
-                    <Button
-                      variant="link"
-                      className="text-purple-600 hover:text-purple-700"
-                    >
-                      Delete
-                    </Button>
-                  </div>
-                </TableCell>
+      ) : Array.isArray(paginatedData) && paginatedData.length > 0 ? (
+        <>
+          <Table>
+            <TableHeader>
+              <TableRow className="bg-gray-50">
+                <TableHead className="text-center">Thumbnail</TableHead>
+                <TableHead className="text-center">IG Engagement</TableHead>
+                <TableHead className="text-center">IG Created date</TableHead>
+                <TableHead className="text-center">IG User</TableHead>
+                <TableHead className="text-center">Oriane User</TableHead>
+                <TableHead className="text-center">Nb Alerts</TableHead>
+                <TableHead className="text-center">Created Date</TableHead>
+                <TableHead className="text-center">Status</TableHead>
+                <TableHead className="text-center">Actions</TableHead>
               </TableRow>
-            ))}
-          </TableBody>
-        </Table>
+            </TableHeader>
+            <TableBody>
+              {paginatedData.map((item) => (
+                <TableRow key={item.id} className="hover:bg-gray-50">
+                  <TableCell className="py-4 text-center align-middle">
+                    <div className="flex flex-col items-center justify-center space-y-4 max-w-[70px] mx-auto">
+                      <TooltipProvider>
+                        <Tooltip>
+                          <TooltipTrigger>
+                            <div
+                              className="relative w-full max-w-[70px] h-[120px] aspect-square rounded-lg overflow-hidden items-center justify-center bg-gray-50 border-gray-600 border-2"
+                              onClick={() =>
+                                window.open(
+                                  `https://www.instagram.com/reel/${item.code}`,
+                                  "_blank"
+                                )
+                              }
+                            >
+                              <ImageWithProxy
+                                imageUrl={item.thumbnail}
+                                altText={item.caption}
+                                className="h-full w-full object-cover"
+                              />
+                              <div className="absolute top-[-5px] left-1/2 transform -translate-x-1/2 bg-gray-700 rounded-full w-2 h-2 z-10"></div>
+                              <div className="absolute inset-0 flex items-center justify-center">
+                                <div className="bg-white rounded-full p-1">
+                                  <svg
+                                    xmlns="http://www.w3.org/2000/svg"
+                                    className="h-4 w-4 text-gray-700"
+                                    viewBox="0 0 24 24"
+                                    fill="currentColor"
+                                  >
+                                    <path d="M8 5v14l11-7z" />
+                                  </svg>
+                                </div>
+                              </div>
+                            </div>
+                          </TooltipTrigger>
+                          <TooltipContent
+                            className=" bg-gray-800 max-w-[250px]"
+                            data-side="right"
+                          >
+                            <p className="text-sm text-white">{item.caption}</p>
+                          </TooltipContent>
+                        </Tooltip>
+                      </TooltipProvider>
+                    </div>
+                  </TableCell>
+                  <TableCell className="text-left align-middle">
+                    <div className="flex flex-col justify-center items-center h-full">
+                      <div className="space-y-1  text-left">
+                        <p className="font-semibold">
+                          {formatNumber(item.engagement.views)} views
+                        </p>
+                        <p className="font-semibold">
+                          {formatNumber(item.engagement.comments)} comments
+                        </p>
+                        <p className="font-semibold">
+                          {formatNumber(item.engagement.shares)} shares
+                        </p>
+                        <p className="font-semibold">
+                          {formatNumber(item.engagement.likes)} likes
+                        </p>
+                      </div>
+                    </div>
+                  </TableCell>
+                  <TableCell className="text-center">
+                    {item.igCreatedDate}
+                  </TableCell>
+                  <TableCell className="text-center">
+                    <div className="flex flex-col items-center justify-center space-y-2">
+                      {item.creators.map(
+                        (
+                          creator: { username: string; profileUrl: string },
+                          index: number
+                        ) => (
+                          <Badge
+                            key={index}
+                            className="px-2 py-1 rounded-full bg-[#405de6] hover:bg-blue-300 text-white border-1 border-black"
+                          >
+                            <a
+                              href={creator.profileUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="font-medium"
+                            >
+                              @{creator.username}
+                            </a>
+                          </Badge>
+                        )
+                      )}
+                    </div>
+                  </TableCell>
+                  <TableCell className="text-center">
+                    <Badge className="px-2 py-1 rounded-full bg-primary text-white border-1 border-black hover:bg-purple-300">
+                      <a
+                        href={`/users?filter=${item.protectedBy}`}
+                        className="text-white font-medium"
+                      >
+                        {item.protectedBy}
+                      </a>
+                    </Badge>
+                  </TableCell>
+                  <TableCell className="text-center">{item.nbAlerts}</TableCell>
+                  <TableCell className="text-center">
+                    {new Date(item.createdDate).toLocaleDateString()}
+                  </TableCell>
+                  <TableCell className="text-center">{item.status}</TableCell>
+                  <TableCell className="text-center">
+                    <div className="relative">
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        onClick={() => handleOpenDialog(item)}
+                        className="text-red-500 hover:text-red-600"
+                      >
+                        <Trash className="w-5 h-5" />
+                      </Button>
+                    </div>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+          <>
+            <div className="flex justify-center w-full bg-gray-50">
+              <Pagination>
+                <PaginationContent>
+                  <PaginationItem>
+                    <PaginationPrevious
+                      href="#"
+                      onClick={() =>
+                        currentPage > 1 && setCurrentPage((prev) => prev - 1)
+                      }
+                      className={
+                        currentPage === 1 ? "cursor-not-allowed opacity-50" : ""
+                      }
+                    >
+                      Previous
+                    </PaginationPrevious>
+                  </PaginationItem>
+                  {Array.from(
+                    { length: Math.ceil(filteredData.length / rowsPerPage) },
+                    (_, index) => (
+                      <PaginationItem key={index}>
+                        <PaginationLink
+                          href="#"
+                          onClick={(e) => {
+                            e.preventDefault();
+                            setCurrentPage(index + 1);
+                          }}
+                          className={
+                            currentPage === index + 1
+                              ? "font-bold text-blue-600"
+                              : "hover:text-blue-600"
+                          }
+                        >
+                          {index + 1}
+                        </PaginationLink>
+                      </PaginationItem>
+                    )
+                  )}
+                  <PaginationItem>
+                    <PaginationEllipsis />
+                  </PaginationItem>
+                  <PaginationItem>
+                    <PaginationNext
+                      href="#"
+                      onClick={() =>
+                        currentPage <
+                          Math.ceil(filteredData.length / rowsPerPage) &&
+                        setCurrentPage((prev) => prev + 1)
+                      }
+                      className={
+                        currentPage ===
+                        Math.ceil(filteredData.length / rowsPerPage)
+                          ? "cursor-not-allowed opacity-50"
+                          : ""
+                      }
+                    >
+                      Next
+                    </PaginationNext>
+                  </PaginationItem>
+                </PaginationContent>
+              </Pagination>
+            </div>
+          </>
+        </>
+      ) : (
+        <p>No data available.</p>
       )}
 
       <div className="mt-4 text-right text-sm text-gray-500">
