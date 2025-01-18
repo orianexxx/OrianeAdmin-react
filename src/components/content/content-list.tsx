@@ -3,6 +3,7 @@ import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@radix-ui/react-label";
+import LoadingSpinner from "../common/LoadingSpinner";
 import { IconBrandInstagram } from "@tabler/icons-react";
 import {
   AlertDialog,
@@ -12,6 +13,7 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
+  AlertDialogDescription,
 } from "@/components/ui/alert-dialog";
 import { Trash } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
@@ -42,7 +44,6 @@ import {
 import useApi from "@/hooks/useApi";
 import ImageWithProxy from "../common/imageWithProxy";
 import { Badge } from "../ui/badge";
-import { AlertDialogDescription } from "@radix-ui/react-alert-dialog";
 
 export default function ContentTable() {
   const { get, post, del } = useApi();
@@ -502,7 +503,12 @@ export default function ContentTable() {
       </div>
 
       {loading ? (
-        <p>Loading...</p>
+        <div className="absolute inset-0 flex items-center justify-center bg-white bg-opacity-75 z-50">
+          <div className="flex flex-col items-center">
+            <LoadingSpinner />
+            <p className="text-primary font-medium mt-2">Loading content...</p>
+          </div>
+        </div>
       ) : error ? (
         <p className="text-red-500">{error}</p>
       ) : Array.isArray(paginatedData) && paginatedData.length > 0 ? (
@@ -709,7 +715,12 @@ export default function ContentTable() {
           </>
         </>
       ) : (
-        <p>No data available.</p>
+        <div className="absolute inset-0 flex items-center justify-center bg-white bg-opacity-75 z-50">
+          <div className="flex flex-col items-center">
+            <LoadingSpinner />
+            <p className="text-primary font-medium mt-2">Loading content...</p>
+          </div>
+        </div>
       )}
 
       <div className="mt-4 text-right text-sm text-gray-500">
