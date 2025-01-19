@@ -403,11 +403,17 @@ export default function ContentTable() {
           <AlertDialogContent>
             <AlertDialogHeader>
               <AlertDialogTitle>Are you sure?</AlertDialogTitle>
-
-              <AlertDialogDescription>
-                Do you really want to deactivate this media from{" "}
-                <strong>{selectedContent.protectedBy}</strong>?
-              </AlertDialogDescription>
+              {selectedContent.status === "Active" ? (
+                <AlertDialogDescription>
+                  Do you really want to deactivate this media from{" "}
+                  <strong>{selectedContent.protectedBy}</strong>?
+                </AlertDialogDescription>
+              ) : (
+                <AlertDialogDescription>
+                  Do you want to activate this media from{" "}
+                  <strong>{selectedContent.protectedBy}</strong>?
+                </AlertDialogDescription>
+              )}
             </AlertDialogHeader>
             <AlertDialogFooter>
               <AlertDialogCancel onClick={handleCloseDialog}>
@@ -424,7 +430,6 @@ export default function ContentTable() {
         </AlertDialog>
       )}
 
-      {/* Add Content Modal */}
       {isModalOpen && (
         <div
           className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50"
