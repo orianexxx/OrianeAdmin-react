@@ -1,7 +1,4 @@
 import { useState, useEffect } from "react";
-import * as dotenv from "dotenv";
-
-dotenv.config();
 
 interface ImageWithProxyProps {
   imageUrl: string;
