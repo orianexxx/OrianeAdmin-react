@@ -5,6 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@radix-ui/react-label";
 import LoadingSpinner from "../common/LoadingSpinner";
 import { IconBrandInstagram } from "@tabler/icons-react";
+import { Power, PowerOff } from "lucide-react";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -15,7 +16,6 @@ import {
   AlertDialogTitle,
   AlertDialogDescription,
 } from "@/components/ui/alert-dialog";
-import { Trash } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 import {
   Tooltip,
@@ -46,7 +46,7 @@ import ImageWithProxy from "../common/imageWithProxy";
 import { Badge } from "../ui/badge";
 
 export default function ContentTable() {
-  const { get, post, del } = useApi();
+  const { get, post, put } = useApi();
   const [searchTerm, setSearchTerm] = useState("");
   const [data, setData] = useState<ContentItem[]>([]);
   const [loading, setLoading] = useState(false);
@@ -329,23 +329,31 @@ export default function ContentTable() {
     setSelectedContent(null);
   };
 
-  const handleDelete = async () => {
+  const handleToggleStatus = async (content: ContentItem) => {
     if (!selectedContent) return;
 
     try {
-      await del.deleteProtectedContent(selectedContent.id);
+      const updatedStatus =
+        content.status === "Active" ? "Not Active" : "Active";
+
+      await put.updateProtectedContentStatusById(
+        selectedContent.id,
+        updatedStatus
+      );
+
       toast({
         title: "Success",
-        description: `Content from "${selectedContent.protectedBy}" deleted successfully.`,
+        description: `Content status changed to "${updatedStatus}" successfully.`,
       });
+
       fetchProtectedContent();
       handleCloseDialog();
     } catch (error) {
-      console.error("Error deleting content:", error);
+      console.error("Error updating content status:", error);
       toast({
         variant: "destructive",
         title: "Error",
-        description: "Failed to delete content. Please try again.",
+        description: "Failed to update content status. Please try again.",
       });
     }
   };
@@ -397,9 +405,8 @@ export default function ContentTable() {
               <AlertDialogTitle>Are you sure?</AlertDialogTitle>
 
               <AlertDialogDescription>
-                Do you really want to delete this media from{" "}
-                <strong>{selectedContent.protectedBy}</strong>? This action
-                cannot be undone.
+                Do you really want to deactivate this media from{" "}
+                <strong>{selectedContent.protectedBy}</strong>?
               </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>
@@ -408,7 +415,7 @@ export default function ContentTable() {
               </AlertDialogCancel>
               <AlertDialogAction
                 className="bg-red-500 hover:bg-red-600 text-white"
-                onClick={handleDelete}
+                onClick={() => handleToggleStatus(selectedContent)}
               >
                 Confirm
               </AlertDialogAction>
@@ -640,9 +647,17 @@ export default function ContentTable() {
                         variant="ghost"
                         size="icon"
                         onClick={() => handleOpenDialog(item)}
-                        className="text-red-500 hover:text-red-600"
+                        className={`${
+                          item.status === "Active"
+                            ? "text-green-500"
+                            : "text-red-500"
+                        } hover:text-opacity-80`}
                       >
-                        <Trash className="w-5 h-5" />
+                        {item.status === "Active" ? (
+                          <PowerOff className="w-5 h-5" />
+                        ) : (
+                          <Power className="w-5 h-5" />
+                        )}
                       </Button>
                     </div>
                   </TableCell>

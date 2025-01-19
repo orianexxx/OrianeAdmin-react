@@ -26,6 +26,16 @@ const apiPut = (
     return response.data;
   };
 
+  const updateProtectedContentStatusById = async (
+    id: string,
+    status: string
+  ): Promise<void> => {
+    await apiClient.put(`/api/content/protected/status/by-id`, {
+      id,
+      status,
+    });
+  };
+
   const updateWatchedContent = async (id: string, data: object) =>
     await apiCall(
       apiClient,
@@ -39,6 +49,7 @@ const apiPut = (
     updateInstagramUser,
     updateProtectedContent,
     updateWatchedContent,
+    updateProtectedContentStatusById,
   };
 };
 
