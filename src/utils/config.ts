@@ -1,7 +1,7 @@
 const config = {
   proxyUrl:
     process.env.NODE_ENV === "production"
-      ? "https://oriane-backend.onrender.com/proxy"
+      ? "https://mjxvmxahie.us-east-1.awsapprunner.com/proxy"
       : "http://localhost:3000/proxy",
 };
 
