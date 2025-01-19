@@ -17,8 +17,8 @@ const ImageWithProxy: React.FC<ImageWithProxyProps> = ({
     if (imageUrl) {
       const baseProxyUrl =
         process.env.NODE_ENV === "development"
-          ? import.meta.env.VITE_LOCAL_PROXY
-          : import.meta.env.VITE_SERVER_PROXY;
+          ? "http://localhost:3000/proxy"
+          : "https://oriane-backend.onrender.com/proxy";
 
       if (!imageUrl.startsWith(baseProxyUrl)) {
         setProxyUrl(`${baseProxyUrl}?url=${encodeURIComponent(imageUrl)}`);
