@@ -1,8 +1,8 @@
 const config = {
   proxyUrl:
     process.env.NODE_ENV === "production"
-      ? "https://mjxvmxahie.us-east-1.awsapprunner.com/proxy"
-      : "http://localhost:3000/proxy",
+      ? import.meta.env.SERVER_PROXY
+      : import.meta.env.LOCAL_PROXY,
 };
 
 export default config;
