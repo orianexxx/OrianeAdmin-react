@@ -419,12 +419,21 @@ export default function ContentTable() {
               <AlertDialogCancel onClick={handleCloseDialog}>
                 Cancel
               </AlertDialogCancel>
-              <AlertDialogAction
-                className="bg-red-500 hover:bg-red-600 text-white"
-                onClick={() => handleToggleStatus(selectedContent)}
-              >
-                Confirm
-              </AlertDialogAction>
+              {selectedContent.status === "Active" ? (
+                <AlertDialogAction
+                  className="bg-red-500 hover:bg-red-600 text-white"
+                  onClick={() => handleToggleStatus(selectedContent)}
+                >
+                  Confirm
+                </AlertDialogAction>
+              ) : (
+                <AlertDialogAction
+                  className="bg-green-500 hover:bg-green-600 text-white"
+                  onClick={() => handleToggleStatus(selectedContent)}
+                >
+                  Confirm
+                </AlertDialogAction>
+              )}
             </AlertDialogFooter>
           </AlertDialogContent>
         </AlertDialog>
