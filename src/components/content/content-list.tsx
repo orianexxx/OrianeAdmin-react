@@ -535,7 +535,7 @@ export default function ContentTable() {
       ) : Array.isArray(paginatedData) && paginatedData.length > 0 ? (
         <div className="border rounded-lg overflow-y-auto max-h-[70vh]">
           <Table>
-            <TableHeader>
+            <TableHeader className="bg-gray-50/80 sticky top-0 z-10">
               <TableRow className="bg-gray-50">
                 <TableHead className="text-center">Thumbnail</TableHead>
                 <TableHead className="text-center">IG Engagement</TableHead>
