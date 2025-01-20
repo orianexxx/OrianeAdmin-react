@@ -17,8 +17,8 @@ const AppLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
       <Header />
       <div className="min-h-screen flex flex-col bg-background">
         <Sidebar open={open} setOpen={setOpen}>
-          <SidebarBody className="flex flex-col justify-between gap-10 h-full overflow-y-auto">
-            <div className="flex flex-col flex-1">
+          <SidebarBody className="flex flex-col justify-between gap-10 h-full">
+            <div className="flex flex-col flex-1 overflow-y-auto overflow-x-hidden">
               <div className="pt-14 flex flex-col gap-2">
                 {navItems.map(
                   (item, i) =>
@@ -35,14 +35,7 @@ const AppLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
             </div>
           </SidebarBody>
         </Sidebar>
-        <main
-          className="flex-1 overflow-y-auto"
-          style={{
-            height: "calc(100vh - 64px)",
-          }}
-        >
-          {children}
-        </main>
+        <main className="flex-1">{children}</main>
         <Toaster />
       </div>
     </div>
