@@ -533,7 +533,7 @@ export default function ContentTable() {
       ) : error ? (
         <p className="text-red-500">{error}</p>
       ) : Array.isArray(paginatedData) && paginatedData.length > 0 ? (
-        <>
+        <div className="border rounded-lg overflow-y-auto max-h-[70vh]">
           <Table>
             <TableHeader>
               <TableRow className="bg-gray-50">
@@ -742,7 +742,7 @@ export default function ContentTable() {
               </Pagination>
             </div>
           </>
-        </>
+        </div>
       ) : (
         <div className="absolute inset-0 flex items-center justify-center bg-white bg-opacity-75 z-50">
           <div className="flex flex-col items-center">
