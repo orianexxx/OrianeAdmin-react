@@ -13,9 +13,9 @@ const AppLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [open, setOpen] = useState(false);
 
   return (
-    <div className="min-h-screen flex flex-col bg-background">
+    <div className="min-h-screen bg-background">
       <Header />
-      <div className="min-h-screen flex flex-col bg-background">
+      <div className="flex">
         <Sidebar open={open} setOpen={setOpen}>
           <SidebarBody className="flex flex-col justify-between gap-10 h-full">
             <div className="flex flex-col flex-1 overflow-y-auto overflow-x-hidden">
@@ -35,7 +35,7 @@ const AppLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
             </div>
           </SidebarBody>
         </Sidebar>
-        <main className="flex-1">{children}</main>
+        <main className="flex-1 max-h-[calc(100vh - 64px)]">{children}</main>
         <Toaster />
       </div>
     </div>
