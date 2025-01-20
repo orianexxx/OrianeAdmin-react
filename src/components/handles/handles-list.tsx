@@ -414,7 +414,7 @@ export default function CreatorsList() {
         <div className="flex flex-col items-center mb-6">
           <Button
             onClick={() => setIsAddModalOpen(true)}
-            className="ml-2 bg-purple-500 text-white"
+            className="mb-3 bg-purple-500 text-white"
           >
             Add User
           </Button>
