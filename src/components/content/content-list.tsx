@@ -59,7 +59,7 @@ export default function ContentTable() {
     null
   );
   const [currentPage, setCurrentPage] = useState(1);
-  const rowsPerPage = 4;
+  const rowsPerPage = 25;
 
   const handleAddContent = async () => {
     setLoading(true);
