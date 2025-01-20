@@ -396,7 +396,7 @@ export default function CreatorsList() {
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
         />
-        <div className="flex">
+        <div className="flex flex-col gap-1">
           <Button
             onClick={() => setIsAddModalOpen(true)}
             className="ml-2 bg-purple-500 text-white"
