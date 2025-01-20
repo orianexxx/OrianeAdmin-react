@@ -385,7 +385,7 @@ export default function ContentTable() {
     : [];
 
   return (
-    <div className="p-6 h-[100vh] overflow-hidden">
+    <div className="p-6">
       <div className="flex justify-between items-center mb-6">
         <h1 className="text-2xl font-semibold">Users Contents</h1>
         <div className="flex gap-3">
@@ -535,7 +535,7 @@ export default function ContentTable() {
       ) : Array.isArray(paginatedData) && paginatedData.length > 0 ? (
         <div className="border rounded-lg overflow-y-auto max-h-[70vh]">
           <Table>
-            <TableHeader className="bg-gray-50/80 sticky top-0 z-10">
+            <TableHeader>
               <TableRow className="bg-gray-50">
                 <TableHead className="text-center">Thumbnail</TableHead>
                 <TableHead className="text-center">IG Engagement</TableHead>
