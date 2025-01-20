@@ -2,7 +2,6 @@ import React, { useState } from "react";
 import { Link, LinkProps } from "react-router-dom";
 import { IconMenu2, IconX } from "@tabler/icons-react";
 import { AnimatePresence, motion } from "framer-motion";
-import { LogoIcon } from "@/components/common/logo";
 import { cn, genHash } from "@/lib/utils";
 import { useSidebar } from "@/hooks/useSidebar";
 import { SidebarContext } from "@/constants";
@@ -96,9 +95,6 @@ export const MobileSidebar = ({
         {...props}
       >
         <div className="flex justify-between z-20 w-full">
-          <div className="h-4 -mt-2">
-            <LogoIcon />
-          </div>
           <IconMenu2
             className="text-neutral-800 dark:text-neutral-200"
             onClick={() => setOpen(!open)}

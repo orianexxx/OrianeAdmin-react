@@ -14,7 +14,7 @@ const LoginPage: React.FC = () => {
         >
           <div className="flex h-5 w-5 items-center justify-center rounded-full bg-primary text-primary-foreground">
             <Avatar className="overflow-hidden h-4 w-4">
-              <AvatarImage src="src/assets/icon2.png" alt="Oriane Logo" />
+              <AvatarImage src="src/assets/logo2.png" alt="Oriane Logo" />
               <AvatarFallback>CN</AvatarFallback>
             </Avatar>
           </div>

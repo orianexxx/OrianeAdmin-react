@@ -403,6 +403,9 @@ export default function CreatorsList() {
           >
             Add User
           </Button>
+          <span className="text-sm text-gray-500">
+            {filteredUsers.length} records
+          </span>
         </div>
       </div>
 
