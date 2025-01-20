@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-unused-vars */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
@@ -60,7 +61,7 @@ export default function ContentTable() {
   );
   const [currentPage, setCurrentPage] = useState(1);
   const rowsPerPage = 25;
-  const [noResults, setNoResults] = useState(false);
+  const [_noResults, setNoResults] = useState(false);
 
   const handleAddContent = async () => {
     setLoading(true);
@@ -396,9 +397,11 @@ export default function ContentTable() {
   };
 
   const filteredData = Array.isArray(data)
-    ? data.filter((item) =>
-        item.protectedBy.toLowerCase().includes(searchTerm.toLowerCase())
-      )
+    ? searchTerm.trim() === ""
+      ? data
+      : data.filter((item) =>
+          item.protectedBy.toLowerCase().includes(searchTerm.toLowerCase())
+        )
     : [];
 
   const paginatedData = Array.isArray(filteredData)
@@ -556,7 +559,7 @@ export default function ContentTable() {
         </div>
       ) : error ? (
         <p className="text-red-500">{error}</p>
-      ) : noResults ? (
+      ) : filteredData.length === 0 && searchTerm.trim() !== "" ? (
         <p className="text-center text-gray-500">
           No results found for "{searchTerm}"
         </p>
