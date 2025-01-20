@@ -9,6 +9,15 @@ import {
 } from "@/components/ui/tooltip";
 import { Input } from "@/components/ui/input";
 import {
+  Pagination,
+  PaginationContent,
+  PaginationEllipsis,
+  PaginationItem,
+  PaginationLink,
+  PaginationNext,
+  PaginationPrevious,
+} from "@/components/ui/pagination";
+import {
   Table,
   TableBody,
   TableCell,
@@ -54,6 +63,8 @@ export default function CreatorsList() {
   const [_validationErrors, setValidationErrors] = useState<{
     username?: string;
   }>({});
+  const [currentPage, setCurrentPage] = useState(1);
+  const rowsPerPage = 10;
 
   const closeEditModal = () => {
     setIsEditModalOpen(false);
@@ -90,6 +101,11 @@ export default function CreatorsList() {
 
   const filteredUsers = users.filter((user) =>
     user.username.toLowerCase().includes(searchTerm.toLowerCase())
+  );
+
+  const paginatedUsers = filteredUsers.slice(
+    (currentPage - 1) * rowsPerPage,
+    currentPage * rowsPerPage
   );
 
   const openEditModal = (user: OrianeUser) => {
@@ -440,7 +456,7 @@ export default function CreatorsList() {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {filteredUsers.map((user) => (
+            {paginatedUsers.map((user) => (
               <TableRow key={user.id} className="border-b hover:bg-gray-50">
                 <TableCell className="p-2 text-purple-600 text-center">
                   {user.username}
@@ -546,6 +562,63 @@ export default function CreatorsList() {
             ))}
           </TableBody>
         </Table>
+      </div>
+
+      <div className="flex justify-center w-full mt-4">
+        <Pagination>
+          <PaginationContent>
+            <PaginationItem>
+              <PaginationPrevious
+                href="#"
+                onClick={() =>
+                  currentPage > 1 && setCurrentPage((prev) => prev - 1)
+                }
+                className={
+                  currentPage === 1 ? "cursor-not-allowed opacity-50" : ""
+                }
+              >
+                Previous
+              </PaginationPrevious>
+            </PaginationItem>
+            {Array.from(
+              { length: Math.ceil(filteredUsers.length / rowsPerPage) },
+              (_, index) => (
+                <PaginationItem key={index}>
+                  <PaginationLink
+                    href="#"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      setCurrentPage(index + 1);
+                    }}
+                    className={
+                      currentPage === index + 1
+                        ? "font-bold text-blue-600"
+                        : "hover:text-blue-600"
+                    }
+                  >
+                    {index + 1}
+                  </PaginationLink>
+                </PaginationItem>
+              )
+            )}
+            <PaginationItem>
+              <PaginationNext
+                href="#"
+                onClick={() =>
+                  currentPage < Math.ceil(filteredUsers.length / rowsPerPage) &&
+                  setCurrentPage((prev) => prev + 1)
+                }
+                className={
+                  currentPage === Math.ceil(filteredUsers.length / rowsPerPage)
+                    ? "cursor-not-allowed opacity-50"
+                    : ""
+                }
+              >
+                Next
+              </PaginationNext>
+            </PaginationItem>
+          </PaginationContent>
+        </Pagination>
       </div>
 
       {isModalOpen && (
