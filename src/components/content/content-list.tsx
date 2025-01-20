@@ -60,6 +60,7 @@ export default function ContentTable() {
   );
   const [currentPage, setCurrentPage] = useState(1);
   const rowsPerPage = 25;
+  const [noResults, setNoResults] = useState(false);
 
   const handleAddContent = async () => {
     setLoading(true);
@@ -309,11 +310,20 @@ export default function ContentTable() {
         ) =>
           new Date(b.createdDate).getTime() - new Date(a.createdDate).getTime()
       );
-      setData(sortedData);
       return sortedData;
+
+      if (
+        searchTerm &&
+        sortedData.filter((item: { protectedBy: string }) =>
+          item.protectedBy.toLowerCase().includes(searchTerm.toLowerCase())
+        ).length === 0
+      ) {
+        setNoResults(true);
+      }
     } catch (err) {
       console.error("Error fetching protected content:", err);
       setError("Failed to load protected content.");
+      return [];
     } finally {
       setLoading(false);
     }
@@ -359,8 +369,22 @@ export default function ContentTable() {
   };
 
   useEffect(() => {
-    fetchProtectedContent();
-  }, []);
+    const loadContent = async () => {
+      const content = await fetchProtectedContent();
+      setData(content);
+
+      if (
+        searchTerm &&
+        content.filter((item: { protectedBy: string }) =>
+          item.protectedBy.toLowerCase().includes(searchTerm.toLowerCase())
+        ).length === 0
+      ) {
+        setNoResults(true);
+      }
+    };
+
+    loadContent();
+  }, [searchTerm]);
 
   const formatNumber = (num: number) => {
     if (num >= 1000 && num < 1000000) {
@@ -385,7 +409,7 @@ export default function ContentTable() {
     : [];
 
   return (
-    <div className="p-6">
+    <div className="p-6 overflow-y-hidden">
       <div className="flex justify-between items-center mb-6">
         <h1 className="text-2xl font-semibold">Users Contents</h1>
         <div className="flex gap-3">
@@ -532,216 +556,224 @@ export default function ContentTable() {
         </div>
       ) : error ? (
         <p className="text-red-500">{error}</p>
+      ) : noResults ? (
+        <p className="text-center text-gray-500">
+          No results found for "{searchTerm}"
+        </p>
       ) : Array.isArray(paginatedData) && paginatedData.length > 0 ? (
-        <div className="border rounded-lg overflow-y-auto max-h-[70vh]">
-          <Table>
-            <TableHeader>
-              <TableRow className="bg-gray-50">
-                <TableHead className="text-center">Thumbnail</TableHead>
-                <TableHead className="text-center">IG Engagement</TableHead>
-                <TableHead className="text-center">IG Created date</TableHead>
-                <TableHead className="text-center">IG User</TableHead>
-                <TableHead className="text-center">Oriane User</TableHead>
-                <TableHead className="text-center">Nb Alerts</TableHead>
-                <TableHead className="text-center">Created Date</TableHead>
-                <TableHead className="text-center">Status</TableHead>
-                <TableHead className="text-center">Actions</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {paginatedData.map((item) => (
-                <TableRow key={item.id} className="hover:bg-gray-50">
-                  <TableCell className="py-4 text-center align-middle">
-                    <div className="flex flex-col items-center justify-center space-y-4 max-w-[70px] mx-auto">
-                      <TooltipProvider>
-                        <Tooltip>
-                          <TooltipTrigger>
-                            <div
-                              className="relative w-full max-w-[70px] h-[120px] aspect-square rounded-lg overflow-hidden items-center justify-center bg-gray-50 border-gray-600 border-2"
-                              onClick={() =>
-                                window.open(
-                                  `https://www.instagram.com/reel/${item.code}`,
-                                  "_blank"
-                                )
-                              }
-                            >
-                              <ImageWithProxy
-                                imageUrl={item.thumbnail}
-                                altText={item.caption}
-                                className="h-full w-full object-cover"
-                              />
-                              <div className="absolute top-[-5px] left-1/2 transform -translate-x-1/2 bg-gray-700 rounded-full w-2 h-2 z-10"></div>
-                              <div className="absolute inset-0 flex items-center justify-center">
-                                <div className="bg-white rounded-full p-1">
-                                  <svg
-                                    xmlns="http://www.w3.org/2000/svg"
-                                    className="h-4 w-4 text-gray-700"
-                                    viewBox="0 0 24 24"
-                                    fill="currentColor"
-                                  >
-                                    <path d="M8 5v14l11-7z" />
-                                  </svg>
+        <div className="border rounded-lg max-h-[70vh] flex flex-col">
+          <div className="overflow-y-auto flex-1">
+            <Table>
+              <TableHeader className="sticky top-0 z-10 bg-gray-50 shadow-md">
+                <TableRow>
+                  <TableHead className="text-center">Thumbnail</TableHead>
+                  <TableHead className="text-center">IG Engagement</TableHead>
+                  <TableHead className="text-center">IG Created date</TableHead>
+                  <TableHead className="text-center">IG User</TableHead>
+                  <TableHead className="text-center">Oriane User</TableHead>
+                  <TableHead className="text-center">Nb Alerts</TableHead>
+                  <TableHead className="text-center">Created Date</TableHead>
+                  <TableHead className="text-center">Status</TableHead>
+                  <TableHead className="text-center">Actions</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {paginatedData.map((item) => (
+                  <TableRow key={item.id} className="hover:bg-gray-50">
+                    <TableCell className="py-4 text-center align-middle">
+                      <div className="flex flex-col items-center justify-center space-y-4 max-w-[70px] mx-auto">
+                        <TooltipProvider>
+                          <Tooltip>
+                            <TooltipTrigger>
+                              <div
+                                className="relative w-full max-w-[70px] h-[120px] aspect-square rounded-lg overflow-hidden items-center justify-center bg-gray-50 border-gray-600 border-2"
+                                onClick={() =>
+                                  window.open(
+                                    `https://www.instagram.com/reel/${item.code}`,
+                                    "_blank"
+                                  )
+                                }
+                              >
+                                <ImageWithProxy
+                                  imageUrl={item.thumbnail}
+                                  altText={item.caption}
+                                  className="h-full w-full object-cover"
+                                />
+                                <div className="absolute top-[-5px] left-1/2 transform -translate-x-1/2 bg-gray-700 rounded-full w-2 h-2 z-10"></div>
+                                <div className="absolute inset-0 flex items-center justify-center">
+                                  <div className="bg-white rounded-full p-1">
+                                    <svg
+                                      xmlns="http://www.w3.org/2000/svg"
+                                      className="h-4 w-4 text-gray-700"
+                                      viewBox="0 0 24 24"
+                                      fill="currentColor"
+                                    >
+                                      <path d="M8 5v14l11-7z" />
+                                    </svg>
+                                  </div>
                                 </div>
                               </div>
-                            </div>
-                          </TooltipTrigger>
-                          <TooltipContent
-                            className=" bg-gray-800 max-w-[250px]"
-                            data-side="right"
-                          >
-                            <p className="text-sm text-white">{item.caption}</p>
-                          </TooltipContent>
-                        </Tooltip>
-                      </TooltipProvider>
-                    </div>
-                  </TableCell>
-                  <TableCell className="text-left align-middle">
-                    <div className="flex flex-col justify-center items-center h-full">
-                      <div className="space-y-1  text-left">
-                        <p className="font-semibold">
-                          {formatNumber(item.engagement.views)} views
-                        </p>
-                        <p className="font-semibold">
-                          {formatNumber(item.engagement.comments)} comments
-                        </p>
-                        <p className="font-semibold">
-                          {formatNumber(item.engagement.shares)} shares
-                        </p>
-                        <p className="font-semibold">
-                          {formatNumber(item.engagement.likes)} likes
-                        </p>
-                      </div>
-                    </div>
-                  </TableCell>
-                  <TableCell className="text-center">
-                    {item.igCreatedDate}
-                  </TableCell>
-                  <TableCell className="text-center">
-                    <div className="flex flex-col items-center justify-center space-y-2">
-                      {item.creators.map(
-                        (
-                          creator: { username: string; profileUrl: string },
-                          index: number
-                        ) => (
-                          <Badge
-                            key={index}
-                            className="px-2 py-1 rounded-full bg-[#405de6] hover:bg-blue-300 text-white border-1 border-black"
-                          >
-                            <a
-                              href={creator.profileUrl}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="font-medium"
+                            </TooltipTrigger>
+                            <TooltipContent
+                              className="bg-gray-800 max-w-[250px]"
+                              data-side="right"
                             >
-                              @{creator.username}
-                            </a>
-                          </Badge>
-                        )
-                      )}
-                    </div>
-                  </TableCell>
-                  <TableCell className="text-center">
-                    <Badge className="px-2 py-1 rounded-full bg-primary text-white border-1 border-black hover:bg-purple-300">
-                      <a
-                        href={`/users?filter=${item.protectedBy}`}
-                        className="text-white font-medium"
-                      >
-                        {item.protectedBy}
-                      </a>
-                    </Badge>
-                  </TableCell>
-                  <TableCell className="text-center">{item.nbAlerts}</TableCell>
-                  <TableCell className="text-center">
-                    {new Date(item.createdDate).toLocaleDateString()}
-                  </TableCell>
-                  <TableCell className="text-center">{item.status}</TableCell>
-                  <TableCell className="text-center">
-                    <div className="relative">
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        onClick={() => handleOpenDialog(item)}
-                        className={`${
-                          item.status === "Active"
-                            ? "text-green-500"
-                            : "text-red-500"
-                        } hover:text-opacity-80`}
-                      >
-                        {item.status === "Active" ? (
-                          <PowerOff className="w-5 h-5" />
-                        ) : (
-                          <Power className="w-5 h-5" />
+                              <p className="text-sm text-white">
+                                {item.caption}
+                              </p>
+                            </TooltipContent>
+                          </Tooltip>
+                        </TooltipProvider>
+                      </div>
+                    </TableCell>
+                    <TableCell className="text-left align-middle">
+                      <div className="flex flex-col justify-center items-center h-full">
+                        <div className="space-y-1 text-left">
+                          <p className="font-semibold">
+                            {formatNumber(item.engagement.views)} views
+                          </p>
+                          <p className="font-semibold">
+                            {formatNumber(item.engagement.comments)} comments
+                          </p>
+                          <p className="font-semibold">
+                            {formatNumber(item.engagement.shares)} shares
+                          </p>
+                          <p className="font-semibold">
+                            {formatNumber(item.engagement.likes)} likes
+                          </p>
+                        </div>
+                      </div>
+                    </TableCell>
+                    <TableCell className="text-center">
+                      {item.igCreatedDate}
+                    </TableCell>
+                    <TableCell className="text-center">
+                      <div className="flex flex-col items-center justify-center space-y-2">
+                        {item.creators.map(
+                          (
+                            creator: { username: string; profileUrl: string },
+                            index: number
+                          ) => (
+                            <Badge
+                              key={index}
+                              className="px-2 py-1 rounded-full bg-[#405de6] hover:bg-blue-300 text-white border-1 border-black"
+                            >
+                              <a
+                                href={creator.profileUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="font-medium"
+                              >
+                                @{creator.username}
+                              </a>
+                            </Badge>
+                          )
                         )}
-                      </Button>
-                    </div>
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-          <>
-            <div className="flex justify-center w-full bg-gray-50">
-              <Pagination>
-                <PaginationContent>
-                  <PaginationItem>
-                    <PaginationPrevious
-                      href="#"
-                      onClick={() =>
-                        currentPage > 1 && setCurrentPage((prev) => prev - 1)
-                      }
-                      className={
-                        currentPage === 1 ? "cursor-not-allowed opacity-50" : ""
-                      }
-                    >
-                      Previous
-                    </PaginationPrevious>
-                  </PaginationItem>
-                  {Array.from(
-                    { length: Math.ceil(filteredData.length / rowsPerPage) },
-                    (_, index) => (
-                      <PaginationItem key={index}>
-                        <PaginationLink
-                          href="#"
-                          onClick={(e) => {
-                            e.preventDefault();
-                            setCurrentPage(index + 1);
-                          }}
-                          className={
-                            currentPage === index + 1
-                              ? "font-bold text-blue-600"
-                              : "hover:text-blue-600"
-                          }
+                      </div>
+                    </TableCell>
+                    <TableCell className="text-center">
+                      <Badge className="px-2 py-1 rounded-full bg-primary text-white border-1 border-black hover:bg-purple-300">
+                        <a
+                          href={`/users?filter=${item.protectedBy}`}
+                          className="text-white font-medium"
                         >
-                          {index + 1}
-                        </PaginationLink>
-                      </PaginationItem>
-                    )
-                  )}
-                  <PaginationItem>
-                    <PaginationEllipsis />
-                  </PaginationItem>
-                  <PaginationItem>
-                    <PaginationNext
-                      href="#"
-                      onClick={() =>
-                        currentPage <
-                          Math.ceil(filteredData.length / rowsPerPage) &&
-                        setCurrentPage((prev) => prev + 1)
-                      }
-                      className={
-                        currentPage ===
-                        Math.ceil(filteredData.length / rowsPerPage)
-                          ? "cursor-not-allowed opacity-50"
-                          : ""
-                      }
-                    >
-                      Next
-                    </PaginationNext>
-                  </PaginationItem>
-                </PaginationContent>
-              </Pagination>
-            </div>
-          </>
+                          {item.protectedBy}
+                        </a>
+                      </Badge>
+                    </TableCell>
+                    <TableCell className="text-center">
+                      {item.nbAlerts}
+                    </TableCell>
+                    <TableCell className="text-center">
+                      {new Date(item.createdDate).toLocaleDateString()}
+                    </TableCell>
+                    <TableCell className="text-center">{item.status}</TableCell>
+                    <TableCell className="text-center">
+                      <div className="relative">
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          onClick={() => handleOpenDialog(item)}
+                          className={`${
+                            item.status === "Active"
+                              ? "text-green-500"
+                              : "text-red-500"
+                          } hover:text-opacity-80`}
+                        >
+                          {item.status === "Active" ? (
+                            <PowerOff className="w-5 h-5" />
+                          ) : (
+                            <Power className="w-5 h-5" />
+                          )}
+                        </Button>
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </div>
+          <div className="flex justify-center w-full bg-gray-50 sticky bottom-0 z-10 shadow-md">
+            <Pagination>
+              <PaginationContent>
+                <PaginationItem>
+                  <PaginationPrevious
+                    href="#"
+                    onClick={() =>
+                      currentPage > 1 && setCurrentPage((prev) => prev - 1)
+                    }
+                    className={
+                      currentPage === 1 ? "cursor-not-allowed opacity-50" : ""
+                    }
+                  >
+                    Previous
+                  </PaginationPrevious>
+                </PaginationItem>
+                {Array.from(
+                  { length: Math.ceil(filteredData.length / rowsPerPage) },
+                  (_, index) => (
+                    <PaginationItem key={index}>
+                      <PaginationLink
+                        href="#"
+                        onClick={(e) => {
+                          e.preventDefault();
+                          setCurrentPage(index + 1);
+                        }}
+                        className={
+                          currentPage === index + 1
+                            ? "font-bold text-blue-600"
+                            : "hover:text-blue-600"
+                        }
+                      >
+                        {index + 1}
+                      </PaginationLink>
+                    </PaginationItem>
+                  )
+                )}
+                <PaginationItem>
+                  <PaginationEllipsis />
+                </PaginationItem>
+                <PaginationItem>
+                  <PaginationNext
+                    href="#"
+                    onClick={() =>
+                      currentPage <
+                        Math.ceil(filteredData.length / rowsPerPage) &&
+                      setCurrentPage((prev) => prev + 1)
+                    }
+                    className={
+                      currentPage ===
+                      Math.ceil(filteredData.length / rowsPerPage)
+                        ? "cursor-not-allowed opacity-50"
+                        : ""
+                    }
+                  >
+                    Next
+                  </PaginationNext>
+                </PaginationItem>
+              </PaginationContent>
+            </Pagination>
+          </div>
         </div>
       ) : (
         <div className="absolute inset-0 flex items-center justify-center bg-white bg-opacity-75 z-50">

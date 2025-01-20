@@ -62,7 +62,7 @@ const Router = () => {
                       initial="initial"
                       animate="animate"
                       exit="exit"
-                      className="h-[93vh] w-full overflow-y-scroll"
+                      className="h-[93vh] w-full overflow-y-hidden"
                     >
                       <item.component />
                       <Toaster />
