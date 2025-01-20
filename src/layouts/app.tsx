@@ -35,7 +35,14 @@ const AppLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
             </div>
           </SidebarBody>
         </Sidebar>
-        <main className="flex-1 max-h-[calc(100vh - 64px)]">{children}</main>
+        <main
+          className="flex-1 overflow-y-auto"
+          style={{
+            height: "calc(100vh - 64px)",
+          }}
+        >
+          {children}
+        </main>
         <Toaster />
       </div>
     </div>
