@@ -385,7 +385,7 @@ export default function ContentTable() {
     : [];
 
   return (
-    <div className="p-6">
+    <div className="p-6 h-[100vh] overflow-hidden">
       <div className="flex justify-between items-center mb-6">
         <h1 className="text-2xl font-semibold">Users Contents</h1>
         <div className="flex gap-3">
