@@ -36,6 +36,13 @@ body {
   height: 100%;
 }
 
+thead.sticky {
+  position: sticky;
+  top: 0;
+  background: #f9fafb;
+  z-index: 10;
+}
+
 @layer base {
   :root {
     --background: 0 0% 100%;

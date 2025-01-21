@@ -399,8 +399,13 @@ export default function ContentTable() {
   const filteredData = Array.isArray(data)
     ? searchTerm.trim() === ""
       ? data
-      : data.filter((item) =>
-          item.protectedBy.toLowerCase().includes(searchTerm.toLowerCase())
+      : data.filter(
+          (item) =>
+            item.protectedBy.toLowerCase().includes(searchTerm.toLowerCase()) ||
+            item.creators.some((creator) =>
+              creator.username.toLowerCase().includes(searchTerm.toLowerCase())
+            ) ||
+            item.caption.toLowerCase().includes(searchTerm.toLowerCase())
         )
     : [];
 
