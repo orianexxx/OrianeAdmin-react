@@ -42,7 +42,6 @@ const Router = () => {
       )}
       <AnimatePresence mode="wait">
         <Routes location={location}>
-          <Route path="/" element={<Navigate to={entryPoint} replace />} />
           <Route
             path={entryPoint}
             element={
