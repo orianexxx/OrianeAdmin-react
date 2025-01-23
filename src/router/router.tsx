@@ -8,6 +8,8 @@ import LoginPage from "@/pages/login-page";
 import AppLayout from "@/layouts/app";
 import { AnimatePresence, motion } from "framer-motion";
 
+const entryPoint = import.meta.env.VITE_API_URL || '/';
+
 const Router = () => {
   const location = useLocation();
   const navItems = useNavItems();
@@ -40,8 +42,9 @@ const Router = () => {
       )}
       <AnimatePresence mode="wait">
         <Routes location={location}>
+          <Route path="/" element={<Navigate to={entryPoint} replace />} />
           <Route
-            path="/"
+            path={entryPoint}
             element={
               <div>
                 <LoginPage />
