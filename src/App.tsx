@@ -5,13 +5,13 @@ import Router from "@/router/router";
 import { AuthProvider } from "./context/AuthContext";
 import { EnvironmentProvider } from "@/context/EnvironmentContext";
 
-const entryPoint = import.meta.env.VITE_ENTRY_POINT || '/';
+const basePath = import.meta.env.VITE_BASE_PATH || '/';
 
 const App: React.FC = () => {
   return (
     <AuthProvider>
       <EnvironmentProvider>
-        <BrowserRouter basename={entryPoint}>
+        <BrowserRouter basename={basePath}>
           <Router />
         </BrowserRouter>
       </EnvironmentProvider>
