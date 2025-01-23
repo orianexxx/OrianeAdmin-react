@@ -8,7 +8,7 @@ import LoginPage from "@/pages/login-page";
 import AppLayout from "@/layouts/app";
 import { AnimatePresence, motion } from "framer-motion";
 
-const entryPoint = import.meta.env.VITE_API_URL || '/';
+const entryPoint = import.meta.env.VITE_ENTRY_POINT || '/';
 
 const Router = () => {
   const location = useLocation();
