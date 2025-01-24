@@ -6,6 +6,8 @@ interface ImageWithProxyProps {
   className?: string;
 }
 
+const baseProxyUrl = import.meta.env.VITE_PROXY_URL || 'Add VITE_PROXY_URL .env';
+
 const ImageWithProxy: React.FC<ImageWithProxyProps> = ({
   imageUrl,
   altText = "Image",
@@ -15,11 +17,6 @@ const ImageWithProxy: React.FC<ImageWithProxyProps> = ({
 
   useEffect(() => {
     if (imageUrl) {
-      const baseProxyUrl =
-        process.env.NODE_ENV === "development"
-          ? import.meta.env.VITE_LOCAL_PROXY
-          : import.meta.env.VITE_SERVER_PROXY;
-
       if (!imageUrl.startsWith(baseProxyUrl)) {
         setProxyUrl(`${baseProxyUrl}?url=${encodeURIComponent(imageUrl)}`);
       } else {

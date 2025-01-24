@@ -36,8 +36,9 @@ import EditUserModal from "./editUser";
 import { Pencil } from "lucide-react";
 import { AxiosError } from "axios";
 import ImageWithProxy from "../common/imageWithProxy";
-import config from "@/utils/config";
 import { useEnvironment } from "@/context/EnvironmentContext";
+
+const baseProxyUrl = import.meta.env.VITE_PROXY_URL || 'Add VITE_PROXY_URL .env';
 
 export default function CreatorsList() {
   const api = useApi();
@@ -330,7 +331,7 @@ export default function CreatorsList() {
         setSelectedProfile(null);
       } else {
         setProfileError(false);
-        const proxyUrl = `${config.proxyUrl}?url=${encodeURIComponent(
+        const proxyUrl = `${baseProxyUrl}?url=${encodeURIComponent(
           profile.profile_pic || "/placeholder.svg"
         )}`;
         console.log(proxyUrl);

@@ -1,6 +1,7 @@
 # Oriane Frontend
 
-This project is the frontend of Oriane, developed with [Vite](https://vitejs.dev/) and React, using TypeScript to ensure a robust and maintainable development experience.
+This project is the frontend of Oriane, developed with [Vite](https://vitejs.dev/) and React, 
+using TypeScript to ensure a robust and maintainable development experience.
 
 ## 🚀 Key Technologies
 
@@ -27,10 +28,13 @@ Ensure you have the following installed:
 
 ## 🛠️ Environment Configuration
 
-Create a `.env` file in the project root with the following configuration:
+Copy paste .env.sample and delete the '.sample' to keep the .env and add the corresponding
+enviroment variables:
 
 ```env
-VITE_API_URL=https://oriane-backend.onrender.com
+VITE_API_URL=http://localhost:3000
+VITE_PROXY_URL=http://localhost:3000/proxy
+VITE_ENTRY_POINT=/admin
 ```
 
 ## 💻 Installation and setup
@@ -59,7 +63,8 @@ The production-ready files will be available in the `dist` folder.
 
 ### 4. Deploy the application
 
-Upload the files in the `dist` folder to your chosen hosting platform, such as [Netlify](https://www.netlify.com/) or [Vercel](https://vercel.com/).
+Upload the files in the `dist` folder to your chosen hosting platform, such 
+as [Netlify](https://www.netlify.com/) or [Vercel](https://vercel.com/).
 
 ## 📂 Project structure
 
@@ -86,7 +91,9 @@ src/
 
 ## 🔄 Backend Interaction
 
-The frontend interacts with a backend built using [NestJS](https://nestjs.com/). The base URL for API requests is configured via the `VITE_API_URL` variable in the `.env` file. Ensure the backend is deployed and accessible before using the application.
+The frontend interacts with a backend built using [NestJS](https://nestjs.com/). 
+The base URL for API requests is configured via the `VITE_API_URL` variable in the `.env` file. 
+Ensure the backend is deployed and accessible before using the application.
 
 ## 📚 API Documentation
 

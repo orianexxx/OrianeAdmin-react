@@ -8,7 +8,7 @@ import apiPut from "@/api/put";
 import { normalizeUrl } from "@/lib/utils";
 import { useEnvironment } from "@/context/EnvironmentContext";
 
-const baseURL = import.meta.env.VITE_API_URL || import.meta.env.VITE_SERVER_URL;
+const baseURL = import.meta.env.VITE_API_URL || 'Add VITE_API_URL .env';
 
 const useApi = () => {
   const { currentEnvironment } = useEnvironment();

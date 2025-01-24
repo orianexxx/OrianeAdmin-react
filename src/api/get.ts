@@ -30,7 +30,7 @@ const apiGet = (
     userId: string,
     pageId?: string
   ): Promise<any> => {
-    const url = `/tasks/hiker-api-client/user/medias?user_id=${encodeURIComponent(
+    const url = `/api/tasks/hiker-api-client/user/medias?user_id=${encodeURIComponent(
       userId
     )}${pageId ? `&page_id=${encodeURIComponent(pageId)}` : ""}`;
 
@@ -41,7 +41,7 @@ const apiGet = (
     mediaId: string,
     pageId?: string
   ): Promise<any> => {
-    const url = `/tasks/hiker-api-client/media/comments?id=${encodeURIComponent(
+    const url = `/api/tasks/hiker-api-client/media/comments?id=${encodeURIComponent(
       mediaId
     )}${pageId ? `&page_id=${encodeURIComponent(pageId)}` : ""}`;
 
@@ -52,7 +52,7 @@ const apiGet = (
     userId: string,
     pageId?: string
   ): Promise<any> => {
-    const url = `/tasks/hiker-api-client/user/clips?user_id=${encodeURIComponent(
+    const url = `/api/tasks/hiker-api-client/user/clips?user_id=${encodeURIComponent(
       userId
     )}${pageId ? `&page_id=${encodeURIComponent(pageId)}` : ""}`;
 
@@ -60,7 +60,7 @@ const apiGet = (
   };
 
   const getMediaLikers = async (mediaId: string): Promise<any> => {
-    const url = `/tasks/hiker-api-client/media/likers?id=${encodeURIComponent(
+    const url = `/api/tasks/hiker-api-client/media/likers?id=${encodeURIComponent(
       mediaId
     )}`;
 
@@ -68,7 +68,7 @@ const apiGet = (
   };
 
   const getMediaInfoByUrl = async (url: string): Promise<any> => {
-    const query = `/tasks/hiker-api-client/media/info/by-url?url=${encodeURIComponent(
+    const query = `/api/tasks/hiker-api-client/media/info/by-url?url=${encodeURIComponent(
       url
     )}`;
 
@@ -76,7 +76,7 @@ const apiGet = (
   };
 
   const getMediaInfoById = async (mediaId: string): Promise<any> => {
-    const url = `/tasks/hiker-api-client/media/info/by-id?id=${encodeURIComponent(
+    const url = `/api/tasks/hiker-api-client/media/info/by-id?id=${encodeURIComponent(
       mediaId
     )}`;
 
@@ -137,7 +137,7 @@ const apiGet = (
   ): Promise<{ success: boolean; message: string }> => {
     return await apiCall(
       apiClient,
-      `/handle-scheduler/run-user?username=${username}`,
+      `/api/handle-scheduler/run-user?username=${username}`,
       undefined,
       "GET"
     );
