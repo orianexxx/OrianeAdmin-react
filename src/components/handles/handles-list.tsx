@@ -75,26 +75,26 @@ export default function CreatorsList() {
     setUsers(fetchedUsers);
   };
 
-  useEffect(() => {
-    const fetchUsersData = async () => {
-      setIsLoading(true);
-      try {
-        const fetchedUsers = await api.get.orianeUsers(currentEnvironment);
-        setUsers(fetchedUsers);
-        setError(null);
-      } catch (err) {
-        console.error("Error fetching users:", err);
-        setError("Failed to fetch users.");
-        toast({
-          variant: "destructive",
-          title: "Error",
-          description: "Failed to fetch users. Please try again.",
-        });
-      } finally {
-        setIsLoading(false);
-      }
-    };
+  const fetchUsersData = async () => {
+    setIsLoading(true);
+    try {
+      const fetchedUsers = await api.get.orianeUsers(currentEnvironment);
+      setUsers(fetchedUsers);
+      setError(null);
+    } catch (err) {
+      console.error("Error fetching users:", err);
+      setError("Failed to fetch users.");
+      toast({
+        variant: "destructive",
+        title: "Error",
+        description: "Failed to fetch users. Please try again.",
+      });
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
+  useEffect(() => {
     fetchUsersData();
   }, [currentEnvironment]);
 
