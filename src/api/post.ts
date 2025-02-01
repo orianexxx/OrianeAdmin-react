@@ -32,6 +32,7 @@ const apiPost = (
     priority: string;
     environment: string;
     is_creator: boolean;
+    is_watched: boolean;
     is_deactivated: boolean;
   }) => {
     return await apiCall(

@@ -12,7 +12,7 @@ const apiGet = (
   apiClient: AxiosInstance,
   navigate?: (path: string) => void
 ) => {
-  const orianeUsers = async (environment: string): Promise<OrianeUser[]> => {
+  const orianeUsers = async (environment: string): Promise<any> => {
     const url = `/api/handles/list?environment=${encodeURIComponent(
       environment
     )}`;
@@ -143,6 +143,18 @@ const apiGet = (
     );
   };
 
+  const runScheduleHandles = async (): Promise<{
+    success: boolean;
+    message: string;
+  }> => {
+    return await apiCall(
+      apiClient,
+      `/api/handle-scheduler/run-schedule`,
+      undefined,
+      "GET"
+    );
+  };
+
   return {
     orianeUsers,
     getUserMedias,
@@ -158,6 +170,7 @@ const apiGet = (
     runUserScraping,
     getMediaComments,
     getUserClips,
+    runScheduleHandles,
   };
 };
 
