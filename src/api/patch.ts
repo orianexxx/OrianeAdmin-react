@@ -23,6 +23,7 @@ const apiPatch = (
         checkFrequency?: number;
         priority?: string;
         isCreator?: boolean;
+        isWatched?: boolean;
       };
     }
   ) => {
