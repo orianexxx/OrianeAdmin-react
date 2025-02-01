@@ -63,7 +63,6 @@ export default function UploadModal({
         );
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
       } catch (err: any) {
-        // Captura del mensaje de error específico
         const errorMessage =
           err.message || "Unexpected error while processing user.";
 

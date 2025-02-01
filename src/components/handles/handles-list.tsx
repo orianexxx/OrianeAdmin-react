@@ -168,13 +168,12 @@ export default function CreatorsList() {
     } catch (error: any) {
       console.error(`Error processing username: ${username}`, error);
 
-      // Manejo de errores específicos según el código de estado HTTP
       if (error.response?.status === 404) {
-        throw new Error("This user does not exist in Instagram."); // ❌ Usuario no encontrado
+        throw new Error("This user does not exist in Instagram.");
       } else if (error.response?.status === 409) {
-        throw new Error("This user is already being tracked."); // ❌ Usuario ya está siendo trackeado
+        throw new Error("This user is already being tracked.");
       } else {
-        throw new Error("Unexpected error while processing user."); // ❌ Otro error inesperado
+        throw new Error("Unexpected error while processing user.");
       }
     }
   };

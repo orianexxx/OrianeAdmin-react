@@ -88,7 +88,7 @@ export default function ProcessingModal({
                       {item.status === "error" && item.error && (
                         <span className="text-xs text-red-600 mt-1">
                           {item.error}
-                        </span> // ✅ Mostramos el error
+                        </span>
                       )}
                     </motion.div>
                   ))}
