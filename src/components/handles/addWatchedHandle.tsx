@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { X, Upload, FileText, AlertCircle } from "lucide-react";
@@ -8,18 +9,23 @@ import { Label } from "@/components/ui/label";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { toast } from "@/hooks/use-toast";
 import ProcessingModal from "./processingModal";
+import useApi from "@/hooks/useApi";
 
 interface UploadModalProps {
   isOpen: boolean;
   onClose: () => void;
   onSubmit: (data: string[]) => void;
-  onProcessUsername: (username: string) => Promise<boolean>;
+  onProcessUsername: (
+    username: string
+  ) => Promise<{ success: boolean; message: string }>;
+  refreshUsers: () => Promise<void>;
 }
 
 type ProcessingStatus = {
   username: string;
   status: "pending" | "success" | "error";
   error?: string;
+  message?: string;
 };
 
 export default function UploadModal({
@@ -27,7 +33,9 @@ export default function UploadModal({
   onClose,
   onSubmit,
   onProcessUsername,
+  refreshUsers,
 }: UploadModalProps) {
+  const api = useApi();
   const [usernames, setUsernames] = useState("");
   const [file, setFile] = useState<File | null>(null);
   const [activeTab, setActiveTab] = useState("manual");
@@ -35,58 +43,49 @@ export default function UploadModal({
   const [processingList, setProcessingList] = useState<ProcessingStatus[]>([]);
 
   const processUsernames = async (usernameList: string[]) => {
-    onClose();
     setIsProcessingModalOpen(true);
     setProcessingList(
       usernameList.map((username) => ({
         username,
         status: "pending",
         error: undefined,
+        message: undefined,
       }))
     );
 
     for (let i = 0; i < usernameList.length; i++) {
       const username = usernameList[i];
+
       try {
-        const success = await onProcessUsername(username);
+        const result = await onProcessUsername(username);
 
         setProcessingList((prev) =>
           prev.map((item, index) =>
             index === i
               ? {
                   ...item,
-                  status: success ? "success" : "error",
-                  error: success
-                    ? undefined
-                    : "Unexpected error while processing user.",
+                  status: result.success ? "success" : "error",
+                  message: result.message,
+                  error: result.success ? undefined : result.message,
                 }
               : item
           )
         );
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
       } catch (err: any) {
-        const errorMessage =
-          err.message || "Unexpected error while processing user.";
-
         setProcessingList((prev) =>
           prev.map((item, index) =>
             index === i
               ? {
                   ...item,
                   status: "error",
-                  error: errorMessage,
+                  error:
+                    err.message || "Unexpected error while processing user.",
                 }
               : item
           )
         );
       }
     }
-
-    onSubmit(
-      processingList
-        .filter((item) => item.status === "success")
-        .map((item) => item.username)
-    );
   };
 
   const handleManualSubmit = async (e: React.FormEvent) => {
@@ -104,6 +103,7 @@ export default function UploadModal({
       return;
     }
     await processUsernames(usernameList);
+    await refreshUsers();
   };
 
   const handleFileSubmit = async (e: React.FormEvent) => {
@@ -130,6 +130,7 @@ export default function UploadModal({
       }
 
       await processUsernames(usernames);
+      await refreshUsers();
     };
     reader.readAsText(file);
   };
@@ -256,7 +257,40 @@ export default function UploadModal({
             </Tabs>
             <ProcessingModal
               isOpen={isProcessingModalOpen}
-              onClose={() => setIsProcessingModalOpen(false)}
+              onClose={async () => {
+                const successfulUsers = processingList
+                  .filter((item) => item.status === "success")
+                  .map((item) => item.username);
+
+                onSubmit(successfulUsers);
+                setIsProcessingModalOpen(false);
+                onClose();
+
+                try {
+                  const result = await api.get.runScheduleHandles();
+                  if (result.success) {
+                    toast({
+                      title: "Success",
+                      description:
+                        "Scraping started successfully in the background.",
+                    });
+                  } else {
+                    toast({
+                      variant: "destructive",
+                      title: "Error",
+                      description: `Scraping failed: ${result.message}`,
+                    });
+                  }
+                } catch (error) {
+                  console.error("Error running handle scheduler:", error);
+                  toast({
+                    variant: "destructive",
+                    title: "Error",
+                    description:
+                      "An unexpected error occurred while starting the scraping.",
+                  });
+                }
+              }}
               processingList={processingList}
             />
           </motion.div>

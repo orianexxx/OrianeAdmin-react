@@ -10,6 +10,7 @@ interface ProcessingModalProps {
     username: string;
     status: "pending" | "success" | "error";
     error?: string;
+    message?: string;
   }[];
 }
 
@@ -55,7 +56,9 @@ export default function ProcessingModal({
               <Button
                 variant="ghost"
                 size="icon"
-                onClick={onClose}
+                onClick={() => {
+                  onClose();
+                }}
                 className="hover:bg-muted"
               >
                 <X className="h-5 w-5" />
@@ -64,32 +67,41 @@ export default function ProcessingModal({
 
             <ScrollArea className="h-[350px] p-6">
               {processingList.length > 0 ? (
-                <div className="space-y-3">
+                <div className="space-y-4">
+                  {" "}
                   {processingList.map((item, index) => (
                     <motion.div
                       key={index}
                       initial={{ opacity: 0, y: 10 }}
                       animate={{ opacity: 1, y: 0 }}
-                      className={`flex flex-col p-2 rounded-lg ${
+                      transition={{ duration: 0.3 }}
+                      className={`flex items-center justify-between p-4 rounded-lg shadow ${
                         item.status === "success"
                           ? "bg-green-100"
                           : item.status === "error"
                           ? "bg-red-100"
-                          : "bg-muted/50"
+                          : "bg-gray-100"
                       }`}
                     >
-                      <div className="flex items-center justify-between">
-                        <span className="font-mono text-sm">
+                      <div className="flex flex-col">
+                        <span className="font-mono text-sm text-gray-800">
                           {item.username}
                         </span>
-                        <StatusIcon status={item.status} />
+
+                        {item.status === "error" && item.error && (
+                          <span className="text-xs text-red-600 mt-1">
+                            {item.error}
+                          </span>
+                        )}
+
+                        {item.status === "success" && item.message && (
+                          <span className="text-xs text-green-600 mt-1">
+                            {item.message}
+                          </span>
+                        )}
                       </div>
 
-                      {item.status === "error" && item.error && (
-                        <span className="text-xs text-red-600 mt-1">
-                          {item.error}
-                        </span>
-                      )}
+                      <StatusIcon status={item.status} />
                     </motion.div>
                   ))}
                 </div>
