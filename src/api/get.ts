@@ -19,6 +19,11 @@ const apiGet = (
     return await apiCall<OrianeUser[]>(apiClient, url, navigate);
   };
 
+  const orianeUser = async (username: string): Promise<any> => {
+    const url = `/api/handles/get?username=${encodeURIComponent(username)}`;
+    return await apiCall<OrianeUser[]>(apiClient, url, navigate);
+  };
+
   const instagramUsers = async (profileId?: string): Promise<any> => {
     const url = profileId
       ? `/api/users/instagram/${profileId}`
@@ -170,6 +175,7 @@ const apiGet = (
     runUserScraping,
     getMediaComments,
     getUserClips,
+    orianeUser,
     runScheduleHandles,
   };
 };

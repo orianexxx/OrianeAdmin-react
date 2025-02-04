@@ -106,6 +106,14 @@ export default function CreatorsList() {
     if (storedTab) setActiveTab(storedTab as "users" | "tracked");
   }, [currentEnvironment]);
 
+  useEffect(() => {
+    const interval = setInterval(() => {
+      refreshUsers();
+    }, 30000);
+
+    return () => clearInterval(interval);
+  }, []);
+
   const filteredUsers = users.filter((user) => {
     const matchesSearch = user.username
       .toLowerCase()
@@ -139,7 +147,7 @@ export default function CreatorsList() {
 
   const handleProcessUsername = async (username: string): Promise<boolean> => {
     try {
-      const existingUser = await api.get.orianeUsers(username);
+      const existingUser = await api.get.orianeUser(username);
 
       if (existingUser) {
         if (existingUser.is_creator && !existingUser.is_watched) {
@@ -147,6 +155,12 @@ export default function CreatorsList() {
             currentUsername: username,
             updates: { isWatched: true },
           });
+
+          toast({
+            title: "Updated",
+            description: "Existing handle updated to Both roles.",
+          });
+
           return true;
         } else if (existingUser.is_watched) {
           throw new Error("This user is already being tracked.");
@@ -168,46 +182,50 @@ export default function CreatorsList() {
     } catch (error: any) {
       console.error(`Error processing username: ${username}`, error);
 
-      // Manejo de errores específicos según el código de estado HTTP
       if (error.response?.status === 404) {
-        throw new Error("This user does not exist in Instagram."); // ❌ Usuario no encontrado
+        throw new Error("This user does not exist in Instagram.");
       } else if (error.response?.status === 409) {
-        throw new Error("This user is already being tracked."); // ❌ Usuario ya está siendo trackeado
+        throw new Error("This user is already being tracked.");
       } else {
-        throw new Error("Unexpected error while processing user."); // ❌ Otro error inesperado
+        throw new Error("Unexpected error while processing user.");
       }
     }
   };
 
-  const handleWatchlistSubmit = async (usernames: string[]) => {
-    if (usernames.length === 0) {
+  const handleWatchlistSubmit = async (processedUsernames: string[]) => {
+    if (processedUsernames.length > 0) {
+      await refreshUsers();
+      toast({
+        title: "Success",
+        description: `${processedUsernames.length} profiles added to watchlist.`,
+      });
+
+      for (const username of processedUsernames) {
+        try {
+          await api.post.addHandle({
+            username,
+            is_watched: true,
+            is_creator: false,
+            check_frequency: 43600,
+            priority: "medium",
+            is_deactivated: false,
+            environment: "dev",
+          });
+        } catch (error) {
+          console.error(`Error adding ${username} to watchlist:`, error);
+        }
+      }
+
+      toast({ title: "Success", description: "Profiles added to watchlist." });
+      setIsUploadModalOpen(false);
+      refreshUsers();
+    } else {
       toast({
         variant: "destructive",
         title: "Error",
-        description: "Please enter at least one username.",
+        description: "No profiles were successfully processed.",
       });
-      return;
     }
-
-    for (const username of usernames) {
-      try {
-        await api.post.addHandle({
-          username,
-          is_watched: true,
-          is_creator: false,
-          check_frequency: 43600,
-          priority: "medium",
-          is_deactivated: false,
-          environment: "dev",
-        });
-      } catch (error) {
-        console.error(`Error adding ${username} to watchlist:`, error);
-      }
-    }
-
-    toast({ title: "Success", description: "Profiles added to watchlist." });
-    setIsUploadModalOpen(false);
-    refreshUsers();
   };
 
   const handleAddUser = async (newUser: {
@@ -501,7 +519,7 @@ export default function CreatorsList() {
   return (
     <div className="p-6">
       <h1 className="text-2xl font-semibold mb-6">
-        {activeTab === "users" ? "Oriane Users" : "Tracked Profiles"}
+        {activeTab === "users" ? "Oriane Users" : "Watched"}
       </h1>
       <Tabs
         value={activeTab}
@@ -513,7 +531,7 @@ export default function CreatorsList() {
       >
         <TabsList className="flex gap-4 mb-4 max-w-[150px]">
           <TabsTrigger value="users">Users</TabsTrigger>
-          <TabsTrigger value="tracked">Tracked</TabsTrigger>
+          <TabsTrigger value="tracked">Watched</TabsTrigger>
         </TabsList>
 
         <div className="flex justify-between items-center mb-4">

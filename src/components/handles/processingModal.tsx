@@ -51,7 +51,7 @@ export default function ProcessingModal({
             className="bg-background rounded-xl shadow-xl max-w-md w-full overflow-hidden border"
           >
             <div className="flex justify-between items-center p-6 border-b">
-              <h2 className="text-2xl font-semibold">Processing Usernames</h2>
+              <h2 className="text-2xl font-semibold">Processing Handles</h2>
               <Button
                 variant="ghost"
                 size="icon"
@@ -88,7 +88,7 @@ export default function ProcessingModal({
                       {item.status === "error" && item.error && (
                         <span className="text-xs text-red-600 mt-1">
                           {item.error}
-                        </span> // ✅ Mostramos el error
+                        </span>
                       )}
                     </motion.div>
                   ))}
@@ -99,6 +99,24 @@ export default function ProcessingModal({
                 </div>
               )}
             </ScrollArea>
+            <div className="p-6 border-t">
+              <h3 className="text-lg font-semibold mb-2">Summary</h3>
+              <p>Total Processed: {processingList.length}</p>
+              <p className="text-green-600">
+                Successful:{" "}
+                {
+                  processingList.filter((item) => item.status === "success")
+                    .length
+                }
+              </p>
+              <p className="text-red-600">
+                Failed:{" "}
+                {
+                  processingList.filter((item) => item.status === "error")
+                    .length
+                }
+              </p>
+            </div>
           </motion.div>
         </motion.div>
       )}
