@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { X, Upload, FileText, AlertCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -25,6 +25,7 @@ type ProcessingStatus = {
 export default function UploadModal({
   isOpen,
   onClose,
+  onSubmit,
   onProcessUsername,
 }: UploadModalProps) {
   const [usernames, setUsernames] = useState("");
@@ -34,6 +35,7 @@ export default function UploadModal({
   const [processingList, setProcessingList] = useState<ProcessingStatus[]>([]);
 
   const processUsernames = async (usernameList: string[]) => {
+    onClose();
     setIsProcessingModalOpen(true);
     setProcessingList(
       usernameList.map((username) => ({
@@ -80,7 +82,11 @@ export default function UploadModal({
       }
     }
 
-    setIsProcessingModalOpen(false);
+    onSubmit(
+      processingList
+        .filter((item) => item.status === "success")
+        .map((item) => item.username)
+    );
   };
 
   const handleManualSubmit = async (e: React.FormEvent) => {
@@ -128,6 +134,13 @@ export default function UploadModal({
     reader.readAsText(file);
   };
 
+  useEffect(() => {
+    if (!isOpen) {
+      setUsernames("");
+      setFile(null);
+    }
+  }, [isOpen]);
+
   return (
     <AnimatePresence>
       {isOpen && (
@@ -174,7 +187,7 @@ export default function UploadModal({
               <TabsContent value="manual" className="mt-0">
                 <form onSubmit={handleManualSubmit} className="space-y-4">
                   <div className="space-y-2">
-                    <Label htmlFor="usernames">Usernames</Label>
+                    <Label htmlFor="usernames">Watched handles</Label>
                     <Textarea
                       id="usernames"
                       placeholder="Enter usernames, one per line"
@@ -226,8 +239,8 @@ export default function UploadModal({
                   <Alert>
                     <AlertCircle className="h-4 w-4" />
                     <AlertDescription>
-                      The CSV file should contain usernames in separate
-                      **columns**, not just rows.
+                      The CSV file should contain usernames (without '@') in the
+                      same column but different rows.
                     </AlertDescription>
                   </Alert>
                   <div className="flex gap-2 justify-end">
