@@ -8,7 +8,7 @@ import apiPut from "@/api/put";
 import { normalizeUrl } from "@/lib/utils";
 import { useEnvironment } from "@/context/EnvironmentContext";
 
-const baseURL = import.meta.env.VITE_API_URL || 'Add VITE_API_URL .env';
+const baseURL = import.meta.env.VITE_API_URL || "Add VITE_API_URL .env";
 
 const useApi = () => {
   const { currentEnvironment } = useEnvironment();
@@ -16,7 +16,7 @@ const useApi = () => {
 
   const apiClient = axios.create({
     baseURL: `${normalizeUrl(baseURL)}`,
-    timeout: 10000,
+    timeout: 100000,
   });
 
   apiClient.interceptors.request.use(

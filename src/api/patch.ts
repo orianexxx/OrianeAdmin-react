@@ -20,10 +20,10 @@ const apiPatch = (
       currentUsername: string;
       updates: {
         username?: string;
-        checkFrequency?: number;
+        check_frequency?: number;
         priority?: string;
-        isCreator?: boolean;
-        isWatched?: boolean;
+        is_creator?: boolean;
+        is_watched?: boolean;
       };
     }
   ) => {

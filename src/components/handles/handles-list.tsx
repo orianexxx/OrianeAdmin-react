@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 /* eslint-disable @typescript-eslint/no-unused-vars */
 import { useState, useEffect } from "react";
 import { useLocation } from "react-router-dom";
@@ -67,18 +68,13 @@ export default function CreatorsList() {
     username?: string;
   }>({});
   const [currentPage, setCurrentPage] = useState(1);
-  const rowsPerPage = 10;
+  const rowsPerPage = 7;
   const [isUploadModalOpen, setIsUploadModalOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<"users" | "tracked">("users");
 
   const closeEditModal = () => {
     setIsEditModalOpen(false);
     setSelectedUser(null);
-  };
-
-  const refreshUsers = async () => {
-    const fetchedUsers = await api.get.orianeUsers(currentEnvironment);
-    setUsers(fetchedUsers);
   };
 
   const fetchUsersData = async () => {
@@ -108,7 +104,7 @@ export default function CreatorsList() {
 
   useEffect(() => {
     const interval = setInterval(() => {
-      refreshUsers();
+      fetchUsersData();
     }, 30000);
 
     return () => clearInterval(interval);
@@ -145,25 +141,29 @@ export default function CreatorsList() {
     setIsEditModalOpen(true);
   };
 
-  const handleProcessUsername = async (username: string): Promise<boolean> => {
+  const handleProcessUsername = async (
+    username: string
+  ): Promise<{ success: boolean; message: string }> => {
     try {
       const existingUser = await api.get.orianeUser(username);
+      console.log("Existing User:", existingUser);
 
       if (existingUser) {
         if (existingUser.is_creator && !existingUser.is_watched) {
           await api.patch.patchOrianeUser(username, {
             currentUsername: username,
-            updates: { isWatched: true },
+            updates: { is_watched: true },
           });
 
-          toast({
-            title: "Updated",
-            description: "Existing handle updated to Both roles.",
-          });
-
-          return true;
+          return {
+            success: true,
+            message: "Existing handle updated to Both roles.",
+          };
         } else if (existingUser.is_watched) {
-          throw new Error("This user is already being tracked.");
+          return {
+            success: false,
+            message: "This user is already being watched.",
+          };
         }
       }
 
@@ -177,30 +177,14 @@ export default function CreatorsList() {
         environment: currentEnvironment,
       });
 
-      return true;
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      return {
+        success: true,
+        message: "User successfully added to the watchlist.",
+      };
     } catch (error: any) {
       console.error(`Error processing username: ${username}`, error);
 
       if (error.response?.status === 404) {
-        throw new Error("This user does not exist in Instagram.");
-      } else if (error.response?.status === 409) {
-        throw new Error("This user is already being tracked.");
-      } else {
-        throw new Error("Unexpected error while processing user.");
-      }
-    }
-  };
-
-  const handleWatchlistSubmit = async (processedUsernames: string[]) => {
-    if (processedUsernames.length > 0) {
-      await refreshUsers();
-      toast({
-        title: "Success",
-        description: `${processedUsernames.length} profiles added to watchlist.`,
-      });
-
-      for (const username of processedUsernames) {
         try {
           await api.post.addHandle({
             username,
@@ -209,16 +193,41 @@ export default function CreatorsList() {
             check_frequency: 43600,
             priority: "medium",
             is_deactivated: false,
-            environment: "dev",
+            environment: currentEnvironment,
           });
-        } catch (error) {
-          console.error(`Error adding ${username} to watchlist:`, error);
-        }
-      }
 
-      toast({ title: "Success", description: "Profiles added to watchlist." });
+          return {
+            success: true,
+            message: "User successfully added to the watchlist.",
+          };
+        } catch (addError) {
+          console.error(`Error adding new user: ${username}`, addError);
+          return { success: false, message: "Failed to add new user." };
+        }
+      } else if (error.response?.status === 409) {
+        return {
+          success: false,
+          message: "This user is already being watched.",
+        };
+      } else {
+        return {
+          success: false,
+          message: "Unexpected error while processing user.",
+        };
+      }
+    }
+  };
+
+  const handleWatchlistSubmit = async (processedUsernames: string[]) => {
+    if (processedUsernames.length > 0) {
+      await fetchUsersData();
+
+      toast({
+        title: "Success",
+        description: `${processedUsernames.length} profiles added to watchlist.`,
+      });
+
       setIsUploadModalOpen(false);
-      refreshUsers();
     } else {
       toast({
         variant: "destructive",
@@ -243,7 +252,7 @@ export default function CreatorsList() {
       };
 
       await api.post.addHandle(userToAdd);
-      await refreshUsers();
+      await fetchUsersData();
       toast({
         title: "Success",
         description: "User added successfully.",
@@ -303,7 +312,7 @@ export default function CreatorsList() {
       );
       console.log("Backend response:", response);
 
-      await refreshUsers();
+      await fetchUsersData();
       toast({
         title: "Success",
         description: `User "${updatedUser.username}" updated successfully.`,
@@ -410,7 +419,6 @@ export default function CreatorsList() {
           )
         );
       }
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (err: any) {
       const errorMsg = err.response?.data?.message || "Unknown error occurred";
       toast({
@@ -516,6 +524,12 @@ export default function CreatorsList() {
     );
   };
 
+  useEffect(() => {
+    if (activeTab === "users") {
+      fetchUsersData();
+    }
+  }, [activeTab]);
+
   return (
     <div className="p-6">
       <h1 className="text-2xl font-semibold mb-6">
@@ -559,300 +573,304 @@ export default function CreatorsList() {
         </div>
 
         <TabsContent value="users">
-          <div className="border rounded-lg">
-            <Table>
-              <TableHeader className="bg-gray-50/80">
-                <TableRow className="border-b">
-                  <TableHead className="text-center p-4 font-medium text-gray-500">
-                    Username
-                  </TableHead>
-                  <TableHead className="text-center p-4 font-medium text-gray-500">
-                    Account Status
-                  </TableHead>
-                  <TableHead className="text-center p-4 font-medium text-gray-500">
-                    Check Frequency
-                  </TableHead>
-                  <TableHead className="text-center p-4 font-medium text-gray-500">
-                    Priority
-                  </TableHead>
-                  <TableHead className="text-center p-4 font-medium text-gray-500">
-                    Role
-                  </TableHead>
-                  <TableHead className="text-center p-4 font-medium text-gray-500">
-                    Last Time Checked
-                  </TableHead>
-                  <TableHead className="text-center p-4 font-medium text-gray-500">
-                    Next Check
-                  </TableHead>
-                  <TableHead className="text-center p-4 font-medium text-gray-500">
-                    Actions
-                  </TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {paginatedUsers.length > 0 ? (
-                  paginatedUsers.map((user) => (
-                    <TableRow
-                      key={user.id}
-                      className="border-b hover:bg-gray-50"
-                    >
-                      <TableCell className="p-2 text-purple-600 text-center">
-                        {user.username}
-                      </TableCell>
-                      <TableCell className="p-2 text-center">
-                        {user.account_status === "Error" ? (
-                          <TooltipProvider>
-                            <Tooltip>
-                              <TooltipTrigger>
-                                <Badge className="px-2 py-1 rounded-full bg-red-100 text-red-700">
-                                  Error
-                                </Badge>
-                              </TooltipTrigger>
-                              <TooltipContent className="px-2 py-1 rounded-full bg-red-100 text-red-700">
-                                <span>
-                                  {user.error_message || "Unknown error"}
-                                </span>
-                              </TooltipContent>
-                            </Tooltip>
-                          </TooltipProvider>
-                        ) : (
-                          <Badge
-                            className={`px-2 py-1 rounded-full ${
-                              user.account_status === "Checked"
-                                ? "bg-green-100 text-green-700"
-                                : "bg-gray-100 text-gray-700"
-                            }`}
-                          >
-                            {user.account_status}
-                          </Badge>
-                        )}
-                      </TableCell>
-                      <TableCell className="p-2 text-center">
-                        {formatCheckFrequency(user.check_frequency)}
-                      </TableCell>
-                      <TableCell className="p-2 text-center">
-                        {getPriorityBadge(user.priority)}
-                      </TableCell>
-                      <TableCell className="p-2 text-center">
-                        {renderRoleBadge(user.is_creator, user.is_watched)}
-                      </TableCell>
-                      <TableCell className="p-2 text-center">
-                        {user.last_checked
-                          ? new Date(user.last_checked).toLocaleString()
-                          : "N/A"}
-                      </TableCell>
-                      <TableCell className="p-2 text-center">
-                        {user.next_check_at
-                          ? new Date(user.next_check_at).toLocaleString()
-                          : "N/A"}
-                      </TableCell>
-                      <TableCell className="p-2 text-center">
-                        <div className="flex gap-2 justify-center">
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={() =>
-                              toggleDeactivate(user.id, user.is_deactivated)
-                            }
-                          >
-                            {user.is_deactivated ? "Activate" : "Deactivate"}
-                          </Button>
-                          <Button
-                            onClick={() => openEditModal(user)}
-                            variant="outline"
-                            size="sm"
-                          >
-                            <Pencil className="h-4 w-4" />
-                          </Button>
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={() => startScraping(user.username)}
-                            disabled={loadingScraping === user.username}
-                          >
-                            {loadingScraping === user.username
-                              ? "Refreshing..."
-                              : "Refresh Profile"}
-                          </Button>
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={() => openProfileModal(user.username)}
-                            disabled={user.account_status !== "Checked"}
-                          >
-                            View Profile
-                          </Button>
-                          {user.is_creator &&
-                            user.account_status === "Checked" && (
-                              <Button
-                                variant="outline"
-                                size="sm"
-                                onClick={() =>
-                                  navigate(`/creator-menu/${user.username}`)
-                                }
-                              >
-                                Creator Menu
-                              </Button>
-                            )}
-                        </div>
+          <div className="border rounded-lg max-h-[70vh] flex flex-col">
+            <div className="overflow-y-auto flex-1">
+              <Table>
+                <TableHeader className="bg-gray-50/80">
+                  <TableRow className="border-b">
+                    <TableHead className="text-center p-4 font-medium text-gray-500">
+                      Username
+                    </TableHead>
+                    <TableHead className="text-center p-4 font-medium text-gray-500">
+                      Account Status
+                    </TableHead>
+                    <TableHead className="text-center p-4 font-medium text-gray-500">
+                      Check Frequency
+                    </TableHead>
+                    <TableHead className="text-center p-4 font-medium text-gray-500">
+                      Priority
+                    </TableHead>
+                    <TableHead className="text-center p-4 font-medium text-gray-500">
+                      Role
+                    </TableHead>
+                    <TableHead className="text-center p-4 font-medium text-gray-500">
+                      Last Time Checked
+                    </TableHead>
+                    <TableHead className="text-center p-4 font-medium text-gray-500">
+                      Next Check
+                    </TableHead>
+                    <TableHead className="text-center p-4 font-medium text-gray-500">
+                      Actions
+                    </TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {paginatedUsers.length > 0 ? (
+                    paginatedUsers.map((user) => (
+                      <TableRow
+                        key={user.id}
+                        className="border-b hover:bg-gray-50"
+                      >
+                        <TableCell className="p-2 text-purple-600 text-center">
+                          {user.username}
+                        </TableCell>
+                        <TableCell className="p-2 text-center">
+                          {user.account_status === "Error" ? (
+                            <TooltipProvider>
+                              <Tooltip>
+                                <TooltipTrigger>
+                                  <Badge className="px-2 py-1 rounded-full bg-red-100 text-red-700">
+                                    Error
+                                  </Badge>
+                                </TooltipTrigger>
+                                <TooltipContent className="px-2 py-1 rounded-full bg-red-100 text-red-700">
+                                  <span>
+                                    {user.error_message || "Unknown error"}
+                                  </span>
+                                </TooltipContent>
+                              </Tooltip>
+                            </TooltipProvider>
+                          ) : (
+                            <Badge
+                              className={`px-2 py-1 rounded-full ${
+                                user.account_status === "Checked"
+                                  ? "bg-green-100 text-green-700"
+                                  : "bg-gray-100 text-gray-700"
+                              }`}
+                            >
+                              {user.account_status}
+                            </Badge>
+                          )}
+                        </TableCell>
+                        <TableCell className="p-2 text-center">
+                          {formatCheckFrequency(user.check_frequency)}
+                        </TableCell>
+                        <TableCell className="p-2 text-center">
+                          {getPriorityBadge(user.priority)}
+                        </TableCell>
+                        <TableCell className="p-2 text-center">
+                          {renderRoleBadge(user.is_creator, user.is_watched)}
+                        </TableCell>
+                        <TableCell className="p-2 text-center">
+                          {user.last_checked
+                            ? new Date(user.last_checked).toLocaleString()
+                            : "N/A"}
+                        </TableCell>
+                        <TableCell className="p-2 text-center">
+                          {user.next_check_at
+                            ? new Date(user.next_check_at).toLocaleString()
+                            : "N/A"}
+                        </TableCell>
+                        <TableCell className="p-2 text-center">
+                          <div className="flex gap-2 justify-center">
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={() =>
+                                toggleDeactivate(user.id, user.is_deactivated)
+                              }
+                            >
+                              {user.is_deactivated ? "Activate" : "Deactivate"}
+                            </Button>
+                            <Button
+                              onClick={() => openEditModal(user)}
+                              variant="outline"
+                              size="sm"
+                            >
+                              <Pencil className="h-4 w-4" />
+                            </Button>
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={() => startScraping(user.username)}
+                              disabled={loadingScraping === user.username}
+                            >
+                              {loadingScraping === user.username
+                                ? "Refreshing..."
+                                : "Refresh Profile"}
+                            </Button>
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={() => openProfileModal(user.username)}
+                              disabled={user.account_status !== "Checked"}
+                            >
+                              View Profile
+                            </Button>
+                            {user.is_creator &&
+                              user.account_status === "Checked" && (
+                                <Button
+                                  variant="outline"
+                                  size="sm"
+                                  onClick={() =>
+                                    navigate(`/creator-menu/${user.username}`)
+                                  }
+                                >
+                                  Creator Menu
+                                </Button>
+                              )}
+                          </div>
+                        </TableCell>
+                      </TableRow>
+                    ))
+                  ) : (
+                    <TableRow>
+                      <TableCell
+                        colSpan={8}
+                        className="text-center py-4 text-gray-500"
+                      >
+                        No users found.
                       </TableCell>
                     </TableRow>
-                  ))
-                ) : (
-                  <TableRow>
-                    <TableCell
-                      colSpan={8}
-                      className="text-center py-4 text-gray-500"
-                    >
-                      No users found.
-                    </TableCell>
-                  </TableRow>
-                )}
-              </TableBody>
-            </Table>
+                  )}
+                </TableBody>
+              </Table>
+            </div>
           </div>
         </TabsContent>
 
         <TabsContent value="tracked">
-          <div className="border rounded-lg">
-            <Table>
-              <TableHeader className="bg-gray-50/80">
-                <TableRow className="border-b">
-                  <TableHead className="text-center p-4 font-medium text-gray-500">
-                    Username
-                  </TableHead>
-                  <TableHead className="text-center p-4 font-medium text-gray-500">
-                    Account Status
-                  </TableHead>
-                  <TableHead className="text-center p-4 font-medium text-gray-500">
-                    Check Frequency
-                  </TableHead>
-                  <TableHead className="text-center p-4 font-medium text-gray-500">
-                    Priority
-                  </TableHead>
-                  <TableHead className="text-center p-4 font-medium text-gray-500">
-                    Role
-                  </TableHead>
-                  <TableHead className="text-center p-4 font-medium text-gray-500">
-                    Last Time Checked
-                  </TableHead>
-                  <TableHead className="text-center p-4 font-medium text-gray-500">
-                    Next Check
-                  </TableHead>
-                  <TableHead className="text-center p-4 font-medium text-gray-500">
-                    Actions
-                  </TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {paginatedUsers.length > 0 ? (
-                  paginatedUsers.map((user) => (
-                    <TableRow
-                      key={user.id}
-                      className="border-b hover:bg-gray-50"
-                    >
-                      <TableCell className="p-2 text-purple-600 text-center">
-                        {user.username}
-                      </TableCell>
-                      <TableCell className="p-2 text-center">
-                        {user.account_status === "Error" ? (
-                          <TooltipProvider>
-                            <Tooltip>
-                              <TooltipTrigger>
-                                <Badge className="px-2 py-1 rounded-full bg-red-100 text-red-700">
-                                  Error
-                                </Badge>
-                              </TooltipTrigger>
-                              <TooltipContent className="px-2 py-1 rounded-full bg-red-100 text-red-700">
-                                <span>
-                                  {user.error_message || "Unknown error"}
-                                </span>
-                              </TooltipContent>
-                            </Tooltip>
-                          </TooltipProvider>
-                        ) : (
-                          <Badge
-                            className={`px-2 py-1 rounded-full ${
-                              user.account_status === "Checked"
-                                ? "bg-green-100 text-green-700"
-                                : "bg-gray-100 text-gray-700"
-                            }`}
-                          >
-                            {user.account_status}
-                          </Badge>
-                        )}
-                      </TableCell>
-                      <TableCell className="p-2 text-center">
-                        {formatCheckFrequency(user.check_frequency)}
-                      </TableCell>
-                      <TableCell className="p-2 text-center">
-                        {getPriorityBadge(user.priority)}
-                      </TableCell>
-                      <TableCell className="p-2 text-center">
-                        {renderRoleBadge(user.is_creator, user.is_watched)}
-                      </TableCell>
-                      <TableCell className="p-2 text-center">
-                        {user.last_checked
-                          ? new Date(user.last_checked).toLocaleString()
-                          : "N/A"}
-                      </TableCell>
-                      <TableCell className="p-2 text-center">
-                        {user.next_check_at
-                          ? new Date(user.next_check_at).toLocaleString()
-                          : "N/A"}
-                      </TableCell>
-                      <TableCell className="p-2 text-center">
-                        <div className="flex gap-2 justify-center">
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={() =>
-                              toggleDeactivate(user.id, user.is_deactivated)
-                            }
-                          >
-                            {user.is_deactivated ? "Activate" : "Deactivate"}
-                          </Button>
-                          <Button
-                            onClick={() => openEditModal(user)}
-                            variant="outline"
-                            size="sm"
-                          >
-                            <Pencil className="h-4 w-4" />
-                          </Button>
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={() => startScraping(user.username)}
-                            disabled={loadingScraping === user.username}
-                          >
-                            {loadingScraping === user.username
-                              ? "Refreshing..."
-                              : "Refresh Profile"}
-                          </Button>
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={() => openProfileModal(user.username)}
-                            disabled={user.account_status !== "Checked"}
-                          >
-                            View Profile
-                          </Button>
-                        </div>
+          <div className="border rounded-lg max-h-[70vh] flex flex-col">
+            <div className="overflow-y-auto flex-1">
+              <Table>
+                <TableHeader className="bg-gray-50/80">
+                  <TableRow className="border-b">
+                    <TableHead className="text-center p-4 font-medium text-gray-500">
+                      Username
+                    </TableHead>
+                    <TableHead className="text-center p-4 font-medium text-gray-500">
+                      Account Status
+                    </TableHead>
+                    <TableHead className="text-center p-4 font-medium text-gray-500">
+                      Check Frequency
+                    </TableHead>
+                    <TableHead className="text-center p-4 font-medium text-gray-500">
+                      Priority
+                    </TableHead>
+                    <TableHead className="text-center p-4 font-medium text-gray-500">
+                      Role
+                    </TableHead>
+                    <TableHead className="text-center p-4 font-medium text-gray-500">
+                      Last Time Checked
+                    </TableHead>
+                    <TableHead className="text-center p-4 font-medium text-gray-500">
+                      Next Check
+                    </TableHead>
+                    <TableHead className="text-center p-4 font-medium text-gray-500">
+                      Actions
+                    </TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {paginatedUsers.length > 0 ? (
+                    paginatedUsers.map((user) => (
+                      <TableRow
+                        key={user.id}
+                        className="border-b hover:bg-gray-50"
+                      >
+                        <TableCell className="p-2 text-purple-600 text-center">
+                          {user.username}
+                        </TableCell>
+                        <TableCell className="p-2 text-center">
+                          {user.account_status === "Error" ? (
+                            <TooltipProvider>
+                              <Tooltip>
+                                <TooltipTrigger>
+                                  <Badge className="px-2 py-1 rounded-full bg-red-100 text-red-700">
+                                    Error
+                                  </Badge>
+                                </TooltipTrigger>
+                                <TooltipContent className="px-2 py-1 rounded-full bg-red-100 text-red-700">
+                                  <span>
+                                    {user.error_message || "Unknown error"}
+                                  </span>
+                                </TooltipContent>
+                              </Tooltip>
+                            </TooltipProvider>
+                          ) : (
+                            <Badge
+                              className={`px-2 py-1 rounded-full ${
+                                user.account_status === "Checked"
+                                  ? "bg-green-100 text-green-700"
+                                  : "bg-gray-100 text-gray-700"
+                              }`}
+                            >
+                              {user.account_status}
+                            </Badge>
+                          )}
+                        </TableCell>
+                        <TableCell className="p-2 text-center">
+                          {formatCheckFrequency(user.check_frequency)}
+                        </TableCell>
+                        <TableCell className="p-2 text-center">
+                          {getPriorityBadge(user.priority)}
+                        </TableCell>
+                        <TableCell className="p-2 text-center">
+                          {renderRoleBadge(user.is_creator, user.is_watched)}
+                        </TableCell>
+                        <TableCell className="p-2 text-center">
+                          {user.last_checked
+                            ? new Date(user.last_checked).toLocaleString()
+                            : "N/A"}
+                        </TableCell>
+                        <TableCell className="p-2 text-center">
+                          {user.next_check_at
+                            ? new Date(user.next_check_at).toLocaleString()
+                            : "N/A"}
+                        </TableCell>
+                        <TableCell className="p-2 text-center">
+                          <div className="flex gap-2 justify-center">
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={() =>
+                                toggleDeactivate(user.id, user.is_deactivated)
+                              }
+                            >
+                              {user.is_deactivated ? "Activate" : "Deactivate"}
+                            </Button>
+                            <Button
+                              onClick={() => openEditModal(user)}
+                              variant="outline"
+                              size="sm"
+                            >
+                              <Pencil className="h-4 w-4" />
+                            </Button>
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={() => startScraping(user.username)}
+                              disabled={loadingScraping === user.username}
+                            >
+                              {loadingScraping === user.username
+                                ? "Refreshing..."
+                                : "Refresh Profile"}
+                            </Button>
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={() => openProfileModal(user.username)}
+                              disabled={user.account_status !== "Checked"}
+                            >
+                              View Profile
+                            </Button>
+                          </div>
+                        </TableCell>
+                      </TableRow>
+                    ))
+                  ) : (
+                    <TableRow>
+                      <TableCell
+                        colSpan={8}
+                        className="text-center py-4 text-gray-500"
+                      >
+                        No tracked users found.
                       </TableCell>
                     </TableRow>
-                  ))
-                ) : (
-                  <TableRow>
-                    <TableCell
-                      colSpan={8}
-                      className="text-center py-4 text-gray-500"
-                    >
-                      No tracked users found.
-                    </TableCell>
-                  </TableRow>
-                )}
-              </TableBody>
-            </Table>
+                  )}
+                </TableBody>
+              </Table>
+            </div>
           </div>
         </TabsContent>
       </Tabs>
@@ -1029,6 +1047,7 @@ export default function CreatorsList() {
         onClose={() => setIsUploadModalOpen(false)}
         onSubmit={handleWatchlistSubmit}
         onProcessUsername={handleProcessUsername}
+        refreshUsers={fetchUsersData}
       />
     </div>
   );
