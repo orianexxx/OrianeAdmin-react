@@ -68,7 +68,7 @@ export default function CreatorsList() {
     username?: string;
   }>({});
   const [currentPage, setCurrentPage] = useState(1);
-  const rowsPerPage = 7;
+  const rowsPerPage = 50;
   const [isUploadModalOpen, setIsUploadModalOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<"users" | "tracked">("users");
 
@@ -245,14 +245,43 @@ export default function CreatorsList() {
     environment: string;
   }) => {
     try {
+      const existingUser = await api.get.orianeUser(newUser.username);
+
+      if (existingUser) {
+        if (existingUser.is_watched && !existingUser.is_creator) {
+          await api.patch.patchOrianeUser(newUser.username, {
+            currentUsername: newUser.username,
+            updates: { is_creator: true },
+          });
+
+          await fetchUsersData();
+
+          toast({
+            title: "Updated",
+            description: "This handle was updated to Both roles.",
+          });
+
+          setIsAddModalOpen(false);
+          return;
+        } else {
+          toast({
+            variant: "destructive",
+            title: "Error",
+            description: "This handle already exists as a user.",
+          });
+          return;
+        }
+      }
+
       const userToAdd = {
         ...newUser,
-        check_frequency: 60,
+        check_frequency: 43200,
         is_deactivated: false,
       };
 
       await api.post.addHandle(userToAdd);
       await fetchUsersData();
+
       toast({
         title: "Success",
         description: "User added successfully.",
@@ -533,7 +562,7 @@ export default function CreatorsList() {
   return (
     <div className="p-6">
       <h1 className="text-2xl font-semibold mb-6">
-        {activeTab === "users" ? "Oriane Users" : "Watched"}
+        {activeTab === "users" ? "Users" : "Watched"}
       </h1>
       <Tabs
         value={activeTab}
@@ -544,7 +573,7 @@ export default function CreatorsList() {
         className="w-full"
       >
         <TabsList className="flex gap-4 mb-4 max-w-[150px]">
-          <TabsTrigger value="users">Users</TabsTrigger>
+          <TabsTrigger value="users">Handles</TabsTrigger>
           <TabsTrigger value="tracked">Watched</TabsTrigger>
         </TabsList>
 
@@ -564,7 +593,7 @@ export default function CreatorsList() {
                   : setIsUploadModalOpen(true)
               }
             >
-              {activeTab === "users" ? "Add Handle" : "Add to Watchlist"}
+              {activeTab === "users" ? "Add User" : "Add to Watchlist"}
             </Button>
             <span className="text-sm text-gray-500">
               {filteredUsers.length} records
@@ -574,7 +603,7 @@ export default function CreatorsList() {
 
         <TabsContent value="users">
           <div className="border rounded-lg max-h-[70vh] flex flex-col">
-            <div className="overflow-y-auto flex-1">
+            <div className="flex-1">
               <Table>
                 <TableHeader className="bg-gray-50/80">
                   <TableRow className="border-b">
@@ -730,8 +759,8 @@ export default function CreatorsList() {
         </TabsContent>
 
         <TabsContent value="tracked">
-          <div className="border rounded-lg max-h-[70vh] flex flex-col">
-            <div className="overflow-y-auto flex-1">
+          <div className="border rounded-lg flex flex-col">
+            <div className="flex-1">
               <Table>
                 <TableHeader className="bg-gray-50/80">
                   <TableRow className="border-b">
@@ -933,7 +962,7 @@ export default function CreatorsList() {
 
       {isModalOpen && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
-          <div className="bg-white rounded-lg shadow-xl max-w-md w-full overflow-hidden">
+          <div className="bg-white rounded-lg shadow-xl max-w-md w-full">
             <div className="flex justify-between items-center p-4 border-b">
               <h2 className="text-xl font-semibold">
                 {profileError ? "Error" : "Profile"}

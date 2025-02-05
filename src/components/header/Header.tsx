@@ -1,13 +1,34 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { MenuIcon, MailIcon, BellIcon } from "lucide-react";
-import logo from "@/assets/logo.svg";
+import {
+  Breadcrumb,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+} from "@/components/ui/breadcrumb";
+import { Separator } from "@/components/ui/separator";
+import { SidebarTrigger } from "../ui/sidebar";
+import { MailIcon, BellIcon } from "lucide-react";
 import useApi from "@/hooks/useApi";
 import { useAuth } from "@/hooks/useAuth";
 import EnvironmentSelector from "./EnvironmentSelector";
 
-const Header = () => {
+interface HeaderProps {
+  onToggleSidebar: () => void;
+  collapsed: boolean;
+}
+
+const routesMap: { [key: string]: string } = {
+  "/dashboard": "Dashboard",
+  "/users": "Users",
+  "/content": "Content",
+};
+
+const Header: React.FC<HeaderProps> = ({ onToggleSidebar }) => {
+  const location = useLocation();
   const navigate = useNavigate();
   const api = useApi();
   const { token, setToken } = useAuth();
@@ -40,16 +61,25 @@ const Header = () => {
       console.error("Logout failed:", error);
     }
   };
+  const currentTitle = routesMap[location.pathname] || "Home";
 
   return (
-    <header className="flex h-16 items-center px-4 gap-4">
-      <Button variant="ghost" size="icon" className="md:hidden">
-        <MenuIcon className="h-6 w-6" />
-      </Button>
-      <img src={logo} alt="Logo" className="h-8" />
-      <h1 className="ml-5 mt-1 font-semibold text-black text-base">
-        Asset Collector
-      </h1>
+    <header className="flex h-16 shrink-0 items-center gap-2 transition-[width,height] ease-linear group-has-[[data-collapsible=icon]]/sidebar-wrapper:h-12">
+      <div className="flex items-center gap-2 px-4">
+        <SidebarTrigger onClick={onToggleSidebar} className="-ml-1" />
+        <Separator orientation="vertical" className="mr-2 h-4" />
+        <Breadcrumb>
+          <BreadcrumbList>
+            <BreadcrumbItem>
+              <BreadcrumbLink href="/">Home</BreadcrumbLink>
+            </BreadcrumbItem>
+            <BreadcrumbSeparator />
+            <BreadcrumbItem>
+              <BreadcrumbPage>{currentTitle}</BreadcrumbPage>
+            </BreadcrumbItem>
+          </BreadcrumbList>
+        </Breadcrumb>
+      </div>
       <div className="ml-auto flex items-center gap-4">
         <EnvironmentSelector />
         <Button
