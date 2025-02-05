@@ -42,6 +42,14 @@ export default function UploadModal({
   const [isProcessingModalOpen, setIsProcessingModalOpen] = useState(false);
   const [processingList, setProcessingList] = useState<ProcessingStatus[]>([]);
 
+  const handleClose = () => {
+    setUsernames("");
+    setFile(null);
+    setProcessingList([]);
+    setIsProcessingModalOpen(false);
+    onClose();
+  };
+
   const processUsernames = async (usernameList: string[]) => {
     setIsProcessingModalOpen(true);
     setProcessingList(
@@ -205,7 +213,7 @@ export default function UploadModal({
                     </AlertDescription>
                   </Alert>
                   <div className="flex gap-2 justify-end">
-                    <Button variant="outline" onClick={onClose}>
+                    <Button variant="outline" onClick={handleClose}>
                       Cancel
                     </Button>
                     <Button type="submit">Add Users</Button>
@@ -230,7 +238,7 @@ export default function UploadModal({
                         htmlFor="file"
                         className="cursor-pointer text-sm text-muted-foreground hover:text-foreground transition-colors"
                       >
-                        {file ? file.name : "Click to upload or drag and drop"}
+                        {file ? file.name : "Click to upload"}
                       </Label>
                       <p className="text-xs text-muted-foreground mt-2">
                         CSV files only
@@ -264,6 +272,7 @@ export default function UploadModal({
 
                 onSubmit(successfulUsers);
                 setIsProcessingModalOpen(false);
+                setProcessingList([]);
                 onClose();
 
                 try {

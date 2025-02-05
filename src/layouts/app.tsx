@@ -1,44 +1,29 @@
 import React, { useState } from "react";
 import Header from "@/components/header/Header";
-import {
-  Sidebar,
-  SidebarBody,
-  SidebarLink,
-} from "@/components/sidebar/Sidebar";
+import { AppSidebar } from "@/components/sidebar/Sidebar";
+import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { Toaster } from "@/components/ui/toaster";
-import { useNavItems } from "@/router/nav";
+import { Outlet } from "react-router-dom";
 
-const AppLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const navItems = useNavItems();
-  const [open, setOpen] = useState(false);
+const AppLayout: React.FC = () => {
+  const [collapsed, setCollapsed] = useState(false);
 
+  const handleToggleSidebar = () => {
+    setCollapsed((prev) => !prev);
+  };
   return (
-    <div className="min-h-screen bg-background">
-      <Header />
-      <div className="flex">
-        <Sidebar open={open} setOpen={setOpen}>
-          <SidebarBody className="flex flex-col justify-between gap-10 h-full">
-            <div className="flex flex-col flex-1 overflow-y-auto overflow-x-hidden">
-              <div className="pt-14 flex flex-col gap-2">
-                {navItems.map(
-                  (item, i) =>
-                    item.visible &&
-                    item.protected && (
-                      <SidebarLink
-                        data-testid={"sidebarLink_" + i}
-                        key={item.href + i}
-                        link={item}
-                      />
-                    )
-                )}
-              </div>
-            </div>
-          </SidebarBody>
-        </Sidebar>
-        <main className="flex-1">{children}</main>
+    <SidebarProvider>
+      <AppSidebar collapsed={collapsed} />
+      <SidebarInset>
+        <Header onToggleSidebar={handleToggleSidebar} collapsed={collapsed} />
+        <div className="flex flex-1 flex-col gap-4 p-4 pt-0">
+          <main className="min-h-[100vh] flex-1 rounded-xl bg-muted/50 md:min-h-min">
+            <Outlet />
+          </main>
+        </div>
         <Toaster />
-      </div>
-    </div>
+      </SidebarInset>
+    </SidebarProvider>
   );
 };
 

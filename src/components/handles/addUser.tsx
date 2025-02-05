@@ -31,7 +31,6 @@ const AddUser: React.FC<AddUserProps> = ({
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [_isCreator, setIsCreator] = useState(false);
   const [error, setError] = useState("");
-  const [role, setRole] = useState<"creator" | "watched" | "both">("creator");
 
   useEffect(() => {
     if (!isOpen) {
@@ -58,7 +57,9 @@ const AddUser: React.FC<AddUserProps> = ({
 
     const isDuplicate = existingUsers.some(
       (existingUser) =>
-        existingUser.username === username && existingUser.id !== user?.id
+        existingUser.username === username &&
+        existingUser.id !== user?.id &&
+        existingUser.is_creator
     );
 
     if (isDuplicate) {
@@ -70,8 +71,8 @@ const AddUser: React.FC<AddUserProps> = ({
       await onUserAdded({
         username,
         priority,
-        is_creator: role === "creator" || role === "both",
-        is_watched: role === "watched" || role === "both",
+        is_creator: true,
+        is_watched: false,
         environment: "dev",
       });
       onClose();
@@ -138,21 +139,6 @@ const AddUser: React.FC<AddUserProps> = ({
               <option value="low">Low</option>
               <option value="medium">Medium</option>
               <option value="high">High</option>
-            </select>
-          </div>
-
-          <div className="mb-4">
-            <label className="block text-gray-700">Role</label>
-            <select
-              value={role}
-              onChange={(e) =>
-                setRole(e.target.value as "creator" | "watched" | "both")
-              }
-              className="w-full border border-gray-300 rounded-lg px-3 py-2"
-            >
-              <option value="creator">User</option>
-              <option value="watched">Watched</option>
-              <option value="both">Both</option>
             </select>
           </div>
 
