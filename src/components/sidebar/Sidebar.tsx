@@ -19,10 +19,14 @@ export function AppSidebar({ collapsed, ...props }: AppSidebarProps) {
     <Sidebar collapsible="icon" {...props}>
       <SidebarHeader>
         {collapsed ? (
-          <img src={logoSmall} alt="Logo Compacto" className="h-6 mx-auto" />
+          <img
+            src={logoSmall}
+            alt="Logo Compacto"
+            className="h-6 mx-auto my-1"
+          />
         ) : (
-          <div className="flex items-center gap-2 px-3">
-            <img src={logoFull} alt="Logo Completo" className="h-8 py-2" />
+          <div className="flex items-center gap-2 px-3 my-1">
+            <img src={logoFull} alt="Logo Completo" className="h-8 py-1" />
           </div>
         )}
       </SidebarHeader>

@@ -24,7 +24,7 @@ import {
 } from "@tabler/icons-react";
 import useApi from "@/hooks/useApi";
 import { useAuth } from "@/hooks/useAuth";
-import { toast } from "@/hooks/use-toast";
+import { toast } from "sonner";
 import LoadingSpinner from "../common/LoadingSpinner";
 
 export default function LoginForm({
@@ -51,9 +51,7 @@ export default function LoginForm({
     setLoading(true);
 
     if (!email) {
-      toast({
-        variant: "destructive",
-        title: "Validation Error",
+      toast.error("Validation Error", {
         description: "Please enter your email.",
       });
       setLoading(false);
@@ -61,9 +59,7 @@ export default function LoginForm({
     }
 
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      toast({
-        variant: "destructive",
-        title: "Validation Error",
+      toast.error("Validation Error", {
         description:
           "The email address is invalid. Please provide a valid email.",
       });
@@ -74,15 +70,12 @@ export default function LoginForm({
     try {
       const response = await api.post.forgotPassword(email);
       if (response.success) {
-        toast({
-          title: "Password Reset Sent",
+        toast("Password Reset Sent", {
           description: response.message,
         });
         setEmail("");
       } else {
-        toast({
-          variant: "destructive",
-          title: `Error ${response.statusCode}`,
+        toast.error(`Error ${response.statusCode}:`, {
           description: response.message,
         });
         setError(`Error ${response.statusCode}: ${response.message}`);
@@ -109,9 +102,7 @@ export default function LoginForm({
     setLoading(true);
 
     if (!email || !password || !confirmPassword) {
-      toast({
-        variant: "destructive",
-        title: "Validation Error",
+      toast.error("Validation Error", {
         description: "Please fill in all fields.",
       });
       setLoading(false);
@@ -119,9 +110,7 @@ export default function LoginForm({
     }
 
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      toast({
-        variant: "destructive",
-        title: "Validation Error",
+      toast.error("Validation Error", {
         description:
           "The email address is invalid. Please provide a valid email.",
       });
@@ -130,9 +119,7 @@ export default function LoginForm({
     }
 
     if (password !== confirmPassword) {
-      toast({
-        variant: "destructive",
-        title: "Validation Error",
+      toast.error("Validation Error", {
         description: "Passwords do not match. Please confirm your password.",
       });
       setLoading(false);
@@ -142,8 +129,7 @@ export default function LoginForm({
     try {
       const result = await api.post.signUp(email, password);
       if (result.success) {
-        toast({
-          title: "Registration Successful",
+        toast.success("Registration Successful", {
           description: result.message,
         });
         setEmail("");
@@ -174,9 +160,7 @@ export default function LoginForm({
     setLoading(true);
 
     if (!email || !password) {
-      toast({
-        variant: "destructive",
-        title: "Validation Error",
+      toast.error("Validation Error", {
         description: "Please fill in all fields.",
       });
       setLoading(false);
@@ -184,9 +168,7 @@ export default function LoginForm({
     }
 
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      toast({
-        variant: "destructive",
-        title: "Validation Error",
+      toast.error("Validation Error", {
         description:
           "The email address is invalid. Please provide a valid email.",
       });
@@ -202,8 +184,7 @@ export default function LoginForm({
         setToken(access_token);
         localStorage.setItem("authToken", access_token);
 
-        toast({
-          title: "Login Successful",
+        toast.success("Login Successful", {
           description: "You have been logged in successfully.",
         });
         navigate("/dashboard");

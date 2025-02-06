@@ -30,7 +30,7 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import axios from "axios";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { toast } from "@/hooks/use-toast";
+import { toast } from "sonner";
 import { useNavigate } from "react-router-dom";
 import useApi from "@/hooks/useApi";
 import { OrianeUser, InstagramProfile } from "@/types/database.types";
@@ -70,7 +70,7 @@ export default function CreatorsList() {
   const [currentPage, setCurrentPage] = useState(1);
   const rowsPerPage = 50;
   const [isUploadModalOpen, setIsUploadModalOpen] = useState(false);
-  const [activeTab, setActiveTab] = useState<"users" | "tracked">("users");
+  const [activeTab, setActiveTab] = useState<"users" | "watched">("users");
 
   const closeEditModal = () => {
     setIsEditModalOpen(false);
@@ -86,9 +86,7 @@ export default function CreatorsList() {
     } catch (err) {
       console.error("Error fetching users:", err);
       setError("Failed to fetch users.");
-      toast({
-        variant: "destructive",
-        title: "Error",
+      toast.error("Error", {
         description: "Failed to fetch users. Please try again.",
       });
     } finally {
@@ -99,7 +97,7 @@ export default function CreatorsList() {
   useEffect(() => {
     fetchUsersData();
     const storedTab = localStorage.getItem("activeTab");
-    if (storedTab) setActiveTab(storedTab as "users" | "tracked");
+    if (storedTab) setActiveTab(storedTab as "users" | "watched");
   }, [currentEnvironment]);
 
   useEffect(() => {
@@ -115,7 +113,7 @@ export default function CreatorsList() {
       .toLowerCase()
       .includes(searchTerm.toLowerCase());
 
-    if (activeTab === "tracked") {
+    if (activeTab === "watched") {
       return (
         matchesSearch &&
         (user.is_watched || (user.is_creator && user.is_watched))
@@ -162,7 +160,7 @@ export default function CreatorsList() {
         } else if (existingUser.is_watched) {
           return {
             success: false,
-            message: "This user is already being watched.",
+            message: "This handle is already being watched.",
           };
         }
       }
@@ -179,7 +177,7 @@ export default function CreatorsList() {
 
       return {
         success: true,
-        message: "User successfully added to the watchlist.",
+        message: "Handle successfully added to the watchlist.",
       };
     } catch (error: any) {
       console.error(`Error processing username: ${username}`, error);
@@ -198,7 +196,7 @@ export default function CreatorsList() {
 
           return {
             success: true,
-            message: "User successfully added to the watchlist.",
+            message: "Handle successfully added to the watchlist.",
           };
         } catch (addError) {
           console.error(`Error adding new user: ${username}`, addError);
@@ -207,7 +205,7 @@ export default function CreatorsList() {
       } else if (error.response?.status === 409) {
         return {
           success: false,
-          message: "This user is already being watched.",
+          message: "This handle is already being watched.",
         };
       } else {
         return {
@@ -222,16 +220,13 @@ export default function CreatorsList() {
     if (processedUsernames.length > 0) {
       await fetchUsersData();
 
-      toast({
-        title: "Success",
+      toast.success("Success", {
         description: `${processedUsernames.length} profiles added to watchlist.`,
       });
 
       setIsUploadModalOpen(false);
     } else {
-      toast({
-        variant: "destructive",
-        title: "Error",
+      toast.error("Error", {
         description: "No profiles were successfully processed.",
       });
     }
@@ -256,17 +251,14 @@ export default function CreatorsList() {
 
           await fetchUsersData();
 
-          toast({
-            title: "Updated",
+          toast.info("Updated", {
             description: "This handle was updated to Both roles.",
           });
 
           setIsAddModalOpen(false);
           return;
         } else {
-          toast({
-            variant: "destructive",
-            title: "Error",
+          toast.error("Error", {
             description: "This handle already exists as a user.",
           });
           return;
@@ -282,8 +274,7 @@ export default function CreatorsList() {
       await api.post.addHandle(userToAdd);
       await fetchUsersData();
 
-      toast({
-        title: "Success",
+      toast.success("Success", {
         description: "User added successfully.",
       });
       setIsAddModalOpen(false);
@@ -292,22 +283,16 @@ export default function CreatorsList() {
         const errorMessage =
           error.response?.data?.message || "Failed to add the user. Try again.";
         if (errorMessage.includes("already exists")) {
-          toast({
-            variant: "destructive",
-            title: "Error",
+          toast.error("Error", {
             description: "This handle already exists.",
           });
         } else if (errorMessage.includes("invalid data")) {
-          toast({
-            variant: "destructive",
-            title: "Error",
+          toast.warning("Warning", {
             description:
               "The provided data is invalid. Please check your input.",
           });
         } else {
-          toast({
-            variant: "destructive",
-            title: "Error",
+          toast.error("Error", {
             description: errorMessage,
           });
         }
@@ -342,8 +327,7 @@ export default function CreatorsList() {
       console.log("Backend response:", response);
 
       await fetchUsersData();
-      toast({
-        title: "Success",
+      toast.success("Success", {
         description: `User "${updatedUser.username}" updated successfully.`,
       });
       closeEditModal();
@@ -375,17 +359,14 @@ export default function CreatorsList() {
             : user
         )
       );
-      toast({
-        title: "Success",
+      toast.success("Success", {
         description: `User has been ${
           isDeactivated ? "activated" : "deactivated"
         } successfully.`,
       });
     } catch (err) {
       console.error("Error toggling deactivate:", err);
-      toast({
-        variant: "destructive",
-        title: "Error",
+      toast.error("Error", {
         description: "Failed to toggle deactivate status.",
       });
     }
@@ -411,8 +392,7 @@ export default function CreatorsList() {
       const result = await api.get.runUserScraping(username);
 
       if (result.success) {
-        toast({
-          title: "Success",
+        toast.success("Success", {
           description: result.message,
         });
 
@@ -429,9 +409,7 @@ export default function CreatorsList() {
           )
         );
       } else {
-        toast({
-          variant: "destructive",
-          title: "Error",
+        toast.error("Error", {
           description: result.message,
         });
 
@@ -450,9 +428,7 @@ export default function CreatorsList() {
       }
     } catch (err: any) {
       const errorMsg = err.response?.data?.message || "Unknown error occurred";
-      toast({
-        variant: "destructive",
-        title: "Error",
+      toast.error("Error", {
         description: "An unexpected error occurred during scraping.",
       });
 
@@ -492,9 +468,7 @@ export default function CreatorsList() {
       console.error("Error fetching profile:", err);
       setProfileError(true);
       setSelectedProfile(null);
-      toast({
-        variant: "destructive",
-        title: "Error",
+      toast.error("Error", {
         description: "Failed to load profile.",
       });
     } finally {
@@ -567,14 +541,14 @@ export default function CreatorsList() {
       <Tabs
         value={activeTab}
         onValueChange={(value) => {
-          setActiveTab(value as "users" | "tracked");
+          setActiveTab(value as "users" | "watched");
           localStorage.setItem("activeTab", value);
         }}
         className="w-full"
       >
         <TabsList className="flex gap-4 mb-4 max-w-[150px]">
           <TabsTrigger value="users">Handles</TabsTrigger>
-          <TabsTrigger value="tracked">Watched</TabsTrigger>
+          <TabsTrigger value="watched">Watched</TabsTrigger>
         </TabsList>
 
         <div className="flex justify-between items-center mb-4">
@@ -758,7 +732,7 @@ export default function CreatorsList() {
           </div>
         </TabsContent>
 
-        <TabsContent value="tracked">
+        <TabsContent value="watched">
           <div className="border rounded-lg flex flex-col">
             <div className="flex-1">
               <Table>
@@ -893,7 +867,7 @@ export default function CreatorsList() {
                         colSpan={8}
                         className="text-center py-4 text-gray-500"
                       >
-                        No tracked users found.
+                        No watched handles found.
                       </TableCell>
                     </TableRow>
                   )}

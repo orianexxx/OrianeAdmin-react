@@ -12,8 +12,8 @@ export const navItems = [
     component: DashboardPage,
   },
   {
-    title: "Users",
-    url: "/users",
+    title: "Handles",
+    url: "/handles",
     icon: Users,
     component: UsersPage,
   },
