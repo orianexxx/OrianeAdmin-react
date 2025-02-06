@@ -1,6 +1,5 @@
 import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { useState, useEffect } from "react";
-import { Toaster } from "@/components/ui/sonner";
 import LoadingSpinner from "@/components/common/LoadingSpinner";
 import CreatorPage from "@/pages/creator";
 import LoginPage from "@/pages/login-page";
@@ -57,7 +56,6 @@ const Router = () => {
                     className="h-[93vh] w-full overflow-y-scroll"
                   >
                     <item.component />
-                    <Toaster />
                   </motion.div>
                 }
               />
@@ -74,7 +72,6 @@ const Router = () => {
                   className="h-[93vh] w-full overflow-y-scroll"
                 >
                   <CreatorPage />
-                  <Toaster />
                 </motion.div>
               }
             />

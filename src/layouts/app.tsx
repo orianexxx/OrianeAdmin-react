@@ -2,7 +2,6 @@ import React, { useState } from "react";
 import Header from "@/components/header/Header";
 import { AppSidebar } from "@/components/sidebar/Sidebar";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
-import { Toaster } from "@/components/ui/toaster";
 import { Outlet } from "react-router-dom";
 
 const AppLayout: React.FC = () => {
@@ -21,7 +20,6 @@ const AppLayout: React.FC = () => {
             <Outlet />
           </main>
         </div>
-        <Toaster />
       </SidebarInset>
     </SidebarProvider>
   );

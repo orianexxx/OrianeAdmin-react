@@ -17,7 +17,7 @@ import {
   AlertDialogTitle,
   AlertDialogDescription,
 } from "@/components/ui/alert-dialog";
-import { toast } from "@/hooks/use-toast";
+import { toast } from "sonner";
 import {
   Tooltip,
   TooltipProvider,
@@ -149,9 +149,7 @@ export default function ContentTable() {
       );
 
       if (!userExists) {
-        toast({
-          variant: "destructive",
-          title: "Error",
+        toast.error("Error", {
           description: "This handle does not exist on the database.",
         });
         setLoading(false);
@@ -174,9 +172,7 @@ export default function ContentTable() {
           console.error(
             `Duplicate found: media_id=${mediaOrAd.pk}, protected_by=${username}`
           );
-          toast({
-            variant: "destructive",
-            title: "Error",
+          toast.error("Error", {
             description:
               "This media has already been protected by this handle.",
           });
@@ -190,8 +186,7 @@ export default function ContentTable() {
 
       setData(updatedData);
 
-      toast({
-        title: "Successful",
+      toast.success("Successful", {
         description: "Content added!",
       });
       await fetchProtectedContent();
@@ -199,9 +194,7 @@ export default function ContentTable() {
       setIsModalOpen(false);
     } catch (error) {
       console.error("Error adding content:", error);
-      toast({
-        variant: "destructive",
-        title: "Error",
+      toast.error("Error", {
         description: `This content already exists for ${username}`,
       });
     } finally {
@@ -352,8 +345,7 @@ export default function ContentTable() {
         updatedStatus
       );
 
-      toast({
-        title: "Success",
+      toast.success("Success", {
         description: `Content status changed to "${updatedStatus}" successfully.`,
       });
 
@@ -361,9 +353,7 @@ export default function ContentTable() {
       handleCloseDialog();
     } catch (error) {
       console.error("Error updating content status:", error);
-      toast({
-        variant: "destructive",
-        title: "Error",
+      toast.error("Error", {
         description: "Failed to update content status. Please try again.",
       });
     }

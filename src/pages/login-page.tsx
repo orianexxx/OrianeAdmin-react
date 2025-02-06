@@ -1,7 +1,6 @@
 import React from "react";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import LoginForm from "@/components/login/LoginForm";
-import { Toaster } from "@/components/ui/toaster";
 
 const LoginPage: React.FC = () => {
   return (
@@ -21,7 +20,6 @@ const LoginPage: React.FC = () => {
           Oriane Inc.
         </a>
         <LoginForm />
-        <Toaster />
       </div>
     </div>
   );

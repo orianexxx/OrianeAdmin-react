@@ -7,7 +7,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Label } from "@/components/ui/label";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { toast } from "@/hooks/use-toast";
+import { toast } from "sonner";
 import ProcessingModal from "./processingModal";
 import useApi from "@/hooks/useApi";
 
@@ -103,9 +103,7 @@ export default function UploadModal({
       .map((name) => name.trim())
       .filter(Boolean);
     if (usernameList.length === 0) {
-      toast({
-        variant: "destructive",
-        title: "Error",
+      toast.error("Error", {
         description: "Please enter at least one username.",
       });
       return;
@@ -129,9 +127,7 @@ export default function UploadModal({
       const usernames = rows.flat().filter(Boolean);
 
       if (usernames.length === 0) {
-        toast({
-          variant: "destructive",
-          title: "Error",
+        toast.error("Error", {
           description: "The uploaded file contains no valid usernames.",
         });
         return;
@@ -278,23 +274,18 @@ export default function UploadModal({
                 try {
                   const result = await api.get.runScheduleHandles();
                   if (result.success) {
-                    toast({
-                      title: "Success",
+                    toast.success("Success", {
                       description:
                         "Scraping started successfully in the background.",
                     });
                   } else {
-                    toast({
-                      variant: "destructive",
-                      title: "Error",
+                    toast.error("Error", {
                       description: `Scraping failed: ${result.message}`,
                     });
                   }
                 } catch (error) {
                   console.error("Error running handle scheduler:", error);
-                  toast({
-                    variant: "destructive",
-                    title: "Error",
+                  toast.error("Error", {
                     description:
                       "An unexpected error occurred while starting the scraping.",
                   });
