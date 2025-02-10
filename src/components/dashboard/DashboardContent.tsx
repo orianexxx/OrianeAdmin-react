@@ -1,5 +1,5 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import DashboardChart from "./dashboard-chart";
+import DashboardChart from "./DashboardChart";
 
 const DashboardContent = () => {
   return (

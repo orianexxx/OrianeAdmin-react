@@ -3,7 +3,7 @@ import React, { useEffect, useState, useRef } from "react";
 import { BadgeCheck, Play, Pause, LockOpen, Lock } from "lucide-react";
 import { Badge } from "../ui/badge";
 import useApi from "@/hooks/useApi";
-import ImageWithProxy from "../common/imageWithProxy";
+import ImageWithProxy from "../common/ImageWithProxy";
 import LoadingSpinner from "../common/LoadingSpinner";
 
 interface MediaModalProps {

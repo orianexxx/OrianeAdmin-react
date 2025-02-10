@@ -1,7 +1,7 @@
 // src/router/navItems.ts
 import { LayoutDashboard, Users, ClipboardList } from "lucide-react";
 import DashboardPage from "@/pages/dashboard";
-import UsersPage from "@/pages/handles";
+import HandlesPage from "@/pages/handles";
 import ContentPage from "@/pages/content";
 
 export const navItems = [
@@ -15,7 +15,7 @@ export const navItems = [
     title: "Handles",
     url: "/handles",
     icon: Users,
-    component: UsersPage,
+    component: HandlesPage,
   },
   {
     title: "Content",

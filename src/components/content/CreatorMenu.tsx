@@ -16,8 +16,8 @@ import {
 import useApi from "@/hooks/useApi";
 import { InstagramProfile } from "@/types/database.types";
 import { ITEMS_PER_PAGE } from "@/constants";
-import ImageWithProxy from "../common/imageWithProxy";
-import MediaModal from "./mediaModal";
+import ImageWithProxy from "../common/ImageWithProxy";
+import MediaModal from "./MediaModal";
 import LoadingSpinner from "../common/LoadingSpinner";
 
 interface UserContent {
