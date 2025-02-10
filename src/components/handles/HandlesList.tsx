@@ -33,7 +33,7 @@ import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import useApi from "@/hooks/useApi";
 import { OrianeUser, InstagramProfile } from "@/types/database.types";
-import AddUser from "@/components/handles/AddUser";
+import AddUser from "./addUser";
 import EditUserModal from "./EditUser";
 import { Pencil } from "lucide-react";
 import { AxiosError } from "axios";
