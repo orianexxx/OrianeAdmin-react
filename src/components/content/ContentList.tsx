@@ -355,13 +355,13 @@ export default function ContentTable() {
           protectedBy: item.watched_by,
           creators: [
             {
-              username: item.username || "Unknown",
-              profileUrl: `https://www.instagram.com/${item.username}`,
+              username: item.owner_username || "Unknown",
+              profileUrl: `https://www.instagram.com/${item.owner_username}`,
             },
             ...coauthors,
           ],
           nbAlerts: item.nb_alerts || 0,
-          createdDate: new Date(item.watched_date).toISOString(),
+          createdDate: new Date(item.last_updated).toISOString(),
           status: item.status || "Active",
           media_id: item.media_id || "",
           media_type: item.media_type || null,
