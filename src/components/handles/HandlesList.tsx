@@ -34,7 +34,7 @@ import { toast } from "sonner";
 import useApi from "@/hooks/useApi";
 import { OrianeUser, InstagramProfile } from "@/types/database.types";
 import AddUser from "./addUser";
-import EditUserModal from "@/components/handles/editUser";
+import EditUserModal from "./EditUser";
 import { Pencil } from "lucide-react";
 import { AxiosError } from "axios";
 import ImageWithProxy from "../common/ImageWithProxy";
