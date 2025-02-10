@@ -9,7 +9,7 @@ import {
   TooltipContent,
 } from "@/components/ui/tooltip";
 import { Input } from "@/components/ui/input";
-import UploadModal from "./addWatchedHandle";
+import UploadModal from "./UploadModal";
 import {
   Pagination,
   PaginationContent,
@@ -31,22 +31,20 @@ import axios from "axios";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
-import { useNavigate } from "react-router-dom";
 import useApi from "@/hooks/useApi";
 import { OrianeUser, InstagramProfile } from "@/types/database.types";
 import AddUser from "./addUser";
-import EditUserModal from "./editUser";
+import EditUserModal from "@/components/handles/editUser";
 import { Pencil } from "lucide-react";
 import { AxiosError } from "axios";
-import ImageWithProxy from "../common/imageWithProxy";
+import ImageWithProxy from "../common/ImageWithProxy";
 import { useEnvironment } from "@/context/EnvironmentContext";
 
 const baseProxyUrl =
   import.meta.env.VITE_PROXY_URL || "Add VITE_PROXY_URL .env";
 
-export default function CreatorsList() {
+export default function HandlesList() {
   const api = useApi();
-  const navigate = useNavigate();
   const location = useLocation();
   const queryParams = new URLSearchParams(location.search);
   const filter = queryParams.get("filter");
@@ -534,7 +532,7 @@ export default function CreatorsList() {
   }, [activeTab]);
 
   return (
-    <div className="p-6">
+    <div className="p-6 w-full">
       <h1 className="text-2xl font-semibold mb-6">
         {activeTab === "users" ? "Users" : "Watched"}
       </h1>
@@ -546,19 +544,19 @@ export default function CreatorsList() {
         }}
         className="w-full"
       >
-        <TabsList className="flex gap-4 mb-4 max-w-[150px]">
+        <TabsList className="flex gap-4 mb-4 max-w-[200px]">
           <TabsTrigger value="users">Handles</TabsTrigger>
           <TabsTrigger value="watched">Watched</TabsTrigger>
         </TabsList>
 
-        <div className="flex justify-between items-center mb-4">
+        <div className="flex flex-wrap justify-between items-center mb-4 gap-4">
           <Input
             placeholder="Search users"
-            className="max-w-md"
+            className="max-w-md flex-grow"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
           />
-          <div className="flex flex-col items-center mb-6">
+          <div className="flex flex-wrap gap-4">
             <Button
               className="bg-purple-500 text-white"
               onClick={() =>
@@ -576,9 +574,9 @@ export default function CreatorsList() {
         </div>
 
         <TabsContent value="users">
-          <div className="border rounded-lg max-h-[70vh] flex flex-col">
+          <div className="border rounded-lg overflow-x-auto w-full">
             <div className="flex-1">
-              <Table>
+              <Table className="min-w-max w-full">
                 <TableHeader className="bg-gray-50/80">
                   <TableRow className="border-b">
                     <TableHead className="text-center p-4 font-medium text-gray-500">
@@ -665,7 +663,7 @@ export default function CreatorsList() {
                             : "N/A"}
                         </TableCell>
                         <TableCell className="p-2 text-center">
-                          <div className="flex gap-2 justify-center">
+                          <div className="flex flex-wrap gap-2 justify-center">
                             <Button
                               variant="outline"
                               size="sm"
@@ -700,18 +698,6 @@ export default function CreatorsList() {
                             >
                               View Profile
                             </Button>
-                            {user.is_creator &&
-                              user.account_status === "Checked" && (
-                                <Button
-                                  variant="outline"
-                                  size="sm"
-                                  onClick={() =>
-                                    navigate(`/creator-menu/${user.username}`)
-                                  }
-                                >
-                                  Creator Menu
-                                </Button>
-                              )}
                           </div>
                         </TableCell>
                       </TableRow>
@@ -733,9 +719,9 @@ export default function CreatorsList() {
         </TabsContent>
 
         <TabsContent value="watched">
-          <div className="border rounded-lg flex flex-col">
+          <div className="border rounded-lg overflow-x-auto w-full">
             <div className="flex-1">
-              <Table>
+              <Table className="min-w-max w-full">
                 <TableHeader className="bg-gray-50/80">
                   <TableRow className="border-b">
                     <TableHead className="text-center p-4 font-medium text-gray-500">
@@ -989,6 +975,9 @@ export default function CreatorsList() {
                       <p className="text-gray-500">
                         @{selectedProfile.username}
                       </p>
+                      <p className="text-gray-500">
+                        @{selectedProfile.public_email}
+                      </p>
                       {selectedProfile.username && (
                         <a
                           href={`https://www.instagram.com/${selectedProfile.username}`}
@@ -1001,7 +990,7 @@ export default function CreatorsList() {
                       )}
                     </div>
                   </div>
-                  <div className="flex justify-between mb-4">
+                  <div className="flex flex-row gap-3 mb-4">
                     <div className="text-center">
                       <p className="font-semibold text-xl">
                         {selectedProfile.media_count}

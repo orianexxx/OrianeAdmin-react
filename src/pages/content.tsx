@@ -1,5 +1,5 @@
 import React from "react";
-import ProtectedContentList from "@/components/content/content-list";
+import ProtectedContentList from "@/components/content/ContentList";
 
 const ContentPage: React.FC = () => {
   return <ProtectedContentList />;

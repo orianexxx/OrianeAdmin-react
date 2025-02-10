@@ -3,7 +3,6 @@ import type { AxiosInstance } from "axios";
 import { apiCall } from "@/utils/api";
 import type {
   OrianeUser,
-  WatchedContent,
   MatchedContent,
   AuthenticatedUser,
 } from "@/types/database.types";
@@ -110,12 +109,15 @@ const apiGet = (
     return response.data;
   };
 
-  const watchedContent = async (): Promise<WatchedContent[]> =>
-    await apiCall<WatchedContent[]>(
-      apiClient,
-      `/api/content/watched`,
-      navigate
-    );
+  const fetchAllWatchedContent = async () => {
+    try {
+      const response = await apiClient.get("/api/content/watched/all");
+      console.log("All protected content:", response);
+      return response?.data || [];
+    } catch (error) {
+      console.error("Error fetching all watched content:", error);
+    }
+  };
 
   const matchedContent = async (): Promise<MatchedContent[]> =>
     await apiCall<MatchedContent[]>(
@@ -169,7 +171,7 @@ const apiGet = (
     getMediaInfoByUrl,
     getMediaInfoById,
     getAllProtectedContentById,
-    watchedContent,
+    fetchAllWatchedContent,
     matchedContent,
     auth,
     runUserScraping,

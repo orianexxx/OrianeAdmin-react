@@ -12,7 +12,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import ImageWithProxy from "./imageWithProxy";
+import ImageWithProxy from "./ImageWithProxy";
 
 interface AccordionProps {
   title: string;
