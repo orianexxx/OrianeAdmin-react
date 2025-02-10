@@ -1,10 +1,10 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import React, { useEffect, useState, useRef } from "react";
 import { BadgeCheck, Play, Pause, LockOpen, Lock } from "lucide-react";
-import { Badge } from "../ui/badge";
+import { Badge } from "@/components/ui/badge";
 import useApi from "@/hooks/useApi";
-import ImageWithProxy from "../common/ImageWithProxy";
-import LoadingSpinner from "../common/LoadingSpinner";
+import ImageWithProxy from "@/components/common/ImageWithProxy";
+import LoadingSpinner from "@/components/common/LoadingSpinner";
 
 interface MediaModalProps {
   isOpen: boolean;

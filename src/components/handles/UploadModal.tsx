@@ -8,7 +8,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Label } from "@/components/ui/label";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { toast } from "sonner";
-import ProcessingModal from "./processingModal";
+import ProcessingModal from "@/components/handles/ProcessingModal";
 import useApi from "@/hooks/useApi";
 
 interface UploadModalProps {
