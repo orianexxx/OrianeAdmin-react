@@ -575,7 +575,7 @@ export default function HandlesList() {
 
         <div className="flex flex-wrap justify-between items-center mb-4 gap-4">
           <Input
-            placeholder="Search users"
+            placeholder="Search handles"
             className="max-w-md flex-grow"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
@@ -722,9 +722,9 @@ export default function HandlesList() {
                               disabled={loadingScraping === user.username}
                             >
                               {loadingScraping === user.username ? (
-                                <Loader2 className="h-4 w-4 animate-spin" /> // Icono de carga
+                                <Loader2 className="h-4 w-4 animate-spin" />
                               ) : (
-                                <RotateCcw className="h-4 w-4" /> // Icono de refresco
+                                <RotateCcw className="h-4 w-4" />
                               )}
                             </Button>
                             <Button
