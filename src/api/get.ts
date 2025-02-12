@@ -94,13 +94,10 @@ const apiGet = (
   };
 
   const getAllProtectedContentById = async (
-    userId: string,
-    searchTerm: string = "",
-    offset: number = 0,
-    limit: number = 10
+    userId: string
   ): Promise<{ contents: any[]; total: number }> => {
     const response = await apiClient.get(`/api/content/protected`, {
-      params: { userId, searchTerm, offset, limit },
+      params: { userId },
     });
     return response.data;
   };

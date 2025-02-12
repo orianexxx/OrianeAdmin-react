@@ -47,7 +47,8 @@ import useApi from "@/hooks/useApi";
 import ImageWithProxy from "../common/ImageWithProxy";
 import { Badge } from "../ui/badge";
 import { BaseContent } from "@/types/content.types";
-
+import { useEnvironment } from "@/hooks/useEnvironment";
+import { ProtectedContent, WatchedContent } from "@/types/database.types";
 export default function ContentTable() {
   const { get, post, put } = useApi();
   const [searchTerm, setSearchTerm] = useState("");
@@ -66,13 +67,31 @@ export default function ContentTable() {
     (localStorage.getItem("activeTab") as "protected" | "watched") ||
       "protected"
   );
+  const { currentEnvironment } = useEnvironment();
+  const environment =
+    typeof currentEnvironment === "string"
+      ? currentEnvironment
+      : currentEnvironment || "default";
+
+  const getTypeBadge = (type: "Protected" | "Watched" | "Both") => {
+    switch (type) {
+      case "Protected":
+        return <Badge className="bg-blue-100 text-blue-700">Protected</Badge>;
+      case "Watched":
+        return <Badge className="bg-green-100 text-green-700">Watched</Badge>;
+      case "Both":
+        return <Badge className="bg-purple-100 text-purple-700">Both</Badge>;
+      default:
+        return <Badge className="bg-gray-100 text-gray-500">Unknown</Badge>;
+    }
+  };
 
   const handleAddContent = async () => {
     setLoading(true);
 
     try {
       const mediaData = await get.getMediaInfoByUrl(url);
-      console.log(mediaData);
+      console.log("🎬 Media Data:", mediaData);
 
       const mediaOrAd = mediaData?.media_or_ad;
       if (!mediaOrAd || !mediaOrAd.pk) {
@@ -81,8 +100,58 @@ export default function ContentTable() {
         return;
       }
 
+      const userId = String(mediaOrAd?.user?.pk);
+      const orianeUsers = await get.orianeUsers(environment);
+      const userInDb = orianeUsers.find(
+        (user: any) => user.username === username
+      );
+
+      if (!userInDb) {
+        toast.error("Error", {
+          description: `This handle "${username}" does not exist in Oriane database.`,
+        });
+        setLoading(false);
+        return;
+      }
+
+      if (!userInDb.is_creator) {
+        toast.error("Error", {
+          description: `This handle "${username}" exists in the database, but needs to be User or Both role.`,
+        });
+        setLoading(false);
+        return;
+      }
+
+      const existingContentResponse = await get.getAllProtectedContentById(
+        userId
+      );
+
+      console.log("🔍 Existing Protected Content:", existingContentResponse);
+      console.log(
+        `🔎 Checking duplicate: media_id=${mediaOrAd.pk}, protected_by=${username}`
+      );
+      console.log(
+        "📝 Existing protected_by values:",
+        existingContentResponse.contents.map((c: any) => c.protected_by)
+      );
+
+      const duplicateContent = existingContentResponse.contents.some(
+        (content: any) =>
+          content.media_id === String(mediaOrAd.pk) &&
+          content.protected_by.trim().toLowerCase() ===
+            username.trim().toLowerCase()
+      );
+
+      if (duplicateContent) {
+        toast.error("Error", {
+          description: `This reel has already been protected by ${username}.`,
+        });
+        setLoading(false);
+        return;
+      }
+
       const contentToSave = {
-        user_id: String(mediaOrAd?.user?.pk) || "",
+        user_id: userId,
         username: mediaOrAd?.user?.username || "",
         media_id: String(mediaOrAd.pk),
         media_type: mediaOrAd?.media_type || null,
@@ -96,7 +165,7 @@ export default function ContentTable() {
         video_url: mediaOrAd?.video_versions?.[0]?.url || null,
         duration: mediaOrAd?.video_duration || 0,
         play_count: mediaOrAd?.play_count || 0,
-        share_count: mediaOrAd?.reshare_count || 0,
+        reshare_count: mediaOrAd?.reshare_count || 0,
         ig_play_count: mediaOrAd?.ig_play_count || 0,
         fb_play_count: mediaOrAd?.fb_aggregated_like_count || 0,
         engagement_rate: mediaOrAd?.engagement_rate || null,
@@ -104,102 +173,22 @@ export default function ContentTable() {
         status: mediaOrAd?.status || "",
         protected_date: new Date().toISOString(),
         protected_by: username,
-        last_updated: new Date().toISOString(),
-        location_pk: mediaOrAd?.location?.pk || null,
-        location_name: mediaOrAd?.location?.name || "",
-        location_address: mediaOrAd?.location?.address || "",
-        location_city: mediaOrAd?.location?.city || "",
-        owner_pk: mediaOrAd?.owner?.pk || null,
-        owner_username: mediaOrAd?.owner?.username || "",
-        owner_full_name: mediaOrAd?.owner?.full_name || "",
-        owner_is_private: mediaOrAd?.owner?.is_private || false,
-        owner_is_verified: mediaOrAd?.owner?.is_verified || false,
-        code: mediaOrAd?.code || "",
-        usertag_user_pk: mediaOrAd?.usertags?.[0]?.user?.pk || null,
-        usertag_user_username: mediaOrAd?.usertags?.[0]?.user?.username || "",
-        usertag_user_full_name: mediaOrAd?.usertags?.[0]?.user?.full_name || "",
-        usertag_position_x: mediaOrAd?.usertags?.[0]?.position?.x || 0,
-        usertag_position_y: mediaOrAd?.usertags?.[0]?.position?.y || 0,
-        usertag_categories:
-          mediaOrAd?.usertags?.[0]?.categories?.length > 0
-            ? mediaOrAd.usertags[0].categories
-            : [],
-        original_width: mediaOrAd?.original_width || 0,
-        original_height: mediaOrAd?.original_height || 0,
-        video_type: mediaOrAd?.video_versions?.[0]?.type || 0,
-        video_width: mediaOrAd?.video_versions?.[0]?.width || 0,
-        video_height: mediaOrAd?.video_versions?.[0]?.height || 0,
-        clips_original_sound_title:
-          mediaOrAd?.clips_metadata?.original_sound_title || "",
-        clips_duration_ms: mediaOrAd?.clips_metadata?.duration_ms || 0,
-        clips_audio_asset_id: mediaOrAd?.clips_metadata?.audio_asset_id || "",
-        music_canonical_id: mediaOrAd?.music_metadata?.music_canonical_id || "",
-        music_audio_type: mediaOrAd?.music_metadata?.audio_type || "",
-        music_is_explicit: mediaOrAd?.music_metadata?.is_explicit || false,
-        music_artist: mediaOrAd?.music_info?.artist || "",
-        music_album: mediaOrAd?.music_info?.album || "",
-        mezql_token: mediaOrAd?.mezql_token || "",
-        integrity_review_decision: mediaOrAd?.integrity_review_decision || "",
-        is_visual_reply_commenter_notice_enabled:
-          mediaOrAd?.is_visual_reply_commenter_notice_enabled || false,
-        video_dash_manifest: mediaOrAd?.video_dash_manifest || "",
-        scrubber_spritesheet_info_candidates:
-          JSON.stringify(mediaOrAd?.scrubber_spritesheet_info_candidates) || "",
       };
 
-      const instagramUsers = await get.instagramUsers();
-      const userExists = instagramUsers.some(
-        (user: any) => user.username === username
-      );
-
-      if (!userExists) {
-        toast.error("Error", {
-          description: "This handle does not exist on the database.",
-        });
-        setLoading(false);
-        return;
-      }
-
-      const existingContentResponse = await get.getAllProtectedContentById(
-        String(mediaOrAd.pk)
-      );
-      console.log("Existing Content Response:", existingContentResponse);
-
-      if (existingContentResponse && existingContentResponse.contents) {
-        const existingContent = existingContentResponse.contents.find(
-          (content: any) =>
-            content.media_id === String(mediaOrAd.pk) &&
-            content.protected_by === username
-        );
-
-        if (existingContent) {
-          console.error(
-            `Duplicate found: media_id=${mediaOrAd.pk}, protected_by=${username}`
-          );
-          toast.error("Error", {
-            description:
-              "This media has already been protected by this handle.",
-          });
-          setLoading(false);
-          return;
-        }
-      }
       await post.createProtectedContent(contentToSave);
-
       const updatedData = await fetchProtectedContent();
-
       setData(updatedData);
 
       toast.success("Successful", {
         description: "Content added!",
       });
-      await fetchProtectedContent();
+
       setUrl("");
       setIsModalOpen(false);
     } catch (error) {
       console.error("Error adding content:", error);
       toast.error("Error", {
-        description: `This content already exists for ${username}`,
+        description: `Failed to add content for ${username}`,
       });
     } finally {
       setLoading(false);
@@ -216,10 +205,24 @@ export default function ContentTable() {
     setError("");
 
     try {
-      const response = await get.fetchAllProtectedContent();
-      console.log(response);
+      const protectedData = await get.fetchAllProtectedContent();
+      const watchedData = await get.fetchAllWatchedContent();
 
-      const fetchedData = response.map((item: any) => {
+      const mediaTypeMap = new Map<string, "Protected" | "Watched" | "Both">();
+
+      protectedData.forEach((item: ProtectedContent) => {
+        mediaTypeMap.set(item.media_id, "Protected");
+      });
+
+      watchedData.forEach((item: WatchedContent) => {
+        if (mediaTypeMap.has(item.media_id)) {
+          mediaTypeMap.set(item.media_id, "Both");
+        } else {
+          mediaTypeMap.set(item.media_id, "Watched");
+        }
+      });
+
+      const fetchedData = protectedData.map((item: any) => {
         const coauthors =
           item.coauthor_producers?.map((coauthor: any) => ({
             username: coauthor.username,
@@ -231,7 +234,7 @@ export default function ContentTable() {
           thumbnail: item.thumbnail_url,
           caption: item.caption || "No caption",
           engagement: {
-            views: item.play_count || 0,
+            views: item.ig_play_count || 0,
             comments: item.comment_count || 0,
             shares: item.reshare_count || 0,
             likes: item.like_count || 0,
@@ -298,6 +301,7 @@ export default function ContentTable() {
           video_dash_manifest: item.video_dash_manifest || "",
           scrubber_spritesheet_info_candidates:
             JSON.stringify(item.scrubber_spritesheet_info_candidates) || "",
+          type: mediaTypeMap.get(item.media_id) || "Unknown",
         };
       });
 
@@ -332,10 +336,24 @@ export default function ContentTable() {
     setError("");
 
     try {
-      const response = await get.fetchAllWatchedContent();
-      console.log(response);
+      const protectedData = await get.fetchAllProtectedContent();
+      const watchedData = await get.fetchAllWatchedContent();
 
-      const fetchedData = response.map((item: any) => {
+      const mediaTypeMap = new Map<string, "Protected" | "Watched" | "Both">();
+
+      protectedData.forEach((item: ProtectedContent) => {
+        mediaTypeMap.set(item.media_id, "Protected");
+      });
+
+      watchedData.forEach((item: WatchedContent) => {
+        if (mediaTypeMap.has(item.media_id)) {
+          mediaTypeMap.set(item.media_id, "Both");
+        } else {
+          mediaTypeMap.set(item.media_id, "Watched");
+        }
+      });
+
+      const fetchedData = watchedData.map((item: any) => {
         const coauthors =
           item.coauthor_producers?.map((coauthor: any) => ({
             username: coauthor.username,
@@ -347,7 +365,7 @@ export default function ContentTable() {
           thumbnail: item.thumbnail_url,
           caption: item.caption || "No caption",
           engagement: {
-            views: item.play_count || 0,
+            views: item.ig_play_count || 0,
             comments: item.comment_count || 0,
             shares: item.reshare_count || 0,
             likes: item.like_count || 0,
@@ -414,6 +432,7 @@ export default function ContentTable() {
           video_dash_manifest: item.video_dash_manifest || "",
           scrubber_spritesheet_info_candidates:
             JSON.stringify(item.scrubber_spritesheet_info_candidates) || "",
+          type: mediaTypeMap.get(item.media_id) || "Unknown",
         };
       });
 
@@ -551,7 +570,7 @@ export default function ContentTable() {
             ? await fetchProtectedContent()
             : await fetchWatchedContent();
 
-        if (!content || !Array.isArray(content)) content = []; // Asegura que sea un array válido
+        if (!content || !Array.isArray(content)) content = [];
 
         setData(content);
         setNoResults(
@@ -580,16 +599,16 @@ export default function ContentTable() {
   return (
     <div className="p-6 w-full">
       <div className="flex justify-between items-center mb-6">
-        <h1 className="text-2xl font-semibold mb-6">
-          {activeTab === "protected" ? "Protected Content" : "Watched Content"}
-        </h1>
+        <h1 className="text-2xl font-semibold mb-6">Content</h1>
         <div className="flex gap-3">
-          <Button
-            className="bg-purple-500 hover:bg-purple-600"
-            onClick={() => setIsModalOpen(true)}
-          >
-            Add Content
-          </Button>
+          {activeTab === "protected" && (
+            <Button
+              className="bg-purple-500 hover:bg-purple-600"
+              onClick={() => setIsModalOpen(true)}
+            >
+              Add Content
+            </Button>
+          )}
         </div>
       </div>
 
@@ -716,8 +735,8 @@ export default function ContentTable() {
         className="w-full"
       >
         <TabsList className="flex gap-4 mb-4 max-w-[200px]">
-          <TabsTrigger value="protected">Protected</TabsTrigger>
-          <TabsTrigger value="watched">Watched</TabsTrigger>
+          <TabsTrigger value="protected">From Users</TabsTrigger>
+          <TabsTrigger value="watched">From Watchlist</TabsTrigger>
         </TabsList>
 
         {/* 🔴 Protected Content Table */}
@@ -765,6 +784,7 @@ export default function ContentTable() {
                       </TableHead>
                       <TableHead className="text-center">IG User</TableHead>
                       <TableHead className="text-center">Oriane User</TableHead>
+                      <TableHead className="text-center">Type</TableHead>
                       <TableHead className="text-center">Nb Alerts</TableHead>
                       <TableHead className="text-center">
                         Created Date
@@ -880,6 +900,9 @@ export default function ContentTable() {
                               {item.protectedBy}
                             </a>
                           </Badge>
+                        </TableCell>
+                        <TableCell className="text-center">
+                          {getTypeBadge(item.type)}
                         </TableCell>
                         <TableCell className="text-center">
                           {item.nbAlerts}
@@ -1066,7 +1089,7 @@ export default function ContentTable() {
                         IG Created date
                       </TableHead>
                       <TableHead className="text-center">IG User</TableHead>
-                      <TableHead className="text-center">Oriane User</TableHead>
+                      <TableHead className="text-center">Type</TableHead>
                       <TableHead className="text-center">Nb Alerts</TableHead>
                       <TableHead className="text-center">
                         Created Date
@@ -1174,14 +1197,7 @@ export default function ContentTable() {
                           </div>
                         </TableCell>
                         <TableCell className="text-center">
-                          <Badge className="px-2 py-1 rounded-full bg-primary text-white border-1 border-black hover:bg-purple-300">
-                            <a
-                              href={`/users?filter=${item.protectedBy}`}
-                              className="text-white font-medium"
-                            >
-                              {item.protectedBy}
-                            </a>
-                          </Badge>
+                          {getTypeBadge(item.type)}
                         </TableCell>
                         <TableCell className="text-center">
                           {item.nbAlerts}
