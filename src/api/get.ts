@@ -1,17 +1,13 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import type { AxiosInstance } from "axios";
 import { apiCall } from "@/utils/api";
-import type {
-  OrianeUser,
-  MatchedContent,
-  AuthenticatedUser,
-} from "@/types/database.types";
+import type { OrianeUser, AuthenticatedUser } from "@/types/database.types";
 
 const apiGet = (
   apiClient: AxiosInstance,
   navigate?: (path: string) => void
 ) => {
-  const orianeUsers = async (environment: string): Promise<any> => {
+  const orianeUsers = async (environment: string): Promise<OrianeUser[]> => {
     const url = `/api/handles/list?environment=${encodeURIComponent(
       environment
     )}`;
@@ -119,13 +115,6 @@ const apiGet = (
     }
   };
 
-  const matchedContent = async (): Promise<MatchedContent[]> =>
-    await apiCall<MatchedContent[]>(
-      apiClient,
-      `/api/content/matched`,
-      navigate
-    );
-
   const auth = async (): Promise<AuthenticatedUser> => {
     try {
       const response = await apiCall<AuthenticatedUser>(
@@ -172,7 +161,6 @@ const apiGet = (
     getMediaInfoById,
     getAllProtectedContentById,
     fetchAllWatchedContent,
-    matchedContent,
     auth,
     runUserScraping,
     getMediaComments,

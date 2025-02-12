@@ -15,7 +15,6 @@ import {
 } from "lucide-react";
 import useApi from "@/hooks/useApi";
 import { InstagramProfile } from "@/types/database.types";
-import { ITEMS_PER_PAGE } from "@/constants";
 import ImageWithProxy from "../common/ImageWithProxy";
 import MediaModal from "./MediaModal";
 import LoadingSpinner from "../common/LoadingSpinner";
@@ -52,7 +51,6 @@ export default function ProfileMenu({ username }: { username: string }) {
   const [loadingPosts, setLoadingPosts] = useState(false);
   const [loadingReels, setLoadingReels] = useState(false);
   const [activeTab, setActiveTab] = useState<"posts" | "reels">("posts");
-  const [totalContents, _setTotalContents] = useState(0);
   const [nextPageId, setNextPageId] = useState<string | null>(null);
   const [selectedPost, setSelectedPost] = useState<UserContent | null>(null);
 
@@ -257,9 +255,6 @@ export default function ProfileMenu({ username }: { username: string }) {
     fetchData();
   }, [profile?.user_id, currentPage]);
 
-  const totalPages = Math.ceil(totalContents / ITEMS_PER_PAGE);
-  console.log(profile?.profile_pic);
-
   return (
     <div className="max-w-4xl mx-auto p-4">
       {profile ? (
@@ -399,9 +394,6 @@ export default function ProfileMenu({ username }: { username: string }) {
             >
               Previous
             </Button>
-            <span className="text-gray-600 font-medium">
-              Page {currentPage} of {totalPages}
-            </span>
             {nextPageId ? (
               <Button
                 onClick={() => fetchContent(nextPageId)}
@@ -525,9 +517,6 @@ export default function ProfileMenu({ username }: { username: string }) {
             >
               Previous
             </Button>
-            <span className="text-gray-600 font-medium">
-              Page {currentPage} of {totalPages}
-            </span>
             {nextPageId ? (
               <Button
                 onClick={() => fetchClips(nextPageId)}

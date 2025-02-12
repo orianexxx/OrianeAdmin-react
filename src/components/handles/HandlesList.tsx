@@ -2,6 +2,7 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
 import { useState, useEffect } from "react";
 import { useLocation } from "react-router-dom";
+import { Power, PowerOff, Eye, RotateCcw, Loader2 } from "lucide-react";
 import {
   Tooltip,
   TooltipProvider,
@@ -38,7 +39,7 @@ import EditUserModal from "./EditUser";
 import { Pencil } from "lucide-react";
 import { AxiosError } from "axios";
 import ImageWithProxy from "../common/ImageWithProxy";
-import { useEnvironment } from "@/context/EnvironmentContext";
+import { useEnvironment } from "@/hooks/useEnvironment";
 
 const baseProxyUrl =
   import.meta.env.VITE_PROXY_URL || "Add VITE_PROXY_URL .env";
@@ -108,7 +109,7 @@ export default function HandlesList() {
 
   const filteredUsers = users.filter((user) => {
     const matchesSearch = user.username
-      .toLowerCase()
+      ?.toLowerCase()
       .includes(searchTerm.toLowerCase());
 
     if (activeTab === "watched") {
@@ -347,25 +348,48 @@ export default function HandlesList() {
     }
   };
 
-  const toggleDeactivate = async (userId: string, isDeactivated: boolean) => {
+  const toggleDeactivate = async (userId: string) => {
     try {
-      await api.patch.toggleDeactivate(userId, !isDeactivated);
+      const updatedUser = (await api.patch.toggleDeactivate(
+        userId
+      )) as OrianeUser;
+
       setUsers((prevUsers) =>
-        prevUsers.map((user) =>
-          user.id === userId
-            ? { ...user, is_deactivated: !isDeactivated }
-            : user
-        )
+        prevUsers.map((user) => (user.id === userId ? updatedUser : user))
       );
+
+      await fetchUsersData();
+
       toast.success("Success", {
-        description: `User has been ${
-          isDeactivated ? "activated" : "deactivated"
-        } successfully.`,
+        description: "User has been deactivated successfully.",
       });
     } catch (err) {
-      console.error("Error toggling deactivate:", err);
+      console.error("Error deactivating user:", err);
       toast.error("Error", {
-        description: "Failed to toggle deactivate status.",
+        description: "Failed to deactivate user.",
+      });
+    }
+  };
+
+  const toggleActivate = async (userId: string) => {
+    try {
+      const updatedUser = (await api.patch.toggleActivate(
+        userId
+      )) as OrianeUser;
+
+      setUsers((prevUsers) =>
+        prevUsers.map((user) => (user.id === userId ? updatedUser : user))
+      );
+
+      await fetchUsersData();
+
+      toast.success("Success", {
+        description: "User has been activated successfully.",
+      });
+    } catch (err) {
+      console.error("Error activating user:", err);
+      toast.error("Error", {
+        description: "Failed to activate user.",
       });
     }
   };
@@ -544,8 +568,8 @@ export default function HandlesList() {
         }}
         className="w-full"
       >
-        <TabsList className="flex gap-4 mb-4 max-w-[200px]">
-          <TabsTrigger value="users">Handles</TabsTrigger>
+        <TabsList className="flex gap-4 mb-4 max-w-[180px]">
+          <TabsTrigger value="users">Users</TabsTrigger>
           <TabsTrigger value="watched">Watched</TabsTrigger>
         </TabsList>
 
@@ -668,10 +692,21 @@ export default function HandlesList() {
                               variant="outline"
                               size="sm"
                               onClick={() =>
-                                toggleDeactivate(user.id, user.is_deactivated)
+                                user.is_deactivated
+                                  ? toggleActivate(user.id)
+                                  : toggleDeactivate(user.id)
+                              }
+                              className={
+                                user.is_deactivated
+                                  ? "text-green-600"
+                                  : "text-red-600"
                               }
                             >
-                              {user.is_deactivated ? "Activate" : "Deactivate"}
+                              {user.is_deactivated ? (
+                                <Power className="h-4 w-4" />
+                              ) : (
+                                <PowerOff className="h-4 w-4" />
+                              )}
                             </Button>
                             <Button
                               onClick={() => openEditModal(user)}
@@ -686,9 +721,11 @@ export default function HandlesList() {
                               onClick={() => startScraping(user.username)}
                               disabled={loadingScraping === user.username}
                             >
-                              {loadingScraping === user.username
-                                ? "Refreshing..."
-                                : "Refresh Profile"}
+                              {loadingScraping === user.username ? (
+                                <Loader2 className="h-4 w-4 animate-spin" /> // Icono de carga
+                              ) : (
+                                <RotateCcw className="h-4 w-4" /> // Icono de refresco
+                              )}
                             </Button>
                             <Button
                               variant="outline"
@@ -696,7 +733,7 @@ export default function HandlesList() {
                               onClick={() => openProfileModal(user.username)}
                               disabled={user.account_status !== "Checked"}
                             >
-                              View Profile
+                              <Eye className="h-4 w-4" />
                             </Button>
                           </div>
                         </TableCell>
@@ -813,11 +850,23 @@ export default function HandlesList() {
                               variant="outline"
                               size="sm"
                               onClick={() =>
-                                toggleDeactivate(user.id, user.is_deactivated)
+                                user.is_deactivated
+                                  ? toggleActivate(user.id)
+                                  : toggleDeactivate(user.id)
+                              }
+                              className={
+                                user.is_deactivated
+                                  ? "text-green-600"
+                                  : "text-red-600"
                               }
                             >
-                              {user.is_deactivated ? "Activate" : "Deactivate"}
+                              {user.is_deactivated ? (
+                                <Power className="h-4 w-4" />
+                              ) : (
+                                <PowerOff className="h-4 w-4" />
+                              )}
                             </Button>
+
                             <Button
                               onClick={() => openEditModal(user)}
                               variant="outline"
@@ -831,9 +880,11 @@ export default function HandlesList() {
                               onClick={() => startScraping(user.username)}
                               disabled={loadingScraping === user.username}
                             >
-                              {loadingScraping === user.username
-                                ? "Refreshing..."
-                                : "Refresh Profile"}
+                              {loadingScraping === user.username ? (
+                                <Loader2 className="h-4 w-4 animate-spin" />
+                              ) : (
+                                <RotateCcw className="h-4 w-4" />
+                              )}
                             </Button>
                             <Button
                               variant="outline"
@@ -841,7 +892,7 @@ export default function HandlesList() {
                               onClick={() => openProfileModal(user.username)}
                               disabled={user.account_status !== "Checked"}
                             >
-                              View Profile
+                              <Eye className="h-4 w-4" />
                             </Button>
                           </div>
                         </TableCell>

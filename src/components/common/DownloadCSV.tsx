@@ -1,5 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { Download } from "lucide-react";
+import { DownloadCSVButtonProps } from "@/types/chart.types";
 
 export const DownloadCSVButton: React.FC<DownloadCSVButtonProps> = ({
   headers,
@@ -9,7 +10,7 @@ export const DownloadCSVButton: React.FC<DownloadCSVButtonProps> = ({
   const handleDownload = () => {
     const csvContent = [
       headers.join(","),
-      ...rows.map((row) => row.map(String).join(",")),
+      ...rows.map((row): string => row.map(String).join(",")),
     ].join("\n");
 
     const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });

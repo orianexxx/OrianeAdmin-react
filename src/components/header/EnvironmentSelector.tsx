@@ -1,5 +1,6 @@
 import React from "react";
-import { useEnvironment, Environment } from "@/context/EnvironmentContext";
+import { useEnvironment } from "@/hooks/useEnvironment";
+import { Environment } from "@/types/environment.types";
 import {
   Select,
   SelectContent,

@@ -2,8 +2,8 @@ import "./globals.css";
 import React from "react";
 import { BrowserRouter } from "react-router-dom";
 import Router from "@/router/router";
-import { AuthProvider } from "@/context/AuthContext";
-import { EnvironmentProvider } from "@/context/EnvironmentContext";
+import { AuthProvider } from "@/context/AuthProvider";
+import { EnvironmentProvider } from "@/context/EnvironmentProvider";
 import { Toaster } from "@/components/ui/sonner";
 
 const basePath = import.meta.env.VITE_BASE_PATH || "/";

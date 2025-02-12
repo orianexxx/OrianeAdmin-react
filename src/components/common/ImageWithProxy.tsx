@@ -1,12 +1,8 @@
 import { useState, useEffect } from "react";
+import { ImageWithProxyProps } from "@/types/ui.types";
 
-interface ImageWithProxyProps {
-  imageUrl: string;
-  altText?: string;
-  className?: string;
-}
-
-const baseProxyUrl = import.meta.env.VITE_PROXY_URL || 'Add VITE_PROXY_URL .env';
+const baseProxyUrl =
+  import.meta.env.VITE_PROXY_URL || "Add VITE_PROXY_URL .env";
 
 const ImageWithProxy: React.FC<ImageWithProxyProps> = ({
   imageUrl,

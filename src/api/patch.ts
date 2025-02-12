@@ -54,13 +54,15 @@ const apiPatch = (
       data
     );
 
-  const toggleDeactivate = async (
-    id: string,
-    isDeactivated: boolean
-  ): Promise<unknown> => {
+  const toggleDeactivate = async (id: string): Promise<unknown> => {
     return await apiClient.patch(`/api/handles/deactivate`, {
       id,
-      is_deactivated: isDeactivated,
+    });
+  };
+
+  const toggleActivate = async (id: string): Promise<unknown> => {
+    return await apiClient.patch(`/api/handles/activate`, {
+      id,
     });
   };
 
@@ -69,6 +71,7 @@ const apiPatch = (
     patchWatchedContent,
     patchMatchedContent,
     toggleDeactivate,
+    toggleActivate,
     patchOrianeUser,
   };
 };

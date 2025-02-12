@@ -46,6 +46,7 @@ import {
 import useApi from "@/hooks/useApi";
 import ImageWithProxy from "../common/ImageWithProxy";
 import { Badge } from "../ui/badge";
+import { BaseContent } from "@/types/content.types";
 
 export default function ContentTable() {
   const { get, post, put } = useApi();
@@ -442,7 +443,7 @@ export default function ContentTable() {
     }
   };
 
-  const handleOpenDialog = (content: ContentItem) => {
+  const handleOpenDialog = (content: BaseContent) => {
     setSelectedContent(content);
     setIsDialogOpen(true);
   };
@@ -452,7 +453,7 @@ export default function ContentTable() {
     setSelectedContent(null);
   };
 
-  const handleToggleStatus = async (content: ContentItem) => {
+  const handleToggleStatus = async (content: BaseContent) => {
     if (!selectedContent) return;
 
     try {

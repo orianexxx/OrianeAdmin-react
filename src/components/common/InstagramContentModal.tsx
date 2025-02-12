@@ -13,6 +13,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import ImageWithProxy from "./ImageWithProxy";
+import { ProtectedContent } from "@/types/database.types";
 
 interface AccordionProps {
   title: string;
@@ -43,7 +44,7 @@ const Accordion: React.FC<AccordionProps> = ({ title, children }) => {
 interface InstagramContentModalProps {
   isOpen: boolean;
   onClose: () => void;
-  content: ContentItem;
+  content: ProtectedContent;
 }
 
 export default function InstagramContentModal({
@@ -97,7 +98,7 @@ export default function InstagramContentModal({
               </div>
               <div className="flex items-center">
                 <Share2 className="w-6 h-6 text-gray-600 mr-2" />
-                <span>{content.share_count}</span>
+                <span>{content.reshare_count}</span>
               </div>
             </div>
             <div>
@@ -241,32 +242,6 @@ export default function InstagramContentModal({
                   {content.location_city}
                 </p>
               </div>
-            </Accordion>
-            <Accordion title="User Tags">
-              {content.usertags?.map((usertag, index) => (
-                <div key={index} className="mb-4 last:mb-0">
-                  <p>
-                    <span className="font-medium">User PK:</span>{" "}
-                    {usertag.user?.pk}
-                  </p>
-                  <p>
-                    <span className="font-medium">Username:</span>{" "}
-                    {usertag.user?.username}
-                  </p>
-                  <p>
-                    <span className="font-medium">Full Name:</span>{" "}
-                    {usertag.user?.full_name}
-                  </p>
-                  <p>
-                    <span className="font-medium">Position:</span> X:{" "}
-                    {usertag.position?.x}, Y: {usertag.position?.y}
-                  </p>
-                  <p>
-                    <span className="font-medium">Categories:</span>{" "}
-                    {usertag.categories?.join(", ")}
-                  </p>
-                </div>
-              ))}
             </Accordion>
             <Accordion title="Music">
               <div className="space-y-2">

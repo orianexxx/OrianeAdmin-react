@@ -9,6 +9,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { metrics } from "@/constants";
+import { MetricType } from "@/types/chart.types";
 
 export default function DashboardChart() {
   const [selectedMetric, setSelectedMetric] = useState<MetricType>("creators");
