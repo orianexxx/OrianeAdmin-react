@@ -1,7 +1,6 @@
 import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { useState, useEffect } from "react";
 import LoadingSpinner from "@/components/common/LoadingSpinner";
-import CreatorPage from "@/pages/creator";
 import LoginPage from "@/pages/login-page";
 import AppLayout from "@/layouts/app";
 import { AnimatePresence, motion } from "framer-motion";
@@ -60,21 +59,6 @@ const Router = () => {
                 }
               />
             ))}
-
-            <Route
-              path="creator-menu/:username"
-              element={
-                <motion.div
-                  variants={pageTransition}
-                  initial="initial"
-                  animate="animate"
-                  exit="exit"
-                  className="h-[93vh] w-full overflow-y-scroll"
-                >
-                  <CreatorPage />
-                </motion.div>
-              }
-            />
           </Route>
 
           <Route path="*" element={<Navigate to="/" replace />} />
