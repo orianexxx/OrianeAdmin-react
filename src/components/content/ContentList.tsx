@@ -165,6 +165,7 @@ export default function ContentTable() {
         status: item.status || "Active",
         media_id: item.media_id || "",
         type: mediaTypeMap.get(item.media_id) || "Unknown",
+        code: item.code || "",
       }));
 
       const sortedData = fetchedData.sort(
@@ -240,6 +241,7 @@ export default function ContentTable() {
         status: item.status || "Active",
         media_id: item.media_id || "",
         type: mediaTypeMap.get(item.media_id) || "Unknown",
+        code: item.code || "",
       }));
 
       const sortedData = fetchedData.sort(
