@@ -47,8 +47,14 @@ const apiPost = (
   const instagramUsers = async (data: object) =>
     await apiCall(apiClient, "/api/users/instagram", navigate, "POST", data);
 
-  const createProtectedContent = async (content: any): Promise<any> => {
-    const response = await apiClient.post(`/api/content/protected`, content);
+  const createProtectedContent = async (
+    url: string,
+    username: string
+  ): Promise<any> => {
+    const response = await apiClient.post(`/api/content/protected`, {
+      url,
+      username,
+    });
     return response.data;
   };
 

@@ -148,7 +148,17 @@ const apiGet = (
     );
   };
 
+  const getAllMatches = async (): Promise<any> => {
+    return await apiCall(
+      apiClient,
+      `/api/content/matched/all`,
+      undefined,
+      "GET"
+    );
+  };
+
   return {
+    getAllMatches,
     orianeUsers,
     getUserMedias,
     getMediaLikers,

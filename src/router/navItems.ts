@@ -1,8 +1,9 @@
 // src/router/navItems.ts
-import { LayoutDashboard, Users, ClipboardList } from "lucide-react";
+import { LayoutDashboard, Users, ClipboardList, Handshake } from "lucide-react";
 import DashboardPage from "@/pages/dashboard";
 import HandlesPage from "@/pages/handles";
 import ContentPage from "@/pages/content";
+import MatchesPage from "@/pages/matches";
 
 export const navItems = [
   {
@@ -22,5 +23,11 @@ export const navItems = [
     url: "/content",
     icon: ClipboardList,
     component: ContentPage,
+  },
+  {
+    title: "Matches",
+    url: "/matches",
+    icon: Handshake,
+    component: MatchesPage,
   },
 ];

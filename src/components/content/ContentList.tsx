@@ -47,7 +47,6 @@ import useApi from "@/hooks/useApi";
 import ImageWithProxy from "../common/ImageWithProxy";
 import { Badge } from "../ui/badge";
 import { BaseContent } from "@/types/content.types";
-import { useEnvironment } from "@/hooks/useEnvironment";
 import { ProtectedContent, WatchedContent } from "@/types/database.types";
 export default function ContentTable() {
   const { get, post, put } = useApi();
@@ -67,16 +66,10 @@ export default function ContentTable() {
     (localStorage.getItem("activeTab") as "protected" | "watched") ||
       "protected"
   );
-  const { currentEnvironment } = useEnvironment();
-  const environment =
-    typeof currentEnvironment === "string"
-      ? currentEnvironment
-      : currentEnvironment || "default";
-
-  const getTypeBadge = (type: "Protected" | "Watched" | "Both") => {
+  const getTypeBadge = (type: "Monitored" | "Watched" | "Both") => {
     switch (type) {
-      case "Protected":
-        return <Badge className="bg-blue-100 text-blue-700">Protected</Badge>;
+      case "Monitored":
+        return <Badge className="bg-blue-100 text-blue-700">Monitored</Badge>;
       case "Watched":
         return <Badge className="bg-green-100 text-green-700">Watched</Badge>;
       case "Both":
@@ -90,94 +83,7 @@ export default function ContentTable() {
     setLoading(true);
 
     try {
-      const mediaData = await get.getMediaInfoByUrl(url);
-      console.log("🎬 Media Data:", mediaData);
-
-      const mediaOrAd = mediaData?.media_or_ad;
-      if (!mediaOrAd || !mediaOrAd.pk) {
-        alert("No valid media found from the provided URL.");
-        setLoading(false);
-        return;
-      }
-
-      const userId = String(mediaOrAd?.user?.pk);
-      const orianeUsers = await get.orianeUsers(environment);
-      const userInDb = orianeUsers.find(
-        (user: any) => user.username === username
-      );
-
-      if (!userInDb) {
-        toast.error("Error", {
-          description: `This handle "${username}" does not exist in Oriane database.`,
-        });
-        setLoading(false);
-        return;
-      }
-
-      if (!userInDb.is_creator) {
-        toast.error("Error", {
-          description: `This handle "${username}" exists in the database, but needs to be User or Both role.`,
-        });
-        setLoading(false);
-        return;
-      }
-
-      const existingContentResponse = await get.getAllProtectedContentById(
-        userId
-      );
-
-      console.log("🔍 Existing Protected Content:", existingContentResponse);
-      console.log(
-        `🔎 Checking duplicate: media_id=${mediaOrAd.pk}, protected_by=${username}`
-      );
-      console.log(
-        "📝 Existing protected_by values:",
-        existingContentResponse.contents.map((c: any) => c.protected_by)
-      );
-
-      const duplicateContent = existingContentResponse.contents.some(
-        (content: any) =>
-          content.media_id === String(mediaOrAd.pk) &&
-          content.protected_by.trim().toLowerCase() ===
-            username.trim().toLowerCase()
-      );
-
-      if (duplicateContent) {
-        toast.error("Error", {
-          description: `This reel has already been protected by ${username}.`,
-        });
-        setLoading(false);
-        return;
-      }
-
-      const contentToSave = {
-        user_id: userId,
-        username: mediaOrAd?.user?.username || "",
-        media_id: String(mediaOrAd.pk),
-        media_type: mediaOrAd?.media_type || null,
-        caption: mediaOrAd?.caption?.text || "",
-        thumbnail_url: mediaOrAd?.image_versions2?.candidates?.[0]?.url || "",
-        like_count: mediaOrAd?.like_count || 0,
-        comment_count: mediaOrAd?.comment_count || 0,
-        views_count: mediaOrAd?.view_count || 0,
-        created_at: new Date(mediaOrAd?.taken_at * 1000).toISOString(),
-        updated_at: new Date().toISOString(),
-        video_url: mediaOrAd?.video_versions?.[0]?.url || null,
-        duration: mediaOrAd?.video_duration || 0,
-        play_count: mediaOrAd?.play_count || 0,
-        reshare_count: mediaOrAd?.reshare_count || 0,
-        ig_play_count: mediaOrAd?.ig_play_count || 0,
-        fb_play_count: mediaOrAd?.fb_aggregated_like_count || 0,
-        engagement_rate: mediaOrAd?.engagement_rate || null,
-        coauthor_producers: mediaOrAd?.coauthor_producers || [],
-        status: mediaOrAd?.status || "",
-        protected_date: new Date().toISOString(),
-        protected_by: username,
-      };
-
-      await post.createProtectedContent(contentToSave);
-      const updatedData = await fetchProtectedContent();
-      setData(updatedData);
+      await post.createProtectedContent(url, username);
 
       toast.success("Successful", {
         description: "Content added!",
@@ -186,7 +92,6 @@ export default function ContentTable() {
       setUrl("");
       setIsModalOpen(false);
     } catch (error) {
-      console.error("Error adding content:", error);
       toast.error("Error", {
         description: `Failed to add content for ${username}`,
       });
@@ -215,113 +120,59 @@ export default function ContentTable() {
       });
 
       watchedData.forEach((item: WatchedContent) => {
-        if (mediaTypeMap.has(item.media_id)) {
-          mediaTypeMap.set(item.media_id, "Both");
-        } else {
-          mediaTypeMap.set(item.media_id, "Watched");
+        if (item.is_monitorized) {
+          if (mediaTypeMap.has(item.media_id)) {
+            mediaTypeMap.set(item.media_id, "Both");
+          } else {
+            mediaTypeMap.set(item.media_id, "Protected");
+          }
         }
       });
 
-      const fetchedData = protectedData.map((item: any) => {
-        const coauthors =
-          item.coauthor_producers?.map((coauthor: any) => ({
+      const combinedData = [
+        ...protectedData,
+        ...watchedData.filter(
+          (item: { is_monitorized: any }) => item.is_monitorized
+        ),
+      ];
+
+      const fetchedData = combinedData.map((item: any) => ({
+        id: item.id,
+        thumbnail: item.thumbnail_url,
+        caption: item.caption || "No caption",
+        engagement: {
+          views: item.ig_play_count || 0,
+          comments: item.comment_count || 0,
+          shares: item.reshare_count || 0,
+          likes: item.like_count || 0,
+        },
+        igCreatedDate: new Date(item.created_at).toLocaleDateString(),
+        protectedBy: item.protected_by || item.watched_by,
+        creators: [
+          {
+            username: item.username || item.owner_username || "Unknown",
+            profileUrl: `https://www.instagram.com/${
+              item.username || item.owner_username
+            }`,
+          },
+          ...(item.coauthor_producers || []).map((coauthor: any) => ({
             username: coauthor.username,
             profileUrl: `https://www.instagram.com/${coauthor.username}`,
-          })) || [];
-
-        return {
-          id: item.id,
-          thumbnail: item.thumbnail_url,
-          caption: item.caption || "No caption",
-          engagement: {
-            views: item.ig_play_count || 0,
-            comments: item.comment_count || 0,
-            shares: item.reshare_count || 0,
-            likes: item.like_count || 0,
-          },
-          igCreatedDate: new Date(item.created_at).toLocaleDateString(),
-          protectedBy: item.protected_by,
-          creators: [
-            {
-              username: item.username || "Unknown",
-              profileUrl: `https://www.instagram.com/${item.username}`,
-            },
-            ...coauthors,
-          ],
-          nbAlerts: item.nb_alerts || 0,
-          createdDate: new Date(item.protected_date).toISOString(),
-          status: item.status || "Active",
-          media_id: item.media_id || "",
-          media_type: item.media_type || null,
-          created_at: item.created_at || "",
-          updated_at: item.updated_at || "",
-          video_url: item.video_url || null,
-          duration: item.video_duration || 0,
-          play_count: item.play_count || 0,
-          ig_play_count: item.ig_play_count || 0,
-          fb_play_count: item.fb_aggregated_like_count || 0,
-          engagement_rate: item.engagement_rate || null,
-          location_pk: item.location?.pk || "",
-          location_name: item.location?.name || "",
-          location_address: item.location?.address || "",
-          location_city: item.location?.city || "",
-          owner_pk: item.owner?.pk || "",
-          owner_username: item.owner?.username || "",
-          owner_full_name: item.owner?.full_name || "",
-          owner_is_private: item.owner?.is_private || false,
-          owner_is_verified: item.owner?.is_verified || false,
-          code: item.code || "",
-          usertag_user_pk: item.usertags?.[0]?.user?.pk || "",
-          usertag_user_username: item.usertags?.[0]?.user?.username || "",
-          usertag_user_full_name: item.usertags?.[0]?.user?.full_name || "",
-          usertag_position_x: item.usertags?.[0]?.position?.x || 0,
-          usertag_position_y: item.usertags?.[0]?.position?.y || 0,
-          usertag_categories:
-            item.usertags?.[0]?.categories?.length > 0
-              ? item.usertags[0].categories
-              : [],
-          original_width: item.original_width || 0,
-          original_height: item.original_height || 0,
-          video_type: item.video_versions?.[0]?.type || 0,
-          video_width: item.video_versions?.[0]?.width || 0,
-          video_height: item.video_versions?.[0]?.height || 0,
-          clips_original_sound_title:
-            item.clips_metadata?.original_sound_title || "",
-          clips_duration_ms: item.clips_metadata?.duration_ms || 0,
-          clips_audio_asset_id: item.clips_metadata?.audio_asset_id || "",
-          music_canonical_id: item.music_metadata?.music_canonical_id || "",
-          music_audio_type: item.music_metadata?.audio_type || "",
-          music_is_explicit: item.music_metadata?.is_explicit || false,
-          music_artist: item.music_info?.artist || "",
-          music_album: item.music_info?.album || "",
-          mezql_token: item.mezql_token || "",
-          integrity_review_decision: item.integrity_review_decision || "",
-          is_visual_reply_commenter_notice_enabled:
-            item.is_visual_reply_commenter_notice_enabled || false,
-          video_dash_manifest: item.video_dash_manifest || "",
-          scrubber_spritesheet_info_candidates:
-            JSON.stringify(item.scrubber_spritesheet_info_candidates) || "",
-          type: mediaTypeMap.get(item.media_id) || "Unknown",
-        };
-      });
+          })),
+        ],
+        nbAlerts: item.nb_alerts || 0,
+        createdDate: new Date(item.created_at).toISOString(),
+        status: item.status || "Active",
+        media_id: item.media_id || "",
+        type: mediaTypeMap.get(item.media_id) || "Unknown",
+      }));
 
       const sortedData = fetchedData.sort(
-        (
-          a: { createdDate: string | number | Date },
-          b: { createdDate: string | number | Date }
-        ) =>
+        (a, b) =>
           new Date(b.createdDate).getTime() - new Date(a.createdDate).getTime()
       );
-      return sortedData;
 
-      if (
-        searchTerm &&
-        sortedData.filter((item: { protectedBy: string }) =>
-          item.protectedBy.toLowerCase().includes(searchTerm.toLowerCase())
-        ).length === 0
-      ) {
-        setNoResults(true);
-      }
+      return sortedData;
     } catch (err) {
       console.error("Error fetching protected content:", err);
       setError("Failed to load protected content.");
@@ -341,121 +192,65 @@ export default function ContentTable() {
 
       const mediaTypeMap = new Map<string, "Protected" | "Watched" | "Both">();
 
-      protectedData.forEach((item: ProtectedContent) => {
-        mediaTypeMap.set(item.media_id, "Protected");
+      watchedData.forEach((item: WatchedContent) => {
+        mediaTypeMap.set(item.media_id, "Watched");
       });
 
-      watchedData.forEach((item: WatchedContent) => {
-        if (mediaTypeMap.has(item.media_id)) {
-          mediaTypeMap.set(item.media_id, "Both");
-        } else {
-          mediaTypeMap.set(item.media_id, "Watched");
+      protectedData.forEach((item: ProtectedContent) => {
+        if (item.is_watched) {
+          if (mediaTypeMap.has(item.media_id)) {
+            mediaTypeMap.set(item.media_id, "Both");
+          } else {
+            mediaTypeMap.set(item.media_id, "Watched");
+          }
         }
       });
 
-      const fetchedData = watchedData.map((item: any) => {
-        const coauthors =
-          item.coauthor_producers?.map((coauthor: any) => ({
+      const combinedData = [
+        ...watchedData,
+        ...protectedData.filter((item: { is_watched: any }) => item.is_watched),
+      ];
+
+      const fetchedData = combinedData.map((item: any) => ({
+        id: item.id,
+        thumbnail: item.thumbnail_url,
+        caption: item.caption || "No caption",
+        engagement: {
+          views: item.ig_play_count || 0,
+          comments: item.comment_count || 0,
+          shares: item.reshare_count || 0,
+          likes: item.like_count || 0,
+        },
+        igCreatedDate: new Date(item.created_at).toLocaleDateString(),
+        watchedBy: item.watched_by || item.protected_by,
+        creators: [
+          {
+            username: item.username || item.owner_username || "Unknown",
+            profileUrl: `https://www.instagram.com/${
+              item.username || item.owner_username
+            }`,
+          },
+          ...(item.coauthor_producers || []).map((coauthor: any) => ({
             username: coauthor.username,
             profileUrl: `https://www.instagram.com/${coauthor.username}`,
-          })) || [];
-
-        return {
-          id: item.id,
-          thumbnail: item.thumbnail_url,
-          caption: item.caption || "No caption",
-          engagement: {
-            views: item.ig_play_count || 0,
-            comments: item.comment_count || 0,
-            shares: item.reshare_count || 0,
-            likes: item.like_count || 0,
-          },
-          igCreatedDate: new Date(item.created_at).toLocaleDateString(),
-          protectedBy: item.watched_by,
-          creators: [
-            {
-              username: item.owner_username || "Unknown",
-              profileUrl: `https://www.instagram.com/${item.owner_username}`,
-            },
-            ...coauthors,
-          ],
-          nbAlerts: item.nb_alerts || 0,
-          createdDate: new Date(item.last_updated).toISOString(),
-          status: item.status || "Active",
-          media_id: item.media_id || "",
-          media_type: item.media_type || null,
-          created_at: item.created_at || "",
-          updated_at: item.updated_at || "",
-          video_url: item.video_url || null,
-          duration: item.video_duration || 0,
-          play_count: item.play_count || 0,
-          ig_play_count: item.ig_play_count || 0,
-          fb_play_count: item.fb_aggregated_like_count || 0,
-          engagement_rate: item.engagement_rate || null,
-          location_pk: item.location?.pk || "",
-          location_name: item.location?.name || "",
-          location_address: item.location?.address || "",
-          location_city: item.location?.city || "",
-          owner_pk: item.owner?.pk || "",
-          owner_username: item.owner?.username || "",
-          owner_full_name: item.owner?.full_name || "",
-          owner_is_private: item.owner?.is_private || false,
-          owner_is_verified: item.owner?.is_verified || false,
-          code: item.code || "",
-          usertag_user_pk: item.usertags?.[0]?.user?.pk || "",
-          usertag_user_username: item.usertags?.[0]?.user?.username || "",
-          usertag_user_full_name: item.usertags?.[0]?.user?.full_name || "",
-          usertag_position_x: item.usertags?.[0]?.position?.x || 0,
-          usertag_position_y: item.usertags?.[0]?.position?.y || 0,
-          usertag_categories:
-            item.usertags?.[0]?.categories?.length > 0
-              ? item.usertags[0].categories
-              : [],
-          original_width: item.original_width || 0,
-          original_height: item.original_height || 0,
-          video_type: item.video_versions?.[0]?.type || 0,
-          video_width: item.video_versions?.[0]?.width || 0,
-          video_height: item.video_versions?.[0]?.height || 0,
-          clips_original_sound_title:
-            item.clips_metadata?.original_sound_title || "",
-          clips_duration_ms: item.clips_metadata?.duration_ms || 0,
-          clips_audio_asset_id: item.clips_metadata?.audio_asset_id || "",
-          music_canonical_id: item.music_metadata?.music_canonical_id || "",
-          music_audio_type: item.music_metadata?.audio_type || "",
-          music_is_explicit: item.music_metadata?.is_explicit || false,
-          music_artist: item.music_info?.artist || "",
-          music_album: item.music_info?.album || "",
-          mezql_token: item.mezql_token || "",
-          integrity_review_decision: item.integrity_review_decision || "",
-          is_visual_reply_commenter_notice_enabled:
-            item.is_visual_reply_commenter_notice_enabled || false,
-          video_dash_manifest: item.video_dash_manifest || "",
-          scrubber_spritesheet_info_candidates:
-            JSON.stringify(item.scrubber_spritesheet_info_candidates) || "",
-          type: mediaTypeMap.get(item.media_id) || "Unknown",
-        };
-      });
+          })),
+        ],
+        nbAlerts: item.nb_alerts || 0,
+        createdDate: new Date(item.created_at).toISOString(),
+        status: item.status || "Active",
+        media_id: item.media_id || "",
+        type: mediaTypeMap.get(item.media_id) || "Unknown",
+      }));
 
       const sortedData = fetchedData.sort(
-        (
-          a: { createdDate: string | number | Date },
-          b: { createdDate: string | number | Date }
-        ) =>
+        (a, b) =>
           new Date(b.createdDate).getTime() - new Date(a.createdDate).getTime()
       );
-      return sortedData;
 
-      if (
-        searchTerm &&
-        sortedData.filter((item: { protectedBy: string }) =>
-          item.protectedBy.toLowerCase().includes(searchTerm.toLowerCase())
-        ).length === 0
-      ) {
-        setNoResults(true);
-      }
+      return sortedData;
     } catch (err) {
-      console.error("Error fetching protected content:", err);
-      setError("Failed to load protected content.");
+      console.error("Error fetching watched content:", err);
+      setError("Failed to load watched content.");
       return [];
     } finally {
       setLoading(false);
@@ -575,15 +370,14 @@ export default function ContentTable() {
         setData(content);
         setNoResults(
           searchTerm.trim() !== "" &&
-            content.filter((item: { protectedBy: string; watchedBy: string }) =>
-              activeTab === "protected"
-                ? item.protectedBy
-                    ?.toLowerCase()
-                    .includes(searchTerm.toLowerCase())
-                : item.watchedBy
-                    ?.toLowerCase()
-                    .includes(searchTerm.toLowerCase())
-            ).length === 0
+            content.filter((item) => {
+              const protectedBy = (item as any).protectedBy?.toLowerCase();
+              const watchedBy = (item as any).watchedBy?.toLowerCase();
+
+              return activeTab === "protected"
+                ? protectedBy?.includes(searchTerm.toLowerCase())
+                : watchedBy?.includes(searchTerm.toLowerCase());
+            }).length === 0
         );
       } catch (err) {
         setError("Failed to load content.");

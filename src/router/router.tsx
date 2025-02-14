@@ -5,7 +5,7 @@ import CreatorPage from "@/pages/creator";
 import LoginPage from "@/pages/login-page";
 import AppLayout from "@/layouts/app";
 import { AnimatePresence, motion } from "framer-motion";
-import { navItems } from "@/router/navItems";
+import { navItems } from "./navItems";
 
 const Router = () => {
   const location = useLocation();
