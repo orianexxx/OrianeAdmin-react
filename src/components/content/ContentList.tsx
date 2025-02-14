@@ -113,10 +113,10 @@ export default function ContentTable() {
       const protectedData = await get.fetchAllProtectedContent();
       const watchedData = await get.fetchAllWatchedContent();
 
-      const mediaTypeMap = new Map<string, "Protected" | "Watched" | "Both">();
+      const mediaTypeMap = new Map<string, "Monitored" | "Watched" | "Both">();
 
       protectedData.forEach((item: ProtectedContent) => {
-        mediaTypeMap.set(item.media_id, "Protected");
+        mediaTypeMap.set(item.media_id, "Monitored");
       });
 
       watchedData.forEach((item: WatchedContent) => {
@@ -124,7 +124,7 @@ export default function ContentTable() {
           if (mediaTypeMap.has(item.media_id)) {
             mediaTypeMap.set(item.media_id, "Both");
           } else {
-            mediaTypeMap.set(item.media_id, "Protected");
+            mediaTypeMap.set(item.media_id, "Monitored");
           }
         }
       });
@@ -190,7 +190,7 @@ export default function ContentTable() {
       const protectedData = await get.fetchAllProtectedContent();
       const watchedData = await get.fetchAllWatchedContent();
 
-      const mediaTypeMap = new Map<string, "Protected" | "Watched" | "Both">();
+      const mediaTypeMap = new Map<string, "Monitored" | "Watched" | "Both">();
 
       watchedData.forEach((item: WatchedContent) => {
         mediaTypeMap.set(item.media_id, "Watched");
@@ -686,14 +686,34 @@ export default function ContentTable() {
                           </div>
                         </TableCell>
                         <TableCell className="text-center">
-                          <Badge className="px-2 py-1 rounded-full bg-primary text-white border-1 border-black hover:bg-purple-300">
-                            <a
-                              href={`/users?filter=${item.protectedBy}`}
-                              className="text-white font-medium"
-                            >
-                              {item.protectedBy}
-                            </a>
-                          </Badge>
+                          <div className="flex flex-col gap-2 items-center justify-center">
+                            {Array.isArray(item.protectedBy) ? (
+                              item.protectedBy.map(
+                                (username: string, index: number) => (
+                                  <Badge
+                                    key={index}
+                                    className="px-2 py-1 rounded-full bg-primary text-white border-1 border-black hover:bg-purple-300"
+                                  >
+                                    <a
+                                      href={`/users?filter=${username}`}
+                                      className="text-white font-medium"
+                                    >
+                                      {username}
+                                    </a>
+                                  </Badge>
+                                )
+                              )
+                            ) : (
+                              <Badge className="px-2 py-1 rounded-full bg-primary text-white border-1 border-black hover:bg-purple-300">
+                                <a
+                                  href={`/users?filter=${item.protectedBy}`}
+                                  className="text-white font-medium"
+                                >
+                                  {item.protectedBy}
+                                </a>
+                              </Badge>
+                            )}
+                          </div>
                         </TableCell>
                         <TableCell className="text-center">
                           {getTypeBadge(item.type)}
