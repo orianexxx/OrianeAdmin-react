@@ -135,6 +135,7 @@ export interface WatchedContent {
 
   video_dash_manifest?: string;
   scrubber_spritesheet_info_candidates?: JSON;
+  is_monitorized?: boolean;
 
   coauthor_producers?: {
     username: string;
@@ -145,6 +146,7 @@ export interface WatchedContent {
 export interface ProtectedContent extends WatchedContent {
   protected_date?: string;
   protected_by?: string;
+  is_watched?: boolean;
 }
 export interface Comments {
   id: string;
