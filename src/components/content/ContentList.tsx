@@ -117,19 +117,17 @@ export default function ContentTable() {
 
       protectedData.forEach((item: ProtectedContent) => {
         if (item.is_watched) {
-          mediaTypeMap.set(item.media_id, "Both");
+          mediaTypeMap.set(item.code, "Both");
         } else {
-          mediaTypeMap.set(item.media_id, "Monitored");
+          mediaTypeMap.set(item.code, "Monitored");
         }
       });
 
       watchedData.forEach((item: WatchedContent) => {
         if (item.is_monitorized) {
-          if (mediaTypeMap.has(item.media_id)) {
-            mediaTypeMap.set(item.media_id, "Both");
-          } else {
-            mediaTypeMap.set(item.media_id, "Watched");
-          }
+          mediaTypeMap.set(item.code, "Both");
+        } else if (!mediaTypeMap.has(item.code)) {
+          mediaTypeMap.set(item.code, "Watched");
         }
       });
 
@@ -151,7 +149,7 @@ export default function ContentTable() {
           likes: item.like_count || 0,
         },
         igCreatedDate: new Date(item.created_at).toLocaleDateString(),
-        protectedBy: item.protected_by || item.watched_by,
+        protectedBy: item.protected_by || item.monitorized_by,
         creators: [
           {
             username: item.username || item.owner_username || "Unknown",
@@ -168,7 +166,7 @@ export default function ContentTable() {
         createdDate: new Date(item.created_at).toISOString(),
         status: item.status || "Active",
         media_id: item.media_id || "",
-        type: mediaTypeMap.get(item.media_id) || "Unknown",
+        type: mediaTypeMap.get(item.code) || "Unknown",
         code: item.code || "",
       }));
 
@@ -199,17 +197,17 @@ export default function ContentTable() {
 
       watchedData.forEach((item: WatchedContent) => {
         if (item.is_monitorized) {
-          mediaTypeMap.set(item.media_id, "Both");
+          mediaTypeMap.set(item.code, "Both");
         } else {
-          mediaTypeMap.set(item.media_id, "Watched");
+          mediaTypeMap.set(item.code, "Watched");
         }
       });
 
       protectedData.forEach((item: ProtectedContent) => {
         if (item.is_watched) {
-          mediaTypeMap.set(item.media_id, "Both");
-        } else if (!mediaTypeMap.has(item.media_id)) {
-          mediaTypeMap.set(item.media_id, "Monitored");
+          mediaTypeMap.set(item.code, "Both");
+        } else if (!mediaTypeMap.has(item.code)) {
+          mediaTypeMap.set(item.code, "Monitored");
         }
       });
 
@@ -229,7 +227,7 @@ export default function ContentTable() {
           likes: item.like_count || 0,
         },
         igCreatedDate: new Date(item.created_at).toLocaleDateString(),
-        watchedBy: item.watched_by || item.protected_by,
+        watchedBy: item.monitorized_by || item.protected_by,
         creators: [
           {
             username: item.username || item.owner_username || "Unknown",
@@ -246,7 +244,7 @@ export default function ContentTable() {
         createdDate: new Date(item.created_at).toISOString(),
         status: item.status || "Active",
         media_id: item.media_id || "",
-        type: mediaTypeMap.get(item.media_id) || "Unknown",
+        type: mediaTypeMap.get(item.code) || "Unknown",
         code: item.code || "",
       }));
 

@@ -102,7 +102,7 @@ export interface WatchedContent {
   owner_is_private?: boolean;
   owner_is_verified?: boolean;
 
-  code?: string;
+  code: string;
 
   usertags?: string[];
   usertag_user_pk?: string;
