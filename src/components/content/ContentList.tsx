@@ -116,7 +116,11 @@ export default function ContentTable() {
       const mediaTypeMap = new Map<string, "Monitored" | "Watched" | "Both">();
 
       protectedData.forEach((item: ProtectedContent) => {
-        mediaTypeMap.set(item.media_id, "Monitored");
+        if (item.is_watched) {
+          mediaTypeMap.set(item.media_id, "Both");
+        } else {
+          mediaTypeMap.set(item.media_id, "Monitored");
+        }
       });
 
       watchedData.forEach((item: WatchedContent) => {
@@ -124,7 +128,7 @@ export default function ContentTable() {
           if (mediaTypeMap.has(item.media_id)) {
             mediaTypeMap.set(item.media_id, "Both");
           } else {
-            mediaTypeMap.set(item.media_id, "Monitored");
+            mediaTypeMap.set(item.media_id, "Watched");
           }
         }
       });
@@ -194,16 +198,18 @@ export default function ContentTable() {
       const mediaTypeMap = new Map<string, "Monitored" | "Watched" | "Both">();
 
       watchedData.forEach((item: WatchedContent) => {
-        mediaTypeMap.set(item.media_id, "Watched");
+        if (item.is_monitorized) {
+          mediaTypeMap.set(item.media_id, "Both");
+        } else {
+          mediaTypeMap.set(item.media_id, "Watched");
+        }
       });
 
       protectedData.forEach((item: ProtectedContent) => {
         if (item.is_watched) {
-          if (mediaTypeMap.has(item.media_id)) {
-            mediaTypeMap.set(item.media_id, "Both");
-          } else {
-            mediaTypeMap.set(item.media_id, "Watched");
-          }
+          mediaTypeMap.set(item.media_id, "Both");
+        } else if (!mediaTypeMap.has(item.media_id)) {
+          mediaTypeMap.set(item.media_id, "Monitored");
         }
       });
 
