@@ -352,6 +352,11 @@ export default function ContentTable() {
     }
     return num.toString();
   };
+
+  const handleUserClick = (username: string) => {
+    setSearchTerm(username);
+  };
+
   const safeSearchTerm = String(searchTerm || "")
     .trim()
     .toLowerCase();
@@ -368,6 +373,7 @@ export default function ContentTable() {
         creator.username.toLowerCase().includes(safeSearchTerm)
       ) || item.caption.toLowerCase().includes(safeSearchTerm)
   );
+
   const paginatedProtectedData = Array.isArray(filteredProtectedData)
     ? filteredProtectedData.slice(
         (currentPage - 1) * rowsPerPage,
@@ -724,13 +730,19 @@ export default function ContentTable() {
                                   <Badge
                                     key={index}
                                     className="px-2 py-1 rounded-full bg-primary text-white border-1 border-black hover:bg-purple-300"
+                                    onClick={() => handleUserClick(username)}
                                   >
                                     {username}
                                   </Badge>
                                 )
                               )
                             ) : (
-                              <Badge className="px-2 py-1 rounded-full bg-primary text-white border-1 border-black hover:bg-purple-300">
+                              <Badge
+                                className="px-2 py-1 rounded-full bg-primary text-white border-1 border-black hover:bg-purple-300"
+                                onClick={() =>
+                                  handleUserClick(item.protectedBy)
+                                }
+                              >
                                 {item.protectedBy}
                               </Badge>
                             )}
