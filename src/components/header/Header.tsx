@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
+import { useEffect } from "react";
+import { useLocation } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import {
   Breadcrumb,
@@ -12,7 +12,6 @@ import {
 import { Separator } from "@/components/ui/separator";
 import { SidebarTrigger } from "../ui/sidebar";
 import { MailIcon, BellIcon } from "lucide-react";
-import useApi from "@/hooks/useApi";
 import { useAuth } from "@/hooks/useAuth";
 import EnvironmentSelector from "./EnvironmentSelector";
 
@@ -29,39 +28,13 @@ const routesMap: { [key: string]: string } = {
 
 const Header: React.FC<HeaderProps> = ({ onToggleSidebar }) => {
   const location = useLocation();
-  const navigate = useNavigate();
-  const api = useApi();
-  const { token, setToken } = useAuth();
-  const [userEmail, setUserEmail] = useState<string | null>(null);
+  const { token, user, isAuthenticated, logout } = useAuth();
+  const currentTitle = routesMap[location.pathname] || "Home";
 
   useEffect(() => {
-    const fetchUser = async () => {
-      try {
-        if (!token) return;
-
-        const response = await api.get.auth();
-
-        setUserEmail(response.email || "Unknown");
-      } catch (error) {
-        console.error("Error fetching user data:", error);
-        setUserEmail(null);
-      }
-    };
-
-    fetchUser();
-  }, []);
-
-  const handleLogout = async () => {
-    try {
-      await api.del.logout();
-      setToken(null);
-      localStorage.removeItem("access_token");
-      navigate("/");
-    } catch (error) {
-      console.error("Logout failed:", error);
-    }
-  };
-  const currentTitle = routesMap[location.pathname] || "Home";
+    console.log("Header -> Token:", token);
+    console.log("Header -> User:", user);
+  }, [token, user]);
 
   return (
     <header className="flex h-12 shrink-0 items-center gap-2 transition-[width,height] ease-linear group-has-[[data-collapsible=icon]]/sidebar-wrapper:h-12">
@@ -96,10 +69,16 @@ const Header: React.FC<HeaderProps> = ({ onToggleSidebar }) => {
         >
           <BellIcon className="h-5 w-5" />
         </Button>
-        <span className="text-sm text-gray-700">{userEmail}</span>
-        <Button onClick={handleLogout} variant="outline" size="sm">
-          Sign Out
-        </Button>
+        {isAuthenticated && user?.email ? (
+          <span className="text-sm text-gray-700">Welcome, {user.email}</span>
+        ) : (
+          <span className="text-sm text-gray-500">Not logged in</span>
+        )}
+        {isAuthenticated && (
+          <Button onClick={logout} variant="outline" size="sm">
+            Sign Out
+          </Button>
+        )}
       </div>
     </header>
   );

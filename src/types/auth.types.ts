@@ -9,6 +9,7 @@ export type LoginResponse = {
 export interface AuthContextType {
   token: string | null;
   setToken: (token: string | null) => void;
+  isLoading: boolean;
 }
 
 export interface AuthenticatedUser {

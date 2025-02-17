@@ -48,7 +48,9 @@ export default function HandlesList() {
   const api = useApi();
   const location = useLocation();
   const queryParams = new URLSearchParams(location.search);
+  console.log(queryParams);
   const filter = queryParams.get("filter");
+  console.log(filter);
   const { currentEnvironment } = useEnvironment();
   const [users, setUsers] = useState<OrianeUser[]>([]);
   const [searchTerm, setSearchTerm] = useState(filter || "");
@@ -69,7 +71,16 @@ export default function HandlesList() {
   const [currentPage, setCurrentPage] = useState(1);
   const rowsPerPage = 50;
   const [isUploadModalOpen, setIsUploadModalOpen] = useState(false);
-  const [activeTab, setActiveTab] = useState<"users" | "watched">("users");
+  const getDefaultTab = () => {
+    const storedTab = localStorage.getItem("activeTab");
+    return storedTab === "users" || storedTab === "watched"
+      ? storedTab
+      : "users";
+  };
+
+  const [activeTab, setActiveTab] = useState<"users" | "watched">(
+    getDefaultTab()
+  );
 
   const closeEditModal = () => {
     setIsEditModalOpen(false);
@@ -95,9 +106,7 @@ export default function HandlesList() {
 
   useEffect(() => {
     fetchUsersData();
-    const storedTab = localStorage.getItem("activeTab");
-    if (storedTab) setActiveTab(storedTab as "users" | "watched");
-  }, [currentEnvironment]);
+  }, [activeTab, currentEnvironment]);
 
   useEffect(() => {
     const interval = setInterval(() => {
@@ -108,9 +117,10 @@ export default function HandlesList() {
   }, []);
 
   const filteredUsers = users.filter((user) => {
+    const searchValue = filter || searchTerm;
     const matchesSearch = user.username
       ?.toLowerCase()
-      .includes(searchTerm.toLowerCase());
+      .includes(searchValue.toLowerCase());
 
     if (activeTab === "watched") {
       return (
@@ -555,6 +565,12 @@ export default function HandlesList() {
     }
   }, [activeTab]);
 
+  useEffect(() => {
+    if (filter !== null) {
+      setSearchTerm(filter);
+    }
+  }, [filter, location.pathname]);
+
   return (
     <div className="p-6 w-full">
       <h1 className="text-2xl font-semibold mb-6">
@@ -568,7 +584,7 @@ export default function HandlesList() {
         }}
         className="w-full"
       >
-        <TabsList className="flex gap-4 mb-4 max-w-[180px]">
+        <TabsList className="flex gap-4 mb-4 max-w-[190px]">
           <TabsTrigger value="users">Users</TabsTrigger>
           <TabsTrigger value="watched">Watched</TabsTrigger>
         </TabsList>
