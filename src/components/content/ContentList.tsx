@@ -51,7 +51,7 @@ import { BaseContent } from "@/types/content.types";
 import { ProtectedContent, WatchedContent } from "@/types/database.types";
 export default function ContentTable() {
   const { get, post, put } = useApi();
-  const [searchTerm, setSearchTerm] = useState("");
+  const [searchTerm, setSearchTerm] = useState<string>("");
   const [data, setData] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
@@ -352,28 +352,22 @@ export default function ContentTable() {
     }
     return num.toString();
   };
+  const safeSearchTerm = String(searchTerm || "")
+    .trim()
+    .toLowerCase();
+  const filteredProtectedData = data.filter(
+    (item) =>
+      item.creators.some((creator: { username: string }) =>
+        creator.username.toLowerCase().includes(safeSearchTerm)
+      ) || item.caption.toLowerCase().includes(safeSearchTerm)
+  );
 
-  const filteredProtectedData = Array.isArray(data)
-    ? searchTerm.trim() === ""
-      ? data
-      : data.filter(
-          (item) =>
-            item.creators.some((creator: { username: string }) =>
-              creator.username.toLowerCase().includes(searchTerm.toLowerCase())
-            ) || item.caption.toLowerCase().includes(searchTerm.toLowerCase())
-        )
-    : [];
-
-  const filteredWatchedData = Array.isArray(data)
-    ? searchTerm.trim() === ""
-      ? data
-      : data.filter(
-          (item) =>
-            item.creators.some((creator: { username: string }) =>
-              creator.username.toLowerCase().includes(searchTerm.toLowerCase())
-            ) || item.caption.toLowerCase().includes(searchTerm.toLowerCase())
-        )
-    : [];
+  const filteredWatchedData = data.filter(
+    (item) =>
+      item.creators.some((creator: { username: string }) =>
+        creator.username.toLowerCase().includes(safeSearchTerm)
+      ) || item.caption.toLowerCase().includes(safeSearchTerm)
+  );
   const paginatedProtectedData = Array.isArray(filteredProtectedData)
     ? filteredProtectedData.slice(
         (currentPage - 1) * rowsPerPage,
@@ -393,41 +387,41 @@ export default function ContentTable() {
       ? Math.ceil(filteredProtectedData.length / rowsPerPage)
       : Math.ceil(filteredWatchedData.length / rowsPerPage);
 
+  const loadContent = async () => {
+    setLoading(true);
+    setError("");
+
+    try {
+      let content =
+        activeTab === "protected"
+          ? await fetchProtectedContent()
+          : await fetchWatchedContent();
+
+      if (!content || !Array.isArray(content)) content = [];
+
+      setData(content);
+      setNoResults(
+        searchTerm.trim() !== "" &&
+          content.filter((item) => {
+            const protectedBy = (item as any).protectedBy?.toLowerCase();
+            const watchedBy = (item as any).watchedBy?.toLowerCase();
+
+            return activeTab === "protected"
+              ? protectedBy?.includes(searchTerm.toLowerCase())
+              : watchedBy?.includes(searchTerm.toLowerCase());
+          }).length === 0
+      );
+    } catch (err) {
+      setError("Failed to load content.");
+      setData([]);
+    } finally {
+      setLoading(false);
+    }
+  };
+
   useEffect(() => {
-    const loadContent = async () => {
-      setLoading(true);
-      setError("");
-
-      try {
-        let content =
-          activeTab === "protected"
-            ? await fetchProtectedContent()
-            : await fetchWatchedContent();
-
-        if (!content || !Array.isArray(content)) content = [];
-
-        setData(content);
-        setNoResults(
-          searchTerm.trim() !== "" &&
-            content.filter((item) => {
-              const protectedBy = (item as any).protectedBy?.toLowerCase();
-              const watchedBy = (item as any).watchedBy?.toLowerCase();
-
-              return activeTab === "protected"
-                ? protectedBy?.includes(searchTerm.toLowerCase())
-                : watchedBy?.includes(searchTerm.toLowerCase());
-            }).length === 0
-        );
-      } catch (err) {
-        setError("Failed to load content.");
-        setData([]);
-      } finally {
-        setLoading(false);
-      }
-    };
-
     loadContent();
-  }, [searchTerm, activeTab]);
+  }, []);
 
   return (
     <div className="p-6 w-full">
@@ -731,23 +725,13 @@ export default function ContentTable() {
                                     key={index}
                                     className="px-2 py-1 rounded-full bg-primary text-white border-1 border-black hover:bg-purple-300"
                                   >
-                                    <a
-                                      href={`${basePath}/users?filter=${username}`}
-                                      className="text-white font-medium"
-                                    >
-                                      {username}
-                                    </a>
+                                    {username}
                                   </Badge>
                                 )
                               )
                             ) : (
                               <Badge className="px-2 py-1 rounded-full bg-primary text-white border-1 border-black hover:bg-purple-300">
-                                <a
-                                  href={`${basePath}/users?filter=${item.protectedBy}`}
-                                  className="text-white font-medium"
-                                >
-                                  {item.protectedBy}
-                                </a>
+                                {item.protectedBy}
                               </Badge>
                             )}
                           </div>

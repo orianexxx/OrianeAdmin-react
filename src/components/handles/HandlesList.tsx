@@ -53,7 +53,7 @@ export default function HandlesList() {
   console.log(filter);
   const { currentEnvironment } = useEnvironment();
   const [users, setUsers] = useState<OrianeUser[]>([]);
-  const [searchTerm, setSearchTerm] = useState(filter || "");
+  const [searchTerm, setSearchTerm] = useState("");
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [selectedProfile, setSelectedProfile] =
     useState<InstagramProfile | null>(null);
