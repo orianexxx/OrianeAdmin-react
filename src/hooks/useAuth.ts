@@ -3,11 +3,25 @@ import { AuthContext } from "@/context/AuthContext";
 
 export const useAuth = () => {
   const context = useContext(AuthContext);
+
   if (!context) {
     throw new Error("useAuth must be used within an AuthProvider");
   }
 
-  const isAuthenticated = !!context.token;
+  const { token, setToken } = context;
 
-  return { ...context, isAuthenticated };
+  const login = (newToken: string) => {
+    setToken(newToken);
+  };
+
+  const logout = () => {
+    setToken(null);
+  };
+
+  return {
+    token,
+    isAuthenticated: !!token,
+    login,
+    logout,
+  };
 };

@@ -1,5 +1,6 @@
 import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { useState, useEffect } from "react";
+import ProtectedRoute from "@/middleware/ProtectedRoute";
 import LoadingSpinner from "@/components/common/LoadingSpinner";
 import LoginPage from "@/pages/login-page";
 import AppLayout from "@/layouts/app";
@@ -47,15 +48,17 @@ const Router = () => {
                 key={item.url}
                 path={item.url.substring(1)}
                 element={
-                  <motion.div
-                    variants={pageTransition}
-                    initial="initial"
-                    animate="animate"
-                    exit="exit"
-                    className="h-[93vh] w-full overflow-y-scroll"
-                  >
-                    <item.component />
-                  </motion.div>
+                  <ProtectedRoute>
+                    <motion.div
+                      variants={pageTransition}
+                      initial="initial"
+                      animate="animate"
+                      exit="exit"
+                      className="h-[93vh] w-full overflow-y-scroll"
+                    >
+                      <item.component />
+                    </motion.div>
+                  </ProtectedRoute>
                 }
               />
             ))}

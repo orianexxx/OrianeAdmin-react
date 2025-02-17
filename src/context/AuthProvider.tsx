@@ -4,9 +4,7 @@ import { AuthContext } from "@/context/AuthContext";
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
   children,
 }) => {
-  const [token, setTokenState] = useState<string | null>(() =>
-    localStorage.getItem("access_token")
-  );
+  const [token, setTokenState] = useState<string | null>(null);
 
   useEffect(() => {
     const storedToken = localStorage.getItem("access_token");

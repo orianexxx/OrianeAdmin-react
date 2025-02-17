@@ -40,7 +40,7 @@ export default function LoginForm({
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
-  const { setToken } = useAuth();
+  const { login } = useAuth();
   const [isMailFocused, setIsMailFocused] = useState(false);
   const [isPassFocused, setIsPassFocused] = useState(false);
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -181,7 +181,7 @@ export default function LoginForm({
 
       if (response.success) {
         const { access_token } = response.data;
-        setToken(access_token);
+        login(access_token);
         localStorage.setItem("authToken", access_token);
 
         toast.success("Login Successful", {
