@@ -1,6 +1,7 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { useState, useEffect } from "react";
+import { useLocation } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@radix-ui/react-label";
@@ -62,10 +63,21 @@ export default function ContentTable() {
   const [currentPage, setCurrentPage] = useState(1);
   const rowsPerPage = 25;
   const [_noResults, setNoResults] = useState(false);
+  const location = useLocation();
+  const basePath = import.meta.env.VITE_BASE_PATH || "";
+  const fullPath = `${basePath}${location.pathname}`;
+  console.log(fullPath);
+
+  const getDefaultTab = () => {
+    const savedTab = localStorage.getItem("activeTab");
+    return savedTab === "protected" || savedTab === "watched"
+      ? savedTab
+      : "protected";
+  };
   const [activeTab, setActiveTab] = useState<"protected" | "watched">(
-    (localStorage.getItem("activeTab") as "protected" | "watched") ||
-      "protected"
+    getDefaultTab()
   );
+
   const getTypeBadge = (type: "Monitored" | "Watched" | "Both") => {
     switch (type) {
       case "Monitored":
@@ -83,18 +95,39 @@ export default function ContentTable() {
     setLoading(true);
 
     try {
-      await post.createProtectedContent(url, username);
+      const response = await post.createProtectedContent(url, username);
 
-      toast.success("Successful", {
-        description: "Content added!",
-      });
+      if (response.success === false) {
+        toast.error("Error", {
+          description: response.message,
+        });
+      } else {
+        toast.success("Successful", {
+          description: "Content added!",
+        });
+      }
 
       setUrl("");
       setIsModalOpen(false);
-    } catch (error) {
-      toast.error("Error", {
-        description: `Failed to add content for ${username}`,
-      });
+
+      let updatedData = [];
+      if (activeTab === "protected") {
+        updatedData = await fetchProtectedContent();
+      } else {
+        updatedData = await fetchWatchedContent();
+      }
+
+      setData(updatedData);
+    } catch (error: any) {
+      if (error.response?.data?.message?.includes("already monitored")) {
+        toast.error("Error", {
+          description: `This content is already monitored by ${username}.`,
+        });
+      } else {
+        toast.error("Error", {
+          description: `Failed to add content for ${username}`,
+        });
+      }
     } finally {
       setLoading(false);
     }
@@ -525,7 +558,6 @@ export default function ContentTable() {
         </div>
       )}
 
-      {/* 🔴 Selector de Tabs */}
       <Tabs
         value={activeTab}
         onValueChange={(value) => {
@@ -534,12 +566,11 @@ export default function ContentTable() {
         }}
         className="w-full"
       >
-        <TabsList className="flex gap-4 mb-4 max-w-[200px]">
+        <TabsList className="pl-3 flex gap-4 mb-4 max-w-[230px]">
           <TabsTrigger value="protected">From Users</TabsTrigger>
           <TabsTrigger value="watched">From Watchlist</TabsTrigger>
         </TabsList>
 
-        {/* 🔴 Protected Content Table */}
         <TabsContent value="protected">
           <div className="flex justify-between items-center mb-6">
             <Input
@@ -701,7 +732,7 @@ export default function ContentTable() {
                                     className="px-2 py-1 rounded-full bg-primary text-white border-1 border-black hover:bg-purple-300"
                                   >
                                     <a
-                                      href={`/users?filter=${username}`}
+                                      href={`${basePath}/users?filter=${username}`}
                                       className="text-white font-medium"
                                     >
                                       {username}
@@ -712,7 +743,7 @@ export default function ContentTable() {
                             ) : (
                               <Badge className="px-2 py-1 rounded-full bg-primary text-white border-1 border-black hover:bg-purple-300">
                                 <a
-                                  href={`/users?filter=${item.protectedBy}`}
+                                  href={`${basePath}/users?filter=${item.protectedBy}`}
                                   className="text-white font-medium"
                                 >
                                   {item.protectedBy}

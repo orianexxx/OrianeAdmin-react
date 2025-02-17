@@ -5,10 +5,20 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
   children,
 }) => {
   const [token, setTokenState] = useState<string | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
+    console.log("Checking localStorage for access_token...");
     const storedToken = localStorage.getItem("access_token");
-    if (storedToken) setTokenState(storedToken);
+
+    if (storedToken) {
+      console.log("Token found:", storedToken);
+      setTokenState(storedToken);
+    } else {
+      console.log("No token found.");
+    }
+
+    setIsLoading(false);
   }, []);
 
   const updateToken = (newToken: string | null) => {
@@ -21,7 +31,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
   };
 
   return (
-    <AuthContext.Provider value={{ token, setToken: updateToken }}>
+    <AuthContext.Provider value={{ token, setToken: updateToken, isLoading }}>
       {children}
     </AuthContext.Provider>
   );
