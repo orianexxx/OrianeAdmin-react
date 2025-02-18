@@ -364,7 +364,11 @@ export default function ContentTable() {
     (item) =>
       item.creators.some((creator: { username: string }) =>
         creator.username.toLowerCase().includes(safeSearchTerm)
-      ) || item.caption.toLowerCase().includes(safeSearchTerm)
+      ) ||
+      item.caption.toLowerCase().includes(safeSearchTerm) ||
+      item.protected_by.some((protector: { username: string }) =>
+        protector?.username.toLowerCase().includes(safeSearchTerm)
+      )
   );
 
   const filteredWatchedData = data.filter(
@@ -409,8 +413,8 @@ export default function ContentTable() {
       setNoResults(
         searchTerm.trim() !== "" &&
           content.filter((item) => {
-            const protectedBy = (item as any).protectedBy?.toLowerCase();
-            const watchedBy = (item as any).watchedBy?.toLowerCase();
+            const protectedBy = (item as any).protected_by?.toLowerCase();
+            const watchedBy = (item as any).watched_by?.toLowerCase();
 
             return activeTab === "protected"
               ? protectedBy?.includes(searchTerm.toLowerCase())
@@ -427,7 +431,7 @@ export default function ContentTable() {
 
   useEffect(() => {
     loadContent();
-  }, []);
+  }, [activeTab]);
 
   return (
     <div className="p-6 w-full">
