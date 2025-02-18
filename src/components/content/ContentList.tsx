@@ -197,7 +197,12 @@ export default function ContentTable() {
           })),
         ],
         nbAlerts: item.nb_alerts || 0,
-        createdDate: new Date(item.created_at).toISOString(),
+        createdDate:
+          item.updated_at && !isNaN(new Date(item.updated_at).getTime())
+            ? new Date(item.updated_at).toISOString()
+            : item.created_at && !isNaN(new Date(item.created_at).getTime())
+            ? new Date(item.created_at).toISOString()
+            : "No available date",
         status: item.status || "Active",
         media_id: item.media_id || "",
         type: mediaTypeMap.get(item.code) || "Unknown",
