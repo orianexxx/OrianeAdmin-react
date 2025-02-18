@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { useLocation } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -108,7 +108,9 @@ export default function ContentTable() {
       }
 
       setUrl("");
+      setUsername("");
       setIsModalOpen(false);
+      await loadContent();
 
       let updatedData = [];
       if (activeTab === "protected") {
@@ -360,16 +362,21 @@ export default function ContentTable() {
   const safeSearchTerm = String(searchTerm || "")
     .trim()
     .toLowerCase();
-  const filteredProtectedData = data.filter(
-    (item) =>
-      item.creators.some((creator: { username: string }) =>
-        creator.username.toLowerCase().includes(safeSearchTerm)
-      ) ||
-      item.caption.toLowerCase().includes(safeSearchTerm) ||
-      item.protected_by.some((protector: { username: string }) =>
-        protector?.username.toLowerCase().includes(safeSearchTerm)
-      )
-  );
+
+  const filteredProtectedData = useMemo(() => {
+    return data.filter(
+      (item) =>
+        item.creators.some((creator: { username: string }) =>
+          creator.username.toLowerCase().includes(searchTerm.toLowerCase())
+        ) ||
+        item.caption.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (Array.isArray(item.protectedBy)
+          ? item.protectedBy.some((protector: string) =>
+              protector.toLowerCase().includes(searchTerm.toLowerCase())
+            )
+          : item.protectedBy?.toLowerCase().includes(searchTerm.toLowerCase()))
+    );
+  }, [searchTerm, data]);
 
   const filteredWatchedData = data.filter(
     (item) =>
