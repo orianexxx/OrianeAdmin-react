@@ -1,7 +1,9 @@
+import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { X, Loader2, CheckCircle2, XCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { toast } from "sonner";
 
 interface ProcessingModalProps {
   isOpen: boolean;
@@ -14,11 +16,20 @@ interface ProcessingModalProps {
   }[];
 }
 
+const MAX_VISIBLE_HANDLES = 50;
+
 export default function ProcessingModal({
   isOpen,
   onClose,
   processingList,
 }: ProcessingModalProps) {
+  const [autoHidden, setAutoHidden] = useState(false);
+  useEffect(() => {
+    if (processingList.length > MAX_VISIBLE_HANDLES && !autoHidden) {
+      setAutoHidden(true);
+      toast.info("Processing in background. You can continue working. ✅");
+    }
+  }, [processingList.length, autoHidden]);
   const StatusIcon = ({
     status,
   }: {
@@ -38,7 +49,7 @@ export default function ProcessingModal({
 
   return (
     <AnimatePresence>
-      {isOpen && (
+      {isOpen && !autoHidden && (
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
