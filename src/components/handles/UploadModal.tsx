@@ -51,6 +51,7 @@ export default function UploadModal({
   };
 
   const processUsernames = async (usernameList: string[]) => {
+    localStorage.setItem("pendingUsers", JSON.stringify(usernameList));
     setIsProcessingModalOpen(true);
     setProcessingList(
       usernameList.map((username) => ({
@@ -94,7 +95,16 @@ export default function UploadModal({
         );
       }
     }
+    localStorage.removeItem("pendingUsers");
   };
+
+  useEffect(() => {
+    const pendingUsers = localStorage.getItem("pendingUsers");
+    if (pendingUsers) {
+      toast.info("Retrying previously failed user additions...");
+      processUsernames(JSON.parse(pendingUsers));
+    }
+  }, []);
 
   const handleManualSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
