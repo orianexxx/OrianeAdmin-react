@@ -41,6 +41,8 @@ export default function UploadModal({
   const [activeTab, setActiveTab] = useState("manual");
   const [isProcessingModalOpen, setIsProcessingModalOpen] = useState(false);
   const [processingList, setProcessingList] = useState<ProcessingStatus[]>([]);
+  const [isProcessing, setIsProcessing] = useState(false);
+  const [isUploading, setIsUploading] = useState(false);
 
   const handleClose = () => {
     setUsernames("");
@@ -51,7 +53,6 @@ export default function UploadModal({
   };
 
   const processUsernames = async (usernameList: string[]) => {
-    localStorage.setItem("pendingUsers", JSON.stringify(usernameList));
     setIsProcessingModalOpen(true);
     setProcessingList(
       usernameList.map((username) => ({
@@ -98,16 +99,10 @@ export default function UploadModal({
     localStorage.removeItem("pendingUsers");
   };
 
-  useEffect(() => {
-    const pendingUsers = localStorage.getItem("pendingUsers");
-    if (pendingUsers) {
-      toast.info("Retrying previously failed user additions...");
-      processUsernames(JSON.parse(pendingUsers));
-    }
-  }, []);
-
   const handleManualSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isProcessing) return;
+    setIsProcessing(true);
     const usernameList = usernames
       .split("\n")
       .map((name) => name.trim())
@@ -120,33 +115,35 @@ export default function UploadModal({
     }
     await processUsernames(usernameList);
     await refreshUsers();
+    setIsProcessing(false);
   };
 
   const handleFileSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!file) return;
+    setIsUploading(true);
+    toast.warning(
+      "CSV is being sent. The modal will close automatically when finished. Please, wait a moment."
+    );
 
-    const reader = new FileReader();
-    reader.onload = async (event) => {
-      if (!event.target?.result) return;
-      const text = event.target.result as string;
+    const formData = new FormData();
+    formData.append("file", file);
 
-      const rows = text
-        .split("\n")
-        .map((row) => row.split(",").map((col) => col.trim()));
-      const usernames = rows.flat().filter(Boolean);
-
-      if (usernames.length === 0) {
-        toast.error("Error", {
-          description: "The uploaded file contains no valid usernames.",
-        });
-        return;
-      }
-
-      await processUsernames(usernames);
+    try {
+      console.log("📤 Sending file:", file.name);
+      console.log("📤 FormData content:", formData.get("file"));
+      await api.post.uploadCSV(file);
+      toast.success("CSV uploaded successfully");
+      toast.info("Handles will be processed on the background");
       await refreshUsers();
-    };
-    reader.readAsText(file);
+      setFile(null);
+      setTimeout(() => {
+        handleClose();
+      }, 500);
+    } catch (error) {
+      toast.error("Error uploading CSV");
+      console.error(error);
+    }
   };
 
   useEffect(() => {
@@ -176,7 +173,7 @@ export default function UploadModal({
               <Button
                 variant="ghost"
                 size="icon"
-                onClick={onClose}
+                onClick={handleClose}
                 className="hover:bg-muted"
               >
                 <X className="h-5 w-5" />
@@ -259,11 +256,11 @@ export default function UploadModal({
                     </AlertDescription>
                   </Alert>
                   <div className="flex gap-2 justify-end">
-                    <Button variant="outline" onClick={onClose}>
+                    <Button variant="outline" onClick={handleClose}>
                       Cancel
                     </Button>
-                    <Button type="submit" disabled={!file}>
-                      Upload File
+                    <Button type="submit" disabled={!file || isUploading}>
+                      {isUploading ? "Uploading..." : "Upload File"}
                     </Button>
                   </div>
                 </form>

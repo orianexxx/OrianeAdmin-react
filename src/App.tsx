@@ -23,6 +23,7 @@ const App: React.FC = () => {
                 info: "bg-blue-400",
               },
             }}
+            position="bottom-right"
           />
         </BrowserRouter>
       </EnvironmentProvider>

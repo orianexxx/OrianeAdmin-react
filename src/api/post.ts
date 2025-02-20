@@ -26,6 +26,28 @@ const apiPost = (
     });
   };
 
+  const uploadCSV = async (file: File) => {
+    const formData = new FormData();
+    formData.append("file", file);
+
+    console.log("📤 Sending file:", file);
+    console.log("📤 FormData content:", formData.get("file"));
+
+    return await apiClient.post("/api/handles/upload", formData, {
+      headers: {
+        "Content-Type": "multipart/form-data",
+      },
+      transformRequest: [
+        (data, headers) => {
+          if (headers && headers.common) {
+            delete headers.common["Content-Type"];
+          }
+          return data;
+        },
+      ],
+    });
+  };
+
   const addHandle = async (data: {
     username: string;
     check_frequency: number;
@@ -69,6 +91,7 @@ const apiPost = (
     createProtectedContent,
     watchedContent,
     addHandle,
+    uploadCSV,
   };
 };
 
