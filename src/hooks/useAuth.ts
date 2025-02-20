@@ -11,11 +11,10 @@ export const useAuth = () => {
   const [user, setUser] = useState<{ email?: string } | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
-  // Función para decodificar el token JWT
   const decodeToken = (token: string | null) => {
     if (!token) return null;
     try {
-      const payload = JSON.parse(atob(token.split(".")[1])); // Decodificar el JWT
+      const payload = JSON.parse(atob(token.split(".")[1]));
       return payload;
     } catch (error) {
       console.error("Error decoding token:", error);

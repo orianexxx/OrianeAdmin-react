@@ -61,7 +61,6 @@ export default function MatchesList() {
         return;
       }
 
-      // Mapear los datos con la información correcta
       const formattedMatches = response.map((match: any) => {
         const protectedContent = protectedData.find(
           (item: any) => item.id === match.protected_id
