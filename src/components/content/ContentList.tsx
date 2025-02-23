@@ -1,7 +1,5 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { useState, useEffect, useMemo } from "react";
-import { useLocation } from "react-router-dom";
+import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@radix-ui/react-label";
@@ -48,7 +46,6 @@ import useApi from "@/hooks/useApi";
 import ImageWithProxy from "../common/ImageWithProxy";
 import { Badge } from "../ui/badge";
 import { BaseContent } from "@/types/content.types";
-import { ProtectedContent, WatchedContent } from "@/types/database.types";
 export default function ContentTable() {
   const { get, post, put } = useApi();
   const [searchTerm, setSearchTerm] = useState<string>("");
@@ -62,12 +59,10 @@ export default function ContentTable() {
   const [selectedContent, setSelectedContent] = useState<any>(null);
   const [currentPage, setCurrentPage] = useState(1);
   const rowsPerPage = 25;
-  const [_noResults, setNoResults] = useState(false);
-  const location = useLocation();
-  const basePath = import.meta.env.VITE_BASE_PATH || "";
-  const fullPath = `${basePath}${location.pathname}`;
-  console.log(fullPath);
-
+  const [pagination, setPagination] = useState({
+    totalCount: 0,
+    totalPages: 1,
+  });
   const getDefaultTab = () => {
     const savedTab = localStorage.getItem("activeTab");
     return savedTab === "protected" || savedTab === "watched"
@@ -109,16 +104,16 @@ export default function ContentTable() {
 
       setUrl("");
       setIsModalOpen(false);
-      await loadContent();
+      await fetchContent(currentPage);
 
-      let updatedData = [];
+      let updatedResponse;
       if (activeTab === "protected") {
-        updatedData = await fetchProtectedContent();
+        updatedResponse = await get.fetchProtectedContent();
       } else {
-        updatedData = await fetchWatchedContent();
+        updatedResponse = await get.fetchWatchedContent();
       }
 
-      setData(updatedData);
+      setData(updatedResponse.data);
     } catch (error: any) {
       if (error.response?.data?.message?.includes("already monitored")) {
         toast.error("Error", {
@@ -139,164 +134,30 @@ export default function ContentTable() {
     handleAddContent();
   };
 
-  const fetchProtectedContent = async () => {
+  const fetchContent = async (page = 1, limit = 50, search = "") => {
     setLoading(true);
     setError("");
 
     try {
-      const protectedData = await get.fetchAllProtectedContent();
-      const watchedData = await get.fetchAllWatchedContent();
+      let response;
 
-      const mediaTypeMap = new Map<string, "Monitored" | "Watched" | "Both">();
+      if (activeTab === "protected") {
+        response = await get.fetchProtectedContent(page, limit, search);
+      } else {
+        response = await get.fetchWatchedContent(page, limit, search);
+      }
 
-      protectedData.forEach((item: ProtectedContent) => {
-        if (item.is_watched) {
-          mediaTypeMap.set(item.code, "Both");
-        } else {
-          mediaTypeMap.set(item.code, "Monitored");
-        }
+      console.log("📌 Data recibida:", response.data);
+
+      setData(response.data);
+      setPagination({
+        totalCount: response.totalCount,
+        totalPages: response.totalPages,
       });
-
-      watchedData.forEach((item: WatchedContent) => {
-        if (item.is_monitorized) {
-          mediaTypeMap.set(item.code, "Both");
-        } else if (!mediaTypeMap.has(item.code)) {
-          mediaTypeMap.set(item.code, "Watched");
-        }
-      });
-
-      const combinedData = [
-        ...protectedData,
-        ...watchedData.filter(
-          (item: { is_monitorized: any }) => item.is_monitorized
-        ),
-      ];
-
-      const fetchedData = combinedData.map((item: any) => ({
-        id: item.id,
-        thumbnail: item.thumbnail_url,
-        caption: item.caption || "No caption",
-        engagement: {
-          views: item.ig_play_count || 0,
-          comments: item.comment_count || 0,
-          shares: item.reshare_count || 0,
-          likes: item.like_count || 0,
-        },
-        igCreatedDate: new Date(item.created_at).toLocaleDateString(),
-        protectedBy: item.protected_by || item.monitorized_by,
-        creators: [
-          {
-            username: item.username || item.owner_username || "Unknown",
-            profileUrl: `https://www.instagram.com/${
-              item.username || item.owner_username
-            }`,
-          },
-          ...(item.coauthor_producers || []).map((coauthor: any) => ({
-            username: coauthor.username,
-            profileUrl: `https://www.instagram.com/${coauthor.username}`,
-          })),
-        ],
-        nbAlerts: item.nb_alerts || 0,
-        createdDate:
-          item.updated_at && !isNaN(new Date(item.updated_at).getTime())
-            ? new Date(item.updated_at).toISOString()
-            : item.created_at && !isNaN(new Date(item.created_at).getTime())
-            ? new Date(item.created_at).toISOString()
-            : "No available date",
-        status: item.status || "Active",
-        media_id: item.media_id || "",
-        type: mediaTypeMap.get(item.code) || "Unknown",
-        code: item.code || "",
-      }));
-
-      const sortedData = fetchedData.sort(
-        (a, b) =>
-          new Date(b.createdDate).getTime() - new Date(a.createdDate).getTime()
-      );
-
-      return sortedData;
     } catch (err) {
-      console.error("Error fetching protected content:", err);
-      setError("Failed to load protected content.");
-      return [];
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const fetchWatchedContent = async () => {
-    setLoading(true);
-    setError("");
-
-    try {
-      const protectedData = await get.fetchAllProtectedContent();
-      const watchedData = await get.fetchAllWatchedContent();
-
-      const mediaTypeMap = new Map<string, "Monitored" | "Watched" | "Both">();
-
-      watchedData.forEach((item: WatchedContent) => {
-        if (item.is_monitorized) {
-          mediaTypeMap.set(item.code, "Both");
-        } else {
-          mediaTypeMap.set(item.code, "Watched");
-        }
-      });
-
-      protectedData.forEach((item: ProtectedContent) => {
-        if (item.is_watched) {
-          mediaTypeMap.set(item.code, "Both");
-        } else if (!mediaTypeMap.has(item.code)) {
-          mediaTypeMap.set(item.code, "Monitored");
-        }
-      });
-
-      const combinedData = [
-        ...watchedData,
-        ...protectedData.filter((item: { is_watched: any }) => item.is_watched),
-      ];
-
-      const fetchedData = combinedData.map((item: any) => ({
-        id: item.id,
-        thumbnail: item.thumbnail_url,
-        caption: item.caption || "No caption",
-        engagement: {
-          views: item.ig_play_count || 0,
-          comments: item.comment_count || 0,
-          shares: item.reshare_count || 0,
-          likes: item.like_count || 0,
-        },
-        igCreatedDate: new Date(item.created_at).toLocaleDateString(),
-        watchedBy: item.monitorized_by || item.protected_by,
-        creators: [
-          {
-            username: item.username || item.owner_username || "Unknown",
-            profileUrl: `https://www.instagram.com/${
-              item.username || item.owner_username
-            }`,
-          },
-          ...(item.coauthor_producers || []).map((coauthor: any) => ({
-            username: coauthor.username,
-            profileUrl: `https://www.instagram.com/${coauthor.username}`,
-          })),
-        ],
-        nbAlerts: item.nb_alerts || 0,
-        createdDate: new Date(item.created_at).toISOString(),
-        status: item.status || "Active",
-        media_id: item.media_id || "",
-        type: mediaTypeMap.get(item.code) || "Unknown",
-        code: item.code || "",
-      }));
-
-      const sortedData = fetchedData.sort(
-        (a, b) =>
-          new Date(b.createdDate).getTime() - new Date(a.createdDate).getTime()
-      );
-
-      return sortedData;
-    } catch (err) {
-      console.error("Error fetching watched content:", err);
-      setError("Failed to load watched content.");
-      return [];
+      console.error("Error fetching content:", err);
+      setError("Failed to load content.");
+      setData([]);
     } finally {
       setLoading(false);
     }
@@ -334,13 +195,14 @@ export default function ContentTable() {
         description: `Content status changed to "${updatedStatus}" successfully.`,
       });
 
-      let updatedData = [];
+      let updatedResponse;
       if (activeTab === "protected") {
-        updatedData = await fetchProtectedContent();
+        updatedResponse = await get.fetchProtectedContent();
       } else {
-        updatedData = await fetchWatchedContent();
+        updatedResponse = await get.fetchWatchedContent();
       }
-      setData(updatedData);
+
+      setData(updatedResponse.data);
       handleCloseDialog();
     } catch (error) {
       console.error("Error updating content status:", error);
@@ -363,86 +225,9 @@ export default function ContentTable() {
     setSearchTerm(username);
   };
 
-  const safeSearchTerm = String(searchTerm || "")
-    .trim()
-    .toLowerCase();
-
-  const filteredProtectedData = useMemo(() => {
-    return data.filter(
-      (item) =>
-        item.creators.some((creator: { username: string }) =>
-          creator.username.toLowerCase().includes(searchTerm.toLowerCase())
-        ) ||
-        item.caption.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        (Array.isArray(item.protectedBy)
-          ? item.protectedBy.some((protector: string) =>
-              protector.toLowerCase().includes(searchTerm.toLowerCase())
-            )
-          : item.protectedBy?.toLowerCase().includes(searchTerm.toLowerCase()))
-    );
-  }, [searchTerm, data]);
-
-  const filteredWatchedData = data.filter(
-    (item) =>
-      item.creators.some((creator: { username: string }) =>
-        creator.username.toLowerCase().includes(safeSearchTerm)
-      ) || item.caption.toLowerCase().includes(safeSearchTerm)
-  );
-
-  const paginatedProtectedData = Array.isArray(filteredProtectedData)
-    ? filteredProtectedData.slice(
-        (currentPage - 1) * rowsPerPage,
-        currentPage * rowsPerPage
-      )
-    : [];
-
-  const paginatedWatchedData = Array.isArray(filteredProtectedData)
-    ? filteredWatchedData.slice(
-        (currentPage - 1) * rowsPerPage,
-        currentPage * rowsPerPage
-      )
-    : [];
-
-  const totalPages =
-    activeTab === "protected"
-      ? Math.ceil(filteredProtectedData.length / rowsPerPage)
-      : Math.ceil(filteredWatchedData.length / rowsPerPage);
-
-  const loadContent = async () => {
-    setLoading(true);
-    setError("");
-
-    try {
-      let content =
-        activeTab === "protected"
-          ? await fetchProtectedContent()
-          : await fetchWatchedContent();
-
-      if (!content || !Array.isArray(content)) content = [];
-
-      setData(content);
-      setNoResults(
-        searchTerm.trim() !== "" &&
-          content.filter((item) => {
-            const protectedBy = (item as any).protected_by?.toLowerCase();
-            const watchedBy = (item as any).watched_by?.toLowerCase();
-
-            return activeTab === "protected"
-              ? protectedBy?.includes(searchTerm.toLowerCase())
-              : watchedBy?.includes(searchTerm.toLowerCase());
-          }).length === 0
-      );
-    } catch (err) {
-      setError("Failed to load content.");
-      setData([]);
-    } finally {
-      setLoading(false);
-    }
-  };
-
   useEffect(() => {
-    loadContent();
-  }, [activeTab]);
+    fetchContent(currentPage, rowsPerPage, searchTerm);
+  }, [activeTab, currentPage, searchTerm]);
 
   return (
     <div className="p-6 w-full">
@@ -595,7 +380,7 @@ export default function ContentTable() {
               className="max-w-sm"
             />
             <span className="text-sm text-gray-500">
-              {filteredProtectedData.length} records
+              {pagination.totalCount} records
             </span>
           </div>
 
@@ -610,12 +395,11 @@ export default function ContentTable() {
             </div>
           ) : error ? (
             <p className="text-red-500">{error}</p>
-          ) : filteredProtectedData.length === 0 && searchTerm.trim() !== "" ? (
+          ) : data.length === 0 && searchTerm.trim() !== "" ? (
             <p className="text-center text-gray-500">
               No results found for "{searchTerm}"
             </p>
-          ) : Array.isArray(paginatedProtectedData) &&
-            paginatedProtectedData.length > 0 ? (
+          ) : Array.isArray(data) && data.length > 0 ? (
             <div className="border rounded-lg overflow-x-auto w-full">
               <div className="flex-1">
                 <Table className="min-w-max w-full">
@@ -640,7 +424,7 @@ export default function ContentTable() {
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {paginatedProtectedData.map((item) => (
+                    {data.map((item) => (
                       <TableRow key={item.id} className="hover:bg-gray-50">
                         <TableCell className="py-4 text-center align-middle">
                           <div className="flex flex-col items-center justify-center space-y-4 max-w-[70px] mx-auto">
@@ -692,17 +476,16 @@ export default function ContentTable() {
                           <div className="flex flex-col justify-center items-center h-full">
                             <div className="space-y-1 text-left">
                               <p className="font-semibold">
-                                {formatNumber(item.engagement.views)} views
+                                {formatNumber(item.play_count)} views
                               </p>
                               <p className="font-semibold">
-                                {formatNumber(item.engagement.comments)}{" "}
-                                comments
+                                {formatNumber(item.comment_count)} comments
                               </p>
                               <p className="font-semibold">
-                                {formatNumber(item.engagement.shares)} shares
+                                {formatNumber(item.reshare_count)} shares
                               </p>
                               <p className="font-semibold">
-                                {formatNumber(item.engagement.likes)} likes
+                                {formatNumber(item.like_count)} likes
                               </p>
                             </div>
                           </div>
@@ -821,49 +604,51 @@ export default function ContentTable() {
                     </PaginationItem>
 
                     {/* Páginas dinámicas */}
-                    {Array.from({ length: totalPages }).map((_, index) => {
-                      const pageNumber = index + 1;
+                    {Array.from({ length: pagination.totalPages }).map(
+                      (_, index) => {
+                        const pageNumber = index + 1;
 
-                      if (
-                        pageNumber === 1 ||
-                        pageNumber === totalPages ||
-                        (pageNumber >= currentPage - 2 &&
-                          pageNumber <= currentPage + 2)
-                      ) {
-                        return (
-                          <PaginationItem key={pageNumber}>
-                            <PaginationLink
-                              href="#"
-                              onClick={(e) => {
-                                e.preventDefault();
-                                setCurrentPage(pageNumber);
-                              }}
-                              className={
-                                currentPage === pageNumber
-                                  ? "font-bold text-blue-600"
-                                  : ""
-                              }
-                            >
-                              {pageNumber}
-                            </PaginationLink>
-                          </PaginationItem>
-                        );
+                        if (
+                          pageNumber === 1 ||
+                          pageNumber === pagination.totalPages ||
+                          (pageNumber >= currentPage - 2 &&
+                            pageNumber <= currentPage + 2)
+                        ) {
+                          return (
+                            <PaginationItem key={pageNumber}>
+                              <PaginationLink
+                                href="#"
+                                onClick={(e) => {
+                                  e.preventDefault();
+                                  setCurrentPage(pageNumber);
+                                }}
+                                className={
+                                  currentPage === pageNumber
+                                    ? "font-bold text-blue-600"
+                                    : ""
+                                }
+                              >
+                                {pageNumber}
+                              </PaginationLink>
+                            </PaginationItem>
+                          );
+                        }
+
+                        if (
+                          (pageNumber === 2 && currentPage > 4) ||
+                          (pageNumber === pagination.totalPages - 1 &&
+                            currentPage < pagination.totalPages - 3)
+                        ) {
+                          return (
+                            <PaginationItem key={`ellipsis-${pageNumber}`}>
+                              <PaginationEllipsis />
+                            </PaginationItem>
+                          );
+                        }
+
+                        return null;
                       }
-
-                      if (
-                        (pageNumber === 2 && currentPage > 4) ||
-                        (pageNumber === totalPages - 1 &&
-                          currentPage < totalPages - 3)
-                      ) {
-                        return (
-                          <PaginationItem key={`ellipsis-${pageNumber}`}>
-                            <PaginationEllipsis />
-                          </PaginationItem>
-                        );
-                      }
-
-                      return null;
-                    })}
+                    )}
 
                     {/* Botón Siguiente */}
                     <PaginationItem>
@@ -871,11 +656,11 @@ export default function ContentTable() {
                         href="#"
                         onClick={() =>
                           setCurrentPage((prev) =>
-                            Math.min(prev + 1, totalPages)
+                            Math.min(prev + 1, pagination.totalPages)
                           )
                         }
                         className={
-                          currentPage === totalPages
+                          currentPage === pagination.totalPages
                             ? "cursor-not-allowed opacity-50"
                             : ""
                         }
@@ -899,11 +684,7 @@ export default function ContentTable() {
           )}
 
           <div className="mt-4 text-right text-sm text-gray-500">
-            Sum :{" "}
-            {filteredProtectedData.reduce(
-              (sum, item) => sum + item.nbAlerts,
-              0
-            )}
+            Sum : {data.reduce((sum, item) => sum + item.nbAlerts, 0)}
           </div>
         </TabsContent>
 
@@ -917,7 +698,7 @@ export default function ContentTable() {
               className="max-w-sm"
             />
             <span className="text-sm text-gray-500">
-              {filteredWatchedData.length} records
+              {pagination.totalCount} records
             </span>
           </div>
 
@@ -932,12 +713,11 @@ export default function ContentTable() {
             </div>
           ) : error ? (
             <p className="text-red-500">{error}</p>
-          ) : filteredWatchedData.length === 0 && searchTerm.trim() !== "" ? (
+          ) : data.length === 0 && searchTerm.trim() !== "" ? (
             <p className="text-center text-gray-500">
               No results found for "{searchTerm}"
             </p>
-          ) : Array.isArray(paginatedWatchedData) &&
-            paginatedWatchedData.length > 0 ? (
+          ) : Array.isArray(data) && data.length > 0 ? (
             <div className="border rounded-lg overflow-x-auto w-full">
               <div className="flex-1">
                 <Table className="min-w-max w-full">
@@ -961,7 +741,7 @@ export default function ContentTable() {
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {paginatedWatchedData.map((item) => (
+                    {data.map((item) => (
                       <TableRow key={item.id} className="hover:bg-gray-50">
                         <TableCell className="py-4 text-center align-middle">
                           <div className="flex flex-col items-center justify-center space-y-4 max-w-[70px] mx-auto">
@@ -1013,17 +793,16 @@ export default function ContentTable() {
                           <div className="flex flex-col justify-center items-center h-full">
                             <div className="space-y-1 text-left">
                               <p className="font-semibold">
-                                {formatNumber(item.engagement.views)} views
+                                {formatNumber(item.play_count)} views
                               </p>
                               <p className="font-semibold">
-                                {formatNumber(item.engagement.comments)}{" "}
-                                comments
+                                {formatNumber(item.comment_count)} comments
                               </p>
                               <p className="font-semibold">
-                                {formatNumber(item.engagement.shares)} shares
+                                {formatNumber(item.reshare_count)} shares
                               </p>
                               <p className="font-semibold">
-                                {formatNumber(item.engagement.likes)} likes
+                                {formatNumber(item.like_count)} likes
                               </p>
                             </div>
                           </div>
@@ -1115,49 +894,52 @@ export default function ContentTable() {
                       </PaginationPrevious>
                     </PaginationItem>
 
-                    {Array.from({ length: totalPages }).map((_, index) => {
-                      const pageNumber = index + 1;
+                    {/* Páginas dinámicas */}
+                    {Array.from({ length: pagination.totalPages }).map(
+                      (_, index) => {
+                        const pageNumber = index + 1;
 
-                      if (
-                        pageNumber === 1 ||
-                        pageNumber === totalPages ||
-                        (pageNumber >= currentPage - 2 &&
-                          pageNumber <= currentPage + 2)
-                      ) {
-                        return (
-                          <PaginationItem key={pageNumber}>
-                            <PaginationLink
-                              href="#"
-                              onClick={(e) => {
-                                e.preventDefault();
-                                setCurrentPage(pageNumber);
-                              }}
-                              className={
-                                currentPage === pageNumber
-                                  ? "font-bold text-blue-600"
-                                  : ""
-                              }
-                            >
-                              {pageNumber}
-                            </PaginationLink>
-                          </PaginationItem>
-                        );
+                        if (
+                          pageNumber === 1 ||
+                          pageNumber === pagination.totalPages ||
+                          (pageNumber >= currentPage - 2 &&
+                            pageNumber <= currentPage + 2)
+                        ) {
+                          return (
+                            <PaginationItem key={pageNumber}>
+                              <PaginationLink
+                                href="#"
+                                onClick={(e) => {
+                                  e.preventDefault();
+                                  setCurrentPage(pageNumber);
+                                }}
+                                className={
+                                  currentPage === pageNumber
+                                    ? "font-bold text-blue-600"
+                                    : ""
+                                }
+                              >
+                                {pageNumber}
+                              </PaginationLink>
+                            </PaginationItem>
+                          );
+                        }
+
+                        if (
+                          (pageNumber === 2 && currentPage > 4) ||
+                          (pageNumber === pagination.totalPages - 1 &&
+                            currentPage < pagination.totalPages - 3)
+                        ) {
+                          return (
+                            <PaginationItem key={`ellipsis-${pageNumber}`}>
+                              <PaginationEllipsis />
+                            </PaginationItem>
+                          );
+                        }
+
+                        return null;
                       }
-
-                      if (
-                        (pageNumber === 2 && currentPage > 4) ||
-                        (pageNumber === totalPages - 1 &&
-                          currentPage < totalPages - 3)
-                      ) {
-                        return (
-                          <PaginationItem key={`ellipsis-${pageNumber}`}>
-                            <PaginationEllipsis />
-                          </PaginationItem>
-                        );
-                      }
-
-                      return null;
-                    })}
+                    )}
 
                     {/* Botón Siguiente */}
                     <PaginationItem>
@@ -1165,11 +947,11 @@ export default function ContentTable() {
                         href="#"
                         onClick={() =>
                           setCurrentPage((prev) =>
-                            Math.min(prev + 1, totalPages)
+                            Math.min(prev + 1, pagination.totalPages)
                           )
                         }
                         className={
-                          currentPage === totalPages
+                          currentPage === pagination.totalPages
                             ? "cursor-not-allowed opacity-50"
                             : ""
                         }
@@ -1193,8 +975,7 @@ export default function ContentTable() {
           )}
 
           <div className="mt-4 text-right text-sm text-gray-500">
-            Sum :{" "}
-            {filteredWatchedData.reduce((sum, item) => sum + item.nbAlerts, 0)}
+            Sum : {data.reduce((sum, item) => sum + item.nbAlerts, 0)}
           </div>
         </TabsContent>
       </Tabs>

@@ -1,17 +1,37 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import type { AxiosInstance } from "axios";
 import { apiCall } from "@/utils/api";
-import type { OrianeUser, AuthenticatedUser } from "@/types/database.types";
+import type {
+  AuthenticatedUser,
+  OrianeUser,
+  ProtectedContent,
+  WatchedContent,
+} from "@/types/database.types";
 
 const apiGet = (
   apiClient: AxiosInstance,
   navigate?: (path: string) => void
 ) => {
-  const orianeUsers = async (environment: string): Promise<OrianeUser[]> => {
-    const url = `/api/handles/list?environment=${encodeURIComponent(
+  const orianeUsers = async (
+    environment: string,
+    page = 1,
+    limit = 50,
+    search = "",
+    type: "users" | "watched"
+  ): Promise<{
+    data: OrianeUser[];
+    totalCount: number;
+    totalPages: number;
+  }> => {
+    let url = `/api/handles/list?environment=${encodeURIComponent(
       environment
-    )}`;
-    return await apiCall<OrianeUser[]>(apiClient, url, navigate);
+    )}&page=${page}&limit=${limit}&type=${type}`; // 🔹 Pasamos type en la query
+
+    if (search.trim() !== "") {
+      url += `&search=${encodeURIComponent(search.trim())}`;
+    }
+
+    return await apiCall(apiClient, url, navigate);
   };
 
   const orianeUser = async (username: string): Promise<any> => {
@@ -83,14 +103,36 @@ const apiGet = (
     return await apiCall(apiClient, url, navigate);
   };
 
-  const fetchAllProtectedContent = async () => {
-    try {
-      const response = await apiClient.get("/api/content/protected/all");
-      console.log("All protected content:", response);
-      return response?.data || [];
-    } catch (error) {
-      console.error("Error fetching all protected content:", error);
+  const fetchProtectedContent = async (
+    page = 1,
+    limit = 50,
+    search = ""
+  ): Promise<{
+    data: ProtectedContent[];
+    totalCount: number;
+    totalPages: number;
+  }> => {
+    let url = `/api/content/protected/all?page=${page}&limit=${limit}`;
+    if (search.trim() !== "") {
+      url += `&search=${encodeURIComponent(search.trim())}`;
     }
+    return await apiCall(apiClient, url, navigate);
+  };
+
+  const fetchWatchedContent = async (
+    page = 1,
+    limit = 50,
+    search = ""
+  ): Promise<{
+    data: WatchedContent[];
+    totalCount: number;
+    totalPages: number;
+  }> => {
+    let url = `/api/content/watched/all?page=${page}&limit=${limit}`;
+    if (search.trim() !== "") {
+      url += `&search=${encodeURIComponent(search.trim())}`;
+    }
+    return await apiCall(apiClient, url, navigate);
   };
 
   const getAllProtectedContentById = async (
@@ -100,16 +142,6 @@ const apiGet = (
       params: { userId },
     });
     return response.data;
-  };
-
-  const fetchAllWatchedContent = async () => {
-    try {
-      const response = await apiClient.get("/api/content/watched/all");
-      console.log("All protected content:", response);
-      return response?.data || [];
-    } catch (error) {
-      console.error("Error fetching all watched content:", error);
-    }
   };
 
   const auth = async (): Promise<AuthenticatedUser> => {
@@ -157,17 +189,32 @@ const apiGet = (
     );
   };
 
+  const fetchCombinedContentPaginated = async (page = 1, limit = 50) => {
+    try {
+      const response = await apiClient.get(
+        `/api/protected/content/combined?page=${page}&limit=${limit}`
+      );
+      console.log("Combined content:", response.data);
+      // Se espera que response.data tenga { data, totalCount, totalPages }
+      return response.data;
+    } catch (error) {
+      console.error("Error fetching combined content:", error);
+      return { data: [], totalCount: 0, totalPages: 0 };
+    }
+  };
+
   return {
     getAllMatches,
+    fetchCombinedContentPaginated,
     orianeUsers,
     getUserMedias,
     getMediaLikers,
     instagramUsers,
-    fetchAllProtectedContent,
+    fetchProtectedContent,
     getMediaInfoByUrl,
     getMediaInfoById,
     getAllProtectedContentById,
-    fetchAllWatchedContent,
+    fetchWatchedContent,
     auth,
     runUserScraping,
     getMediaComments,

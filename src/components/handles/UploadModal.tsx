@@ -96,7 +96,6 @@ export default function UploadModal({
         );
       }
     }
-    localStorage.removeItem("pendingUsers");
   };
 
   const handleManualSubmit = async (e: React.FormEvent) => {

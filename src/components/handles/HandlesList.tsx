@@ -1,7 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 /* eslint-disable @typescript-eslint/no-unused-vars */
 import { useState, useEffect } from "react";
-import { useLocation } from "react-router-dom";
 import { Power, PowerOff, Eye, RotateCcw, Loader2 } from "lucide-react";
 import {
   Tooltip,
@@ -18,6 +17,7 @@ import {
   PaginationLink,
   PaginationNext,
   PaginationPrevious,
+  PaginationEllipsis,
 } from "@/components/ui/pagination";
 import {
   Table,
@@ -46,11 +46,6 @@ const baseProxyUrl =
 
 export default function HandlesList() {
   const api = useApi();
-  const location = useLocation();
-  const queryParams = new URLSearchParams(location.search);
-  console.log(queryParams);
-  const filter = queryParams.get("filter");
-  console.log(filter);
   const { currentEnvironment } = useEnvironment();
   const [users, setUsers] = useState<OrianeUser[]>([]);
   const [searchTerm, setSearchTerm] = useState("");
@@ -69,8 +64,12 @@ export default function HandlesList() {
     username?: string;
   }>({});
   const [currentPage, setCurrentPage] = useState(1);
-  const rowsPerPage = 50;
   const [isUploadModalOpen, setIsUploadModalOpen] = useState(false);
+  const [userPagination, setUserPagination] = useState({
+    totalCount: 0,
+    totalPages: 1,
+  });
+
   const getDefaultTab = () => {
     const storedTab = localStorage.getItem("activeTab");
     return storedTab === "users" || storedTab === "watched"
@@ -87,11 +86,34 @@ export default function HandlesList() {
     setSelectedUser(null);
   };
 
-  const fetchUsersData = async () => {
+  const fetchUsersData = async (
+    page = 1,
+    limit = 50,
+    search = "",
+    type: "users" | "watched"
+  ) => {
     setIsLoading(true);
     try {
-      const fetchedUsers = await api.get.orianeUsers(currentEnvironment);
-      setUsers(fetchedUsers);
+      const cleanSearch = search.trim() !== "" ? search : undefined;
+      const response = (await api.get.orianeUsers(
+        currentEnvironment,
+        page,
+        limit,
+        cleanSearch,
+        type
+      )) as { data: OrianeUser[]; totalCount: number; totalPages: number };
+
+      if (!response || !response.data) {
+        throw new Error("Invalid API response");
+      }
+
+      setUsers(response.data);
+
+      setUserPagination({
+        totalCount: response.totalCount || 0,
+        totalPages: Math.max(1, Math.ceil(response.totalCount / limit)),
+      });
+
       setError(null);
     } catch (err) {
       console.error("Error fetching users:", err);
@@ -105,42 +127,29 @@ export default function HandlesList() {
   };
 
   useEffect(() => {
-    fetchUsersData();
-  }, [activeTab, currentEnvironment]);
+    setCurrentPage(1);
+    fetchUsersData(1, 50, searchTerm, activeTab);
+  }, [searchTerm, activeTab, currentEnvironment]);
 
   useEffect(() => {
-    const interval = setInterval(() => {
-      fetchUsersData();
-    }, 30000);
+    fetchUsersData(currentPage, 50, searchTerm, activeTab);
+  }, [currentPage]);
 
-    return () => clearInterval(interval);
-  }, []);
-
-  const filteredUsers = users.filter((user) => {
-    const searchValue = filter || searchTerm;
-    const matchesSearch = user.username
-      ?.toLowerCase()
-      .includes(searchValue.toLowerCase());
-
-    if (activeTab === "watched") {
-      return (
-        matchesSearch &&
-        (user.is_watched || (user.is_creator && user.is_watched))
-      );
-    } else if (activeTab === "users") {
-      return (
-        matchesSearch &&
-        (user.is_creator || (user.is_creator && user.is_watched))
-      );
+  useEffect(() => {
+    if (userPagination.totalPages && currentPage > userPagination.totalPages) {
+      setCurrentPage(userPagination.totalPages || 1);
     }
+  }, [userPagination]);
 
-    return matchesSearch;
-  });
+  useEffect(() => {
+    const delayDebounceFn = setTimeout(() => {
+      fetchUsersData(1, 50, searchTerm, activeTab);
+    }, 300);
 
-  const paginatedUsers = filteredUsers.slice(
-    (currentPage - 1) * rowsPerPage,
-    currentPage * rowsPerPage
-  );
+    return () => clearTimeout(delayDebounceFn);
+  }, [searchTerm]);
+
+  const paginatedUsers = users;
 
   const openEditModal = (user: OrianeUser) => {
     closeEditModal();
@@ -227,7 +236,7 @@ export default function HandlesList() {
 
   const handleWatchlistSubmit = async (processedUsernames: string[]) => {
     if (processedUsernames.length > 0) {
-      await fetchUsersData();
+      await fetchUsersData(currentPage, 50, searchTerm, activeTab);
 
       toast.success("Success", {
         description: `${processedUsernames.length} profiles added to watchlist.`,
@@ -258,7 +267,7 @@ export default function HandlesList() {
             updates: { is_creator: true },
           });
 
-          await fetchUsersData();
+          await fetchUsersData(currentPage, 50, searchTerm, activeTab);
 
           toast.info("Updated", {
             description: "This handle was updated to Both roles.",
@@ -281,7 +290,7 @@ export default function HandlesList() {
       };
 
       await api.post.addHandle(userToAdd);
-      await fetchUsersData();
+      await fetchUsersData(currentPage, 50, searchTerm, activeTab);
 
       toast.success("Success", {
         description: "User added successfully.",
@@ -335,7 +344,7 @@ export default function HandlesList() {
       );
       console.log("Backend response:", response);
 
-      await fetchUsersData();
+      await fetchUsersData(currentPage, 50, searchTerm, activeTab);
       toast.success("Success", {
         description: `User "${updatedUser.username}" updated successfully.`,
       });
@@ -368,7 +377,7 @@ export default function HandlesList() {
         prevUsers.map((user) => (user.id === userId ? updatedUser : user))
       );
 
-      await fetchUsersData();
+      await fetchUsersData(currentPage, 50, searchTerm, activeTab);
 
       toast.success("Success", {
         description: "User has been deactivated successfully.",
@@ -391,7 +400,7 @@ export default function HandlesList() {
         prevUsers.map((user) => (user.id === userId ? updatedUser : user))
       );
 
-      await fetchUsersData();
+      await fetchUsersData(currentPage, 50, searchTerm, activeTab);
 
       toast.success("Success", {
         description: "User has been activated successfully.",
@@ -559,18 +568,6 @@ export default function HandlesList() {
     );
   };
 
-  useEffect(() => {
-    if (activeTab === "users") {
-      fetchUsersData();
-    }
-  }, [activeTab]);
-
-  useEffect(() => {
-    if (filter !== null) {
-      setSearchTerm(filter);
-    }
-  }, [filter, location.pathname]);
-
   return (
     <div className="p-6 w-full">
       <h1 className="text-2xl font-semibold mb-6">
@@ -596,7 +593,7 @@ export default function HandlesList() {
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
           />
-          <div className="flex flex-wrap gap-4">
+          <div className="flex flex-col gap-4">
             <Button
               className="bg-purple-500 text-white"
               onClick={() =>
@@ -608,13 +605,20 @@ export default function HandlesList() {
               {activeTab === "users" ? "Add User" : "Add to Watchlist"}
             </Button>
             <span className="text-sm text-gray-500">
-              {filteredUsers.length} records
+              {userPagination?.totalPages ? (
+                <>
+                  {activeTab === "users" ? "Users" : "Watched"}:{" "}
+                  {userPagination.totalCount || 0} records{" "}
+                </>
+              ) : (
+                "Loading pagination..."
+              )}
             </span>
           </div>
         </div>
 
         <TabsContent value="users">
-          <div className="border rounded-lg overflow-x-auto w-full">
+          <div className="border rounded-lg overflow-x-auto overflow-y-hidden w-full">
             <div className="flex-1">
               <Table className="min-w-max w-full">
                 <TableHeader className="bg-gray-50/80">
@@ -933,12 +937,11 @@ export default function HandlesList() {
       <div className="flex justify-center w-full mt-4">
         <Pagination>
           <PaginationContent>
+            {/* Botón Anterior */}
             <PaginationItem>
               <PaginationPrevious
                 href="#"
-                onClick={() =>
-                  currentPage > 1 && setCurrentPage((prev) => prev - 1)
-                }
+                onClick={() => setCurrentPage((prev) => Math.max(prev - 1, 1))}
                 className={
                   currentPage === 1 ? "cursor-not-allowed opacity-50" : ""
                 }
@@ -946,36 +949,64 @@ export default function HandlesList() {
                 Previous
               </PaginationPrevious>
             </PaginationItem>
-            {Array.from(
-              { length: Math.ceil(filteredUsers.length / rowsPerPage) },
-              (_, index) => (
-                <PaginationItem key={index}>
-                  <PaginationLink
-                    href="#"
-                    onClick={(e) => {
-                      e.preventDefault();
-                      setCurrentPage(index + 1);
-                    }}
-                    className={
-                      currentPage === index + 1
-                        ? "font-bold text-blue-600"
-                        : "hover:text-blue-600"
-                    }
-                  >
-                    {index + 1}
-                  </PaginationLink>
-                </PaginationItem>
-              )
-            )}
+
+            {/* Renderizado dinámico de páginas */}
+            {userPagination.totalPages > 1 &&
+              Array.from({ length: userPagination.totalPages }, (_, index) => {
+                const pageNumber = index + 1;
+
+                if (
+                  pageNumber === 1 ||
+                  pageNumber === userPagination.totalPages ||
+                  (pageNumber >= currentPage - 2 &&
+                    pageNumber <= currentPage + 2)
+                ) {
+                  return (
+                    <PaginationItem key={pageNumber}>
+                      <PaginationLink
+                        href="#"
+                        onClick={(e) => {
+                          e.preventDefault();
+                          setCurrentPage(pageNumber);
+                        }}
+                        className={
+                          currentPage === pageNumber
+                            ? "font-bold text-blue-600"
+                            : ""
+                        }
+                      >
+                        {pageNumber}
+                      </PaginationLink>
+                    </PaginationItem>
+                  );
+                }
+
+                if (
+                  (pageNumber === 2 && currentPage > 4) ||
+                  (pageNumber === userPagination.totalPages - 1 &&
+                    currentPage < userPagination.totalPages - 3)
+                ) {
+                  return (
+                    <PaginationItem key={`ellipsis-${pageNumber}`}>
+                      <PaginationEllipsis />
+                    </PaginationItem>
+                  );
+                }
+
+                return null;
+              })}
+
+            {/* Botón Siguiente */}
             <PaginationItem>
               <PaginationNext
                 href="#"
                 onClick={() =>
-                  currentPage < Math.ceil(filteredUsers.length / rowsPerPage) &&
-                  setCurrentPage((prev) => prev + 1)
+                  setCurrentPage((prev) =>
+                    Math.min(prev + 1, userPagination.totalPages)
+                  )
                 }
                 className={
-                  currentPage === Math.ceil(filteredUsers.length / rowsPerPage)
+                  currentPage === userPagination.totalPages
                     ? "cursor-not-allowed opacity-50"
                     : ""
                 }
@@ -1106,7 +1137,9 @@ export default function HandlesList() {
         onClose={() => setIsUploadModalOpen(false)}
         onSubmit={handleWatchlistSubmit}
         onProcessUsername={handleProcessUsername}
-        refreshUsers={fetchUsersData}
+        refreshUsers={() =>
+          fetchUsersData(currentPage, 50, searchTerm, activeTab)
+        }
       />
     </div>
   );
