@@ -119,6 +119,11 @@ const apiGet = (
     return await apiCall(apiClient, url, navigate);
   };
 
+  const getHandlesCount = async (): Promise<any> => {
+    const url = "/api/content/watched/count";
+
+    return await apiCall(apiClient, url, navigate);
+  };
   const fetchProtectedContent = async (
     limit = 25,
     prev?: string | null,
@@ -257,6 +262,7 @@ const apiGet = (
     runScheduleHandles,
     getWatchedContentCount,
     getProtectedContentCount,
+    getHandlesCount,
   };
 };
 

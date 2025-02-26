@@ -10,6 +10,7 @@ import {
 } from "@/components/ui/tooltip";
 import { Input } from "@/components/ui/input";
 import UploadModal from "./UploadModal";
+import { formatNumber } from "@/lib/contentUtils";
 import {
   Pagination,
   PaginationContent,
@@ -75,6 +76,24 @@ export default function HandlesList() {
   const [activeTab, setActiveTab] = useState<"users" | "watched">(
     getDefaultTab()
   );
+  const [count, setCount] = useState<number | null>(null);
+
+  const countHandles = async () => {
+    try {
+      const totalCount = await api.get.getHandlesCount();
+      if (!totalCount) {
+        throw new Error("Invalid API response");
+      }
+
+      setCount(totalCount);
+    } catch (err) {
+      console.log(err);
+    }
+  };
+
+  useEffect(() => {
+    countHandles();
+  });
 
   const closeEditModal = () => {
     setIsEditModalOpen(false);
@@ -578,7 +597,10 @@ export default function HandlesList() {
             >
               {activeTab === "users" ? "Add User" : "Add to Watchlist"}
             </Button>
-            <span className="text-sm text-gray-500"> 0 records</span>
+            <span className="text-sm text-gray-500">
+              {" "}
+              {count != null ? formatNumber(count) : 0} records
+            </span>
           </div>
         </div>
 
