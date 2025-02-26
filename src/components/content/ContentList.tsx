@@ -102,7 +102,7 @@ export default function ContentTable() {
       if (!totalCount) {
         throw new Error("Invalid API response");
       }
-      return totalCount;
+      setCount(totalCount);
     } catch (err) {
       console.log(err);
     }
@@ -115,25 +115,11 @@ export default function ContentTable() {
         throw new Error("Invalid API response");
       }
 
-      return totalCount;
+      setCount(totalCount);
     } catch (err) {
       console.log(err);
     }
   };
-
-  useEffect(() => {
-    const fetchCount = async () => {
-      if (activeTab === "protected") {
-        const totalProtectedCount = await countProtectedContent();
-        setCount(totalProtectedCount || 0);
-      } else {
-        const totalWatchedCount = await countWatchedContent();
-        setCount(totalWatchedCount || 0);
-      }
-    };
-
-    fetchCount();
-  }, []);
 
   const fetchProtectedContent = async (
     prev: string | null,
