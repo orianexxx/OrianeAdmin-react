@@ -121,6 +121,22 @@ export default function ContentTable() {
     }
   };
 
+  const loadCount = async () => {
+    try {
+      if (activeTab === "protected") {
+        await countProtectedContent();
+      } else {
+        await countWatchedContent();
+      }
+    } catch (err) {
+      console.log(err);
+    }
+  };
+
+  useEffect(() => {
+    loadContent();
+  }, [activeTab]);
+
   const fetchProtectedContent = async (
     prev: string | null,
     next: string | null,
@@ -177,7 +193,7 @@ export default function ContentTable() {
       if (!response || !response.data) {
         throw new Error("Invalid API response");
       }
-
+      setData(response.data);
       setNextCursor(response.nextCursor || null);
       setPrevCursor(response.prevCursor || null);
       setError("");
@@ -456,7 +472,7 @@ export default function ContentTable() {
               className="max-w-sm"
             />
             <span className="text-sm text-gray-500">
-              {count != null ? count : 0} records
+              {count != null ? formatNumber(count) : 0} records
             </span>
           </div>
 
@@ -719,7 +735,7 @@ export default function ContentTable() {
               className="max-w-sm"
             />
             <span className="text-sm text-gray-500">
-              {count != null ? count : 0} records
+              {count != null ? formatNumber(count) : 0} records
             </span>
           </div>
 
