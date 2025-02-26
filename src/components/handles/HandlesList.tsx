@@ -14,10 +14,8 @@ import {
   Pagination,
   PaginationContent,
   PaginationItem,
-  PaginationLink,
   PaginationNext,
   PaginationPrevious,
-  PaginationEllipsis,
 } from "@/components/ui/pagination";
 import {
   Table,
@@ -63,12 +61,9 @@ export default function HandlesList() {
   const [_validationErrors, setValidationErrors] = useState<{
     username?: string;
   }>({});
-  const [currentPage, setCurrentPage] = useState(1);
   const [isUploadModalOpen, setIsUploadModalOpen] = useState(false);
-  const [userPagination, setUserPagination] = useState({
-    totalCount: 0,
-    totalPages: 1,
-  });
+  const [nextCursor, setNextCursor] = useState<string | null>(null);
+  const [prevCursor, setPrevCursor] = useState<string | null>(null);
 
   const getDefaultTab = () => {
     const storedTab = localStorage.getItem("activeTab");
@@ -87,33 +82,30 @@ export default function HandlesList() {
   };
 
   const fetchUsersData = async (
-    page = 1,
     limit = 50,
     search = "",
-    type: "users" | "watched"
+    type: "users" | "watched",
+    prev: string | null,
+    next: string | null
   ) => {
     setIsLoading(true);
     try {
-      const cleanSearch = search.trim() !== "" ? search : undefined;
-      const response = (await api.get.orianeUsers(
+      const response = await api.get.orianeUsers(
         currentEnvironment,
-        page,
         limit,
-        cleanSearch,
+        prev,
+        next,
+        search.trim() || undefined,
         type
-      )) as { data: OrianeUser[]; totalCount: number; totalPages: number };
+      );
 
       if (!response || !response.data) {
         throw new Error("Invalid API response");
       }
 
       setUsers(response.data);
-
-      setUserPagination({
-        totalCount: response.totalCount || 0,
-        totalPages: Math.max(1, Math.ceil(response.totalCount / limit)),
-      });
-
+      setNextCursor(response.nextCursor || null);
+      setPrevCursor(response.prevCursor || null);
       setError(null);
     } catch (err) {
       console.error("Error fetching users:", err);
@@ -126,28 +118,10 @@ export default function HandlesList() {
     }
   };
 
+  // 🔹 Unificación de useEffect para búsqueda y cambio de tab
   useEffect(() => {
-    setCurrentPage(1);
-    fetchUsersData(1, 50, searchTerm, activeTab);
+    fetchUsersData(50, searchTerm, activeTab, null, null);
   }, [searchTerm, activeTab, currentEnvironment]);
-
-  useEffect(() => {
-    fetchUsersData(currentPage, 50, searchTerm, activeTab);
-  }, [currentPage]);
-
-  useEffect(() => {
-    if (userPagination.totalPages && currentPage > userPagination.totalPages) {
-      setCurrentPage(userPagination.totalPages || 1);
-    }
-  }, [userPagination]);
-
-  useEffect(() => {
-    const delayDebounceFn = setTimeout(() => {
-      fetchUsersData(1, 50, searchTerm, activeTab);
-    }, 300);
-
-    return () => clearTimeout(delayDebounceFn);
-  }, [searchTerm]);
 
   const paginatedUsers = users;
 
@@ -236,7 +210,7 @@ export default function HandlesList() {
 
   const handleWatchlistSubmit = async (processedUsernames: string[]) => {
     if (processedUsernames.length > 0) {
-      await fetchUsersData(currentPage, 50, searchTerm, activeTab);
+      await fetchUsersData(50, searchTerm, activeTab, null, null);
 
       toast.success("Success", {
         description: `${processedUsernames.length} profiles added to watchlist.`,
@@ -267,7 +241,7 @@ export default function HandlesList() {
             updates: { is_creator: true },
           });
 
-          await fetchUsersData(currentPage, 50, searchTerm, activeTab);
+          await fetchUsersData(50, searchTerm, activeTab, null, null);
 
           toast.info("Updated", {
             description: "This handle was updated to Both roles.",
@@ -290,7 +264,7 @@ export default function HandlesList() {
       };
 
       await api.post.addHandle(userToAdd);
-      await fetchUsersData(currentPage, 50, searchTerm, activeTab);
+      await fetchUsersData(50, searchTerm, activeTab, null, null);
 
       toast.success("Success", {
         description: "User added successfully.",
@@ -344,7 +318,7 @@ export default function HandlesList() {
       );
       console.log("Backend response:", response);
 
-      await fetchUsersData(currentPage, 50, searchTerm, activeTab);
+      await fetchUsersData(50, searchTerm, activeTab, null, null);
       toast.success("Success", {
         description: `User "${updatedUser.username}" updated successfully.`,
       });
@@ -377,7 +351,7 @@ export default function HandlesList() {
         prevUsers.map((user) => (user.id === userId ? updatedUser : user))
       );
 
-      await fetchUsersData(currentPage, 50, searchTerm, activeTab);
+      await fetchUsersData(50, searchTerm, activeTab, null, null);
 
       toast.success("Success", {
         description: "User has been deactivated successfully.",
@@ -400,7 +374,7 @@ export default function HandlesList() {
         prevUsers.map((user) => (user.id === userId ? updatedUser : user))
       );
 
-      await fetchUsersData(currentPage, 50, searchTerm, activeTab);
+      await fetchUsersData(50, searchTerm, activeTab, null, null);
 
       toast.success("Success", {
         description: "User has been activated successfully.",
@@ -604,16 +578,7 @@ export default function HandlesList() {
             >
               {activeTab === "users" ? "Add User" : "Add to Watchlist"}
             </Button>
-            <span className="text-sm text-gray-500">
-              {userPagination?.totalPages ? (
-                <>
-                  {activeTab === "users" ? "Users" : "Watched"}:{" "}
-                  {userPagination.totalCount || 0} records{" "}
-                </>
-              ) : (
-                "Loading pagination..."
-              )}
-            </span>
+            <span className="text-sm text-gray-500"> 0 records</span>
           </div>
         </div>
 
@@ -937,79 +902,33 @@ export default function HandlesList() {
       <div className="flex justify-center w-full mt-4">
         <Pagination>
           <PaginationContent>
-            {/* Botón Anterior */}
+            {/* 🔹 Botón Anterior (deshabilitado si no hay prevCursor) */}
             <PaginationItem>
               <PaginationPrevious
                 href="#"
-                onClick={() => setCurrentPage((prev) => Math.max(prev - 1, 1))}
-                className={
-                  currentPage === 1 ? "cursor-not-allowed opacity-50" : ""
-                }
+                onClick={() => {
+                  if (prevCursor) {
+                    fetchUsersData(50, searchTerm, activeTab, prevCursor, null);
+                  }
+                }}
+                className={!prevCursor ? "cursor-not-allowed opacity-50" : ""}
+                isActive={!prevCursor}
               >
                 Previous
               </PaginationPrevious>
             </PaginationItem>
 
-            {/* Renderizado dinámico de páginas */}
-            {userPagination.totalPages > 1 &&
-              Array.from({ length: userPagination.totalPages }, (_, index) => {
-                const pageNumber = index + 1;
-
-                if (
-                  pageNumber === 1 ||
-                  pageNumber === userPagination.totalPages ||
-                  (pageNumber >= currentPage - 2 &&
-                    pageNumber <= currentPage + 2)
-                ) {
-                  return (
-                    <PaginationItem key={pageNumber}>
-                      <PaginationLink
-                        href="#"
-                        onClick={(e) => {
-                          e.preventDefault();
-                          setCurrentPage(pageNumber);
-                        }}
-                        className={
-                          currentPage === pageNumber
-                            ? "font-bold text-blue-600"
-                            : ""
-                        }
-                      >
-                        {pageNumber}
-                      </PaginationLink>
-                    </PaginationItem>
-                  );
-                }
-
-                if (
-                  (pageNumber === 2 && currentPage > 4) ||
-                  (pageNumber === userPagination.totalPages - 1 &&
-                    currentPage < userPagination.totalPages - 3)
-                ) {
-                  return (
-                    <PaginationItem key={`ellipsis-${pageNumber}`}>
-                      <PaginationEllipsis />
-                    </PaginationItem>
-                  );
-                }
-
-                return null;
-              })}
-
-            {/* Botón Siguiente */}
+            {/* 🔹 Botón Siguiente (deshabilitado si no hay nextCursor) */}
             <PaginationItem>
               <PaginationNext
                 href="#"
-                onClick={() =>
-                  setCurrentPage((prev) =>
-                    Math.min(prev + 1, userPagination.totalPages)
-                  )
-                }
-                className={
-                  currentPage === userPagination.totalPages
-                    ? "cursor-not-allowed opacity-50"
-                    : ""
-                }
+                onClick={() => {
+                  if (nextCursor) {
+                    fetchUsersData(50, searchTerm, activeTab, null, nextCursor); // Usamos nextCursor para la carga de la siguiente página
+                  }
+                }}
+                className={!nextCursor ? "cursor-not-allowed opacity-50" : ""}
+                isActive={!nextCursor}
               >
                 Next
               </PaginationNext>
@@ -1138,7 +1057,7 @@ export default function HandlesList() {
         onSubmit={handleWatchlistSubmit}
         onProcessUsername={handleProcessUsername}
         refreshUsers={() =>
-          fetchUsersData(currentPage, 50, searchTerm, activeTab)
+          fetchUsersData(50, searchTerm, activeTab, null, null)
         }
       />
     </div>

@@ -1,12 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import type { AxiosInstance } from "axios";
 import { apiCall } from "@/utils/api";
-import type {
-  AuthenticatedUser,
-  OrianeUser,
-  ProtectedContent,
-  WatchedContent,
-} from "@/types/database.types";
+import type { AuthenticatedUser, OrianeUser } from "@/types/database.types";
 
 const apiGet = (
   apiClient: AxiosInstance,
@@ -14,21 +9,30 @@ const apiGet = (
 ) => {
   const orianeUsers = async (
     environment: string,
-    page = 1,
     limit = 50,
+    prev?: string | null,
+    next?: string | null,
     search = "",
-    type: "users" | "watched"
+    type?: "users" | "watched"
   ): Promise<{
     data: OrianeUser[];
-    totalCount: number;
-    totalPages: number;
+    nextCursor: string | null;
+    prevCursor: string | null;
   }> => {
-    let url = `/api/handles/list?environment=${encodeURIComponent(
+    let url = `/api/handles/paginated?environment=${encodeURIComponent(
       environment
-    )}&page=${page}&limit=${limit}&type=${type}`; // 🔹 Pasamos type en la query
+    )}&limit=${limit}&type=${type}`;
 
     if (search.trim() !== "") {
       url += `&search=${encodeURIComponent(search.trim())}`;
+    }
+
+    if (prev) {
+      url += `&prev=${encodeURIComponent(prev)}`;
+    }
+
+    if (next) {
+      url += `&next=${encodeURIComponent(next)}`;
     }
 
     return await apiCall(apiClient, url, navigate);
@@ -103,34 +107,64 @@ const apiGet = (
     return await apiCall(apiClient, url, navigate);
   };
 
+  const getWatchedContentCount = async (): Promise<any> => {
+    const url = "/api/content/watched/count";
+
+    return await apiCall(apiClient, url, navigate);
+  };
+
+  const getProtectedContentCount = async (): Promise<any> => {
+    const url = "/api/content/watched/count";
+
+    return await apiCall(apiClient, url, navigate);
+  };
+
   const fetchProtectedContent = async (
-    page = 1,
-    limit = 50,
+    limit = 25,
+    prev?: string | null,
+    next?: string | null,
     search = ""
   ): Promise<{
-    data: ProtectedContent[];
-    totalCount: number;
-    totalPages: number;
+    data: any[];
+    nextCursor: string | null;
+    prevCursor: string | null;
   }> => {
-    let url = `/api/content/protected/all?page=${page}&limit=${limit}`;
+    let url = `/api/content/protected/all?limit=${limit}`;
     if (search.trim() !== "") {
       url += `&search=${encodeURIComponent(search.trim())}`;
+    }
+
+    if (prev) {
+      url += `&prev=${encodeURIComponent(prev)}`;
+    }
+
+    if (next) {
+      url += `&next=${encodeURIComponent(next)}`;
     }
     return await apiCall(apiClient, url, navigate);
   };
 
   const fetchWatchedContent = async (
-    page = 1,
-    limit = 50,
+    limit = 25,
+    prev?: string | null,
+    next?: string | null,
     search = ""
   ): Promise<{
-    data: WatchedContent[];
-    totalCount: number;
-    totalPages: number;
+    data: any[];
+    nextCursor: string | null;
+    prevCursor: string | null;
   }> => {
-    let url = `/api/content/watched/all?page=${page}&limit=${limit}`;
+    let url = `/api/content/watched/all?limit=${limit}`;
     if (search.trim() !== "") {
       url += `&search=${encodeURIComponent(search.trim())}`;
+    }
+
+    if (prev) {
+      url += `&prev=${encodeURIComponent(prev)}`;
+    }
+
+    if (next) {
+      url += `&next=${encodeURIComponent(next)}`;
     }
     return await apiCall(apiClient, url, navigate);
   };
@@ -221,6 +255,8 @@ const apiGet = (
     getUserClips,
     orianeUser,
     runScheduleHandles,
+    getWatchedContentCount,
+    getProtectedContentCount,
   };
 };
 
