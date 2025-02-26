@@ -96,9 +96,9 @@ export default function ContentTable() {
     );
   };
 
-  const countProtectedContent = async (search = "") => {
+  const countProtectedContent = async () => {
     try {
-      const totalCount = await get.getProtectedContentCount(search);
+      const totalCount = await get.getProtectedContentCount();
       if (!totalCount) {
         throw new Error("Invalid API response");
       }
@@ -108,9 +108,9 @@ export default function ContentTable() {
     }
   };
 
-  const countWatchedContent = async (search = "") => {
+  const countWatchedContent = async () => {
     try {
-      const totalCount = await get.getWatchedContentCount(search);
+      const totalCount = await get.getWatchedContentCount();
       if (!totalCount) {
         throw new Error("Invalid API response");
       }
@@ -158,20 +158,6 @@ export default function ContentTable() {
       console.log(response.data);
 
       setData(response.data);
-      data.map((item: any) => ({
-        creators: [
-          {
-            username: item.username || item.owner_username || "Unknown",
-            profileUrl: `https://www.instagram.com/${
-              item.username || item.owner_username
-            }`,
-          },
-          ...(item.coauthor_producers || []).map((coauthor: any) => ({
-            username: coauthor.username,
-            profileUrl: `https://www.instagram.com/${coauthor.username}`,
-          })),
-        ],
-      }));
       setNextCursor(response.nextCursor || null);
       setPrevCursor(response.prevCursor || null);
       setError("");
@@ -206,21 +192,6 @@ export default function ContentTable() {
         throw new Error("Invalid API response");
       }
 
-      setData(response.data);
-      data.map((item: any) => ({
-        creators: [
-          {
-            username: item.username || item.owner_username || "Unknown",
-            profileUrl: `https://www.instagram.com/${
-              item.username || item.owner_username
-            }`,
-          },
-          ...(item.coauthor_producers || []).map((coauthor: any) => ({
-            username: coauthor.username,
-            profileUrl: `https://www.instagram.com/${coauthor.username}`,
-          })),
-        ],
-      }));
       setNextCursor(response.nextCursor || null);
       setPrevCursor(response.prevCursor || null);
       setError("");
@@ -243,11 +214,6 @@ export default function ContentTable() {
   useEffect(() => {
     loadContent();
   }, [activeTab, searchTerm]);
-
-  useEffect(() => {
-    countWatchedContent(searchTerm);
-    countProtectedContent(searchTerm);
-  }, [searchTerm]);
 
   const handleAddContent = async () => {
     setLoading(true);
@@ -617,29 +583,15 @@ export default function ContentTable() {
                           </TableCell>
                           <TableCell className="text-center">
                             <div className="flex flex-col items-center justify-center space-y-2">
-                              {item.creators?.map(
-                                (
-                                  creator: {
-                                    username: string;
-                                    profileUrl: string;
-                                  },
-                                  index: number
-                                ) => (
-                                  <Badge
-                                    key={index}
-                                    className="px-2 py-1 rounded-full bg-[#405de6] hover:bg-blue-300 text-white border-1 border-black"
-                                  >
-                                    <a
-                                      href={creator.profileUrl}
-                                      target="_blank"
-                                      rel="noopener noreferrer"
-                                      className="font-medium"
-                                    >
-                                      @{creator.username}
-                                    </a>
-                                  </Badge>
-                                )
-                              )}
+                              <Badge className="px-2 py-1 rounded-full bg-[#405de6] hover:bg-blue-300 text-white border-1 border-black">
+                                <a
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="font-medium"
+                                >
+                                  @{item.username}
+                                </a>
+                              </Badge>
                             </div>
                           </TableCell>
                           <TableCell className="text-center">
@@ -675,7 +627,7 @@ export default function ContentTable() {
                             {item.nbAlerts || 0}
                           </TableCell>
                           <TableCell className="text-center">
-                            {new Date(item.created_at).toLocaleDateString()}
+                            {item.created_at.toLocaleDateString()}
                           </TableCell>
                           <TableCell className="text-center">
                             {item.status}
@@ -889,33 +841,21 @@ export default function ContentTable() {
                             </div>
                           </TableCell>
                           <TableCell className="text-center">
-                            {new Date(item.created_at).toLocaleDateString()}
+                            {item.created_at.toLocaleDateString()}
                           </TableCell>
                           <TableCell className="text-center">
                             <div className="flex flex-col items-center justify-center space-y-2">
-                              {item.creators?.map(
-                                (
-                                  creator: {
-                                    username: string;
-                                    profileUrl: string;
-                                  },
-                                  index: number
-                                ) => (
-                                  <Badge
-                                    key={index}
-                                    className="px-2 py-1 rounded-full bg-[#405de6] hover:bg-blue-300 text-white border-1 border-black"
+                              <div className="flex flex-col items-center justify-center space-y-2">
+                                <Badge className="px-2 py-1 rounded-full bg-[#405de6] hover:bg-blue-300 text-white border-1 border-black">
+                                  <a
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="font-medium"
                                   >
-                                    <a
-                                      href={creator.profileUrl}
-                                      target="_blank"
-                                      rel="noopener noreferrer"
-                                      className="font-medium"
-                                    >
-                                      @{creator.username}
-                                    </a>
-                                  </Badge>
-                                )
-                              )}
+                                    @{item.username}
+                                  </a>
+                                </Badge>
+                              </div>
                             </div>
                           </TableCell>
                           <TableCell className="text-center">
@@ -925,7 +865,7 @@ export default function ContentTable() {
                             {item.nbAlerts || 0}
                           </TableCell>
                           <TableCell className="text-center">
-                            {new Date(item.updated_at).toLocaleDateString()}
+                            {item.updated_at.toLocaleDateString()}
                           </TableCell>
                           <TableCell className="text-center">
                             {item.status}
@@ -982,11 +922,9 @@ export default function ContentTable() {
                           }
                         }}
                         className={
-                          data.length <= 1
-                            ? "cursor-not-allowed opacity-50"
-                            : ""
+                          !prevCursor ? "cursor-not-allowed opacity-50" : ""
                         }
-                        isActive={data.length <= 1}
+                        isActive={!prevCursor}
                       >
                         Previous
                       </PaginationPrevious>
