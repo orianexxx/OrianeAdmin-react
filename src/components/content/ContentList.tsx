@@ -134,7 +134,7 @@ export default function ContentTable() {
   };
 
   useEffect(() => {
-    loadContent();
+    loadCount();
   }, [activeTab]);
 
   const fetchProtectedContent = async (
