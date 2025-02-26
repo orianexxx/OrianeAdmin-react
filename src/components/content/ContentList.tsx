@@ -627,7 +627,7 @@ export default function ContentTable() {
                             {item.nbAlerts || 0}
                           </TableCell>
                           <TableCell className="text-center">
-                            {item.created_at.toLocaleDateString()}
+                            {new Date(item.created_at).toLocaleDateString()}
                           </TableCell>
                           <TableCell className="text-center">
                             {item.status}
@@ -841,7 +841,7 @@ export default function ContentTable() {
                             </div>
                           </TableCell>
                           <TableCell className="text-center">
-                            {item.created_at.toLocaleDateString()}
+                            {new Date(item.created_at).toLocaleDateString()}
                           </TableCell>
                           <TableCell className="text-center">
                             <div className="flex flex-col items-center justify-center space-y-2">
