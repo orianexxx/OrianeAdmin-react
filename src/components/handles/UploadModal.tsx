@@ -276,26 +276,6 @@ export default function UploadModal({
                 setIsProcessingModalOpen(false);
                 setProcessingList([]);
                 onClose();
-
-                try {
-                  const result = await api.get.runScheduleHandles();
-                  if (result.success) {
-                    toast.success("Success", {
-                      description:
-                        "Scraping started successfully in the background.",
-                    });
-                  } else {
-                    toast.error("Error", {
-                      description: `Scraping failed: ${result.message}`,
-                    });
-                  }
-                } catch (error) {
-                  console.error("Error running handle scheduler:", error);
-                  toast.error("Error", {
-                    description:
-                      "An unexpected error occurred while starting the scraping.",
-                  });
-                }
               }}
               processingList={processingList}
             />

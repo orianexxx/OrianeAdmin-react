@@ -114,13 +114,18 @@ const apiGet = (
   };
 
   const getProtectedContentCount = async (): Promise<any> => {
-    const url = "/api/content/watched/count";
+    const url = "/api/content/protected/count";
 
     return await apiCall(apiClient, url, navigate);
   };
 
-  const getHandlesCount = async (): Promise<any> => {
-    const url = "/api/content/watched/count";
+  const getUsersHandlesCount = async (): Promise<any> => {
+    const url = "/api/handles/count-users";
+
+    return await apiCall(apiClient, url, navigate);
+  };
+  const getWatchedHandlesCount = async (): Promise<any> => {
+    const url = "/api/handles/count-watched";
 
     return await apiCall(apiClient, url, navigate);
   };
@@ -262,7 +267,8 @@ const apiGet = (
     runScheduleHandles,
     getWatchedContentCount,
     getProtectedContentCount,
-    getHandlesCount,
+    getWatchedHandlesCount,
+    getUsersHandlesCount,
   };
 };
 

@@ -28,15 +28,12 @@ const AddUser: React.FC<AddUserProps> = ({
 }) => {
   const [username, setUsername] = useState("");
   const [priority, setPriority] = useState("low");
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const [_isCreator, setIsCreator] = useState(false);
   const [error, setError] = useState("");
 
   useEffect(() => {
     if (!isOpen) {
       setUsername("");
       setPriority("low");
-      setIsCreator(false);
       setError("");
     }
   }, [isOpen]);

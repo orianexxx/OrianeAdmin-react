@@ -48,18 +48,24 @@ const apiPost = (
     });
   };
 
-  const addHandle = async (data: {
+  const addUser = async (data: {
     username: string;
-    check_frequency: number;
     priority: string;
     environment: string;
-    is_creator: boolean;
-    is_watched: boolean;
-    is_deactivated: boolean;
   }) => {
     return await apiCall(
       apiClient,
-      `/api/handles/add`,
+      `/api/handles/add-user`,
+      undefined,
+      "POST",
+      data
+    );
+  };
+
+  const addWatchedHandle = async (data: { username: string }) => {
+    return await apiCall(
+      apiClient,
+      `/api/handles/add-watched`,
       undefined,
       "POST",
       data
@@ -90,8 +96,9 @@ const apiPost = (
     instagramUsers,
     createProtectedContent,
     watchedContent,
-    addHandle,
+    addUser,
     uploadCSV,
+    addWatchedHandle,
   };
 };
 

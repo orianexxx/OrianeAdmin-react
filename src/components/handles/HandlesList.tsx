@@ -65,22 +65,33 @@ export default function HandlesList() {
   const [isUploadModalOpen, setIsUploadModalOpen] = useState(false);
   const [nextCursor, setNextCursor] = useState<string | null>(null);
   const [prevCursor, setPrevCursor] = useState<string | null>(null);
-
+  const [count, setCount] = useState<number | null>(null);
   const getDefaultTab = () => {
     const storedTab = localStorage.getItem("activeTab");
     return storedTab === "users" || storedTab === "watched"
       ? storedTab
       : "users";
   };
-
   const [activeTab, setActiveTab] = useState<"users" | "watched">(
     getDefaultTab()
   );
-  const [count, setCount] = useState<number | null>(null);
 
-  const countHandles = async () => {
+  const countUsers = async () => {
     try {
-      const totalCount = await api.get.getHandlesCount();
+      const totalCount = await api.get.getUsersHandlesCount();
+      if (!totalCount) {
+        throw new Error("Invalid API response");
+      }
+
+      setCount(totalCount);
+    } catch (err) {
+      console.log(err);
+    }
+  };
+
+  const countWatched = async () => {
+    try {
+      const totalCount = await api.get.getWatchedHandlesCount();
       if (!totalCount) {
         throw new Error("Invalid API response");
       }
@@ -92,8 +103,12 @@ export default function HandlesList() {
   };
 
   useEffect(() => {
-    countHandles();
-  });
+    if (activeTab === "users") {
+      countUsers();
+    } else {
+      countWatched();
+    }
+  }, [activeTab]);
 
   const closeEditModal = () => {
     setIsEditModalOpen(false);
@@ -137,7 +152,6 @@ export default function HandlesList() {
     }
   };
 
-  // 🔹 Unificación de useEffect para búsqueda y cambio de tab
   useEffect(() => {
     fetchUsersData(50, searchTerm, activeTab, null, null);
   }, [searchTerm, activeTab, currentEnvironment]);
@@ -176,14 +190,8 @@ export default function HandlesList() {
         }
       }
 
-      await api.post.addHandle({
+      await api.post.addWatchedHandle({
         username,
-        is_watched: true,
-        is_creator: false,
-        check_frequency: 43200,
-        priority: "medium",
-        is_deactivated: false,
-        environment: currentEnvironment,
       });
 
       return {
@@ -195,14 +203,8 @@ export default function HandlesList() {
 
       if (error.response?.status === 404) {
         try {
-          await api.post.addHandle({
+          await api.post.addWatchedHandle({
             username,
-            is_watched: true,
-            is_creator: false,
-            check_frequency: 43200,
-            priority: "medium",
-            is_deactivated: false,
-            environment: currentEnvironment,
           });
 
           return {
@@ -246,12 +248,18 @@ export default function HandlesList() {
   const handleAddUser = async (newUser: {
     username: string;
     priority: string;
-    is_creator: boolean;
-    is_watched: boolean;
     environment: string;
   }) => {
     try {
-      const existingUser = await api.get.orianeUser(newUser.username);
+      console.log(newUser.username);
+
+      let existingUser = null;
+      try {
+        existingUser = await api.get.orianeUser(newUser.username);
+        console.log("Existing User:", existingUser);
+      } catch (err) {
+        console.error("Error fetching existing user:", err);
+      }
 
       if (existingUser) {
         if (existingUser.is_watched && !existingUser.is_creator) {
@@ -276,13 +284,9 @@ export default function HandlesList() {
         }
       }
 
-      const userToAdd = {
-        ...newUser,
-        check_frequency: 43200,
-        is_deactivated: false,
-      };
+      const userToAdd = { ...newUser };
 
-      await api.post.addHandle(userToAdd);
+      await api.post.addUser(userToAdd);
       await fetchUsersData(50, searchTerm, activeTab, null, null);
 
       toast.success("Success", {
@@ -290,6 +294,8 @@ export default function HandlesList() {
       });
       setIsAddModalOpen(false);
     } catch (error) {
+      console.error("Error in handleAddUser:", error);
+
       if (error instanceof AxiosError && error.response) {
         const errorMessage =
           error.response?.data?.message || "Failed to add the user. Try again.";
