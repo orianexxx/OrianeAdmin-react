@@ -6,7 +6,6 @@ import {
   Sidebar,
   SidebarContent,
   SidebarHeader,
-  SidebarRail,
 } from "@/components/ui/sidebar";
 import { navItems } from "@/router/navItems";
 
@@ -33,7 +32,6 @@ export function AppSidebar({ collapsed, ...props }: AppSidebarProps) {
       <SidebarContent>
         <NavMain items={navItems} />
       </SidebarContent>
-      <SidebarRail />
     </Sidebar>
   );
 }
