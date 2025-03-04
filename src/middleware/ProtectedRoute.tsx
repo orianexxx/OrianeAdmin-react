@@ -1,15 +1,28 @@
 import React from "react";
 import { Navigate } from "react-router-dom";
+import { useAuth } from "@/hooks/useAuth";
+import LoadingSpinner from "@/components/common/LoadingSpinner";
 
 interface ProtectedRouteProps {
   children: React.ReactNode;
 }
 
-// Componente para proteger rutas
 const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children }) => {
-  const token = localStorage.getItem("accessToken");
+  const { isAuthenticated, isLoading } = useAuth();
 
-  if (!token) {
+  console.log("ProtectedRoute -> isLoading:", isLoading);
+  console.log("ProtectedRoute -> isAuthenticated:", isAuthenticated);
+
+  if (isLoading) {
+    return (
+      <div className="flex justify-center items-center min-h-screen">
+        <LoadingSpinner />
+      </div>
+    );
+  }
+
+  if (!isAuthenticated) {
+    console.log("Redirecting to login...");
     return <Navigate to="/" replace />;
   }
 

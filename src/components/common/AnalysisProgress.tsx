@@ -1,4 +1,5 @@
 import { Progress } from "@/components/ui/progress";
+import { AnalysisProgressProps } from "@/types/chart.types";
 
 export function AnalysisProgress({ status, progress }: AnalysisProgressProps) {
   return (

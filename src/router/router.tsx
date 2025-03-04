@@ -1,56 +1,73 @@
 import { Navigate, Route, Routes, useLocation } from "react-router-dom";
-import { Toaster } from "@/components/ui/sonner";
-import { useNavItems } from "@/router/nav";
+import { useState, useEffect } from "react";
+import ProtectedRoute from "@/middleware/ProtectedRoute";
+import LoadingSpinner from "@/components/common/LoadingSpinner";
 import LoginPage from "@/pages/login-page";
 import AppLayout from "@/layouts/app";
 import { AnimatePresence, motion } from "framer-motion";
+import { navItems } from "./navItems";
 
 const Router = () => {
   const location = useLocation();
-  const navItems = useNavItems();
+  const [isLoading, setIsLoading] = useState(false);
+
   const pageTransition = {
     initial: { opacity: 0, y: 50 },
     animate: { opacity: 1, y: 0, transition: { duration: 0.5 } },
     exit: { opacity: 0, y: -50, transition: { duration: 0.5 } },
   };
 
+  useEffect(() => {
+    const handleBeforeUnload = () => {
+      setIsLoading(true);
+    };
+
+    window.addEventListener("beforeunload", handleBeforeUnload);
+
+    return () => {
+      window.removeEventListener("beforeunload", handleBeforeUnload);
+    };
+  }, []);
+
   return (
-    <AnimatePresence mode="wait">
-      <Routes location={location}>
-        <Route path="/" element={<LoginPage />} />
+    <>
+      {isLoading && (
+        <div className="fixed inset-0 flex items-center justify-center bg-white z-50">
+          <LoadingSpinner />
+          <p className="ml-2 text-primary font-medium">Loading...</p>
+        </div>
+      )}
 
-        {navItems.map((item) =>
-          item.protected ? (
-            <Route
-              key={item.href}
-              path={item.href}
-              element={
-                <AppLayout>
-                  <motion.div
-                    variants={pageTransition}
-                    initial="initial"
-                    animate="animate"
-                    exit="exit"
-                    className="h-[93vh] w-full overflow-y-scroll"
-                  >
-                    <item.component />
-                    <Toaster />
-                  </motion.div>
-                </AppLayout>
-              }
-            />
-          ) : (
-            <Route
-              key={item.href}
-              path={item.href}
-              element={<item.component />}
-            />
-          )
-        )}
+      <AnimatePresence mode="wait">
+        <Routes location={location} key={location.pathname}>
+          <Route path="/" element={<LoginPage />} />
 
-        <Route path="*" element={<Navigate to="/" replace />} />
-      </Routes>
-    </AnimatePresence>
+          <Route path="/" element={<AppLayout />}>
+            {navItems.map((item) => (
+              <Route
+                key={item.url}
+                path={item.url.substring(1)}
+                element={
+                  <ProtectedRoute>
+                    <motion.div
+                      variants={pageTransition}
+                      initial="initial"
+                      animate="animate"
+                      exit="exit"
+                      className="h-[93vh] w-full overflow-y-scroll"
+                    >
+                      <item.component />
+                    </motion.div>
+                  </ProtectedRoute>
+                }
+              />
+            ))}
+          </Route>
+
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </AnimatePresence>
+    </>
   );
 };
 

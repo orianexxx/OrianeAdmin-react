@@ -5,32 +5,36 @@ const apiPatch = (
   apiClient: AxiosInstance,
   navigate?: (path: string) => void
 ) => {
-  const patchProtectedUser = async (id: string, data: object) =>
+  const patchInstagramUser = async (id: string, data: object) =>
     await apiCall(
       apiClient,
-      `/api/users/protected/${id}`,
+      `/api/users/instagram/${id}`,
       navigate,
       "PATCH",
       data
     );
 
-  const patchWatchedUser = async (id: string, data: object) =>
-    await apiCall(
+  const patchOrianeUser = async (
+    _currentUsername: string,
+    data: {
+      currentUsername: string;
+      updates: {
+        username?: string;
+        check_frequency?: number;
+        priority?: string;
+        is_creator?: boolean;
+        is_watched?: boolean;
+      };
+    }
+  ) => {
+    return await apiCall(
       apiClient,
-      `/api/users/watched/${id}`,
+      `/api/handles/update`,
       navigate,
       "PATCH",
       data
     );
-
-  const patchProtectedContent = async (id: string, data: object) =>
-    await apiCall(
-      apiClient,
-      `/api/content/protected/${id}`,
-      navigate,
-      "PATCH",
-      data
-    );
+  };
 
   const patchWatchedContent = async (id: string, data: object) =>
     await apiCall(
@@ -50,12 +54,25 @@ const apiPatch = (
       data
     );
 
+  const toggleDeactivate = async (id: string): Promise<unknown> => {
+    return await apiClient.patch(`/api/handles/deactivate`, {
+      id,
+    });
+  };
+
+  const toggleActivate = async (id: string): Promise<unknown> => {
+    return await apiClient.patch(`/api/handles/activate`, {
+      id,
+    });
+  };
+
   return {
-    patchProtectedUser,
-    patchWatchedUser,
-    patchProtectedContent,
+    patchInstagramUser,
     patchWatchedContent,
     patchMatchedContent,
+    toggleDeactivate,
+    toggleActivate,
+    patchOrianeUser,
   };
 };
 

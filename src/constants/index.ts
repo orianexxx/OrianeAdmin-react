@@ -1,4 +1,6 @@
 import { createContext } from "react";
+import { SidebarContextProps } from "@/types/ui.types";
+import { ChartData, MetricType, MetricConfig } from "@/types/chart.types";
 
 export const SidebarContext = createContext<SidebarContextProps | undefined>(
   undefined
@@ -18,7 +20,7 @@ export const metrics: Record<MetricType, MetricConfig> = {
   "detected-value": {
     label: "Detected value",
     color: "rgb(34, 197, 94)",
-    formatValue: (value) => `$${(value / 1000000).toFixed(2)}M`,
+    formatValue: (value): string => `$${(value / 1000000).toFixed(2)}M`,
     data: calculatePercentageChanges([
       { month: "OCT", value: 0.8 * 1000000 },
       { month: "NOV", value: 0.9 * 1000000 },
@@ -37,7 +39,7 @@ export const metrics: Record<MetricType, MetricConfig> = {
   "alerts-accuracy": {
     label: "Alerts accuracy",
     color: "rgb(59, 130, 246)",
-    formatValue: (value) => `${value}%`,
+    formatValue: (value): string => `${value}%`,
     data: calculatePercentageChanges([
       { month: "OCT", value: 45 },
       { month: "NOV", value: 55 },
@@ -56,7 +58,7 @@ export const metrics: Record<MetricType, MetricConfig> = {
   creators: {
     label: "Creators",
     color: "rgb(168, 85, 247)",
-    formatValue: (value) => value.toLocaleString(),
+    formatValue: (value): string => value.toLocaleString(),
     data: calculatePercentageChanges([
       { month: "OCT", value: 8000 },
       { month: "NOV", value: 9500 },
@@ -73,5 +75,3 @@ export const metrics: Record<MetricType, MetricConfig> = {
     ]),
   },
 };
-
-export const ITEMS_PER_PAGE = 10;

@@ -1,58 +1,60 @@
-import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useEffect } from "react";
+import { useLocation } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { MenuIcon, MailIcon, BellIcon } from "lucide-react";
-import logo from "@/assets/logo.svg";
-import useApi from "@/hooks/useApi";
+import {
+  Breadcrumb,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+} from "@/components/ui/breadcrumb";
+import { Separator } from "@/components/ui/separator";
+import { SidebarTrigger } from "../ui/sidebar";
+import { MailIcon, BellIcon } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
+import EnvironmentSelector from "./EnvironmentSelector";
 
-const Header = () => {
-  const navigate = useNavigate();
-  const api = useApi();
-  const { token, setToken } = useAuth();
-  const [userEmail, setUserEmail] = useState<string | null>(null);
+interface HeaderProps {
+  onToggleSidebar: () => void;
+  collapsed: boolean;
+}
+
+const routesMap: { [key: string]: string } = {
+  "/dashboard": "Dashboard",
+  "/users": "Users",
+  "/content": "Content",
+};
+
+const Header: React.FC<HeaderProps> = ({ onToggleSidebar }) => {
+  const location = useLocation();
+  const { token, user, isAuthenticated, logout } = useAuth();
+  const currentTitle = routesMap[location.pathname] || "Home";
 
   useEffect(() => {
-    const fetchUser = async () => {
-      try {
-        if (!token) return;
-
-        console.log("Access token in useAuth:", token);
-
-        const response = await api.get.auth();
-        console.log("User data fetched:", response);
-
-        setUserEmail(response.email || "Unknown");
-      } catch (error) {
-        console.error("Error fetching user data:", error);
-        setUserEmail(null);
-      }
-    };
-
-    fetchUser();
-  }, [api, token]);
-
-  const handleLogout = async () => {
-    try {
-      await api.del.logout();
-      setToken(null);
-      localStorage.removeItem("access_token");
-      navigate("/");
-    } catch (error) {
-      console.error("Logout failed:", error);
-    }
-  };
+    console.log("Header -> Token:", token);
+    console.log("Header -> User:", user);
+  }, [token, user]);
 
   return (
-    <header className="flex h-16 items-center px-4 gap-4">
-      <Button variant="ghost" size="icon" className="md:hidden">
-        <MenuIcon className="h-6 w-6" />
-      </Button>
-      <img src={logo} alt="Logo" className="h-8" />
-      <h1 className="ml-5 mt-1 font-semibold text-black text-base">
-        Asset Collector
-      </h1>
-      <div className="ml-auto flex items-center gap-4">
+    <header className="flex h-12 shrink-0 items-center gap-2 transition-[width,height] ease-linear group-has-[[data-collapsible=icon]]/sidebar-wrapper:h-12">
+      <div className="flex items-center gap-2 px-4">
+        <SidebarTrigger onClick={onToggleSidebar} className="-ml-1" />
+        <Separator orientation="vertical" className="mr-2 h-4" />
+        <Breadcrumb>
+          <BreadcrumbList>
+            <BreadcrumbItem>
+              <BreadcrumbLink href="/">Home</BreadcrumbLink>
+            </BreadcrumbItem>
+            <BreadcrumbSeparator />
+            <BreadcrumbItem>
+              <BreadcrumbPage>{currentTitle}</BreadcrumbPage>
+            </BreadcrumbItem>
+          </BreadcrumbList>
+        </Breadcrumb>
+      </div>
+      <div className="mr-2 flex items-center gap-4">
+        <EnvironmentSelector />
         <Button
           variant="ghost"
           size="icon"
@@ -67,10 +69,16 @@ const Header = () => {
         >
           <BellIcon className="h-5 w-5" />
         </Button>
-        <span className="text-sm text-gray-700">{userEmail}</span>
-        <Button onClick={handleLogout} variant="outline" size="sm">
-          Sign Out
-        </Button>
+        {isAuthenticated && user?.email ? (
+          <span className="text-sm text-gray-700">Welcome, {user.email}</span>
+        ) : (
+          <span className="text-sm text-gray-500">Not logged in</span>
+        )}
+        {isAuthenticated && (
+          <Button onClick={logout} variant="outline" size="sm">
+            Sign Out
+          </Button>
+        )}
       </div>
     </header>
   );

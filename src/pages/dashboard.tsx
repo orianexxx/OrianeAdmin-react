@@ -1,5 +1,5 @@
 import React from "react";
-import DashboardContent from "@/components/dashboard/dashboard-content";
+import DashboardContent from "@/components/dashboard/DashboardContent";
 
 const DashboardPage: React.FC = () => {
   return <DashboardContent />;

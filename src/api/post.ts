@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import type { AxiosInstance } from "axios";
 import { apiCall } from "@/utils/api";
 
@@ -5,34 +6,99 @@ const apiPost = (
   apiClient: AxiosInstance,
   navigate?: (path: string) => void
 ) => {
-  const login = async (
-    email: string,
-    password: string
-  ): Promise<LoginResponse> => {
+  const login = async (email: string, password: string): Promise<any> => {
     return await apiCall(apiClient, "/api/auth/login", undefined, "POST", {
       email,
       password,
     });
   };
 
-  const protectedUsers = async (data: object) =>
-    await apiCall(apiClient, "/api/users/protected", navigate, "POST", data);
+  const signUp = async (email: string, password: string): Promise<any> => {
+    return await apiCall(apiClient, "/api/auth/signup", undefined, "POST", {
+      email,
+      password,
+    });
+  };
 
-  const watchedUsers = async (data: object) =>
-    await apiCall(apiClient, "/api/users/watched", navigate, "POST", data);
+  const forgotPassword = async (email: string): Promise<any> => {
+    return await apiCall(apiClient, "/api/auth/recover", undefined, "POST", {
+      email,
+    });
+  };
 
-  const protectedContent = async (data: object) =>
-    await apiCall(apiClient, "/api/content/protected", navigate, "POST", data);
+  const uploadCSV = async (file: File) => {
+    const formData = new FormData();
+    formData.append("file", file);
+
+    console.log("📤 Sending file:", file);
+    console.log("📤 FormData content:", formData.get("file"));
+
+    return await apiClient.post("/api/handles/upload", formData, {
+      headers: {
+        "Content-Type": "multipart/form-data",
+      },
+      transformRequest: [
+        (data, headers) => {
+          if (headers && headers.common) {
+            delete headers.common["Content-Type"];
+          }
+          return data;
+        },
+      ],
+    });
+  };
+
+  const addUser = async (data: {
+    username: string;
+    priority: string;
+    environment: string;
+  }) => {
+    return await apiCall(
+      apiClient,
+      `/api/handles/add-user`,
+      undefined,
+      "POST",
+      data
+    );
+  };
+
+  const addWatchedHandle = async (data: { username: string }) => {
+    return await apiCall(
+      apiClient,
+      `/api/handles/add-watched`,
+      undefined,
+      "POST",
+      data
+    );
+  };
+
+  const instagramUsers = async (data: object) =>
+    await apiCall(apiClient, "/api/users/instagram", navigate, "POST", data);
+
+  const createProtectedContent = async (
+    url: string,
+    username: string
+  ): Promise<any> => {
+    const response = await apiClient.post(`/api/content/protected`, {
+      url,
+      username,
+    });
+    return response.data;
+  };
 
   const watchedContent = async (data: object) =>
     await apiCall(apiClient, "/api/content/watched", navigate, "POST", data);
 
   return {
     login,
-    protectedUsers,
-    watchedUsers,
-    protectedContent,
+    signUp,
+    forgotPassword,
+    instagramUsers,
+    createProtectedContent,
     watchedContent,
+    addUser,
+    uploadCSV,
+    addWatchedHandle,
   };
 };
 

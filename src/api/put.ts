@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import type { AxiosInstance } from "axios";
 import { apiCall } from "@/utils/api";
 
@@ -5,41 +6,51 @@ const apiPut = (
   apiClient: AxiosInstance,
   navigate?: (path: string) => void
 ) => {
-  const updateProtectedUser = async (id: string, data: object) =>
+  const updateInstagramUser = async (id: string, data: object) =>
     await apiCall(
       apiClient,
-      `/api/users/protected/${id}`,
+      `/api/users/instagram/${id}`,
       navigate,
       "PUT",
       data
     );
 
-  const updateWatchedUser = async (id: string, data: object) =>
-    await apiCall(apiClient, `/api/users/watched/${id}`, navigate, "PUT", data);
-
-  const updateProtectedContent = async (id: string, data: object) =>
-    await apiCall(
-      apiClient,
+  const updateProtectedContent = async (
+    id: string,
+    content: any
+  ): Promise<any> => {
+    const response = await apiClient.put(
       `/api/content/protected/${id}`,
-      navigate,
-      "PUT",
-      data
+      content
     );
+    return response.data;
+  };
 
-  const updateWatchedContent = async (id: string, data: object) =>
-    await apiCall(
-      apiClient,
-      `/api/content/watched/${id}`,
-      navigate,
-      "PUT",
-      data
-    );
+  const updateProtectedContentStatusById = async (
+    id: string,
+    status: string
+  ): Promise<void> => {
+    await apiClient.put(`/api/content/protected/status/by-id`, {
+      id,
+      status,
+    });
+  };
+
+  const updateWatchedContentStatusById = async (
+    id: string,
+    status: string
+  ): Promise<void> => {
+    await apiClient.put(`/api/content/watched/status/by-id`, {
+      id,
+      status,
+    });
+  };
 
   return {
-    updateProtectedUser,
-    updateWatchedUser,
+    updateInstagramUser,
     updateProtectedContent,
-    updateWatchedContent,
+    updateWatchedContentStatusById,
+    updateProtectedContentStatusById,
   };
 };
 
