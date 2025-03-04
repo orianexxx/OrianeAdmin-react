@@ -9,30 +9,20 @@ const apiGet = (
 ) => {
   const orianeUsers = async (
     environment: string,
+    type: "users" | "watched",
+    offset = 0,
     limit = 50,
-    prev?: string | null,
-    next?: string | null,
-    search = "",
-    type?: "users" | "watched"
+    searchTerm?: string,
   ): Promise<{
     data: OrianeUser[];
-    nextCursor: string | null;
-    prevCursor: string | null;
+    total: number
   }> => {
-    let url = `/api/handles/paginated?environment=${encodeURIComponent(
+    let url = `/api/handles/get?environment=${encodeURIComponent(
       environment
-    )}&limit=${limit}&type=${type}`;
+    )}&offset=${offset}&limit=${limit}&user_type=${type}`;
 
-    if (search.trim() !== "") {
-      url += `&search=${encodeURIComponent(search.trim())}`;
-    }
-
-    if (prev) {
-      url += `&prev=${encodeURIComponent(prev)}`;
-    }
-
-    if (next) {
-      url += `&next=${encodeURIComponent(next)}`;
+    if (searchTerm?.trim()) {
+      url += `&search=${encodeURIComponent(searchTerm.trim())}`;
     }
 
     return await apiCall(apiClient, url, navigate);

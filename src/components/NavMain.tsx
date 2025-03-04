@@ -52,7 +52,7 @@ export function NavMain({
                       }`
                     }
                   >
-                    <SidebarMenuButton tooltip={item.title}>
+                    <SidebarMenuButton tooltip={item.title} className="h-9">
                       {IconComponent && <IconComponent className="h-5 w-5" />}
                       <span className="ml-2">{item.title}</span>
                       {item.items && (
