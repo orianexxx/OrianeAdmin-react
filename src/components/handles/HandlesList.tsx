@@ -76,39 +76,39 @@ export default function HandlesList() {
     getDefaultTab()
   );
 
-  const countUsers = async () => {
-    try {
-      const totalCount = await api.get.getUsersHandlesCount();
-      if (!totalCount) {
-        throw new Error("Invalid API response");
-      }
+  // const countUsers = async () => {
+  //   try {
+  //     const totalCount = await api.get.getUsersHandlesCount();
+  //     if (!totalCount) {
+  //       throw new Error("Invalid API response");
+  //     }
 
-      setCount(totalCount);
-    } catch (err) {
-      console.log(err);
-    }
-  };
+  //     setCount(totalCount);
+  //   } catch (err) {
+  //     console.log(err);
+  //   }
+  // };
 
-  const countWatched = async () => {
-    try {
-      const totalCount = await api.get.getWatchedHandlesCount();
-      if (!totalCount) {
-        throw new Error("Invalid API response");
-      }
+  // const countWatched = async () => {
+  //   try {
+  //     const totalCount = await api.get.getWatchedHandlesCount();
+  //     if (!totalCount) {
+  //       throw new Error("Invalid API response");
+  //     }
 
-      setCount(totalCount);
-    } catch (err) {
-      console.log(err);
-    }
-  };
+  //     setCount(totalCount);
+  //   } catch (err) {
+  //     console.log(err);
+  //   }
+  // };
 
-  useEffect(() => {
-    if (activeTab === "users") {
-      countUsers();
-    } else {
-      countWatched();
-    }
-  }, [activeTab]);
+  // useEffect(() => {
+  //   if (activeTab === "users") {
+  //     countUsers();
+  //   } else {
+  //     countWatched();
+  //   }
+  // }, [activeTab]);
 
   const closeEditModal = () => {
     setIsEditModalOpen(false);
@@ -116,21 +116,18 @@ export default function HandlesList() {
   };
 
   const fetchUsersData = async (
-    limit = 50,
-    search = "",
     type: "users" | "watched",
-    prev: string | null,
-    next: string | null
+    offset = 0,
+    limit = 50,
+    searchTerm = '',
   ) => {
     setIsLoading(true);
     try {
       const response = await api.get.orianeUsers(
         currentEnvironment,
+        type,
+        offset,
         limit,
-        prev,
-        next,
-        search.trim() || undefined,
-        type
       );
 
       if (!response || !response.data) {
@@ -152,9 +149,9 @@ export default function HandlesList() {
     }
   };
 
-  useEffect(() => {
-    fetchUsersData(50, searchTerm, activeTab, null, null);
-  }, [searchTerm, activeTab, currentEnvironment]);
+  // useEffect(() => {
+  //   fetchUsersData(50, searchTerm, activeTab, null, null);
+  // }, [searchTerm, activeTab, currentEnvironment]);
 
   const paginatedUsers = users;
 
@@ -231,7 +228,7 @@ export default function HandlesList() {
 
   const handleWatchlistSubmit = async (processedUsernames: string[]) => {
     if (processedUsernames.length > 0) {
-      await fetchUsersData(50, searchTerm, activeTab, null, null);
+      await fetchUsersData(activeTab, 0, 50, searchTerm);
 
       toast.success("Success", {
         description: `${processedUsernames.length} profiles added to watchlist.`,
@@ -268,7 +265,7 @@ export default function HandlesList() {
             updates: { is_creator: true },
           });
 
-          await fetchUsersData(50, searchTerm, activeTab, null, null);
+          await fetchUsersData(activeTab, 0, 50, searchTerm);
 
           toast.info("Updated", {
             description: "This handle was updated to Both roles.",
@@ -287,7 +284,7 @@ export default function HandlesList() {
       const userToAdd = { ...newUser };
 
       await api.post.addUser(userToAdd);
-      await fetchUsersData(50, searchTerm, activeTab, null, null);
+      await fetchUsersData(activeTab, 0, 50, searchTerm);
 
       toast.success("Success", {
         description: "User added successfully.",
@@ -343,7 +340,7 @@ export default function HandlesList() {
       );
       console.log("Backend response:", response);
 
-      await fetchUsersData(50, searchTerm, activeTab, null, null);
+      await fetchUsersData(activeTab, 0, 50, searchTerm);
       toast.success("Success", {
         description: `User "${updatedUser.username}" updated successfully.`,
       });
@@ -376,7 +373,7 @@ export default function HandlesList() {
         prevUsers.map((user) => (user.id === userId ? updatedUser : user))
       );
 
-      await fetchUsersData(50, searchTerm, activeTab, null, null);
+      await fetchUsersData(activeTab, 0, 50, searchTerm);
 
       toast.success("Success", {
         description: "User has been deactivated successfully.",
@@ -399,7 +396,7 @@ export default function HandlesList() {
         prevUsers.map((user) => (user.id === userId ? updatedUser : user))
       );
 
-      await fetchUsersData(50, searchTerm, activeTab, null, null);
+      await fetchUsersData(activeTab, 0, 50, searchTerm);
 
       toast.success("Success", {
         description: "User has been activated successfully.",
@@ -936,7 +933,7 @@ export default function HandlesList() {
                 href="#"
                 onClick={() => {
                   if (prevCursor) {
-                    fetchUsersData(50, searchTerm, activeTab, prevCursor, null);
+                    // fetchUsersData(50, searchTerm, activeTab, prevCursor, null);
                   }
                 }}
                 className={!prevCursor ? "cursor-not-allowed opacity-50" : ""}
@@ -952,7 +949,7 @@ export default function HandlesList() {
                 href="#"
                 onClick={() => {
                   if (nextCursor) {
-                    fetchUsersData(50, searchTerm, activeTab, null, nextCursor); // Usamos nextCursor para la carga de la siguiente página
+                    // fetchUsersData(50, searchTerm, activeTab, null, nextCursor); // Usamos nextCursor para la carga de la siguiente página
                   }
                 }}
                 className={!nextCursor ? "cursor-not-allowed opacity-50" : ""}
@@ -1085,7 +1082,7 @@ export default function HandlesList() {
         onSubmit={handleWatchlistSubmit}
         onProcessUsername={handleProcessUsername}
         refreshUsers={() =>
-          fetchUsersData(50, searchTerm, activeTab, null, null)
+          fetchUsersData(activeTab, 0, 50, searchTerm)
         }
       />
     </div>
