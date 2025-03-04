@@ -12,18 +12,18 @@ const apiGet = (
     type: "users" | "watched",
     offset = 0,
     limit = 50,
+    searchTerm?: string,
   ): Promise<{
     data: OrianeUser[];
-    nextCursor: string | null;
-    prevCursor: string | null;
+    total: number
   }> => {
-    const url = `/api/handles/get?environment=${encodeURIComponent(
+    let url = `/api/handles/get?environment=${encodeURIComponent(
       environment
     )}&offset=${offset}&limit=${limit}&user_type=${type}`;
 
-    // if (search.trim() !== "") {
-    //   url += `&search=${encodeURIComponent(search.trim())}`;
-    // }
+    if (searchTerm?.trim()) {
+      url += `&search=${encodeURIComponent(searchTerm.trim())}`;
+    }
 
     return await apiCall(apiClient, url, navigate);
   };
