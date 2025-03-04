@@ -149,9 +149,9 @@ export default function HandlesList() {
     }
   };
 
-  // useEffect(() => {
-  //   fetchUsersData(50, searchTerm, activeTab, null, null);
-  // }, [searchTerm, activeTab, currentEnvironment]);
+  useEffect(() => {
+    fetchUsersData(activeTab, 0, 50, searchTerm); 
+  }, [searchTerm, activeTab, currentEnvironment]);
 
   const paginatedUsers = users;
 

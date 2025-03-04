@@ -17,7 +17,7 @@ const apiGet = (
     nextCursor: string | null;
     prevCursor: string | null;
   }> => {
-    const url = `/api/handles?environment=${encodeURIComponent(
+    const url = `/api/handles/get?environment=${encodeURIComponent(
       environment
     )}&offset=${offset}&limit=${limit}&user_type=${type}`;
 
