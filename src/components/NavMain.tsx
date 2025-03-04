@@ -44,22 +44,22 @@ export function NavMain({
             >
               <SidebarMenuItem>
                 <CollapsibleTrigger asChild>
-                  <SidebarMenuButton tooltip={item.title}>
-                    <NavLink
-                      to={item.url}
-                      className={({ isActive }) =>
-                        `flex items-center py-3 text-sm font-medium ${
-                          isActive ? "text-blue-500 font-bold" : "text-gray-700"
-                        }`
-                      }
-                    >
+                  <NavLink
+                    to={item.url}
+                    className={({ isActive }) =>
+                      `flex items-center py-3 text-sm font-medium ${
+                        isActive ? "text-blue-500 font-bold" : "text-gray-700"
+                      }`
+                    }
+                  >
+                    <SidebarMenuButton tooltip={item.title} className="h-9">
                       {IconComponent && <IconComponent className="h-5 w-5" />}
                       <span className="ml-2">{item.title}</span>
                       {item.items && (
                         <ChevronRight className="ml-auto transition-transform duration-200" />
                       )}
-                    </NavLink>
-                  </SidebarMenuButton>
+                    </SidebarMenuButton>
+                  </NavLink>
                 </CollapsibleTrigger>
                 <CollapsibleContent>
                   <SidebarMenuSub>
