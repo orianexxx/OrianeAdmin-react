@@ -47,7 +47,6 @@ import { BaseContent } from "@/types/content.types";
 export default function ContentTable() {
   const { get, post, put } = useApi();
   const [searchTerm, setSearchTerm] = useState<string>("");
-  const [data, setData] = useState<any[]>([]);
   const [_loading, setLoading] = useState(false);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [_error, setError] = useState("");
@@ -65,6 +64,7 @@ export default function ContentTable() {
     "protected"
   );
   const [count, setCount] = useState(0);
+  const [data, setData] = useState<any[]>([]);
 
   const renderProtectedRoleBadge = (isWatched: boolean) => {
     let label = "";
@@ -167,16 +167,6 @@ export default function ContentTable() {
     }
   };
 
-  useEffect(() => {
-    setPageNumber(1);
-    setOffset(0);
-    if (activeTab === "protected") {
-      fetchProtectedContent(0, LIMIT, searchTerm);
-    } else {
-      fetchWatchedContent(0, LIMIT, searchTerm);
-    }
-  }, [activeTab, searchTerm]);
-
   const handleAddContent = async () => {
     setLoading(true);
 
@@ -195,13 +185,12 @@ export default function ContentTable() {
 
       setUrl("");
       setIsModalOpen(false);
+      setData(response.data);
       if (activeTab === "protected") {
         fetchProtectedContent(0, LIMIT, searchTerm);
       } else {
         fetchWatchedContent(0, LIMIT, searchTerm);
       }
-
-      setData(response.data);
     } catch (error: any) {
       if (error.response?.data?.message?.includes("already monitored")) {
         toast.error("Error", {
@@ -221,6 +210,18 @@ export default function ContentTable() {
     e.preventDefault();
     handleAddContent();
   };
+
+  const paginatedContent = data;
+
+  useEffect(() => {
+    setPageNumber(1);
+    setOffset(0);
+    if (activeTab === "protected") {
+      fetchProtectedContent(0, LIMIT, searchTerm);
+    } else {
+      fetchWatchedContent(0, LIMIT, searchTerm);
+    }
+  }, [activeTab, searchTerm]);
 
   const handleOpenDialog = (content: BaseContent) => {
     setSelectedContent(content);
@@ -330,8 +331,6 @@ export default function ContentTable() {
   const handleUserClick = (username: string) => {
     setSearchTerm(username);
   };
-
-  const paginatedContent = data;
 
   return (
     <div className="p-6 w-full">
@@ -466,6 +465,7 @@ export default function ContentTable() {
         value={activeTab}
         onValueChange={(value) => {
           setActiveTab(value as "protected" | "watched");
+          localStorage.setItem("activeTab", value);
         }}
         className="w-full"
       >
@@ -507,7 +507,7 @@ export default function ContentTable() {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {paginatedContent.length > 0 ? (
+                  {paginatedContent?.length > 0 ? (
                     paginatedContent.map((item) => (
                       <TableRow key={item.id} className="hover:bg-gray-50">
                         <TableCell className="py-4 text-center align-middle">
@@ -712,7 +712,7 @@ export default function ContentTable() {
           </div>
 
           <div className="mt-4 text-right text-sm text-gray-500">
-            Sum : {data.reduce((sum, item) => sum + item.nbAlerts, 0)}
+            Sum : {data?.reduce((sum, item) => sum + item.nbAlerts, 0)}
           </div>
         </TabsContent>
 
@@ -748,7 +748,7 @@ export default function ContentTable() {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {paginatedContent.length > 0 ? (
+                  {paginatedContent?.length > 0 ? (
                     paginatedContent.map((item) => (
                       <TableRow key={item.id} className="hover:bg-gray-50">
                         <TableCell className="py-4 text-center align-middle">
@@ -929,7 +929,7 @@ export default function ContentTable() {
           </div>
 
           <div className="mt-4 text-right text-sm text-gray-500">
-            Sum : {data.reduce((sum, item) => sum + item.nbAlerts, 0)}
+            Sum : {data?.reduce((sum, item) => sum + item.nbAlerts, 0)}
           </div>
         </TabsContent>
       </Tabs>
