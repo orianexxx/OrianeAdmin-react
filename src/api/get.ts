@@ -12,10 +12,10 @@ const apiGet = (
     type: "users" | "watched",
     offset = 0,
     limit = 50,
-    searchTerm?: string,
+    searchTerm?: string
   ): Promise<{
     data: OrianeUser[];
-    total: number
+    total: number;
   }> => {
     let url = `/api/handles/get?environment=${encodeURIComponent(
       environment
@@ -97,75 +97,35 @@ const apiGet = (
     return await apiCall(apiClient, url, navigate);
   };
 
-  const getWatchedContentCount = async (): Promise<any> => {
-    const url = "/api/content/watched/count";
-
-    return await apiCall(apiClient, url, navigate);
-  };
-
-  const getProtectedContentCount = async (): Promise<any> => {
-    const url = "/api/content/protected/count";
-
-    return await apiCall(apiClient, url, navigate);
-  };
-
-  const getUsersHandlesCount = async (): Promise<any> => {
-    const url = "/api/handles/count-users";
-
-    return await apiCall(apiClient, url, navigate);
-  };
-  const getWatchedHandlesCount = async (): Promise<any> => {
-    const url = "/api/handles/count-watched";
-
-    return await apiCall(apiClient, url, navigate);
-  };
   const fetchProtectedContent = async (
+    offset = 0,
     limit = 25,
-    prev?: string | null,
-    next?: string | null,
-    search = ""
+    searchTerm?: string
   ): Promise<{
     data: any[];
-    nextCursor: string | null;
-    prevCursor: string | null;
+    total: number;
   }> => {
-    let url = `/api/content/protected/all?limit=${limit}`;
-    if (search.trim() !== "") {
-      url += `&search=${encodeURIComponent(search.trim())}`;
+    let url = `/api/content/protected/all?offset=${offset}&limit=${limit}`;
+    if (searchTerm?.trim()) {
+      url += `&search=${encodeURIComponent(searchTerm.trim())}`;
     }
 
-    if (prev) {
-      url += `&prev=${encodeURIComponent(prev)}`;
-    }
-
-    if (next) {
-      url += `&next=${encodeURIComponent(next)}`;
-    }
     return await apiCall(apiClient, url, navigate);
   };
 
   const fetchWatchedContent = async (
+    offset = 0,
     limit = 25,
-    prev?: string | null,
-    next?: string | null,
-    search = ""
+    searchTerm?: string
   ): Promise<{
     data: any[];
-    nextCursor: string | null;
-    prevCursor: string | null;
+    total: number;
   }> => {
-    let url = `/api/content/watched/all?limit=${limit}`;
-    if (search.trim() !== "") {
-      url += `&search=${encodeURIComponent(search.trim())}`;
+    let url = `/api/content/watched/all?offset=${offset}&limit=${limit}`;
+    if (searchTerm?.trim()) {
+      url += `&search=${encodeURIComponent(searchTerm.trim())}`;
     }
 
-    if (prev) {
-      url += `&prev=${encodeURIComponent(prev)}`;
-    }
-
-    if (next) {
-      url += `&next=${encodeURIComponent(next)}`;
-    }
     return await apiCall(apiClient, url, navigate);
   };
 
@@ -223,23 +183,8 @@ const apiGet = (
     );
   };
 
-  const fetchCombinedContentPaginated = async (page = 1, limit = 50) => {
-    try {
-      const response = await apiClient.get(
-        `/api/protected/content/combined?page=${page}&limit=${limit}`
-      );
-      console.log("Combined content:", response.data);
-      // Se espera que response.data tenga { data, totalCount, totalPages }
-      return response.data;
-    } catch (error) {
-      console.error("Error fetching combined content:", error);
-      return { data: [], totalCount: 0, totalPages: 0 };
-    }
-  };
-
   return {
     getAllMatches,
-    fetchCombinedContentPaginated,
     orianeUsers,
     getUserMedias,
     getMediaLikers,
@@ -255,10 +200,6 @@ const apiGet = (
     getUserClips,
     orianeUser,
     runScheduleHandles,
-    getWatchedContentCount,
-    getProtectedContentCount,
-    getWatchedHandlesCount,
-    getUsersHandlesCount,
   };
 };
 
