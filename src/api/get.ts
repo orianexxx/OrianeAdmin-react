@@ -183,6 +183,15 @@ const apiGet = (
     );
   };
 
+  const aiJobs = async (): Promise<any> => {
+    return await apiCall(
+      apiClient,
+      `/api/ai-jobs/all`,
+      undefined,
+      "GET"
+    );
+  }
+
   return {
     getAllMatches,
     orianeUsers,
