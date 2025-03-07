@@ -595,7 +595,8 @@ export default function ContentTable() {
                         </TableCell>
                         <TableCell className="text-center">
                           <div className="flex flex-col gap-2 items-center justify-center">
-                            {Array.isArray(item.protected_by) ? (
+                            {Array.isArray(item.protected_by) &&
+                            item.protected_by.length > 0 ? (
                               item.protected_by.map(
                                 (username: string, index: number) => (
                                   <Badge
@@ -607,7 +608,7 @@ export default function ContentTable() {
                                   </Badge>
                                 )
                               )
-                            ) : (
+                            ) : item.protected_by ? (
                               <Badge
                                 className="px-2 py-1 rounded-full bg-primary text-white border-1 border-black hover:bg-purple-300"
                                 onClick={() =>
@@ -616,11 +617,35 @@ export default function ContentTable() {
                               >
                                 {item.protected_by}
                               </Badge>
-                            )}
+                            ) : Array.isArray(item.monitorized_by) &&
+                              item.monitorized_by.length > 0 ? (
+                              item.monitorized_by.map(
+                                (username: string, index: number) => (
+                                  <Badge
+                                    key={index}
+                                    className="px-2 py-1 rounded-full bg-primary text-white border-1 border-black hover:bg-purple-300"
+                                    onClick={() => handleUserClick(username)}
+                                  >
+                                    {username}
+                                  </Badge>
+                                )
+                              )
+                            ) : item.monitorized_by ? (
+                              <Badge
+                                className="px-2 py-1 rounded-full bg-primary text-white border-1 border-black hover:bg-purple-300"
+                                onClick={() =>
+                                  handleUserClick(item.monitorized_by)
+                                }
+                              >
+                                {item.monitorized_by}
+                              </Badge>
+                            ) : null}
                           </div>
                         </TableCell>
                         <TableCell className="text-center">
-                          {renderProtectedRoleBadge(item.is_watched)}
+                          {renderProtectedRoleBadge(
+                            item.is_watched || item.is_monitorized
+                          )}
                         </TableCell>
                         <TableCell className="text-center">
                           {item.nbAlerts || 0}
@@ -837,7 +862,9 @@ export default function ContentTable() {
                           </div>
                         </TableCell>
                         <TableCell className="text-center">
-                          {renderWatchedRoleBadge(item.is_monitorized)}
+                          {renderWatchedRoleBadge(
+                            item.is_monitorized || item.is_watched
+                          )}
                         </TableCell>
                         <TableCell className="text-center">
                           {item.nbAlerts || 0}
