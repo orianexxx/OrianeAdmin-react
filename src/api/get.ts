@@ -183,10 +183,14 @@ const apiGet = (
     );
   };
 
-  const aiJobs = async (): Promise<any> => {
+  const aiJobs = async (
+    offset = 0,
+    limit = 50,
+    searchTerm?: string
+  ): Promise<any> => {
     return await apiCall(
       apiClient,
-      `/api/ai-jobs/all`,
+      `/api/ai/jobs/all?offset=${offset}&limit=${limit}&search=${searchTerm}`,
       undefined,
       "GET"
     );
@@ -209,6 +213,7 @@ const apiGet = (
     getUserClips,
     orianeUser,
     runScheduleHandles,
+    aiJobs,
   };
 };
 
