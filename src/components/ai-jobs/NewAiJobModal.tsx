@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { IconX } from '@tabler/icons-react';
 import {
   Select,
   SelectTrigger,
@@ -9,7 +10,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
-import { IconX } from '@tabler/icons-react';
+import { SelectUsersModal } from './SelectUsersModal';
 
 interface NewJobModalProps {
   isModalOpen: boolean;
@@ -21,7 +22,8 @@ interface NewJobModalProps {
     startFrame?: string;
     endFrame?: string;
     splitFrames?: string;
-    username: string;
+    userVideoCodes: string[];
+    watchedVideoCodes: string[];
   }) => void;
 }
 
@@ -32,7 +34,11 @@ export const NewAiJobModal: React.FC<NewJobModalProps> = ({ isModalOpen, onClose
   const [startFrame, setStartFrame] = useState('');
   const [endFrame, setEndFrame] = useState('');
   const [splitFrames, setSplitFrames] = useState('');
-  const [username, setUsername] = useState('');
+  const [selectedUserType, setSelectedUserType] = useState<'users' | 'watched'>('users');
+
+  const [isSelectUsersModalOpen, setIsSelectUsersModalOpen] = useState(false);
+  const [selectedUserVideoCodes, setSelectedUserVideoCodes] = useState<string[]>([]);
+  const [selectedWatchedVideoCodes, setSelectedWatchedVideoCodes] = useState<string[]>([]);
 
   useEffect(() => {
     if (!isModalOpen) {
@@ -42,7 +48,8 @@ export const NewAiJobModal: React.FC<NewJobModalProps> = ({ isModalOpen, onClose
       setStartFrame('');
       setEndFrame('');
       setSplitFrames('');
-      setUsername('');
+      setSelectedUserVideoCodes([]);
+      setSelectedWatchedVideoCodes([]); 
     }
   }, [isModalOpen]);
 
@@ -55,9 +62,18 @@ export const NewAiJobModal: React.FC<NewJobModalProps> = ({ isModalOpen, onClose
       startFrame: variant === 'frames-window' ? startFrame : undefined,
       endFrame: variant === 'frames-window' ? endFrame : undefined,
       splitFrames: variant === 'frames-splitting' ? splitFrames : undefined,
-      username,
+      userVideoCodes: selectedUserVideoCodes,
+      watchedVideoCodes: selectedWatchedVideoCodes,
     });
     onClose();
+  };
+
+  const handleSelectVideoCodes = (videoCodes: string[], type: 'users' | 'watched') => {
+    if (type === 'users') {
+      setSelectedUserVideoCodes(videoCodes);
+    } else {
+      setSelectedWatchedVideoCodes(videoCodes);
+    }
   };
 
   if (!isModalOpen) return null;
@@ -76,7 +92,6 @@ export const NewAiJobModal: React.FC<NewJobModalProps> = ({ isModalOpen, onClose
         </h2>
         <form onSubmit={handleSubmit}>
           <div className="space-y-4">
-            {/* Job Name */}
             <div className="space-y-1">
               <Label htmlFor="job-name" className="text-sm font-medium text-gray-700">
                 Job Name
@@ -89,8 +104,6 @@ export const NewAiJobModal: React.FC<NewJobModalProps> = ({ isModalOpen, onClose
                 required
               />
             </div>
-
-            {/* Select Model */}
             <div className="space-y-1">
               <Label htmlFor="select-model" className="text-sm font-medium text-gray-700">
                 Select Model
@@ -103,12 +116,9 @@ export const NewAiJobModal: React.FC<NewJobModalProps> = ({ isModalOpen, onClose
                   <SelectItem value="facebook/timesformer-base-finetuned-k400">
                     facebook/timesformer-base-finetuned-k400
                   </SelectItem>
-                  {/* Add additional model options here */}
                 </SelectContent>
               </Select>
             </div>
-
-            {/* Select Variant */}
             <div className="space-y-1">
               <Label htmlFor="select-variant" className="text-sm font-medium text-gray-700">
                 Select Variant
@@ -208,7 +218,7 @@ export const NewAiJobModal: React.FC<NewJobModalProps> = ({ isModalOpen, onClose
                       </Select>
                     </div>
                   </div>
-                  {Number(startFrame) >= Number(endFrame) && (
+                  {startFrame && endFrame && Number(startFrame) >= Number(endFrame) && (
                     <div className="pt-2">
                       <div className="border border-red-500/50 p-4 rounded-xl text-sm shadow-md">
                         <span className="font-bold text-red-500 pr-1">· Error:</span> End Frame must be greater than Start Frame.
@@ -262,20 +272,42 @@ export const NewAiJobModal: React.FC<NewJobModalProps> = ({ isModalOpen, onClose
               )}
             </div>
 
-            {/* Username */}
             <div className="space-y-2">
-              <Label htmlFor="username" className="text-sm font-medium text-gray-700">
-                Username
+              <Label className="text-sm font-medium text-gray-700">
+                Monitored Content (Users)
               </Label>
-              <Input
-                id="username"
-                type="text"
-                value={username}
-                placeholder="Enter username"
-                onChange={(e) => setUsername(e.target.value)}
-                required
-              />
+              <div>
+                <Button 
+                  onClick={() => {
+                    setSelectedUserType('users');
+                    setIsSelectUsersModalOpen(true);
+                  }}
+                >
+                  Select Users
+                </Button>
+              </div>
             </div>
+            <div className="space-y-2">
+              <Label className="text-sm font-medium text-gray-700">
+                Monitored Content (Watched)
+              </Label>
+              <div>
+                <Button 
+                  onClick={() => {
+                    setSelectedUserType('watched');
+                    setIsSelectUsersModalOpen(true);
+                  }}
+                >
+                  Select Watched
+                </Button>
+              </div>
+            </div>
+            <SelectUsersModal 
+              isModalOpen={isSelectUsersModalOpen}
+              onClose={() => setIsSelectUsersModalOpen(false)}
+              type={selectedUserType}
+              onSelect={(videoCodes) => handleSelectVideoCodes(videoCodes, selectedUserType)}
+            />
           </div>
 
           <Button

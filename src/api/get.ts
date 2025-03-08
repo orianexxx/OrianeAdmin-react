@@ -12,7 +12,8 @@ const apiGet = (
     type: "users" | "watched",
     offset = 0,
     limit = 50,
-    searchTerm?: string
+    searchTerm?: string,
+    filters?: ApiFilter[]
   ): Promise<{
     data: OrianeUser[];
     total: number;
@@ -25,9 +26,41 @@ const apiGet = (
       url += `&search=${encodeURIComponent(searchTerm.trim())}`;
     }
 
+    if (filters && filters.length > 0) {
+      url += `&filters=${encodeURIComponent(JSON.stringify(filters))}`;
+    }
+
     return await apiCall(apiClient, url, navigate);
   };
 
+  const orianeUsersWithVideoCounts = async (
+    type: "users" | "watched",
+    offset = 0,
+    limit = 500,
+    searchTerm?: string,
+  ): Promise<{
+    data: { username: string; number_of_videos: number }[];
+    total: number;
+  }> => {
+    const url = `/api/handles/get/usernames-with-video-counts`;
+    const body = { user_type: type, offset, limit, search: searchTerm };
+    return await apiCall(apiClient, url, navigate, 'POST', body);
+  };
+  
+  const orianeUsersWithVideoCodes = async (
+    type: "users" | "watched",
+    offset = 0,
+    limit = 500,
+    searchTerm?: string,
+  ): Promise<{
+    data: { username: string; number_of_videos: number }[];
+    total: number;
+  }> => {
+    const url = `/api/handles/get/usernames-with-video-codes`;
+    const body = { user_type: type, offset, limit, search: searchTerm };
+    return await apiCall(apiClient, url, navigate, 'POST', body);
+  };
+  
   const orianeUser = async (username: string): Promise<any> => {
     const url = `/api/handles/get?username=${encodeURIComponent(username)}`;
     return await apiCall(apiClient, url, navigate);
@@ -199,6 +232,8 @@ const apiGet = (
   return {
     getAllMatches,
     orianeUsers,
+    orianeUsersWithVideoCounts,
+    orianeUsersWithVideoCodes,
     getUserMedias,
     getMediaLikers,
     instagramUsers,
