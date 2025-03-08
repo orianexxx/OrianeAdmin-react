@@ -133,13 +133,13 @@ export const SelectUsersModal: React.FC<SelectUsersProps> = ({
               />
             </div>
             <div className="w-1/3 flex flex-col items-end">
-              <span className="text-sm text-gray-700 font-semibold">
+              <span className="text-sm text-gray-700">
                 {total} usernames
               </span>
               <span className="text-sm text-gray-700">
                 {selectedUsers.length > 0 && `• ${selectedUsers.length} selected`}
               </span>
-              <span className="text-sm text-gray-700 font-semibold">
+              <span className="text-sm text-gray-700">
                 {totalVideos} videos
               </span>
               <span className="text-sm text-gray-700">
@@ -193,7 +193,8 @@ export const SelectUsersModal: React.FC<SelectUsersProps> = ({
           </div>
           <Button
             type="submit"
-            className="mt-4 w-full bg-gradient-to-r from-purple-500 to-pink-500 text-white font-semibold py-2 px-4 rounded-md hover:from-purple-600 hover:to-pink-600"
+            className="mt-4 w-full bg-gradient-to-r from-purple-500 to-pink-500 text-white
+              font-semibold py-2 px-4 rounded-md hover:from-purple-600 hover:to-pink-600"
           >
             Add videos
           </Button>

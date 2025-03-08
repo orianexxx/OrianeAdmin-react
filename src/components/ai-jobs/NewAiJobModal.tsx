@@ -187,7 +187,8 @@ export const NewAiJobModal: React.FC<NewJobModalProps> = ({ isModalOpen, onClose
           </div>
           <Button
             type="submit"
-            className="mt-4 w-full bg-gradient-to-r from-purple-500 to-pink-500 text-white font-semibold py-2 px-4 rounded-md hover:from-purple-600 hover:to-pink-600"
+            className="mt-4 w-full bg-gradient-to-r from-purple-500 to-pink-500 text-white
+              font-semibold py-2 px-4 rounded-md hover:from-purple-600 hover:to-pink-600"
           >
             Start Job
           </Button>
