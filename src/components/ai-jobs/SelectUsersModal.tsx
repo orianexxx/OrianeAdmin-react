@@ -103,6 +103,12 @@ export const SelectUsersModal: React.FC<SelectUsersProps> = ({
     onClose();
   };
 
+  const totalSelectedVideos = users
+    .filter((user) => selectedUsers.includes(user.id))
+    .reduce((acc, user) => acc + user.video_codes.length, 0);
+
+  const totalVideos = users.reduce((acc, user) => acc + user.video_codes.length, 0);
+
   if (!isModalOpen) return null;
 
   return (
@@ -116,7 +122,7 @@ export const SelectUsersModal: React.FC<SelectUsersProps> = ({
         </button>
         <h2 className="text-lg font-semibold text-center mb-4">Add {type} videos</h2>
         <form onSubmit={handleSubmit}>
-          <div className="w-full flex mb-4">
+          <div className="w-full flex justify-between items-end mb-4">
             <div className="w-2/3 space-y-1">
               <Label className="text-sm font-medium text-gray-700">Search username</Label>
               <Input
@@ -126,15 +132,25 @@ export const SelectUsersModal: React.FC<SelectUsersProps> = ({
                 onChange={(e) => setSearchTerm(e.target.value)}
               />
             </div>
-            <div className="w-1/3 flex items-end justify-end">
-              <span className="text-sm text-gray-700">{total} records</span>
+            <div className="w-1/3 flex flex-col items-end">
+              <span className="text-sm text-gray-700 font-semibold">
+                {total} usernames
+              </span>
+              <span className="text-sm text-gray-700">
+                {selectedUsers.length > 0 && `• ${selectedUsers.length} selected`}
+              </span>
+              <span className="text-sm text-gray-700 font-semibold">
+                {totalVideos} videos
+              </span>
+              <span className="text-sm text-gray-700">
+                {totalSelectedVideos > 0 && `• ${totalSelectedVideos} selected`}
+              </span>
             </div>
           </div>
-          <div className="flex items-center justify-around mb-2">
+          <div className="flex items-center justify-between mb-2">
             <Button type="button" variant="outline" onClick={selectAllUsers}>
               Select All
             </Button>
-            <span className="text-sm text-gray-700">{selectedUsers.length} selected</span>
             <Button type="button" variant="outline" onClick={unselectAllUsers}>
               Unselect All
             </Button>
@@ -177,8 +193,7 @@ export const SelectUsersModal: React.FC<SelectUsersProps> = ({
           </div>
           <Button
             type="submit"
-            className="mt-4 w-full bg-gradient-to-r from-purple-500 to-pink-500 text-white
-              font-semibold py-2 px-4 rounded-md hover:from-purple-600 hover:to-pink-600"
+            className="mt-4 w-full bg-gradient-to-r from-purple-500 to-pink-500 text-white font-semibold py-2 px-4 rounded-md hover:from-purple-600 hover:to-pink-600"
           >
             Add videos
           </Button>
