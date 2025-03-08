@@ -12,6 +12,8 @@ interface SelectUsersProps {
   onSelect: (videoCodes: string[]) => void;
 }
 
+type Users = { id: string; username: string; video_codes: string[] }[];
+
 const LIMIT = 500;
 
 export const SelectUsersModal: React.FC<SelectUsersProps> = ({
@@ -22,7 +24,7 @@ export const SelectUsersModal: React.FC<SelectUsersProps> = ({
 }) => {
   const { get } = useApi();
   const [searchTerm, setSearchTerm] = useState('');
-  const [users, setUsers] = useState<{ id: string; username: string; video_codes: string[] }[]>([]);
+  const [users, setUsers] = useState<Users>([]);
   const [offset, setOffset] = useState(0);
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(false);
@@ -32,11 +34,11 @@ export const SelectUsersModal: React.FC<SelectUsersProps> = ({
   const fetchUsers = async (newOffset: number) => {
     setLoading(true);
     const res = await get.orianeUsersWithVideoCodes(type, newOffset, LIMIT, searchTerm);
-    if (res) {
+    if (res?.data) {
       if (newOffset === 0) {
-        setUsers(res.data);
+        setUsers(res.data as any);
       } else {
-        setUsers((prev) => [...prev, ...res.data]);
+        setUsers((prev) => [...prev, ...res.data] as Users);
       }
       setTotal(res.total);
       setOffset(newOffset + res.data.length);
@@ -175,7 +177,8 @@ export const SelectUsersModal: React.FC<SelectUsersProps> = ({
           </div>
           <Button
             type="submit"
-            className="mt-4 w-full bg-gradient-to-r from-purple-500 to-pink-500 text-white font-semibold py-2 px-4 rounded-md hover:from-purple-600 hover:to-pink-600"
+            className="mt-4 w-full bg-gradient-to-r from-purple-500 to-pink-500 text-white
+              font-semibold py-2 px-4 rounded-md hover:from-purple-600 hover:to-pink-600"
           >
             Add videos
           </Button>
