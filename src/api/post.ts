@@ -89,6 +89,10 @@ const apiPost = (
   const watchedContent = async (data: object) =>
     await apiCall(apiClient, "/api/content/watched", navigate, "POST", data);
 
+  const aiJobs = async (body: Omit<AiJob, 'id' | 'created_at'>) => {
+    return await apiCall(apiClient, "/api/ai/jobs", navigate, "POST", body);
+  }
+
   return {
     login,
     signUp,
@@ -99,6 +103,7 @@ const apiPost = (
     addUser,
     uploadCSV,
     addWatchedHandle,
+    aiJobs
   };
 };
 

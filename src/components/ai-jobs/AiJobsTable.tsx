@@ -13,7 +13,7 @@ import { AiJobsFooter } from "./AiJobsFooter";
 import { NewAiJobModal } from "./NewAiJobModal";
 
 export default function AiJobsTable() {
-  const { get } = useApi();
+  const { get, post } = useApi();
   const [searchTerm, setSearchTerm] = useState<string>("");
   const [data, setData] = useState<any[]>([]);
   const [_loading, setLoading] = useState(false);
@@ -104,10 +104,16 @@ export default function AiJobsTable() {
     fetchAiJobs(newOffset, LIMIT, searchTerm);
   };
 
-  const startNewAiJob = () => {
-    return 0;
-  }
-
+  const startNewAiJob = async (job: Omit<AiJob, 'id' | 'created_at'>) => {
+    try {
+      await post.aiJobs(job);
+      setIsModalOpen(false);
+      fetchAiJobs(offset, LIMIT, searchTerm);
+    } catch (error) {
+      console.error("Error submitting AI job:", error);
+    }
+  };
+  
   return (
     <>
       <div className="p-6 w-full">
@@ -124,7 +130,6 @@ export default function AiJobsTable() {
                 <TableRow className="border-b">
                   <TableHead className="text-center">Id</TableHead>
                   <TableHead className="text-center">Name</TableHead>
-                  <TableHead className="text-center">Description</TableHead>
                   <TableHead className="text-center">Model</TableHead>
                   <TableHead className="text-center">Variant</TableHead>
                   <TableHead className="text-center">Parameters</TableHead>
@@ -132,7 +137,6 @@ export default function AiJobsTable() {
                   <TableHead className="text-center">Watched Videos</TableHead>
                   <TableHead className="text-center">Permutations</TableHead>
                   <TableHead className="text-center">Processed</TableHead>
-                  <TableHead className="text-center">Progress</TableHead>
                   <TableHead className="text-center">State</TableHead>
                   <TableHead className="text-center">Created At</TableHead>
                   <TableHead className="text-center">Finished At</TableHead>
@@ -143,17 +147,25 @@ export default function AiJobsTable() {
                 {data.length > 0 ? (
                   data.map((item) => (
                     <TableRow key={item.id} className="hover:bg-gray-50">
-                      <TableCell className="text-center">{item.id}</TableCell>
+                      <TableCell className="text-center max-w-32 relative">
+                        <div className="overflow-x-auto whitespace-nowrap">{item.id}</div>
+                      </TableCell>
                       <TableCell className="text-center">{item.name}</TableCell>
-                      <TableCell className="text-center">{item.description}</TableCell>
-                      <TableCell className="text-center">{item.model}</TableCell>
+                      <TableCell className="text-center max-w-44 relative">
+                        <div className="overflow-x-auto whitespace-nowrap">{item.model}</div>
+                      </TableCell>
                       <TableCell className="text-center">{item.variant}</TableCell>
-                      <TableCell className="text-center">{item.parameters}</TableCell>
-                      <TableCell className="text-center">{item.monitored_videos}</TableCell>
-                      <TableCell className="text-center">{item.watched_videos}</TableCell>
-                      <TableCell className="text-center">{item.permutations}</TableCell>
-                      <TableCell className="text-center">{item.processed}</TableCell>
-                      <TableCell className="text-center">{item.progress}</TableCell>
+                      <TableCell className="text-center max-w-44 relative">
+                        <div className="overflow-x-auto whitespace-nowrap">{JSON.stringify(item.params)}</div>
+                      </TableCell>
+                      <TableCell className="text-center max-w-44 relative">
+                        <div className="overflow-x-auto whitespace-nowrap">{JSON.stringify(item.monitored_videos)}</div>
+                      </TableCell>
+                      <TableCell className="text-center max-w-44 relative">
+                        <div className="overflow-x-auto whitespace-nowrap">{JSON.stringify(item.watched_videos)}</div>
+                      </TableCell>
+                      <TableCell className="text-center">{item.number_of_permutations}</TableCell>
+                      <TableCell className="text-center">{item.permutations_processed}</TableCell>
                       <TableCell className="text-center">{item.state}</TableCell>
                       <TableCell className="text-center">
                         {new Date(item.created_at).toLocaleDateString()}

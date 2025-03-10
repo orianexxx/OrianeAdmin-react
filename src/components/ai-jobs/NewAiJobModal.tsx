@@ -7,39 +7,35 @@ import {
   SelectItem,
   SelectValue,
 } from "@/components/ui/select";
+import { Switch } from "@/components/ui/switch";
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
-import { SelectUsersModal } from './SelectUsersModal';
+import { SelectVideosModal } from './SelectVideosModal';
 import { ModelParameters } from './ModelParameters';
 
 interface NewJobModalProps {
   isModalOpen: boolean;
   onClose: () => void;
-  onSubmit: (job: {
-    name: string;
-    model: string;
-    variant: string;
-    startFrame?: string;
-    endFrame?: string;
-    splitFrames?: string;
-    userVideoCodes: string[];
-    watchedVideoCodes: string[];
-  }) => void;
+  onSubmit: (job: Omit<AiJob, 'id' | 'created_at'>) => Promise<void>;
 }
 
 export const NewAiJobModal: React.FC<NewJobModalProps> = ({ isModalOpen, onClose, onSubmit }) => {
-  const [name, setName] = useState('');
+  const [name, setName] = useState('')
   const [model, setModel] = useState('');
   const [variant, setVariant] = useState('');
   const [startFrame, setStartFrame] = useState('');
   const [endFrame, setEndFrame] = useState('');
   const [splitFrames, setSplitFrames] = useState('');
   const [selectedUserType, setSelectedUserType] = useState<'users' | 'watched'>('users');
-
   const [isSelectUsersModalOpen, setIsSelectUsersModalOpen] = useState(false);
   const [selectedUserVideoCodes, setSelectedUserVideoCodes] = useState<string[]>([]);
   const [selectedWatchedVideoCodes, setSelectedWatchedVideoCodes] = useState<string[]>([]);
+  const numberOfPermutations =
+    selectedUserVideoCodes.length > 0 && selectedWatchedVideoCodes.length > 0
+      ? selectedUserVideoCodes.length * selectedWatchedVideoCodes.length
+      : 0;
+  const [gpu, setGpu] = useState(false);
 
   useEffect(() => {
     if (!isModalOpen) {
@@ -50,23 +46,37 @@ export const NewAiJobModal: React.FC<NewJobModalProps> = ({ isModalOpen, onClose
       setEndFrame('');
       setSplitFrames('');
       setSelectedUserVideoCodes([]);
-      setSelectedWatchedVideoCodes([]); 
+      setSelectedWatchedVideoCodes([]);
     }
   }, [isModalOpen]);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    onSubmit({
+    const jobBody: Omit<AiJob, 'id' | 'created_at'> = {
       name,
+      description: null,
       model,
       variant,
-      startFrame: variant === 'frames-window' ? startFrame : undefined,
-      endFrame: variant === 'frames-window' ? endFrame : undefined,
-      splitFrames: variant === 'frames-splitting' ? splitFrames : undefined,
-      userVideoCodes: selectedUserVideoCodes,
-      watchedVideoCodes: selectedWatchedVideoCodes,
-    });
-    onClose();
+      params: JSON.parse(JSON.stringify({
+        startFrame: variant === 'frames-window' ? startFrame : undefined,
+        endFrame: variant === 'frames-window' ? endFrame : undefined,
+        splitFrames: variant === 'frames-splitting' ? splitFrames : undefined,
+      })),
+      monitored_videos: JSON.parse(JSON.stringify(selectedUserVideoCodes)),
+      watched_videos: JSON.parse(JSON.stringify(selectedWatchedVideoCodes)),
+      state: 'STARTING',
+      number_of_permutations: numberOfPermutations,
+      permutations_processed: 0,
+      finished_at: null,
+      finished_in: null,
+      gpu,
+    };
+    try {
+      await onSubmit(jobBody);
+      onClose();
+    } catch (error) {
+      console.error("Error submitting AI job:", error);
+    }
   };
 
   const handleSelectVideoCodes = (videoCodes: string[], type: 'users' | 'watched') => {
@@ -148,52 +158,84 @@ export const NewAiJobModal: React.FC<NewJobModalProps> = ({ isModalOpen, onClose
                 setSplitFrames={setSplitFrames}
               />
             </div>
-            <div className="space-y-2">
-              <Label className="text-sm font-medium text-gray-700">
-                Monitored Content (Users)
-              </Label>
-              <div>
-                <Button 
-                  onClick={() => {
-                    setSelectedUserType('users');
-                    setIsSelectUsersModalOpen(true);
-                  }}
-                >
-                  Select Users
-                </Button>
+            <div className="flex justify-between">
+              <div className="space-y-2">
+                <Label className="text-sm font-medium text-gray-700">
+                  Monitored Content
+                </Label>
+                <div>
+                  <Button
+                    type="button"
+                    onClick={() => {
+                      setSelectedUserType('users');
+                      setIsSelectUsersModalOpen(true);
+                    }}
+                  >
+                    {selectedUserVideoCodes.length > 0
+                      ? `${selectedUserVideoCodes.length} selected videos`
+                      : "Select Videos"}
+                  </Button>
+                </div>
+              </div>
+              <div className="space-y-2">
+                <Label className="text-sm font-medium text-gray-700">
+                  Watched Content
+                </Label>
+                <div>
+                  <Button
+                    type="button"
+                    onClick={() => {
+                      setSelectedUserType('watched');
+                      setIsSelectUsersModalOpen(true);
+                    }}
+                  >
+                    {selectedWatchedVideoCodes.length > 0
+                      ? `${selectedWatchedVideoCodes.length} selected videos`
+                      : "Select Videos"}
+                  </Button>
+                </div>
               </div>
             </div>
-            <div className="space-y-2">
-              <Label className="text-sm font-medium text-gray-700">
-                Monitored Content (Watched)
+          </div>
+          <div className="my-4">
+            {numberOfPermutations > 0 ? (
+              <Label className="text-center text-sm text-gray-700">
+                <span className="text-lg mr-2">{numberOfPermutations}</span>permutations
               </Label>
-              <div>
-                <Button 
-                  onClick={() => {
-                    setSelectedUserType('watched');
-                    setIsSelectUsersModalOpen(true);
-                  }}
-                >
-                  Select Watched
-                </Button>
-              </div>
-            </div>
-            <SelectUsersModal 
-              isModalOpen={isSelectUsersModalOpen}
-              onClose={() => setIsSelectUsersModalOpen(false)}
-              type={selectedUserType}
-              onSelect={(videoCodes) => handleSelectVideoCodes(videoCodes, selectedUserType)}
-            />
+            ) : (
+              <p className="text-center text-sm text-gray-700">
+                Please select videos in both fields.
+              </p>
+            )}
+          </div>
+          <div className="flex items-center space-x-2 my-2 mt-4">
+            <Switch
+              checked={gpu}
+              onCheckedChange={setGpu}
+              aria-label="GPU Switch"
+            />      
+            <Label htmlFor="use-gpu" className="font-normal">Use GPU</Label>
           </div>
           <Button
             type="submit"
             className="mt-4 w-full bg-gradient-to-r from-purple-500 to-pink-500 text-white
-              font-semibold py-2 px-4 rounded-md hover:from-purple-600 hover:to-pink-600"
+            font-semibold py-2 px-4 rounded-md hover:from-purple-600 hover:to-pink-600"
           >
             Start Job
           </Button>
         </form>
       </div>
+      <SelectVideosModal
+        isModalOpen={isSelectUsersModalOpen}
+        type={selectedUserType}
+        initialSelectedVideoCodes={
+          selectedUserType === 'users'
+            ? selectedUserVideoCodes
+            : selectedWatchedVideoCodes
+        }
+        onSelect={(videoCodes: string[]) => handleSelectVideoCodes(videoCodes, selectedUserType)}
+        onClose={() => setIsSelectUsersModalOpen(false)}
+      />
     </div>
   );
 };

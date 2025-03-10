@@ -5,22 +5,25 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import useApi from '@/hooks/useApi';
 
-interface SelectUsersProps {
+interface SelectVideosProps {
   isModalOpen: boolean;
   onClose: () => void;
   type: 'users' | 'watched';
   onSelect: (videoCodes: string[]) => void;
+  initialSelectedVideoCodes?: string[];
 }
 
-type Users = { id: string; username: string; video_codes: string[] }[];
+type User = { id: string; username: string; video_codes: string[] };
+type Users = User[];
 
 const LIMIT = 500;
 
-export const SelectUsersModal: React.FC<SelectUsersProps> = ({
+export const SelectVideosModal: React.FC<SelectVideosProps> = ({
   isModalOpen,
   onClose,
   type,
   onSelect,
+  initialSelectedVideoCodes = []
 }) => {
   const { get } = useApi();
   const [searchTerm, setSearchTerm] = useState('');
@@ -28,7 +31,7 @@ export const SelectUsersModal: React.FC<SelectUsersProps> = ({
   const [offset, setOffset] = useState(0);
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(false);
-  const [selectedUsers, setSelectedUsers] = useState<string[]>([]);
+  const [selectedVideoCodes, setSelectedVideoCodes] = useState<string[]>(initialSelectedVideoCodes);
   const containerRef = useRef<HTMLDivElement>(null);
 
   const fetchUsers = async (newOffset: number) => {
@@ -36,7 +39,7 @@ export const SelectUsersModal: React.FC<SelectUsersProps> = ({
     const res = await get.orianeUsersWithVideoCodes(type, newOffset, LIMIT, searchTerm);
     if (res?.data) {
       if (newOffset === 0) {
-        setUsers(res.data as any);
+        setUsers(res.data as any as Users);
       } else {
         setUsers((prev) => [...prev, ...res.data] as Users);
       }
@@ -51,10 +54,10 @@ export const SelectUsersModal: React.FC<SelectUsersProps> = ({
       setUsers([]);
       setOffset(0);
       setTotal(0);
-      setSelectedUsers([]);
+      setSelectedVideoCodes(initialSelectedVideoCodes || []);
       fetchUsers(0);
     }
-  }, [isModalOpen, searchTerm, type]);
+  }, [isModalOpen, searchTerm, type, initialSelectedVideoCodes]);
 
   const handleScroll = () => {
     if (containerRef.current) {
@@ -65,20 +68,37 @@ export const SelectUsersModal: React.FC<SelectUsersProps> = ({
     }
   };
 
-  const toggleUserSelection = (userId: string) => {
-    setSelectedUsers((prevSelected) =>
-      prevSelected.includes(userId)
-        ? prevSelected.filter((id) => id !== userId)
-        : [...prevSelected, userId]
+  const toggleVideoSelection = (videoCode: string) => {
+    setSelectedVideoCodes((prev) =>
+      prev.includes(videoCode)
+        ? prev.filter((code) => code !== videoCode)
+        : [...prev, videoCode]
     );
   };
 
-  const selectAllUsers = () => {
-    setSelectedUsers(users.map((user) => user.id));
+  const toggleUserSelection = (user: User) => {
+    const allSelected = user.video_codes.every((code) => selectedVideoCodes.includes(code));
+    if (allSelected) {
+      setSelectedVideoCodes((prev) => prev.filter((code) => !user.video_codes.includes(code)));
+    } else {
+      setSelectedVideoCodes((prev) => {
+        const newSelection = [...prev];
+        user.video_codes.forEach((code) => {
+          if (!newSelection.includes(code)) {
+            newSelection.push(code);
+          }
+        });
+        return newSelection;
+      });
+    }
   };
 
-  const unselectAllUsers = () => {
-    setSelectedUsers([]);
+  const selectAllVideos = () => {
+    setSelectedVideoCodes(users.flatMap((user) => user.video_codes));
+  };
+
+  const unselectAllVideos = () => {
+    setSelectedVideoCodes([]);
   };
 
   const scrollToTop = () => {
@@ -95,17 +115,10 @@ export const SelectUsersModal: React.FC<SelectUsersProps> = ({
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    const selectedVideoCodes = users
-      .filter((user) => selectedUsers.includes(user.id))
-      .flatMap((user) => user.video_codes);
-
+    e.stopPropagation();
     onSelect(selectedVideoCodes);
     onClose();
   };
-
-  const totalSelectedVideos = users
-    .filter((user) => selectedUsers.includes(user.id))
-    .reduce((acc, user) => acc + user.video_codes.length, 0);
 
   const totalVideos = users.reduce((acc, user) => acc + user.video_codes.length, 0);
 
@@ -133,25 +146,18 @@ export const SelectUsersModal: React.FC<SelectUsersProps> = ({
               />
             </div>
             <div className="w-1/3 flex flex-col items-end">
+              <span className="text-sm text-gray-700">{total} users</span>
+              <span className="text-sm text-gray-700">{totalVideos} total videos</span>
               <span className="text-sm text-gray-700">
-                {total} usernames
-              </span>
-              <span className="text-sm text-gray-700">
-                {selectedUsers.length > 0 && `• ${selectedUsers.length} selected`}
-              </span>
-              <span className="text-sm text-gray-700">
-                {totalVideos} videos
-              </span>
-              <span className="text-sm text-gray-700">
-                {totalSelectedVideos > 0 && `• ${totalSelectedVideos} selected`}
+                {selectedVideoCodes.length > 0 && `• ${selectedVideoCodes.length} selected`}
               </span>
             </div>
           </div>
           <div className="flex items-center justify-between mb-2">
-            <Button type="button" variant="outline" onClick={selectAllUsers}>
+            <Button type="button" variant="outline" onClick={selectAllVideos}>
               Select All
             </Button>
-            <Button type="button" variant="outline" onClick={unselectAllUsers}>
+            <Button type="button" variant="outline" onClick={unselectAllVideos}>
               Unselect All
             </Button>
           </div>
@@ -161,23 +167,32 @@ export const SelectUsersModal: React.FC<SelectUsersProps> = ({
               onScroll={handleScroll}
               className="border shadow-inner h-96 overflow-y-scroll rounded-xl"
             >
-              {users.map((user) => {
-                const isSelected = selectedUsers.includes(user.id);
-                return (
-                  <div
-                    key={user.id}
-                    onClick={() => toggleUserSelection(user.id)}
-                    className={`flex items-center px-4 py-2 cursor-pointer ${
-                      isSelected ? 'bg-primary/20 font-semibold' : ''
-                    }`}
+              {users.map((user) => (
+                <div key={user.id} className="border-b py-2 px-4">
+                  <h3
+                    className="font-semibold cursor-pointer"
+                    onClick={() => toggleUserSelection(user)}
                   >
-                    <span>{user.username}</span>
-                    <span className="ml-auto text-sm text-gray-600">
-                      {user.video_codes.length} videos
-                    </span>
+                    {user.username}
+                  </h3>
+                  <div className="flex flex-wrap gap-2 mt-2">
+                    {user.video_codes.map((code) => {
+                      const isSelected = selectedVideoCodes.includes(code);
+                      return (
+                        <span
+                          key={code}
+                          onClick={() => toggleVideoSelection(code)}
+                          className={`px-3 py-1 cursor-pointer text-sm rounded-lg border ${
+                            isSelected ? 'bg-primary text-white' : 'bg-gray-200'
+                          }`}
+                        >
+                          {code}
+                        </span>
+                      );
+                    })}
                   </div>
-                );
-              })}
+                </div>
+              ))}
               {loading && (
                 <div className="text-center py-4 text-primary font-bold">Loading...</div>
               )}
@@ -196,7 +211,7 @@ export const SelectUsersModal: React.FC<SelectUsersProps> = ({
             className="mt-4 w-full bg-gradient-to-r from-purple-500 to-pink-500 text-white
               font-semibold py-2 px-4 rounded-md hover:from-purple-600 hover:to-pink-600"
           >
-            Add videos
+            Add {selectedVideoCodes.length} videos
           </Button>
         </form>
       </div>

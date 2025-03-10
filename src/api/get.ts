@@ -223,7 +223,7 @@ const apiGet = (
   ): Promise<any> => {
     return await apiCall(
       apiClient,
-      `/api/ai/jobs/all?offset=${offset}&limit=${limit}&search=${searchTerm}`,
+      `/api/ai/jobs?offset=${offset}&limit=${limit}&search=${searchTerm}`,
       undefined,
       "GET"
     );

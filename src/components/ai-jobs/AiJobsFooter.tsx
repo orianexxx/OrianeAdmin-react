@@ -78,10 +78,6 @@ export const AiJobsFooter: React.FC<AiJobsFooterProps> = ({
           </PaginationContent>
         </Pagination>
       </div>
-
-      <div className="mt-4 text-right text-sm text-gray-500 w-full">
-        Sum: {data.reduce((sum, item) => sum + item.nbAlerts, 0)}
-      </div>
     </div>
   );
 };
