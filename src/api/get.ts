@@ -202,11 +202,11 @@ const apiGet = (
   }> => {
     const queryParams = new URLSearchParams({
       user_type: type,
-      offset: offset.toString(),
-      limit: limit.toString(),
+      offset: String(offset),
+      limit: String(limit),
       ...(searchTerm && { search: searchTerm })
     });
-    const url = `/api/handles/video-codes-by-username?${queryParams.toString()}`;
+    const url = `/api/handles/video-codes-by-username?${String(queryParams)}`;
     return await apiCall(apiClient, url, navigate, 'GET');
   };
   
