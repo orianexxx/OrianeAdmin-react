@@ -179,7 +179,7 @@ export default function ContentTable() {
         });
       } else {
         toast.success("Successful", {
-          description: "Content added!",
+          description: response.message,
         });
       }
 
