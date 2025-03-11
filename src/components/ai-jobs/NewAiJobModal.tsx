@@ -58,13 +58,13 @@ export const NewAiJobModal: React.FC<NewJobModalProps> = ({ isModalOpen, onClose
       model,
       variant,
       params: JSON.parse(JSON.stringify({
-        startFrame: variant === 'frames-window' ? startFrame : undefined,
-        endFrame: variant === 'frames-window' ? endFrame : undefined,
-        splitFrames: variant === 'frames-splitting' ? splitFrames : undefined,
+        startFrame: variant === 'frames_window' ? startFrame : undefined,
+        endFrame: variant === 'frames_window' ? endFrame : undefined,
+        splitFrames: variant === 'frames_splitting' ? splitFrames : undefined,
       })),
       monitored_videos: JSON.parse(JSON.stringify(selectedUserVideoCodes)),
       watched_videos: JSON.parse(JSON.stringify(selectedWatchedVideoCodes)),
-      state: 'STARTING',
+      state: 'PROCESSING',
       number_of_permutations: numberOfPermutations,
       permutations_processed: 0,
       finished_at: null,
@@ -139,8 +139,8 @@ export const NewAiJobModal: React.FC<NewJobModalProps> = ({ isModalOpen, onClose
                   <SelectValue placeholder="Select variant..." />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="frames-window">Frames Window</SelectItem>
-                  <SelectItem value="frames-splitting">Frames Splitting</SelectItem>
+                  <SelectItem value="frames_window">Frames Window</SelectItem>
+                  <SelectItem value="frames_splitting">Frames Splitting</SelectItem>
                 </SelectContent>
               </Select>
             </div>

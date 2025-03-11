@@ -44,7 +44,8 @@ import useApi from "@/hooks/useApi";
 import ImageWithProxy from "../common/ImageWithProxy";
 import { Badge } from "../ui/badge";
 import { BaseContent } from "@/types/content.types";
-export default function ContentTable() {
+
+export default function AiResultsTable() {
   const { get, post, put } = useApi();
   const [searchTerm, setSearchTerm] = useState<string>("");
   const [data, setData] = useState<any[]>([]);
@@ -100,7 +101,7 @@ export default function ContentTable() {
     );
   };
 
-  const fetchProtectedContent = async (
+  const fetchAiResults = async (
     offset = 0,
     limit = LIMIT,
     searchTerm?: string
@@ -108,7 +109,7 @@ export default function ContentTable() {
     setLoading(true);
 
     try {
-      const response = await get.fetchProtectedContent(
+      const response = await get.aiResults(
         offset,
         limit,
         searchTerm

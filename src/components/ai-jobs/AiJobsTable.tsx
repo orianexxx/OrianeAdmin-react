@@ -33,7 +33,6 @@ export default function AiJobsTable() {
     searchTerm?: string
   ) => {
     setLoading(true);
-
     try {
       const response = await get.aiJobs(
         offset,
@@ -113,6 +112,10 @@ export default function AiJobsTable() {
       console.error("Error submitting AI job:", error);
     }
   };
+
+  const refresh = () => {
+    fetchAiJobs(offset, LIMIT, searchTerm);
+  }
   
   return (
     <>
@@ -122,6 +125,7 @@ export default function AiJobsTable() {
           setSearchTerm={setSearchTerm}
           count={count}
           setIsModalOpen={setIsModalOpen}
+          refresh={refresh}
         />
         <div className="border rounded-lg overflow-x-auto w-full">
           <div className="flex-1">

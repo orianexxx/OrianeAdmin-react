@@ -4,7 +4,7 @@ interface ApiFilter {
   value: string | number | boolean;
 }
 
-type AiJobState = 'STARTING' | 'PENDING' | 'DONE' | 'STOPPED';
+type AiJobState = 'PROCESSING' | 'DONE' | 'STOPPED';
 
 interface AiJob {
   id: string;

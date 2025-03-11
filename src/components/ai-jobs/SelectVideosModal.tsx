@@ -16,7 +16,7 @@ interface SelectVideosProps {
 type User = { id: string; username: string; video_codes: string[] };
 type Users = User[];
 
-const LIMIT = 500;
+const LIMIT = 1000;
 
 export const SelectVideosModal: React.FC<SelectVideosProps> = ({
   isModalOpen,
@@ -29,21 +29,21 @@ export const SelectVideosModal: React.FC<SelectVideosProps> = ({
   const [searchTerm, setSearchTerm] = useState('');
   const [users, setUsers] = useState<Users>([]);
   const [offset, setOffset] = useState(0);
-  const [total, setTotal] = useState(0);
+  const [totalVideos, setTotalVideos] = useState(0);
   const [loading, setLoading] = useState(false);
   const [selectedVideoCodes, setSelectedVideoCodes] = useState<string[]>(initialSelectedVideoCodes);
   const containerRef = useRef<HTMLDivElement>(null);
 
   const fetchUsers = async (newOffset: number) => {
     setLoading(true);
-    const res = await get.orianeUsersWithVideoCodes(type, newOffset, LIMIT, searchTerm);
+    const res = await get.videoCodesByUsername(type, newOffset, LIMIT, searchTerm);
     if (res?.data) {
       if (newOffset === 0) {
         setUsers(res.data as any as Users);
       } else {
         setUsers((prev) => [...prev, ...res.data] as Users);
       }
-      setTotal(res.total);
+      setTotalVideos(res.total);
       setOffset(newOffset + res.data.length);
     }
     setLoading(false);
@@ -53,7 +53,7 @@ export const SelectVideosModal: React.FC<SelectVideosProps> = ({
     if (isModalOpen) {
       setUsers([]);
       setOffset(0);
-      setTotal(0);
+      setTotalVideos(0);
       setSelectedVideoCodes(initialSelectedVideoCodes || []);
       fetchUsers(0);
     }
@@ -62,7 +62,7 @@ export const SelectVideosModal: React.FC<SelectVideosProps> = ({
   const handleScroll = () => {
     if (containerRef.current) {
       const { scrollTop, clientHeight, scrollHeight } = containerRef.current;
-      if (scrollTop + clientHeight >= scrollHeight - 10 && !loading && offset < total) {
+      if (scrollTop + clientHeight >= scrollHeight - 10 && !loading && offset < totalVideos) {
         fetchUsers(offset);
       }
     }
@@ -93,8 +93,15 @@ export const SelectVideosModal: React.FC<SelectVideosProps> = ({
     }
   };
 
-  const selectAllVideos = () => {
+  const selectLoadedVideos = () => {
     setSelectedVideoCodes(users.flatMap((user) => user.video_codes));
+  };
+
+  const selectAllVideos = async () => {
+    const res = await get.allVideoCodes(type);
+    if (res) {
+      setSelectedVideoCodes(res);
+    }
   };
 
   const unselectAllVideos = () => {
@@ -120,7 +127,7 @@ export const SelectVideosModal: React.FC<SelectVideosProps> = ({
     onClose();
   };
 
-  const totalVideos = users.reduce((acc, user) => acc + user.video_codes.length, 0);
+  const totalVideoLoaded = users.reduce((acc, user) => acc + user.video_codes.length, 0);
 
   if (!isModalOpen) return null;
 
@@ -146,14 +153,15 @@ export const SelectVideosModal: React.FC<SelectVideosProps> = ({
               />
             </div>
             <div className="w-1/3 flex flex-col items-end">
-              <span className="text-sm text-gray-700">{total} users</span>
-              <span className="text-sm text-gray-700">{totalVideos} total videos</span>
-              <span className="text-sm text-gray-700">
-                {selectedVideoCodes.length > 0 && `• ${selectedVideoCodes.length} selected`}
-              </span>
+              <span className="text-sm text-gray-700">{totalVideos} videos</span>
+              <span className="text-sm text-gray-700">{totalVideoLoaded} loaded</span>
+              <span className="text-sm text-gray-700">{selectedVideoCodes.length} selected</span>
             </div>
           </div>
           <div className="flex items-center justify-between mb-2">
+            <Button type="button" variant="outline" onClick={selectLoadedVideos}>
+              Select Loaded
+            </Button>
             <Button type="button" variant="outline" onClick={selectAllVideos}>
               Select All
             </Button>

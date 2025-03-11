@@ -28,7 +28,7 @@ export const ModelParameters: React.FC<ModelParamatersProps> = ({
   setSplitFrames,
 }) => {
 
-  return variant === "frames-window" ? (
+  return variant === "frames_window" ? (
       <>
         <div className="w-full flex">
           <div className="w-1/2 mr-2">
@@ -117,7 +117,7 @@ export const ModelParameters: React.FC<ModelParamatersProps> = ({
           </div>
         )}
       </>
-    ) : variant === "frames-splitting" ? (
+    ) : variant === "frames_splitting" ? (
       <div>
         <Label htmlFor="split-frames" className="text-sm text-gray-700">
           Split Frames

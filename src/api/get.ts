@@ -32,34 +32,6 @@ const apiGet = (
 
     return await apiCall(apiClient, url, navigate);
   };
-
-  const orianeUsersWithVideoCounts = async (
-    type: "users" | "watched",
-    offset = 0,
-    limit = 500,
-    searchTerm?: string,
-  ): Promise<{
-    data: { username: string; number_of_videos: number }[];
-    total: number;
-  }> => {
-    const url = `/api/handles/get/usernames-with-video-counts`;
-    const body = { user_type: type, offset, limit, search: searchTerm };
-    return await apiCall(apiClient, url, navigate, 'POST', body);
-  };
-  
-  const orianeUsersWithVideoCodes = async (
-    type: "users" | "watched",
-    offset = 0,
-    limit = 500,
-    searchTerm?: string,
-  ): Promise<{
-    data: { username: string; number_of_videos: number }[];
-    total: number;
-  }> => {
-    const url = `/api/handles/get/usernames-with-video-codes`;
-    const body = { user_type: type, offset, limit, search: searchTerm };
-    return await apiCall(apiClient, url, navigate, 'POST', body);
-  };
   
   const orianeUser = async (username: string): Promise<any> => {
     const url = `/api/handles/get?username=${encodeURIComponent(username)}`;
@@ -216,6 +188,30 @@ const apiGet = (
     );
   };
 
+  const videoCodesByUsername = async (
+    type: "users" | "watched",
+    offset = 0,
+    limit = 500,
+    searchTerm?: string
+  ): Promise<{
+    data: { username: string; number_of_videos: number }[];
+    total: number;
+  }> => {
+    const queryParams = new URLSearchParams({
+      user_type: type,
+      offset: offset.toString(),
+      limit: limit.toString(),
+      ...(searchTerm && { search: searchTerm })
+    });
+    const url = `/api/handles/video-codes-by-username?${queryParams.toString()}`;
+    return await apiCall(apiClient, url, navigate, 'GET');
+  };
+  
+  const allVideoCodes = async (type: "users" | "watched"): Promise<string[]> => {
+    const url = `/api/handles/all-video-codes?user_type=${type}`;
+    return await apiCall(apiClient, url, navigate, 'GET');
+  };  
+
   const aiJobs = async (
     offset = 0,
     limit = 50,
@@ -232,8 +228,6 @@ const apiGet = (
   return {
     getAllMatches,
     orianeUsers,
-    orianeUsersWithVideoCounts,
-    orianeUsersWithVideoCodes,
     getUserMedias,
     getMediaLikers,
     instagramUsers,
@@ -248,6 +242,8 @@ const apiGet = (
     getUserClips,
     orianeUser,
     runScheduleHandles,
+    videoCodesByUsername,
+    allVideoCodes,
     aiJobs,
   };
 };
