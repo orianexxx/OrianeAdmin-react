@@ -21,8 +21,6 @@ export default function AiJobsTable() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const LIMIT = 25;
   const [offset, setOffset] = useState(0);
-  const [nextPage, setNextPage] = useState(false);
-  const [prevPage, setPrevPage] = useState(false);
   const [pageNumber, setPageNumber] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
   const [count, setCount] = useState(0);
@@ -49,9 +47,6 @@ export default function AiJobsTable() {
 
       const calculatedTotalPages = Math.ceil(response.total / LIMIT) || 1;
       setTotalPages(calculatedTotalPages);
-
-      setNextPage(offset + LIMIT < response.total);
-      setPrevPage(offset > 0);
 
       setError("");
     } catch (err) {
@@ -196,7 +191,6 @@ export default function AiJobsTable() {
           totalPages={totalPages}
           prevPage={pageNumber > 1}
           nextPage={pageNumber < totalPages}
-          data={data}
           onNextPage={goToNextPage}
           onPrevPage={goToPrevPage}
           onPageInputChange={contentPageInputChange}

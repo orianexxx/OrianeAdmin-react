@@ -7,17 +7,11 @@ import {
   PaginationNext,
 } from '@/components/ui/pagination';
 
-interface AiJobItem {
-  nbAlerts: number;
-  [key: string]: any;
-}
-
 interface AiJobsFooterProps {
   pageNumber: number;
   totalPages: number;
   prevPage: boolean;
   nextPage: boolean;
-  data: AiJobItem[];
   onNextPage: (e: React.MouseEvent) => void;
   onPrevPage: (e: React.MouseEvent) => void;
   onPageInputChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
@@ -29,7 +23,6 @@ export const AiJobsFooter: React.FC<AiJobsFooterProps> = ({
   totalPages,
   prevPage,
   nextPage,
-  data,
   onNextPage,
   onPrevPage,
   onPageInputChange,
