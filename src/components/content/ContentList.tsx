@@ -47,7 +47,6 @@ import { BaseContent } from "@/types/content.types";
 export default function ContentTable() {
   const { get, post, put } = useApi();
   const [searchTerm, setSearchTerm] = useState<string>("");
-  const [data, setData] = useState<any[]>([]);
   const [_loading, setLoading] = useState(false);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [_error, setError] = useState("");
@@ -65,6 +64,7 @@ export default function ContentTable() {
     "protected"
   );
   const [count, setCount] = useState(0);
+  const [data, setData] = useState<any[]>([]);
 
   const renderProtectedRoleBadge = (isWatched: boolean) => {
     let label = "";
@@ -167,16 +167,6 @@ export default function ContentTable() {
     }
   };
 
-  useEffect(() => {
-    setPageNumber(1);
-    setOffset(0);
-    if (activeTab === "protected") {
-      fetchProtectedContent(0, LIMIT, searchTerm);
-    } else {
-      fetchWatchedContent(0, LIMIT, searchTerm);
-    }
-  }, [activeTab, searchTerm]);
-
   const handleAddContent = async () => {
     setLoading(true);
 
@@ -195,13 +185,12 @@ export default function ContentTable() {
 
       setUrl("");
       setIsModalOpen(false);
+      setData(response.data);
       if (activeTab === "protected") {
         fetchProtectedContent(0, LIMIT, searchTerm);
       } else {
         fetchWatchedContent(0, LIMIT, searchTerm);
       }
-
-      setData(response.data);
     } catch (error: any) {
       if (error.response?.data?.message?.includes("already monitored")) {
         toast.error("Error", {
@@ -221,6 +210,18 @@ export default function ContentTable() {
     e.preventDefault();
     handleAddContent();
   };
+
+  const paginatedContent = data;
+
+  useEffect(() => {
+    setPageNumber(1);
+    setOffset(0);
+    if (activeTab === "protected") {
+      fetchProtectedContent(0, LIMIT, searchTerm);
+    } else {
+      fetchWatchedContent(0, LIMIT, searchTerm);
+    }
+  }, [activeTab, searchTerm]);
 
   const handleOpenDialog = (content: BaseContent) => {
     setSelectedContent(content);
@@ -330,8 +331,6 @@ export default function ContentTable() {
   const handleUserClick = (username: string) => {
     setSearchTerm(username);
   };
-
-  const paginatedContent = data;
 
   return (
     <div className="p-6 w-full">
@@ -466,6 +465,7 @@ export default function ContentTable() {
         value={activeTab}
         onValueChange={(value) => {
           setActiveTab(value as "protected" | "watched");
+          localStorage.setItem("activeTab", value);
         }}
         className="w-full"
       >
@@ -507,7 +507,7 @@ export default function ContentTable() {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {paginatedContent.length > 0 ? (
+                  {paginatedContent?.length > 0 ? (
                     paginatedContent.map((item) => (
                       <TableRow key={item.id} className="hover:bg-gray-50">
                         <TableCell className="py-4 text-center align-middle">
@@ -595,7 +595,8 @@ export default function ContentTable() {
                         </TableCell>
                         <TableCell className="text-center">
                           <div className="flex flex-col gap-2 items-center justify-center">
-                            {Array.isArray(item.protected_by) ? (
+                            {Array.isArray(item.protected_by) &&
+                            item.protected_by.length > 0 ? (
                               item.protected_by.map(
                                 (username: string, index: number) => (
                                   <Badge
@@ -607,7 +608,7 @@ export default function ContentTable() {
                                   </Badge>
                                 )
                               )
-                            ) : (
+                            ) : item.protected_by ? (
                               <Badge
                                 className="px-2 py-1 rounded-full bg-primary text-white border-1 border-black hover:bg-purple-300"
                                 onClick={() =>
@@ -616,11 +617,35 @@ export default function ContentTable() {
                               >
                                 {item.protected_by}
                               </Badge>
-                            )}
+                            ) : Array.isArray(item.monitorized_by) &&
+                              item.monitorized_by.length > 0 ? (
+                              item.monitorized_by.map(
+                                (username: string, index: number) => (
+                                  <Badge
+                                    key={index}
+                                    className="px-2 py-1 rounded-full bg-primary text-white border-1 border-black hover:bg-purple-300"
+                                    onClick={() => handleUserClick(username)}
+                                  >
+                                    {username}
+                                  </Badge>
+                                )
+                              )
+                            ) : item.monitorized_by ? (
+                              <Badge
+                                className="px-2 py-1 rounded-full bg-primary text-white border-1 border-black hover:bg-purple-300"
+                                onClick={() =>
+                                  handleUserClick(item.monitorized_by)
+                                }
+                              >
+                                {item.monitorized_by}
+                              </Badge>
+                            ) : null}
                           </div>
                         </TableCell>
                         <TableCell className="text-center">
-                          {renderProtectedRoleBadge(item.is_watched)}
+                          {renderProtectedRoleBadge(
+                            item.is_watched || item.is_monitorized
+                          )}
                         </TableCell>
                         <TableCell className="text-center">
                           {item.nbAlerts || 0}
@@ -712,7 +737,7 @@ export default function ContentTable() {
           </div>
 
           <div className="mt-4 text-right text-sm text-gray-500">
-            Sum : {data.reduce((sum, item) => sum + item.nbAlerts, 0)}
+            Sum : {data?.reduce((sum, item) => sum + item.nbAlerts, 0)}
           </div>
         </TabsContent>
 
@@ -748,7 +773,7 @@ export default function ContentTable() {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {paginatedContent.length > 0 ? (
+                  {paginatedContent?.length > 0 ? (
                     paginatedContent.map((item) => (
                       <TableRow key={item.id} className="hover:bg-gray-50">
                         <TableCell className="py-4 text-center align-middle">
@@ -837,7 +862,9 @@ export default function ContentTable() {
                           </div>
                         </TableCell>
                         <TableCell className="text-center">
-                          {renderWatchedRoleBadge(item.is_monitorized)}
+                          {renderWatchedRoleBadge(
+                            item.is_monitorized || item.is_watched
+                          )}
                         </TableCell>
                         <TableCell className="text-center">
                           {item.nbAlerts || 0}
@@ -929,7 +956,7 @@ export default function ContentTable() {
           </div>
 
           <div className="mt-4 text-right text-sm text-gray-500">
-            Sum : {data.reduce((sum, item) => sum + item.nbAlerts, 0)}
+            Sum : {data?.reduce((sum, item) => sum + item.nbAlerts, 0)}
           </div>
         </TabsContent>
       </Tabs>

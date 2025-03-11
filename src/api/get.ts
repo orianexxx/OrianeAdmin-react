@@ -34,7 +34,10 @@ const apiGet = (
   };
   
   const orianeUser = async (username: string): Promise<any> => {
-    const url = `/api/handles/get?username=${encodeURIComponent(username)}`;
+    const url = `/api/handles/get/username?username=${encodeURIComponent(
+      username
+    )}`;
+    console.log(url);
     return await apiCall(apiClient, url, navigate);
   };
 
