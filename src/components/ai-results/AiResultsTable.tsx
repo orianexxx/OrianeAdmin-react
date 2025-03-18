@@ -110,7 +110,7 @@ export default function AIResultsList() {
       new Date(b.uploadDate).getTime() - new Date(a.uploadDate).getTime()
   );
 
-  const total = filteredData.length;
+  const total = activeTab === "all" ? 8670 : 223;
   const totalPages = Math.ceil(total / LIMIT) || 1;
   const paginatedAIResults = filteredData.slice(offset, offset + LIMIT);
 
