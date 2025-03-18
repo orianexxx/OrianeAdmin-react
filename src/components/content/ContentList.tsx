@@ -47,20 +47,24 @@ import { BaseContent } from "@/types/content.types";
 export default function ContentTable() {
   const { get, post, put } = useApi();
   const [searchTerm, setSearchTerm] = useState<string>("");
-  const [data, setData] = useState<any[]>([]);
-  const [loading, setLoading] = useState(false);
+  const [_loading, setLoading] = useState(false);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [_error, setError] = useState("");
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [url, setUrl] = useState("");
   const [username, setUsername] = useState("");
   const [selectedContent, setSelectedContent] = useState<any>(null);
-  const [nextCursor, setNextCursor] = useState<string | null>(null);
-  const [prevCursor, setPrevCursor] = useState<string | null>(null);
-  const [activeTab, setActiveTab] = useState<"protected" | "watched">(
-    "protected"
+  const LIMIT = 25;
+  const [offset, setOffset] = useState(0);
+  const [nextPage, setNextPage] = useState(false);
+  const [prevPage, setPrevPage] = useState(false);
+  const [pageNumber, setPageNumber] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  const [activeTab, setActiveTab] = useState<"monitored" | "watched">(
+    "monitored"
   );
-  const [count, setCount] = useState<number | null>(null);
+  const [count, setCount] = useState(0);
+  const [data, setData] = useState<any[]>([]);
 
   const renderProtectedRoleBadge = (isWatched: boolean) => {
     let label = "";
@@ -96,72 +100,29 @@ export default function ContentTable() {
     );
   };
 
-  const countProtectedContent = async () => {
-    try {
-      const totalCount = await get.getProtectedContentCount();
-      if (!totalCount) {
-        throw new Error("Invalid API response");
-      }
-      setCount(totalCount);
-    } catch (err) {
-      console.log(err);
-    }
-  };
-
-  const countWatchedContent = async () => {
-    try {
-      const totalCount = await get.getWatchedContentCount();
-      if (!totalCount) {
-        throw new Error("Invalid API response");
-      }
-
-      setCount(totalCount);
-    } catch (err) {
-      console.log(err);
-    }
-  };
-
-  const loadCount = async () => {
-    try {
-      if (activeTab === "protected") {
-        await countProtectedContent();
-      } else {
-        await countWatchedContent();
-      }
-    } catch (err) {
-      console.log(err);
-    }
-  };
-
-  useEffect(() => {
-    loadCount();
-  }, [activeTab]);
-
-  const fetchProtectedContent = async (
-    prev: string | null,
-    next: string | null,
-    limit = 25,
-    search = ""
+  const fetchContent = async (
+    type: "monitored" | "watched",
+    offset = 0,
+    limit = LIMIT,
+    searchTerm?: string
   ) => {
     setLoading(true);
 
     try {
-      const response = await get.fetchProtectedContent(
-        limit,
-        prev,
-        next,
-        search.trim() || undefined
-      );
-
+      const response = await get.fetchContent(type, offset, limit, searchTerm);
       if (!response || !response.data) {
         throw new Error("Invalid API response");
       }
-      console.log(response);
-      console.log(response.data);
 
       setData(response.data);
-      setNextCursor(response.nextCursor || null);
-      setPrevCursor(response.prevCursor || null);
+      setCount(response.total);
+
+      const calculatedTotalPages = Math.ceil(response.total / LIMIT) || 1;
+      setTotalPages(calculatedTotalPages);
+
+      setNextPage(offset + LIMIT < response.total);
+      setPrevPage(offset > 0);
+
       setError("");
     } catch (err) {
       console.error("Error fetching content:", err);
@@ -170,52 +131,6 @@ export default function ContentTable() {
       setLoading(false);
     }
   };
-
-  const fetchWatchedContent = async (
-    prev: string | null,
-    next: string | null,
-    limit = 25,
-    search = ""
-  ) => {
-    setLoading(true);
-
-    try {
-      const response = await get.fetchWatchedContent(
-        limit,
-        prev,
-        next,
-        search.trim() || undefined
-      );
-
-      console.log(response);
-      console.log(response.data);
-
-      if (!response || !response.data) {
-        throw new Error("Invalid API response");
-      }
-      setData(response.data);
-      setNextCursor(response.nextCursor || null);
-      setPrevCursor(response.prevCursor || null);
-      setError("");
-    } catch (err) {
-      console.error("Error fetching content:", err);
-      setError("Failed to load content.");
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const loadContent = async () => {
-    if (activeTab === "protected") {
-      fetchProtectedContent(null, null, 25, searchTerm);
-    } else {
-      fetchWatchedContent(null, null, 25, searchTerm);
-    }
-  };
-
-  useEffect(() => {
-    loadContent();
-  }, [activeTab, searchTerm]);
 
   const handleAddContent = async () => {
     setLoading(true);
@@ -235,9 +150,8 @@ export default function ContentTable() {
 
       setUrl("");
       setIsModalOpen(false);
-      await loadContent();
-
       setData(response.data);
+      fetchContent(activeTab, 0, LIMIT, searchTerm);
     } catch (error: any) {
       if (error.response?.data?.message?.includes("already monitored")) {
         toast.error("Error", {
@@ -258,6 +172,14 @@ export default function ContentTable() {
     handleAddContent();
   };
 
+  const paginatedContent = data;
+
+  useEffect(() => {
+    setPageNumber(1);
+    setOffset(0);
+    fetchContent(activeTab, 0, LIMIT, searchTerm);
+  }, [activeTab, searchTerm]);
+
   const handleOpenDialog = (content: BaseContent) => {
     setSelectedContent(content);
     setIsDialogOpen(true);
@@ -274,7 +196,7 @@ export default function ContentTable() {
     try {
       const updatedStatus =
         content.status === "Active" ? "Not Active" : "Active";
-      if (activeTab === "protected") {
+      if (activeTab === "monitored") {
         await put.updateProtectedContentStatusById(
           selectedContent.id,
           updatedStatus
@@ -290,12 +212,12 @@ export default function ContentTable() {
         description: `Content status changed to "${updatedStatus}" successfully.`,
       });
 
-      let updatedResponse;
-      if (activeTab === "protected") {
-        updatedResponse = await get.fetchProtectedContent();
-      } else {
-        updatedResponse = await get.fetchWatchedContent();
-      }
+      const updatedResponse = await get.fetchContent(
+        activeTab,
+        0,
+        LIMIT,
+        searchTerm
+      );
 
       setData(updatedResponse.data);
       handleCloseDialog();
@@ -307,27 +229,60 @@ export default function ContentTable() {
     }
   };
 
+  const goToNextPage = () => {
+    const newPageNumber = pageNumber + 1;
+    const newOffset = offset + LIMIT;
+
+    if (newPageNumber <= totalPages) {
+      setPageNumber(newPageNumber);
+      setOffset(newOffset);
+      fetchContent(activeTab, newOffset, LIMIT, searchTerm);
+    }
+  };
+
+  const goToPrevPage = () => {
+    const newPageNumber = pageNumber - 1;
+    const newOffset = offset - LIMIT;
+
+    if (newPageNumber >= 1) {
+      setPageNumber(newPageNumber);
+      setOffset(newOffset);
+      fetchContent(activeTab, newOffset, LIMIT, searchTerm);
+    }
+  };
+
+  const contentPageInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const newPage = parseInt(e.target.value, 10) || 1;
+    setPageNumber(newPage);
+  };
+
+  const contentPageSubmit = () => {
+    const validPageNumber = Math.min(Math.max(pageNumber, 1), totalPages);
+    const newOffset = (validPageNumber - 1) * LIMIT;
+    setPageNumber(validPageNumber);
+    setOffset(newOffset);
+    fetchContent(activeTab, newOffset, LIMIT, searchTerm);
+  };
+
   const formatNumber = (num: number) => {
     if (num >= 1000 && num < 1000000) {
       return `${(num / 1000).toFixed(0)}K`;
     } else if (num >= 1000000) {
       return `${(num / 1000000).toFixed(0)}M`;
     }
-    return num.toString();
+    return String(num);
   };
 
   const handleUserClick = (username: string) => {
     setSearchTerm(username);
   };
 
-  const paginatedContent = data;
-
   return (
     <div className="p-6 w-full">
       <div className="flex justify-between items-center mb-6">
         <h1 className="text-2xl font-semibold mb-6">Content</h1>
         <div className="flex gap-3">
-          {activeTab === "protected" && (
+          {activeTab === "monitored" && (
             <Button
               className="bg-purple-500 hover:bg-purple-600"
               onClick={() => setIsModalOpen(true)}
@@ -454,16 +409,17 @@ export default function ContentTable() {
       <Tabs
         value={activeTab}
         onValueChange={(value) => {
-          setActiveTab(value as "protected" | "watched");
+          setActiveTab(value as "monitored" | "watched");
+          localStorage.setItem("activeTab", value);
         }}
         className="w-full"
       >
         <TabsList className="pl-3 flex gap-4 mb-4 max-w-[230px]">
-          <TabsTrigger value="protected">From Users</TabsTrigger>
+          <TabsTrigger value="monitored">From Users</TabsTrigger>
           <TabsTrigger value="watched">From Watchlist</TabsTrigger>
         </TabsList>
 
-        <TabsContent value="protected">
+        <TabsContent value="monitored">
           <div className="flex justify-between items-center mb-6">
             <Input
               placeholder="Search content..."
@@ -476,253 +432,186 @@ export default function ContentTable() {
             </span>
           </div>
 
-          {loading ? (
-            <div className="absolute inset-0 flex items-center justify-center bg-white bg-opacity-75 z-50">
-              <div className="flex flex-col items-center">
-                <p className="text-primary font-medium mt-2">
-                  Loading content...
-                </p>
-              </div>
-            </div>
-          ) : (
-            <div className="border rounded-lg overflow-x-auto w-full">
-              <div className="flex-1">
-                <Table className="min-w-max w-full">
-                  <TableHeader className="bg-gray-50/80">
-                    <TableRow className="border-b">
-                      <TableHead className="text-center">Thumbnail</TableHead>
-                      <TableHead className="text-center">
-                        IG Engagement
-                      </TableHead>
-                      <TableHead className="text-center">
-                        IG Created date
-                      </TableHead>
-                      <TableHead className="text-center">IG User</TableHead>
-                      <TableHead className="text-center">Oriane User</TableHead>
-                      <TableHead className="text-center">Type</TableHead>
-                      <TableHead className="text-center">Nb Alerts</TableHead>
-                      <TableHead className="text-center">
-                        Created Date
-                      </TableHead>
-                      <TableHead className="text-center">Status</TableHead>
-                      <TableHead className="text-center">Actions</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {paginatedContent.length > 0 ? (
-                      paginatedContent.map((item) => (
-                        <TableRow key={item.id} className="hover:bg-gray-50">
-                          <TableCell className="py-4 text-center align-middle">
-                            <div className="flex flex-col items-center justify-center space-y-4 max-w-[70px] mx-auto">
-                              <TooltipProvider>
-                                <Tooltip>
-                                  <TooltipTrigger>
-                                    <div
-                                      className="relative w-full max-w-[70px] h-[120px] aspect-square rounded-lg overflow-hidden items-center justify-center bg-gray-50 border-gray-600 border-2"
-                                      onClick={() =>
-                                        window.open(
-                                          `https://www.instagram.com/reel/${item.code}`,
-                                          "_blank"
-                                        )
-                                      }
-                                    >
-                                      <ImageWithProxy
-                                        imageUrl={item.thumbnail_url}
-                                        altText={item.caption}
-                                        className="h-full w-full object-cover"
-                                      />
-                                      <div className="absolute top-[-5px] left-1/2 transform -translate-x-1/2 bg-gray-700 rounded-full w-2 h-2 z-10"></div>
-                                      <div className="absolute inset-0 flex items-center justify-center">
-                                        <div className="bg-white rounded-full p-1">
-                                          <svg
-                                            xmlns="http://www.w3.org/2000/svg"
-                                            className="h-4 w-4 text-gray-700"
-                                            viewBox="0 0 24 24"
-                                            fill="currentColor"
-                                          >
-                                            <path d="M8 5v14l11-7z" />
-                                          </svg>
-                                        </div>
+          <div className="border rounded-lg overflow-x-auto w-full">
+            <div className="flex-1">
+              <Table className="min-w-max w-full">
+                <TableHeader className="bg-gray-50/80">
+                  <TableRow className="border-b">
+                    <TableHead className="text-center">Thumbnail</TableHead>
+                    <TableHead className="text-center">IG Engagement</TableHead>
+                    <TableHead className="text-center">
+                      IG Created date
+                    </TableHead>
+                    <TableHead className="text-center">IG User</TableHead>
+                    <TableHead className="text-center">Oriane User</TableHead>
+                    <TableHead className="text-center">Type</TableHead>
+                    <TableHead className="text-center">Nb Alerts</TableHead>
+                    <TableHead className="text-center">Created Date</TableHead>
+                    <TableHead className="text-center">Status</TableHead>
+                    <TableHead className="text-center">Actions</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {paginatedContent?.length > 0 ? (
+                    paginatedContent.map((item) => (
+                      <TableRow key={item.id} className="hover:bg-gray-50">
+                        <TableCell className="py-4 text-center align-middle">
+                          <div className="flex flex-col items-center justify-center space-y-4 max-w-[70px] mx-auto">
+                            <TooltipProvider>
+                              <Tooltip>
+                                <TooltipTrigger>
+                                  <div
+                                    className="relative w-full max-w-[70px] h-[120px] aspect-square rounded-lg overflow-hidden items-center justify-center bg-gray-50 border-gray-600 border-2"
+                                    onClick={() =>
+                                      window.open(
+                                        `https://www.instagram.com/reel/${item.code}`,
+                                        "_blank"
+                                      )
+                                    }
+                                  >
+                                    <ImageWithProxy
+                                      imageUrl={item.thumbnail_url}
+                                      altText={item.caption}
+                                      className="h-full w-full object-cover"
+                                    />
+                                    <div className="absolute top-[-5px] left-1/2 transform -translate-x-1/2 bg-gray-700 rounded-full w-2 h-2 z-10"></div>
+                                    <div className="absolute inset-0 flex items-center justify-center">
+                                      <div className="bg-white rounded-full p-1">
+                                        <svg
+                                          xmlns="http://www.w3.org/2000/svg"
+                                          className="h-4 w-4 text-gray-700"
+                                          viewBox="0 0 24 24"
+                                          fill="currentColor"
+                                        >
+                                          <path d="M8 5v14l11-7z" />
+                                        </svg>
                                       </div>
                                     </div>
-                                  </TooltipTrigger>
-                                  <TooltipContent
-                                    className="bg-gray-800 max-w-[250px]"
-                                    data-side="right"
-                                  >
-                                    <p className="text-sm text-white">
-                                      {item.caption}
-                                    </p>
-                                  </TooltipContent>
-                                </Tooltip>
-                              </TooltipProvider>
-                            </div>
-                          </TableCell>
-                          <TableCell className="text-left align-middle">
-                            <div className="flex flex-col justify-center items-center h-full">
-                              <div className="space-y-1 text-left">
-                                <p className="font-semibold">
-                                  {formatNumber(item.ig_play_count) || 0} views
-                                </p>
-                                <p className="font-semibold">
-                                  {formatNumber(item.comment_count) || 0}{" "}
-                                  comments
-                                </p>
-                                <p className="font-semibold">
-                                  {item.reshare_count != null
-                                    ? formatNumber(item.reshare_count)
-                                    : "0"}{" "}
-                                  shares
-                                </p>
-                                <p className="font-semibold">
-                                  {formatNumber(item.like_count) || 0} likes
-                                </p>
-                              </div>
-                            </div>
-                          </TableCell>
-                          <TableCell className="text-center">
-                            {new Date(item.updated_at).toLocaleDateString()}
-                          </TableCell>
-                          <TableCell className="text-center">
-                            <div className="flex flex-col items-center justify-center space-y-2">
-                              <Badge className="px-2 py-1 rounded-full bg-[#405de6] hover:bg-blue-300 text-white border-1 border-black">
-                                <a
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  className="font-medium"
+                                  </div>
+                                </TooltipTrigger>
+                                <TooltipContent
+                                  className="bg-gray-800 max-w-[250px]"
+                                  data-side="right"
                                 >
-                                  @{item.username}
-                                </a>
-                              </Badge>
+                                  <p className="text-sm text-white">
+                                    {item.caption}
+                                  </p>
+                                </TooltipContent>
+                              </Tooltip>
+                            </TooltipProvider>
+                          </div>
+                        </TableCell>
+                        <TableCell className="text-left align-middle">
+                          <div className="flex flex-col justify-center items-center h-full">
+                            <div className="space-y-1 text-left">
+                              <p className="font-semibold">
+                                {formatNumber(item.ig_play_count) || 0} views
+                              </p>
+                              <p className="font-semibold">
+                                {formatNumber(item.comment_count) || 0} comments
+                              </p>
+                              <p className="font-semibold">
+                                {item.reshare_count != null
+                                  ? formatNumber(item.reshare_count)
+                                  : "0"}{" "}
+                                shares
+                              </p>
+                              <p className="font-semibold">
+                                {formatNumber(item.like_count) || 0} likes
+                              </p>
                             </div>
-                          </TableCell>
-                          <TableCell className="text-center">
-                            <div className="flex flex-col gap-2 items-center justify-center">
-                              {Array.isArray(item.protected_by) ? (
-                                item.protected_by.map(
-                                  (username: string, index: number) => (
-                                    <Badge
-                                      key={index}
-                                      className="px-2 py-1 rounded-full bg-primary text-white border-1 border-black hover:bg-purple-300"
-                                      onClick={() => handleUserClick(username)}
-                                    >
-                                      {username}
-                                    </Badge>
-                                  )
-                                )
-                              ) : (
-                                <Badge
-                                  className="px-2 py-1 rounded-full bg-primary text-white border-1 border-black hover:bg-purple-300"
-                                  onClick={() =>
-                                    handleUserClick(item.protected_by)
-                                  }
-                                >
-                                  {item.protected_by}
-                                </Badge>
-                              )}
-                            </div>
-                          </TableCell>
-                          <TableCell className="text-center">
-                            {renderProtectedRoleBadge(item.is_watched)}
-                          </TableCell>
-                          <TableCell className="text-center">
-                            {item.nbAlerts || 0}
-                          </TableCell>
-                          <TableCell className="text-center">
-                            {new Date(item.created_at).toLocaleDateString()}
-                          </TableCell>
-                          <TableCell className="text-center">
-                            {item.status}
-                          </TableCell>
-                          <TableCell className="text-center">
-                            <div className="relative">
-                              <Button
-                                variant="ghost"
-                                size="icon"
-                                onClick={() => handleOpenDialog(item)}
-                                className={`${
-                                  item.status === "Active"
-                                    ? "text-green-500"
-                                    : "text-red-500"
-                                } hover:text-opacity-80`}
+                          </div>
+                        </TableCell>
+                        <TableCell className="text-center">
+                          {new Date(item.publish_date).toLocaleDateString()}
+                        </TableCell>
+                        <TableCell className="text-center">
+                          <div className="flex flex-col items-center justify-center space-y-2">
+                            <Badge className="px-2 py-1 rounded-full bg-[#405de6] hover:bg-blue-300 text-white border-1 border-black">
+                              <a
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="font-medium"
                               >
-                                {item.status === "Active" ? (
-                                  <PowerOff className="w-5 h-5" />
-                                ) : (
-                                  <Power className="w-5 h-5" />
-                                )}
-                              </Button>
-                            </div>
-                          </TableCell>
-                        </TableRow>
-                      ))
-                    ) : (
-                      <TableRow>
-                        <TableCell
-                          colSpan={8}
-                          className="text-center py-4 text-gray-500"
-                        >
-                          No user content found.
+                                @{item.username}
+                              </a>
+                            </Badge>
+                          </div>
+                        </TableCell>
+                        <TableCell className="text-center">
+                          <div className="flex flex-col gap-2 items-center justify-center">
+                            {Array.isArray(item.monitored_by) &&
+                            item.monitored_by.length > 0 ? (
+                              item.monitored_by.map(
+                                (username: string, index: number) => (
+                                  <Badge
+                                    key={index}
+                                    className="px-2 py-1 rounded-full bg-primary text-white border-1 border-black hover:bg-purple-300"
+                                    onClick={() => handleUserClick(username)}
+                                  >
+                                    {username}
+                                  </Badge>
+                                )
+                              )
+                            ) : item.monitored_by ? (
+                              <Badge
+                                className="px-2 py-1 rounded-full bg-primary text-white border-1 border-black hover:bg-purple-300"
+                                onClick={() =>
+                                  handleUserClick(item.monitored_by)
+                                }
+                              >
+                                {item.monitored_by}
+                              </Badge>
+                            ) : null}
+                          </div>
+                        </TableCell>
+                        <TableCell className="text-center">
+                          {renderProtectedRoleBadge(item.is_watched)}
+                        </TableCell>
+                        <TableCell className="text-center">
+                          {item.nbAlerts || 0}
+                        </TableCell>
+                        <TableCell className="text-center">
+                          {new Date(item.created_at).toLocaleDateString()}
+                        </TableCell>
+                        <TableCell className="text-center">
+                          {item.status}
+                        </TableCell>
+                        <TableCell className="text-center">
+                          <div className="relative">
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              onClick={() => handleOpenDialog(item)}
+                              className={`${
+                                item.status === "Active"
+                                  ? "text-green-500"
+                                  : "text-red-500"
+                              } hover:text-opacity-80`}
+                            >
+                              {item.status === "Active" ? (
+                                <PowerOff className="w-5 h-5" />
+                              ) : (
+                                <Power className="w-5 h-5" />
+                              )}
+                            </Button>
+                          </div>
                         </TableCell>
                       </TableRow>
-                    )}
-                  </TableBody>
-                </Table>
-              </div>
-              <div className="flex justify-center w-full bg-gray-50 sticky bottom-0 z-10 shadow-md">
-                <Pagination>
-                  <PaginationContent>
-                    <PaginationItem>
-                      <PaginationPrevious
-                        href="#"
-                        onClick={() => {
-                          if (prevCursor) {
-                            fetchProtectedContent(
-                              prevCursor,
-                              null,
-                              25,
-                              searchTerm
-                            );
-                          }
-                        }}
-                        className={
-                          !prevCursor ? "cursor-not-allowed opacity-50" : ""
-                        }
-                        isActive={!prevCursor}
+                    ))
+                  ) : (
+                    <TableRow>
+                      <TableCell
+                        colSpan={8}
+                        className="text-center py-4 text-gray-500"
                       >
-                        Previous
-                      </PaginationPrevious>
-                    </PaginationItem>
-
-                    <PaginationItem>
-                      <PaginationNext
-                        href="#"
-                        onClick={() => {
-                          if (nextCursor) {
-                            fetchProtectedContent(
-                              null,
-                              nextCursor,
-                              25,
-                              searchTerm
-                            );
-                          }
-                        }}
-                        className={
-                          !nextCursor ? "cursor-not-allowed opacity-50" : ""
-                        }
-                        isActive={!nextCursor}
-                      >
-                        Next
-                      </PaginationNext>
-                    </PaginationItem>
-                  </PaginationContent>
-                </Pagination>
-              </div>
+                        No user content found.
+                      </TableCell>
+                    </TableRow>
+                  )}
+                </TableBody>
+              </Table>
             </div>
-          )}
-
-          <div className="mt-4 text-right text-sm text-gray-500">
-            Sum : {data.reduce((sum, item) => sum + item.nbAlerts, 0)}
           </div>
         </TabsContent>
 
@@ -739,231 +628,205 @@ export default function ContentTable() {
             </span>
           </div>
 
-          {loading ? (
-            <div className="absolute inset-0 flex items-center justify-center bg-white bg-opacity-75 z-50">
-              <div className="flex flex-col items-center">
-                <p className="text-primary font-medium mt-2">
-                  Loading content...
-                </p>
-              </div>
-            </div>
-          ) : (
-            <div className="border rounded-lg overflow-x-auto w-full">
-              <div className="flex-1">
-                <Table className="min-w-max w-full">
-                  <TableHeader className="bg-gray-50/80">
-                    <TableRow className="border-b">
-                      <TableHead className="text-center">Thumbnail</TableHead>
-                      <TableHead className="text-center">
-                        IG Engagement
-                      </TableHead>
-                      <TableHead className="text-center">
-                        IG Created date
-                      </TableHead>
-                      <TableHead className="text-center">IG User</TableHead>
-                      <TableHead className="text-center">Type</TableHead>
-                      <TableHead className="text-center">Nb Alerts</TableHead>
-                      <TableHead className="text-center">
-                        Created Date
-                      </TableHead>
-                      <TableHead className="text-center">Status</TableHead>
-                      <TableHead className="text-center">Actions</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {paginatedContent.length > 0 ? (
-                      paginatedContent.map((item) => (
-                        <TableRow key={item.id} className="hover:bg-gray-50">
-                          <TableCell className="py-4 text-center align-middle">
-                            <div className="flex flex-col items-center justify-center space-y-4 max-w-[70px] mx-auto">
-                              <TooltipProvider>
-                                <Tooltip>
-                                  <TooltipTrigger>
-                                    <div
-                                      className="relative w-full max-w-[70px] h-[120px] aspect-square rounded-lg overflow-hidden items-center justify-center bg-gray-50 border-gray-600 border-2"
-                                      onClick={() =>
-                                        window.open(
-                                          `https://www.instagram.com/reel/${item.code}`,
-                                          "_blank"
-                                        )
-                                      }
-                                    >
-                                      <ImageWithProxy
-                                        imageUrl={item.thumbnail_url}
-                                        altText={item.caption}
-                                        className="h-full w-full object-cover"
-                                      />
-                                      <div className="absolute top-[-5px] left-1/2 transform -translate-x-1/2 bg-gray-700 rounded-full w-2 h-2 z-10"></div>
-                                      <div className="absolute inset-0 flex items-center justify-center">
-                                        <div className="bg-white rounded-full p-1">
-                                          <svg
-                                            xmlns="http://www.w3.org/2000/svg"
-                                            className="h-4 w-4 text-gray-700"
-                                            viewBox="0 0 24 24"
-                                            fill="currentColor"
-                                          >
-                                            <path d="M8 5v14l11-7z" />
-                                          </svg>
-                                        </div>
+          <div className="border rounded-lg overflow-x-auto w-full">
+            <div className="flex-1">
+              <Table className="min-w-max w-full">
+                <TableHeader className="bg-gray-50/80">
+                  <TableRow className="border-b">
+                    <TableHead className="text-center">Thumbnail</TableHead>
+                    <TableHead className="text-center">IG Engagement</TableHead>
+                    <TableHead className="text-center">
+                      IG Created date
+                    </TableHead>
+                    <TableHead className="text-center">IG User</TableHead>
+                    <TableHead className="text-center">Type</TableHead>
+                    <TableHead className="text-center">Nb Alerts</TableHead>
+                    <TableHead className="text-center">Created Date</TableHead>
+                    <TableHead className="text-center">Status</TableHead>
+                    <TableHead className="text-center">Actions</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {paginatedContent?.length > 0 ? (
+                    paginatedContent.map((item) => (
+                      <TableRow key={item.id} className="hover:bg-gray-50">
+                        <TableCell className="py-4 text-center align-middle">
+                          <div className="flex flex-col items-center justify-center space-y-4 max-w-[70px] mx-auto">
+                            <TooltipProvider>
+                              <Tooltip>
+                                <TooltipTrigger>
+                                  <div
+                                    className="relative w-full max-w-[70px] h-[120px] aspect-square rounded-lg overflow-hidden items-center justify-center bg-gray-50 border-gray-600 border-2"
+                                    onClick={() =>
+                                      window.open(
+                                        `https://www.instagram.com/reel/${item.code}`,
+                                        "_blank"
+                                      )
+                                    }
+                                  >
+                                    <ImageWithProxy
+                                      imageUrl={item.thumbnail_url}
+                                      altText={item.caption}
+                                      className="h-full w-full object-cover"
+                                    />
+                                    <div className="absolute top-[-5px] left-1/2 transform -translate-x-1/2 bg-gray-700 rounded-full w-2 h-2 z-10"></div>
+                                    <div className="absolute inset-0 flex items-center justify-center">
+                                      <div className="bg-white rounded-full p-1">
+                                        <svg
+                                          xmlns="http://www.w3.org/2000/svg"
+                                          className="h-4 w-4 text-gray-700"
+                                          viewBox="0 0 24 24"
+                                          fill="currentColor"
+                                        >
+                                          <path d="M8 5v14l11-7z" />
+                                        </svg>
                                       </div>
                                     </div>
-                                  </TooltipTrigger>
-                                  <TooltipContent
-                                    className="bg-gray-800 max-w-[250px]"
-                                    data-side="right"
-                                  >
-                                    <p className="text-sm text-white">
-                                      {item.caption}
-                                    </p>
-                                  </TooltipContent>
-                                </Tooltip>
-                              </TooltipProvider>
+                                  </div>
+                                </TooltipTrigger>
+                                <TooltipContent
+                                  className="bg-gray-800 max-w-[250px]"
+                                  data-side="right"
+                                >
+                                  <p className="text-sm text-white">
+                                    {item.caption}
+                                  </p>
+                                </TooltipContent>
+                              </Tooltip>
+                            </TooltipProvider>
+                          </div>
+                        </TableCell>
+                        <TableCell className="text-left align-middle">
+                          <div className="flex flex-col justify-center items-center h-full">
+                            <div className="space-y-1 text-left">
+                              <p className="font-semibold">
+                                {formatNumber(item.ig_play_count) || 0} views
+                              </p>
+                              <p className="font-semibold">
+                                {formatNumber(item.comment_count) || 0} comments
+                              </p>
+                              <p className="font-semibold">
+                                {item.reshare_count != null
+                                  ? formatNumber(item.reshare_count)
+                                  : "0"}{" "}
+                                shares
+                              </p>
+                              <p className="font-semibold">
+                                {formatNumber(item.like_count) || 0} likes
+                              </p>
                             </div>
-                          </TableCell>
-                          <TableCell className="text-left align-middle">
-                            <div className="flex flex-col justify-center items-center h-full">
-                              <div className="space-y-1 text-left">
-                                <p className="font-semibold">
-                                  {formatNumber(item.ig_play_count) || 0} views
-                                </p>
-                                <p className="font-semibold">
-                                  {formatNumber(item.comment_count) || 0}{" "}
-                                  comments
-                                </p>
-                                <p className="font-semibold">
-                                  {item.reshare_count != null
-                                    ? formatNumber(item.reshare_count)
-                                    : "0"}{" "}
-                                  shares
-                                </p>
-                                <p className="font-semibold">
-                                  {formatNumber(item.like_count) || 0} likes
-                                </p>
-                              </div>
-                            </div>
-                          </TableCell>
-                          <TableCell className="text-center">
-                            {new Date(item.created_at).toLocaleDateString()}
-                          </TableCell>
-                          <TableCell className="text-center">
+                          </div>
+                        </TableCell>
+                        <TableCell className="text-center">
+                          {new Date(item.publish_date).toLocaleDateString()}
+                        </TableCell>
+                        <TableCell className="text-center">
+                          <div className="flex flex-col items-center justify-center space-y-2">
                             <div className="flex flex-col items-center justify-center space-y-2">
-                              <div className="flex flex-col items-center justify-center space-y-2">
-                                <Badge className="px-2 py-1 rounded-full bg-[#405de6] hover:bg-blue-300 text-white border-1 border-black">
-                                  <a
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    className="font-medium"
-                                  >
-                                    @{item.username}
-                                  </a>
-                                </Badge>
-                              </div>
+                              <Badge className="px-2 py-1 rounded-full bg-[#405de6] hover:bg-blue-300 text-white border-1 border-black">
+                                <a
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="font-medium"
+                                >
+                                  @{item.username}
+                                </a>
+                              </Badge>
                             </div>
-                          </TableCell>
-                          <TableCell className="text-center">
-                            {renderWatchedRoleBadge(item.is_monitorized)}
-                          </TableCell>
-                          <TableCell className="text-center">
-                            {item.nbAlerts || 0}
-                          </TableCell>
-                          <TableCell className="text-center">
-                            {new Date(item.updated_at).toLocaleDateString()}
-                          </TableCell>
-                          <TableCell className="text-center">
-                            {item.status}
-                          </TableCell>
-                          <TableCell className="text-center">
-                            <div className="relative">
-                              <Button
-                                variant="ghost"
-                                size="icon"
-                                onClick={() => handleOpenDialog(item)}
-                                className={`${
-                                  item.status === "Active"
-                                    ? "text-green-500"
-                                    : "text-red-500"
-                                } hover:text-opacity-80`}
-                              >
-                                {item.status === "Active" ? (
-                                  <PowerOff className="w-5 h-5" />
-                                ) : (
-                                  <Power className="w-5 h-5" />
-                                )}
-                              </Button>
-                            </div>
-                          </TableCell>
-                        </TableRow>
-                      ))
-                    ) : (
-                      <TableRow>
-                        <TableCell
-                          colSpan={8}
-                          className="text-center py-4 text-gray-500"
-                        >
-                          No watched content found.
+                          </div>
+                        </TableCell>
+                        <TableCell className="text-center">
+                          {renderWatchedRoleBadge(item.is_monitored)}
+                        </TableCell>
+                        <TableCell className="text-center">
+                          {item.nbAlerts || 0}
+                        </TableCell>
+                        <TableCell className="text-center">
+                          {new Date(item.updated_at).toLocaleDateString()}
+                        </TableCell>
+                        <TableCell className="text-center">
+                          {item.status}
+                        </TableCell>
+                        <TableCell className="text-center">
+                          <div className="relative">
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              onClick={() => handleOpenDialog(item)}
+                              className={`${
+                                item.status === "Active"
+                                  ? "text-green-500"
+                                  : "text-red-500"
+                              } hover:text-opacity-80`}
+                            >
+                              {item.status === "Active" ? (
+                                <PowerOff className="w-5 h-5" />
+                              ) : (
+                                <Power className="w-5 h-5" />
+                              )}
+                            </Button>
+                          </div>
                         </TableCell>
                       </TableRow>
-                    )}
-                  </TableBody>
-                </Table>
-              </div>
-              <div className="flex justify-center w-full bg-gray-50 sticky bottom-0 z-10 shadow-md">
-                <Pagination>
-                  <PaginationContent>
-                    <PaginationItem>
-                      <PaginationPrevious
-                        href="#"
-                        onClick={() => {
-                          if (prevCursor) {
-                            fetchWatchedContent(
-                              prevCursor,
-                              null,
-                              25,
-                              searchTerm
-                            );
-                          }
-                        }}
-                        className={
-                          !prevCursor ? "cursor-not-allowed opacity-50" : ""
-                        }
-                        isActive={!prevCursor}
+                    ))
+                  ) : (
+                    <TableRow>
+                      <TableCell
+                        colSpan={8}
+                        className="text-center py-4 text-gray-500"
                       >
-                        Previous
-                      </PaginationPrevious>
-                    </PaginationItem>
-
-                    <PaginationItem>
-                      <PaginationNext
-                        href="#"
-                        onClick={() => {
-                          if (nextCursor) {
-                            fetchWatchedContent(
-                              null,
-                              nextCursor,
-                              25,
-                              searchTerm
-                            );
-                          }
-                        }}
-                        className={
-                          !nextCursor ? "cursor-not-allowed opacity-50" : ""
-                        }
-                        isActive={!nextCursor}
-                      >
-                        Next
-                      </PaginationNext>
-                    </PaginationItem>
-                  </PaginationContent>
-                </Pagination>
-              </div>
+                        No watched content found.
+                      </TableCell>
+                    </TableRow>
+                  )}
+                </TableBody>
+              </Table>
             </div>
-          )}
-
-          <div className="mt-4 text-right text-sm text-gray-500">
-            Sum : {data.reduce((sum, item) => sum + item.nbAlerts, 0)}
           </div>
         </TabsContent>
       </Tabs>
+      <div className="flex justify-center w-full bg-gray-50 sticky bottom-0 z-10 shadow-md">
+        <Pagination>
+          <PaginationContent>
+            <PaginationItem>
+              <PaginationPrevious
+                href="#"
+                onClick={goToPrevPage}
+                className={!prevPage ? "cursor-not-allowed opacity-50" : ""}
+                isActive={!prevPage}
+              >
+                Previous
+              </PaginationPrevious>
+            </PaginationItem>
+            <PaginationItem className="flex items-center">
+              <input
+                type="number"
+                value={pageNumber}
+                onChange={contentPageInputChange}
+                onBlur={contentPageSubmit}
+                min={1}
+                max={totalPages}
+                className="w-12 text-center border rounded-md border-gray-300"
+              />
+              <span className="mx-2">/</span>
+              <span className="mr-2">{totalPages}</span>
+            </PaginationItem>
+            <PaginationItem>
+              <PaginationNext
+                href="#"
+                onClick={goToNextPage}
+                className={!nextPage ? "cursor-not-allowed opacity-50" : ""}
+                isActive={!nextPage}
+              >
+                Next
+              </PaginationNext>
+            </PaginationItem>
+          </PaginationContent>
+        </Pagination>
+      </div>
+      <div className="mt-4 text-right text-sm text-gray-500">
+        Sum : {data?.reduce((sum, item) => sum + item.nbAlerts, 0)}
+      </div>
     </div>
   );
 }

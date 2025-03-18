@@ -13,9 +13,10 @@ const apiGet = (
     offset = 0,
     limit = 50,
     searchTerm?: string,
+    filters?: ApiFilter[]
   ): Promise<{
     data: OrianeUser[];
-    total: number
+    total: number;
   }> => {
     let url = `/api/handles/get?environment=${encodeURIComponent(
       environment
@@ -25,11 +26,18 @@ const apiGet = (
       url += `&search=${encodeURIComponent(searchTerm.trim())}`;
     }
 
+    if (filters && filters.length > 0) {
+      url += `&filters=${encodeURIComponent(JSON.stringify(filters))}`;
+    }
+
     return await apiCall(apiClient, url, navigate);
   };
 
   const orianeUser = async (username: string): Promise<any> => {
-    const url = `/api/handles/get?username=${encodeURIComponent(username)}`;
+    const url = `/api/handles/get/username?username=${encodeURIComponent(
+      username
+    )}`;
+    console.log(url);
     return await apiCall(apiClient, url, navigate);
   };
 
@@ -97,75 +105,92 @@ const apiGet = (
     return await apiCall(apiClient, url, navigate);
   };
 
-  const getWatchedContentCount = async (): Promise<any> => {
-    const url = "/api/content/watched/count";
+  const fetchContent = async (
+    type: "monitored" | "watched",
+    offset = 0,
+    limit = 50,
+    searchTerm?: string
+  ): Promise<{ data: any[]; total: number }> => {
+    let url = `/api/content/all?offset=${offset}&limit=${limit}&content_type=${type}`;
+
+    if (searchTerm?.trim()) {
+      url += `&search=${encodeURIComponent(searchTerm.trim())}`;
+    }
 
     return await apiCall(apiClient, url, navigate);
   };
 
-  const getProtectedContentCount = async (): Promise<any> => {
-    const url = "/api/content/protected/count";
-
-    return await apiCall(apiClient, url, navigate);
-  };
-
-  const getUsersHandlesCount = async (): Promise<any> => {
-    const url = "/api/handles/count-users";
-
-    return await apiCall(apiClient, url, navigate);
-  };
-  const getWatchedHandlesCount = async (): Promise<any> => {
-    const url = "/api/handles/count-watched";
-
-    return await apiCall(apiClient, url, navigate);
-  };
-  const fetchProtectedContent = async (
+  const fetchAIResults = async (
+    offset = 0,
     limit = 25,
-    prev?: string | null,
-    next?: string | null,
-    search = ""
+    searchTerm?: string
+  ): Promise<{ data: any[]; total: number }> => {
+    let url = `/api/ai/results?offset=${offset}&limit=${limit}`;
+
+    if (searchTerm?.trim()) {
+      url += `&search=${encodeURIComponent(searchTerm.trim())}`;
+    }
+
+    return await apiCall(apiClient, url, navigate);
+  };
+
+  const fetchMockAIResults = async (
+    offset = 0,
+    limit = 25,
+    searchTerm?: string
+  ): Promise<{ data: any[]; total: number }> => {
+    let url = `/api/ai/results/mock?offset=${offset}&limit=${limit}`;
+
+    if (searchTerm?.trim()) {
+      url += `&search=${encodeURIComponent(searchTerm.trim())}`;
+    }
+
+    return await apiCall(apiClient, url, navigate);
+  };
+
+  const fetchMockAIMatches = async (
+    offset = 0,
+    limit = 25,
+    searchTerm?: string
+  ): Promise<{ data: any[]; total: number }> => {
+    let url = `/api/ai/results/mock-match?offset=${offset}&limit=${limit}`;
+
+    if (searchTerm?.trim()) {
+      url += `&search=${encodeURIComponent(searchTerm.trim())}`;
+    }
+
+    return await apiCall(apiClient, url, navigate);
+  };
+
+  const fetchProtectedContent = async (
+    offset = 0,
+    limit = 25,
+    searchTerm?: string
   ): Promise<{
     data: any[];
-    nextCursor: string | null;
-    prevCursor: string | null;
+    total: number;
   }> => {
-    let url = `/api/content/protected/all?limit=${limit}`;
-    if (search.trim() !== "") {
-      url += `&search=${encodeURIComponent(search.trim())}`;
+    let url = `/api/content/protected/all?offset=${offset}&limit=${limit}`;
+    if (searchTerm?.trim()) {
+      url += `&search=${encodeURIComponent(searchTerm.trim())}`;
     }
 
-    if (prev) {
-      url += `&prev=${encodeURIComponent(prev)}`;
-    }
-
-    if (next) {
-      url += `&next=${encodeURIComponent(next)}`;
-    }
     return await apiCall(apiClient, url, navigate);
   };
 
   const fetchWatchedContent = async (
+    offset = 0,
     limit = 25,
-    prev?: string | null,
-    next?: string | null,
-    search = ""
+    searchTerm?: string
   ): Promise<{
     data: any[];
-    nextCursor: string | null;
-    prevCursor: string | null;
+    total: number;
   }> => {
-    let url = `/api/content/watched/all?limit=${limit}`;
-    if (search.trim() !== "") {
-      url += `&search=${encodeURIComponent(search.trim())}`;
+    let url = `/api/content/watched/all?offset=${offset}&limit=${limit}`;
+    if (searchTerm?.trim()) {
+      url += `&search=${encodeURIComponent(searchTerm.trim())}`;
     }
 
-    if (prev) {
-      url += `&prev=${encodeURIComponent(prev)}`;
-    }
-
-    if (next) {
-      url += `&next=${encodeURIComponent(next)}`;
-    }
     return await apiCall(apiClient, url, navigate);
   };
 
@@ -223,23 +248,49 @@ const apiGet = (
     );
   };
 
-  const fetchCombinedContentPaginated = async (page = 1, limit = 50) => {
-    try {
-      const response = await apiClient.get(
-        `/api/protected/content/combined?page=${page}&limit=${limit}`
-      );
-      console.log("Combined content:", response.data);
-      // Se espera que response.data tenga { data, totalCount, totalPages }
-      return response.data;
-    } catch (error) {
-      console.error("Error fetching combined content:", error);
-      return { data: [], totalCount: 0, totalPages: 0 };
-    }
+  const videoCodesByUsername = async (
+    type: "users" | "watched",
+    offset = 0,
+    limit = 500,
+    searchTerm?: string
+  ): Promise<{
+    data: { username: string; number_of_videos: number }[];
+    total: number;
+  }> => {
+    const queryParams = new URLSearchParams({
+      user_type: type,
+      offset: String(offset),
+      limit: String(limit),
+      ...(searchTerm && { search: searchTerm }),
+    });
+    const url = `/api/handles/video-codes-by-username?${String(queryParams)}`;
+    return await apiCall(apiClient, url, navigate, "GET");
+  };
+
+  const allVideoCodes = async (
+    type: "users" | "watched"
+  ): Promise<string[]> => {
+    const url = `/api/handles/all-video-codes?user_type=${type}`;
+    return await apiCall(apiClient, url, navigate, "GET");
+  };
+
+  const aiJobs = async (
+    offset = 0,
+    limit = 50,
+    searchTerm?: string
+  ): Promise<any> => {
+    return await apiCall(
+      apiClient,
+      `/api/ai/jobs?offset=${offset}&limit=${limit}&search=${searchTerm}`,
+      undefined,
+      "GET"
+    );
   };
 
   return {
     getAllMatches,
-    fetchCombinedContentPaginated,
+    fetchAIResults,
+    fetchMockAIResults,
     orianeUsers,
     getUserMedias,
     getMediaLikers,
@@ -249,16 +300,17 @@ const apiGet = (
     getMediaInfoById,
     getAllProtectedContentById,
     fetchWatchedContent,
+    fetchContent,
     auth,
     runUserScraping,
     getMediaComments,
     getUserClips,
     orianeUser,
     runScheduleHandles,
-    getWatchedContentCount,
-    getProtectedContentCount,
-    getWatchedHandlesCount,
-    getUsersHandlesCount,
+    videoCodesByUsername,
+    allVideoCodes,
+    aiJobs,
+    fetchMockAIMatches,
   };
 };
 

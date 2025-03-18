@@ -596,7 +596,7 @@ export default function LoginForm({
         <CardContent>{renderForm()}</CardContent>
         <CardFooter className="flex justify-center">
           <p className="text-xs text-gray-600 font-mono bg-gray-100 px-2 py-1 rounded-md">
-            v0.5.3-dev
+            v0.6.1
           </p>
         </CardFooter>
       </Card>
