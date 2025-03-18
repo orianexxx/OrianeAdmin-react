@@ -79,7 +79,7 @@ const apiPost = (
     url: string,
     username: string
   ): Promise<any> => {
-    const response = await apiClient.post(`/api/content/protected/add`, {
+    const response = await apiClient.post(`/api/content/add-protected`, {
       url,
       username,
     });
@@ -89,9 +89,9 @@ const apiPost = (
   const watchedContent = async (data: object) =>
     await apiCall(apiClient, "/api/content/watched", navigate, "POST", data);
 
-  const aiJobs = async (body: Omit<AiJob, 'id' | 'created_at'>) => {
+  const aiJobs = async (body: Omit<AiJob, "id" | "created_at">) => {
     return await apiCall(apiClient, "/api/ai/jobs", navigate, "POST", body);
-  }
+  };
 
   return {
     login,
@@ -103,7 +103,7 @@ const apiPost = (
     addUser,
     uploadCSV,
     addWatchedHandle,
-    aiJobs
+    aiJobs,
   };
 };
 

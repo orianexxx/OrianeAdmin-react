@@ -60,8 +60,8 @@ export default function ContentTable() {
   const [prevPage, setPrevPage] = useState(false);
   const [pageNumber, setPageNumber] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
-  const [activeTab, setActiveTab] = useState<"protected" | "watched">(
-    "protected"
+  const [activeTab, setActiveTab] = useState<"monitored" | "watched">(
+    "monitored"
   );
   const [count, setCount] = useState(0);
   const [data, setData] = useState<any[]>([]);
@@ -100,7 +100,8 @@ export default function ContentTable() {
     );
   };
 
-  const fetchProtectedContent = async (
+  const fetchContent = async (
+    type: "monitored" | "watched",
     offset = 0,
     limit = LIMIT,
     searchTerm?: string
@@ -108,47 +109,11 @@ export default function ContentTable() {
     setLoading(true);
 
     try {
-      const response = await get.fetchProtectedContent(
-        offset,
-        limit,
-        searchTerm
-      );
-
+      const response = await get.fetchContent(type, offset, limit, searchTerm);
       if (!response || !response.data) {
         throw new Error("Invalid API response");
       }
 
-      setData(response.data);
-      setCount(response.total);
-
-      const calculatedTotalPages = Math.ceil(response.total / LIMIT) || 1;
-      setTotalPages(calculatedTotalPages);
-
-      setNextPage(offset + LIMIT < response.total);
-      setPrevPage(offset > 0);
-
-      setError("");
-    } catch (err) {
-      console.error("Error fetching content:", err);
-      setError("Failed to load content.");
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const fetchWatchedContent = async (
-    offset = 0,
-    limit = 25,
-    searchTerm?: string
-  ) => {
-    setLoading(true);
-
-    try {
-      const response = await get.fetchWatchedContent(offset, limit, searchTerm);
-
-      if (!response || !response.data) {
-        throw new Error("Invalid API response");
-      }
       setData(response.data);
       setCount(response.total);
 
@@ -179,18 +144,14 @@ export default function ContentTable() {
         });
       } else {
         toast.success("Successful", {
-          description: response.message,
+          description: "Content added!",
         });
       }
 
       setUrl("");
       setIsModalOpen(false);
       setData(response.data);
-      if (activeTab === "protected") {
-        fetchProtectedContent(0, LIMIT, searchTerm);
-      } else {
-        fetchWatchedContent(0, LIMIT, searchTerm);
-      }
+      fetchContent(activeTab, 0, LIMIT, searchTerm);
     } catch (error: any) {
       if (error.response?.data?.message?.includes("already monitored")) {
         toast.error("Error", {
@@ -216,11 +177,7 @@ export default function ContentTable() {
   useEffect(() => {
     setPageNumber(1);
     setOffset(0);
-    if (activeTab === "protected") {
-      fetchProtectedContent(0, LIMIT, searchTerm);
-    } else {
-      fetchWatchedContent(0, LIMIT, searchTerm);
-    }
+    fetchContent(activeTab, 0, LIMIT, searchTerm);
   }, [activeTab, searchTerm]);
 
   const handleOpenDialog = (content: BaseContent) => {
@@ -239,7 +196,7 @@ export default function ContentTable() {
     try {
       const updatedStatus =
         content.status === "Active" ? "Not Active" : "Active";
-      if (activeTab === "protected") {
+      if (activeTab === "monitored") {
         await put.updateProtectedContentStatusById(
           selectedContent.id,
           updatedStatus
@@ -255,12 +212,12 @@ export default function ContentTable() {
         description: `Content status changed to "${updatedStatus}" successfully.`,
       });
 
-      let updatedResponse;
-      if (activeTab === "protected") {
-        updatedResponse = await get.fetchProtectedContent();
-      } else {
-        updatedResponse = await get.fetchWatchedContent();
-      }
+      const updatedResponse = await get.fetchContent(
+        activeTab,
+        0,
+        LIMIT,
+        searchTerm
+      );
 
       setData(updatedResponse.data);
       handleCloseDialog();
@@ -279,11 +236,7 @@ export default function ContentTable() {
     if (newPageNumber <= totalPages) {
       setPageNumber(newPageNumber);
       setOffset(newOffset);
-      if (activeTab === "protected") {
-        fetchProtectedContent(newOffset, LIMIT, searchTerm);
-      } else {
-        fetchWatchedContent(newOffset, LIMIT, searchTerm);
-      }
+      fetchContent(activeTab, newOffset, LIMIT, searchTerm);
     }
   };
 
@@ -294,11 +247,7 @@ export default function ContentTable() {
     if (newPageNumber >= 1) {
       setPageNumber(newPageNumber);
       setOffset(newOffset);
-      if (activeTab === "protected") {
-        fetchProtectedContent(newOffset, LIMIT, searchTerm);
-      } else {
-        fetchWatchedContent(newOffset, LIMIT, searchTerm);
-      }
+      fetchContent(activeTab, newOffset, LIMIT, searchTerm);
     }
   };
 
@@ -312,11 +261,7 @@ export default function ContentTable() {
     const newOffset = (validPageNumber - 1) * LIMIT;
     setPageNumber(validPageNumber);
     setOffset(newOffset);
-    if (activeTab === "protected") {
-      fetchProtectedContent(newOffset, LIMIT, searchTerm);
-    } else {
-      fetchWatchedContent(newOffset, LIMIT, searchTerm);
-    }
+    fetchContent(activeTab, newOffset, LIMIT, searchTerm);
   };
 
   const formatNumber = (num: number) => {
@@ -337,7 +282,7 @@ export default function ContentTable() {
       <div className="flex justify-between items-center mb-6">
         <h1 className="text-2xl font-semibold mb-6">Content</h1>
         <div className="flex gap-3">
-          {activeTab === "protected" && (
+          {activeTab === "monitored" && (
             <Button
               className="bg-purple-500 hover:bg-purple-600"
               onClick={() => setIsModalOpen(true)}
@@ -464,17 +409,17 @@ export default function ContentTable() {
       <Tabs
         value={activeTab}
         onValueChange={(value) => {
-          setActiveTab(value as "protected" | "watched");
+          setActiveTab(value as "monitored" | "watched");
           localStorage.setItem("activeTab", value);
         }}
         className="w-full"
       >
         <TabsList className="pl-3 flex gap-4 mb-4 max-w-[230px]">
-          <TabsTrigger value="protected">From Users</TabsTrigger>
+          <TabsTrigger value="monitored">From Users</TabsTrigger>
           <TabsTrigger value="watched">From Watchlist</TabsTrigger>
         </TabsList>
 
-        <TabsContent value="protected">
+        <TabsContent value="monitored">
           <div className="flex justify-between items-center mb-6">
             <Input
               placeholder="Search content..."
@@ -578,7 +523,7 @@ export default function ContentTable() {
                           </div>
                         </TableCell>
                         <TableCell className="text-center">
-                          {new Date(item.updated_at).toLocaleDateString()}
+                          {new Date(item.publish_date).toLocaleDateString()}
                         </TableCell>
                         <TableCell className="text-center">
                           <div className="flex flex-col items-center justify-center space-y-2">
@@ -595,9 +540,9 @@ export default function ContentTable() {
                         </TableCell>
                         <TableCell className="text-center">
                           <div className="flex flex-col gap-2 items-center justify-center">
-                            {Array.isArray(item.protected_by) &&
-                            item.protected_by.length > 0 ? (
-                              item.protected_by.map(
+                            {Array.isArray(item.monitored_by) &&
+                            item.monitored_by.length > 0 ? (
+                              item.monitored_by.map(
                                 (username: string, index: number) => (
                                   <Badge
                                     key={index}
@@ -608,44 +553,20 @@ export default function ContentTable() {
                                   </Badge>
                                 )
                               )
-                            ) : item.protected_by ? (
+                            ) : item.monitored_by ? (
                               <Badge
                                 className="px-2 py-1 rounded-full bg-primary text-white border-1 border-black hover:bg-purple-300"
                                 onClick={() =>
-                                  handleUserClick(item.protected_by)
+                                  handleUserClick(item.monitored_by)
                                 }
                               >
-                                {item.protected_by}
-                              </Badge>
-                            ) : Array.isArray(item.monitorized_by) &&
-                              item.monitorized_by.length > 0 ? (
-                              item.monitorized_by.map(
-                                (username: string, index: number) => (
-                                  <Badge
-                                    key={index}
-                                    className="px-2 py-1 rounded-full bg-primary text-white border-1 border-black hover:bg-purple-300"
-                                    onClick={() => handleUserClick(username)}
-                                  >
-                                    {username}
-                                  </Badge>
-                                )
-                              )
-                            ) : item.monitorized_by ? (
-                              <Badge
-                                className="px-2 py-1 rounded-full bg-primary text-white border-1 border-black hover:bg-purple-300"
-                                onClick={() =>
-                                  handleUserClick(item.monitorized_by)
-                                }
-                              >
-                                {item.monitorized_by}
+                                {item.monitored_by}
                               </Badge>
                             ) : null}
                           </div>
                         </TableCell>
                         <TableCell className="text-center">
-                          {renderProtectedRoleBadge(
-                            item.is_watched || item.is_monitorized
-                          )}
+                          {renderProtectedRoleBadge(item.is_watched)}
                         </TableCell>
                         <TableCell className="text-center">
                           {item.nbAlerts || 0}
@@ -691,53 +612,6 @@ export default function ContentTable() {
                 </TableBody>
               </Table>
             </div>
-            <div className="flex justify-center w-full bg-gray-50 sticky bottom-0 z-10 shadow-md">
-              <Pagination>
-                <PaginationContent>
-                  <PaginationItem>
-                    <PaginationPrevious
-                      href="#"
-                      onClick={goToPrevPage}
-                      className={
-                        !prevPage ? "cursor-not-allowed opacity-50" : ""
-                      }
-                      isActive={!prevPage}
-                    >
-                      Previous
-                    </PaginationPrevious>
-                  </PaginationItem>
-                  <PaginationItem className="flex items-center">
-                    <input
-                      type="number"
-                      value={pageNumber}
-                      onChange={contentPageInputChange}
-                      onBlur={contentPageSubmit}
-                      min={1}
-                      max={totalPages}
-                      className="w-12 text-center border rounded-md border-gray-300"
-                    />
-                    <span className="mx-2">/</span>
-                    <span className="mr-2">{totalPages}</span>
-                  </PaginationItem>
-                  <PaginationItem>
-                    <PaginationNext
-                      href="#"
-                      onClick={goToNextPage}
-                      className={
-                        !nextPage ? "cursor-not-allowed opacity-50" : ""
-                      }
-                      isActive={!nextPage}
-                    >
-                      Next
-                    </PaginationNext>
-                  </PaginationItem>
-                </PaginationContent>
-              </Pagination>
-            </div>
-          </div>
-
-          <div className="mt-4 text-right text-sm text-gray-500">
-            Sum : {data?.reduce((sum, item) => sum + item.nbAlerts, 0)}
           </div>
         </TabsContent>
 
@@ -844,7 +718,7 @@ export default function ContentTable() {
                           </div>
                         </TableCell>
                         <TableCell className="text-center">
-                          {new Date(item.created_at).toLocaleDateString()}
+                          {new Date(item.publish_date).toLocaleDateString()}
                         </TableCell>
                         <TableCell className="text-center">
                           <div className="flex flex-col items-center justify-center space-y-2">
@@ -862,9 +736,7 @@ export default function ContentTable() {
                           </div>
                         </TableCell>
                         <TableCell className="text-center">
-                          {renderWatchedRoleBadge(
-                            item.is_monitorized || item.is_watched
-                          )}
+                          {renderWatchedRoleBadge(item.is_monitored)}
                         </TableCell>
                         <TableCell className="text-center">
                           {item.nbAlerts || 0}
@@ -910,56 +782,51 @@ export default function ContentTable() {
                 </TableBody>
               </Table>
             </div>
-            <div className="flex justify-center w-full bg-gray-50 sticky bottom-0 z-10 shadow-md">
-              <Pagination>
-                <PaginationContent>
-                  <PaginationItem>
-                    <PaginationPrevious
-                      href="#"
-                      onClick={goToPrevPage}
-                      className={
-                        !prevPage ? "cursor-not-allowed opacity-50" : ""
-                      }
-                      isActive={!prevPage}
-                    >
-                      Previous
-                    </PaginationPrevious>
-                  </PaginationItem>
-                  <PaginationItem className="flex items-center">
-                    <input
-                      type="number"
-                      value={pageNumber}
-                      onChange={contentPageInputChange}
-                      onBlur={contentPageSubmit}
-                      min={1}
-                      max={totalPages}
-                      className="w-12 text-center border rounded-md border-gray-300"
-                    />
-                    <span className="mx-2">/</span>
-                    <span className="mr-2">{totalPages}</span>
-                  </PaginationItem>
-                  <PaginationItem>
-                    <PaginationNext
-                      href="#"
-                      onClick={goToNextPage}
-                      className={
-                        !nextPage ? "cursor-not-allowed opacity-50" : ""
-                      }
-                      isActive={!nextPage}
-                    >
-                      Next
-                    </PaginationNext>
-                  </PaginationItem>
-                </PaginationContent>
-              </Pagination>
-            </div>
-          </div>
-
-          <div className="mt-4 text-right text-sm text-gray-500">
-            Sum : {data?.reduce((sum, item) => sum + item.nbAlerts, 0)}
           </div>
         </TabsContent>
       </Tabs>
+      <div className="flex justify-center w-full bg-gray-50 sticky bottom-0 z-10 shadow-md">
+        <Pagination>
+          <PaginationContent>
+            <PaginationItem>
+              <PaginationPrevious
+                href="#"
+                onClick={goToPrevPage}
+                className={!prevPage ? "cursor-not-allowed opacity-50" : ""}
+                isActive={!prevPage}
+              >
+                Previous
+              </PaginationPrevious>
+            </PaginationItem>
+            <PaginationItem className="flex items-center">
+              <input
+                type="number"
+                value={pageNumber}
+                onChange={contentPageInputChange}
+                onBlur={contentPageSubmit}
+                min={1}
+                max={totalPages}
+                className="w-12 text-center border rounded-md border-gray-300"
+              />
+              <span className="mx-2">/</span>
+              <span className="mr-2">{totalPages}</span>
+            </PaginationItem>
+            <PaginationItem>
+              <PaginationNext
+                href="#"
+                onClick={goToNextPage}
+                className={!nextPage ? "cursor-not-allowed opacity-50" : ""}
+                isActive={!nextPage}
+              >
+                Next
+              </PaginationNext>
+            </PaginationItem>
+          </PaginationContent>
+        </Pagination>
+      </div>
+      <div className="mt-4 text-right text-sm text-gray-500">
+        Sum : {data?.reduce((sum, item) => sum + item.nbAlerts, 0)}
+      </div>
     </div>
   );
 }

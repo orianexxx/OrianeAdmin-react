@@ -10,7 +10,7 @@ import {
 } from "@/components/ui/tooltip";
 import { Input } from "@/components/ui/input";
 import UploadModal from "./UploadModal";
-import { formatNumber } from "@/lib/contentUtils";
+import { formatNumber } from "@/lib/utils";
 import {
   Pagination,
   PaginationContent,
@@ -73,10 +73,14 @@ export default function HandlesList() {
 
   const getDefaultTab = () => {
     const storedTab = localStorage.getItem("activeTab");
-    return storedTab === "users" || storedTab === "watched" ? storedTab : "users";
+    return storedTab === "users" || storedTab === "watched"
+      ? storedTab
+      : "users";
   };
 
-  const [activeTab, setActiveTab] = useState<"users" | "watched">(getDefaultTab());
+  const [activeTab, setActiveTab] = useState<"users" | "watched">(
+    getDefaultTab()
+  );
 
   const closeEditModal = () => {
     setIsEditModalOpen(false);
@@ -936,7 +940,7 @@ export default function HandlesList() {
           </div>
         </TabsContent>
       </Tabs>
-      
+
       <div className="flex justify-center w-full mt-4">
         <Pagination>
           <PaginationContent>
@@ -1096,9 +1100,7 @@ export default function HandlesList() {
         onClose={() => setIsUploadModalOpen(false)}
         onSubmit={handleWatchlistSubmit}
         onProcessUsername={handleProcessUsername}
-        refreshUsers={() =>
-          fetchUsersData(activeTab, 0, LIMIT, searchTerm)
-        }
+        refreshUsers={() => fetchUsersData(activeTab, 0, LIMIT, searchTerm)}
       />
     </div>
   );

@@ -32,7 +32,7 @@ const apiGet = (
 
     return await apiCall(apiClient, url, navigate);
   };
-  
+
   const orianeUser = async (username: string): Promise<any> => {
     const url = `/api/handles/get/username?username=${encodeURIComponent(
       username
@@ -101,6 +101,63 @@ const apiGet = (
     const url = `/api/tasks/hiker-api-client/media/info/by-id?id=${encodeURIComponent(
       mediaId
     )}`;
+
+    return await apiCall(apiClient, url, navigate);
+  };
+
+  const fetchContent = async (
+    type: "monitored" | "watched",
+    offset = 0,
+    limit = 50,
+    searchTerm?: string
+  ): Promise<{ data: any[]; total: number }> => {
+    let url = `/api/content/all?offset=${offset}&limit=${limit}&content_type=${type}`;
+
+    if (searchTerm?.trim()) {
+      url += `&search=${encodeURIComponent(searchTerm.trim())}`;
+    }
+
+    return await apiCall(apiClient, url, navigate);
+  };
+
+  const fetchAIResults = async (
+    offset = 0,
+    limit = 25,
+    searchTerm?: string
+  ): Promise<{ data: any[]; total: number }> => {
+    let url = `/api/ai/results?offset=${offset}&limit=${limit}`;
+
+    if (searchTerm?.trim()) {
+      url += `&search=${encodeURIComponent(searchTerm.trim())}`;
+    }
+
+    return await apiCall(apiClient, url, navigate);
+  };
+
+  const fetchMockAIResults = async (
+    offset = 0,
+    limit = 25,
+    searchTerm?: string
+  ): Promise<{ data: any[]; total: number }> => {
+    let url = `/api/ai/results/mock?offset=${offset}&limit=${limit}`;
+
+    if (searchTerm?.trim()) {
+      url += `&search=${encodeURIComponent(searchTerm.trim())}`;
+    }
+
+    return await apiCall(apiClient, url, navigate);
+  };
+
+  const fetchMockAIMatches = async (
+    offset = 0,
+    limit = 25,
+    searchTerm?: string
+  ): Promise<{ data: any[]; total: number }> => {
+    let url = `/api/ai/results/mock-match?offset=${offset}&limit=${limit}`;
+
+    if (searchTerm?.trim()) {
+      url += `&search=${encodeURIComponent(searchTerm.trim())}`;
+    }
 
     return await apiCall(apiClient, url, navigate);
   };
@@ -204,16 +261,18 @@ const apiGet = (
       user_type: type,
       offset: String(offset),
       limit: String(limit),
-      ...(searchTerm && { search: searchTerm })
+      ...(searchTerm && { search: searchTerm }),
     });
     const url = `/api/handles/video-codes-by-username?${String(queryParams)}`;
-    return await apiCall(apiClient, url, navigate, 'GET');
+    return await apiCall(apiClient, url, navigate, "GET");
   };
-  
-  const allVideoCodes = async (type: "users" | "watched"): Promise<string[]> => {
+
+  const allVideoCodes = async (
+    type: "users" | "watched"
+  ): Promise<string[]> => {
     const url = `/api/handles/all-video-codes?user_type=${type}`;
-    return await apiCall(apiClient, url, navigate, 'GET');
-  };  
+    return await apiCall(apiClient, url, navigate, "GET");
+  };
 
   const aiJobs = async (
     offset = 0,
@@ -226,10 +285,12 @@ const apiGet = (
       undefined,
       "GET"
     );
-  }
+  };
 
   return {
     getAllMatches,
+    fetchAIResults,
+    fetchMockAIResults,
     orianeUsers,
     getUserMedias,
     getMediaLikers,
@@ -239,6 +300,7 @@ const apiGet = (
     getMediaInfoById,
     getAllProtectedContentById,
     fetchWatchedContent,
+    fetchContent,
     auth,
     runUserScraping,
     getMediaComments,
@@ -248,6 +310,7 @@ const apiGet = (
     videoCodesByUsername,
     allVideoCodes,
     aiJobs,
+    fetchMockAIMatches,
   };
 };
 
