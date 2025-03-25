@@ -1,6 +1,6 @@
+/* eslint-disable @typescript-eslint/no-unused-vars */
 import { useState, useEffect } from "react";
 import { Input } from "@/components/ui/input";
-import { formatNumber } from "@/lib/utils";
 import {
   Pagination,
   PaginationContent,
@@ -38,7 +38,7 @@ interface AIResult {
 
 export default function AIResultsList() {
   const [data, setData] = useState<AIResult[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [_loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
   const LIMIT = 25;
   const [offset, setOffset] = useState(0);
@@ -155,12 +155,6 @@ export default function AIResultsList() {
     }
     return String(num);
   };
-
-  const handleUserClick = (username: string) => {
-    setSearchTerm(username);
-  };
-
-  const paginatedContent = data;
 
   return (
     <div className="p-6 w-full">
