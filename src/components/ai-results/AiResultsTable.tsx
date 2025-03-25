@@ -147,7 +147,20 @@ export default function AIResultsList() {
     setOffset(newOffset);
   };
 
-  if (loading) return <div>Loading...</div>;
+  const formatNumber = (num: number) => {
+    if (num >= 1000 && num < 1000000) {
+      return `${(num / 1000).toFixed(0)}K`;
+    } else if (num >= 1000000) {
+      return `${(num / 1000000).toFixed(0)}M`;
+    }
+    return String(num);
+  };
+
+  const handleUserClick = (username: string) => {
+    setSearchTerm(username);
+  };
+
+  const paginatedContent = data;
 
   return (
     <div className="p-6 w-full">
