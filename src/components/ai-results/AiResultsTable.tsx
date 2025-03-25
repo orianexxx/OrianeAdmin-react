@@ -73,7 +73,6 @@ export default function AIResultsList() {
       });
   }, []);
 
-  // Función para renderizar el badge según expected
   const renderMatchBadge = (result: string) => {
     let label = "";
     let badgeClass = "";
@@ -84,6 +83,9 @@ export default function AIResultsList() {
     } else if (result === "Kind of matches") {
       label = "Kind of matches";
       badgeClass = "bg-yellow-100 text-yellow-700";
+    } else if (result === "Not a match") {
+      label = "Not a match";
+      badgeClass = "bg-red-100 text-white-700";
     } else {
       label = "N/A";
       badgeClass = "bg-gray-100 text-gray-700";

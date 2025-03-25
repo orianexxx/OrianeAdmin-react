@@ -1,3 +1,5 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
+/* eslint-disable @typescript-eslint/no-unused-vars */
 import { useState, useEffect } from "react";
 import {
   Table,
@@ -32,11 +34,7 @@ export default function AiJobsTable() {
   ) => {
     setLoading(true);
     try {
-      const response = await get.aiJobs(
-        offset,
-        limit,
-        searchTerm
-      );
+      const response = await get.aiJobs(offset, limit, searchTerm);
 
       if (!response || !response.data) {
         throw new Error("Invalid API response");
@@ -98,7 +96,7 @@ export default function AiJobsTable() {
     fetchAiJobs(newOffset, LIMIT, searchTerm);
   };
 
-  const startNewAiJob = async (job: Omit<AiJob, 'id' | 'created_at'>) => {
+  const startNewAiJob = async (job: Omit<AiJob, "id" | "created_at">) => {
     try {
       await post.aiJobs(job);
       setIsModalOpen(false);
@@ -110,8 +108,8 @@ export default function AiJobsTable() {
 
   const refresh = () => {
     fetchAiJobs(offset, LIMIT, searchTerm);
-  }
-  
+  };
+
   return (
     <>
       <div className="p-6 w-full">
@@ -132,7 +130,9 @@ export default function AiJobsTable() {
                   <TableHead className="text-center">Model</TableHead>
                   <TableHead className="text-center">Variant</TableHead>
                   <TableHead className="text-center">Parameters</TableHead>
-                  <TableHead className="text-center">Monitored Videos</TableHead>
+                  <TableHead className="text-center">
+                    Monitored Videos
+                  </TableHead>
                   <TableHead className="text-center">Watched Videos</TableHead>
                   <TableHead className="text-center">Permutations</TableHead>
                   <TableHead className="text-center">Processed</TableHead>
@@ -147,44 +147,69 @@ export default function AiJobsTable() {
                   data.map((item) => (
                     <TableRow key={item.id} className="hover:bg-gray-50">
                       <TableCell className="text-center max-w-32 relative">
-                        <div className="overflow-x-auto whitespace-nowrap">{item.id}</div>
+                        <div className="overflow-x-auto whitespace-nowrap">
+                          {item.id}
+                        </div>
                       </TableCell>
                       <TableCell className="text-center">{item.name}</TableCell>
                       <TableCell className="text-center max-w-44 relative">
-                        <div className="overflow-x-auto whitespace-nowrap">{item.model}</div>
+                        <div className="overflow-x-auto whitespace-nowrap">
+                          {item.model}
+                        </div>
                       </TableCell>
-                      <TableCell className="text-center">{item.variant}</TableCell>
-                      <TableCell className="text-center max-w-44 relative">
-                        <div className="overflow-x-auto whitespace-nowrap">{JSON.stringify(item.params)}</div>
-                      </TableCell>
-                      <TableCell className="text-center max-w-44 relative">
-                        <div className="overflow-x-auto whitespace-nowrap">{JSON.stringify(item.monitored_videos)}</div>
+                      <TableCell className="text-center">
+                        {item.variant}
                       </TableCell>
                       <TableCell className="text-center max-w-44 relative">
-                        <div className="overflow-x-auto whitespace-nowrap">{JSON.stringify(item.watched_videos)}</div>
+                        <div className="overflow-x-auto whitespace-nowrap">
+                          {JSON.stringify(item.params)}
+                        </div>
                       </TableCell>
-                      <TableCell className="text-center">{item.number_of_permutations}</TableCell>
-                      <TableCell className="text-center">{item.permutations_processed}</TableCell>
-                      <TableCell className="text-center">{item.state}</TableCell>
+                      <TableCell className="text-center max-w-44 relative">
+                        <div className="overflow-x-auto whitespace-nowrap">
+                          {JSON.stringify(item.monitored_videos)}
+                        </div>
+                      </TableCell>
+                      <TableCell className="text-center max-w-44 relative">
+                        <div className="overflow-x-auto whitespace-nowrap">
+                          {JSON.stringify(item.watched_videos)}
+                        </div>
+                      </TableCell>
+                      <TableCell className="text-center">
+                        {item.number_of_permutations}
+                      </TableCell>
+                      <TableCell className="text-center">
+                        {item.permutations_processed}
+                      </TableCell>
+                      <TableCell className="text-center">
+                        {item.state}
+                      </TableCell>
                       <TableCell className="text-center">
                         {new Date(item.created_at).toLocaleDateString()}
                       </TableCell>
                       <TableCell className="text-center">
-                        {item.finished_at ? new Date(item.finished_at).toLocaleDateString() : '-'}
+                        {item.finished_at
+                          ? new Date(item.finished_at).toLocaleDateString()
+                          : "-"}
                       </TableCell>
-                      <TableCell className="text-center">{item.finished_in || '-'}</TableCell>
+                      <TableCell className="text-center">
+                        {item.finished_in || "-"}
+                      </TableCell>
                     </TableRow>
                   ))
                 ) : (
                   <TableRow>
-                    <TableCell colSpan={15} className="text-center py-4 text-gray-500 h-[50vh]">
+                    <TableCell
+                      colSpan={15}
+                      className="text-center py-4 text-gray-500 h-[50vh]"
+                    >
                       No AI Jobs found. Start a new job.
                     </TableCell>
                   </TableRow>
                 )}
               </TableBody>
             </Table>
-          </div>   
+          </div>
         </div>
         <AiJobsFooter
           pageNumber={pageNumber}

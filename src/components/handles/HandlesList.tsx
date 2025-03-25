@@ -438,7 +438,7 @@ export default function HandlesList() {
     return `${minutes} minutes`;
   };
 
-  const startScraping = async (username: string) => {
+  const startProfileScraping = async (username: string) => {
     setLoadingScraping(username);
 
     try {
@@ -497,6 +497,30 @@ export default function HandlesList() {
             : user
         )
       );
+    } finally {
+      setLoadingScraping(null);
+    }
+  };
+
+  const startContentScraping = async (username: string) => {
+    setLoadingScraping(username);
+
+    try {
+      const result = await api.get.refreshWatchedContentByUser(username);
+
+      if (result.success) {
+        toast.success("Success", {
+          description: result.message,
+        });
+      } else {
+        toast.error("Error", {
+          description: result.message,
+        });
+      }
+    } catch (err: any) {
+      toast.error("Error", {
+        description: "An unexpected error occurred during scraping.",
+      });
     } finally {
       setLoadingScraping(null);
     }
@@ -744,7 +768,9 @@ export default function HandlesList() {
                             <Button
                               variant="outline"
                               size="sm"
-                              onClick={() => startScraping(user.username)}
+                              onClick={() =>
+                                startProfileScraping(user.username)
+                              }
                               disabled={loadingScraping === user.username}
                             >
                               {loadingScraping === user.username ? (
@@ -903,7 +929,24 @@ export default function HandlesList() {
                             <Button
                               variant="outline"
                               size="sm"
-                              onClick={() => startScraping(user.username)}
+                              onClick={() =>
+                                startProfileScraping(user.username)
+                              }
+                              disabled={loadingScraping === user.username}
+                            >
+                              {loadingScraping === user.username ? (
+                                <Loader2 className="h-4 w-4 animate-spin" />
+                              ) : (
+                                <RotateCcw className="h-4 w-4" />
+                              )}
+                            </Button>
+                            <Button
+                              variant="outline"
+                              className="bg-primary"
+                              size="sm"
+                              onClick={() =>
+                                startContentScraping(user.username)
+                              }
                               disabled={loadingScraping === user.username}
                             >
                               {loadingScraping === user.username ? (

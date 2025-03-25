@@ -470,7 +470,7 @@ export default function ContentTable() {
                                     }
                                   >
                                     <ImageWithProxy
-                                      imageUrl={item.thumbnail_url}
+                                      imageUrl={item.image_url}
                                       altText={item.caption}
                                       className="h-full w-full object-cover"
                                     />
@@ -540,29 +540,38 @@ export default function ContentTable() {
                         </TableCell>
                         <TableCell className="text-center">
                           <div className="flex flex-col gap-2 items-center justify-center">
-                            {Array.isArray(item.monitored_by) &&
-                            item.monitored_by.length > 0 ? (
-                              item.monitored_by.map(
+                            {(() => {
+                              let monitoredByArray: string[] = [];
+
+                              // Si ya viene como array, lo tomamos directamente
+                              if (Array.isArray(item.monitored_by)) {
+                                monitoredByArray = item.monitored_by;
+                              }
+                              // Si viene como string: "{yuri_mhln,julienverse}"
+                              else if (typeof item.monitored_by === "string") {
+                                // 1. Eliminar llaves con replace
+                                const cleanedString = item.monitored_by.replace(
+                                  /[{}]/g,
+                                  ""
+                                );
+                                // 2. Separar por comas
+                                monitoredByArray = cleanedString
+                                  .split(",")
+                                  .map((username: string) => username.trim());
+                              }
+
+                              return monitoredByArray.map(
                                 (username: string, index: number) => (
                                   <Badge
                                     key={index}
-                                    className="px-2 py-1 rounded-full bg-primary text-white border-1 border-black hover:bg-purple-300"
+                                    className="px-2 py-1 rounded-full bg-primary text-white border-1 border-black hover:bg-purple-300 cursor-pointer"
                                     onClick={() => handleUserClick(username)}
                                   >
-                                    {username}
+                                    @{username}
                                   </Badge>
                                 )
-                              )
-                            ) : item.monitored_by ? (
-                              <Badge
-                                className="px-2 py-1 rounded-full bg-primary text-white border-1 border-black hover:bg-purple-300"
-                                onClick={() =>
-                                  handleUserClick(item.monitored_by)
-                                }
-                              >
-                                {item.monitored_by}
-                              </Badge>
-                            ) : null}
+                              );
+                            })()}
                           </div>
                         </TableCell>
                         <TableCell className="text-center">
@@ -665,7 +674,7 @@ export default function ContentTable() {
                                     }
                                   >
                                     <ImageWithProxy
-                                      imageUrl={item.thumbnail_url}
+                                      imageUrl={item.image_url}
                                       altText={item.caption}
                                       className="h-full w-full object-cover"
                                     />
@@ -742,7 +751,7 @@ export default function ContentTable() {
                           {item.nbAlerts || 0}
                         </TableCell>
                         <TableCell className="text-center">
-                          {new Date(item.updated_at).toLocaleDateString()}
+                          {new Date(item.created_at).toLocaleDateString()}
                         </TableCell>
                         <TableCell className="text-center">
                           {item.status}
