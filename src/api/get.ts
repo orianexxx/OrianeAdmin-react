@@ -180,6 +180,50 @@ const apiGet = (
     );
   };
 
+  const contentRefresh = async (): Promise<{
+    success: boolean;
+    message: string;
+  }> => {
+    return await apiCall(
+      apiClient,
+      `/api/content/refresh-content/all`,
+      undefined,
+      "GET"
+    );
+  };
+
+  const contentRefreshProgress = async (): Promise<{
+    progress: number;
+  }> => {
+    return await apiCall(
+      apiClient,
+      `/api/content/refresh-content/all/progress`,
+      undefined,
+      "GET"
+    );
+  };
+  const contentUpdate = async (): Promise<{
+    success: boolean;
+    message: string;
+  }> => {
+    return await apiCall(
+      apiClient,
+      `/api/content/run-update-watched-content/all`,
+      undefined,
+      "GET"
+    );
+  };
+  const contentUpdateProgress = async (): Promise<{
+    progress: number;
+  }> => {
+    return await apiCall(
+      apiClient,
+      `/api/content/run-update-watched-content/all/progress`,
+      undefined,
+      "GET"
+    );
+  };
+
   const runScheduleHandles = async (): Promise<{
     success: boolean;
     message: string;
@@ -263,6 +307,10 @@ const apiGet = (
     videoCodesByUsername,
     allVideoCodes,
     aiJobs,
+    contentRefresh,
+    contentRefreshProgress,
+    contentUpdate,
+    contentUpdateProgress,
   };
 };
 

@@ -2,11 +2,12 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
+import { Img } from "react-image";
 import { Input } from "@/components/ui/input";
 import { Label } from "@radix-ui/react-label";
 import { IconBrandInstagram } from "@tabler/icons-react";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
-import { Power, PowerOff } from "lucide-react";
+import { Power, PowerOff, RefreshCw } from "lucide-react";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -41,9 +42,9 @@ import {
 } from "@/components/ui/pagination";
 
 import useApi from "@/hooks/useApi";
-import ImageWithProxy from "../common/ImageWithProxy";
 import { Badge } from "../ui/badge";
 import { BaseContent } from "@/types/content.types";
+
 export default function ContentTable() {
   const { get, post, put } = useApi();
   const [searchTerm, setSearchTerm] = useState<string>("");
@@ -65,6 +66,48 @@ export default function ContentTable() {
   );
   const [count, setCount] = useState(0);
   const [data, setData] = useState<any[]>([]);
+
+  // Modify the state variables for content update
+  const [isUpdating, setIsUpdating] = useState(false);
+  const [updateProgress, setUpdateProgress] = useState<string>("0%");
+  const [isRefreshing, setIsRefreshing] = useState(false);
+  const [refreshProgress, setRefreshProgress] = useState<string>("");
+
+  useEffect(() => {
+    let interval: NodeJS.Timeout;
+
+    const checkUpdateProgress = async () => {
+      try {
+        const progressResponse = await get.contentUpdateProgress();
+        console.log("Progress response:", progressResponse);
+
+        // Extraer el valor de progress, formatearlo y añadir el símbolo %
+        const progressValue = progressResponse.progress;
+        const progressWithPercent = progressValue.toFixed(2) + "%";
+        setUpdateProgress(progressWithPercent);
+        setIsUpdating(progressValue !== 100);
+
+        if (progressValue === 100) {
+          console.log("Clearing interval - reached 100%");
+          clearInterval(interval);
+        }
+      } catch (error) {
+        console.error("Error checking update progress:", error);
+      }
+    };
+
+    // Comprobación inicial
+    checkUpdateProgress();
+
+    // Configuración del interval para actualizar el progreso cada 5 segundos
+    interval = setInterval(checkUpdateProgress, 5000);
+
+    // Limpieza del interval en el desmontaje
+    return () => {
+      console.log("Cleaning up interval");
+      clearInterval(interval);
+    };
+  }, []);
 
   const renderProtectedRoleBadge = (isWatched: boolean) => {
     let label = "";
@@ -277,11 +320,106 @@ export default function ContentTable() {
     setSearchTerm(username);
   };
 
+  // Modify the content update handler
+  const handleContentUpdate = async () => {
+    try {
+      setIsUpdating(true);
+      setUpdateProgress("0%"); // Reset progress when starting new update
+      const response = await get.contentUpdate();
+
+      if (response.success) {
+        toast.success("Content update started", {
+          description: response.message,
+        });
+      } else {
+        toast.error("Error", {
+          description: response.message,
+        });
+        setIsUpdating(false);
+      }
+    } catch (error) {
+      console.error("Error starting content update:", error);
+      toast.error("Error", {
+        description: "Failed to start content update",
+      });
+      setIsUpdating(false);
+    }
+  };
+
+  // Function to handle content refresh
+  const handleContentRefresh = async () => {
+    try {
+      setIsRefreshing(true);
+      const response = await get.contentRefresh();
+
+      if (response.success) {
+        toast.success("Content refresh started", {
+          description: response.message,
+        });
+
+        // Start polling for progress
+        const progressInterval = setInterval(async () => {
+          try {
+            const progressResponse = await get.contentRefreshProgress();
+            if (progressResponse.success) {
+              setRefreshProgress(progressResponse.message);
+              if (
+                progressResponse.message.includes("100%") ||
+                progressResponse.message.includes("completed")
+              ) {
+                clearInterval(progressInterval);
+                setIsRefreshing(false);
+                setRefreshProgress("");
+                // Refresh the content list
+                fetchContent(activeTab, offset, LIMIT, searchTerm);
+              }
+            }
+          } catch (error) {
+            console.error("Error checking refresh progress:", error);
+          }
+        }, 2000); // Poll every 2 seconds
+      } else {
+        toast.error("Error", {
+          description: response.message,
+        });
+        setIsRefreshing(false);
+      }
+    } catch (error) {
+      console.error("Error starting content refresh:", error);
+      toast.error("Error", {
+        description: "Failed to start content refresh",
+      });
+      setIsRefreshing(false);
+    }
+  };
+
   return (
     <div className="p-6 w-full">
       <div className="flex justify-between items-center mb-6">
-        <h1 className="text-2xl font-semibold mb-6">Content</h1>
-        <div className="flex gap-3">
+        <div className="flex items-center gap-4">
+          <h1 className="text-2xl font-semibold">Content</h1>
+          <TooltipProvider>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  onClick={handleContentRefresh}
+                  disabled={isRefreshing}
+                  className={`${isRefreshing ? "animate-spin" : ""}`}
+                >
+                  <RefreshCw className="h-5 w-5" />
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent>
+                {isRefreshing
+                  ? `Refresh in progress: ${refreshProgress}`
+                  : "Refresh content"}
+              </TooltipContent>
+            </Tooltip>
+          </TooltipProvider>
+        </div>
+        <div className="flex items-center gap-4">
           {activeTab === "monitored" && (
             <Button
               className="bg-purple-500 hover:bg-purple-600"
@@ -289,6 +427,43 @@ export default function ContentTable() {
             >
               Add Content
             </Button>
+          )}
+          {activeTab === "watched" && (
+            <div className="flex items-center gap-2">
+              <TooltipProvider>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <div>
+                      <Button
+                        onClick={handleContentUpdate}
+                        disabled={!updateProgress.includes("100%")}
+                        className={`bg-blue-500 hover:bg-blue-600 text-white ${
+                          !updateProgress.includes("100%")
+                            ? "opacity-75 cursor-not-allowed"
+                            : ""
+                        }`}
+                      >
+                        Launch acquisition
+                      </Button>
+                    </div>
+                  </TooltipTrigger>
+                  <TooltipContent>
+                    {!updateProgress.includes("100%")
+                      ? "Acquisition in progress"
+                      : "Start content acquisition"}
+                  </TooltipContent>
+                </Tooltip>
+              </TooltipProvider>
+              <Badge
+                className={`px-3 py-1 ${
+                  updateProgress.includes("100%")
+                    ? "bg-green-100 text-green-800"
+                    : "bg-blue-100 text-blue-800"
+                }`}
+              >
+                Status: {updateProgress}
+              </Badge>
+            </div>
           )}
         </div>
       </div>
@@ -389,7 +564,7 @@ export default function ContentTable() {
                     onChange={(e) => setUsername(e.target.value)}
                     className="pl-3 pr-4 py-2 w-full border border-gray-300 rounded-md focus:ring-2 focus:ring-purple-500 focus:border-transparent"
                     required
-                  />
+                  ></Input>
                 </div>
               </div>
               <Button
@@ -469,10 +644,9 @@ export default function ContentTable() {
                                       )
                                     }
                                   >
-                                    <ImageWithProxy
-                                      imageUrl={item.image_url}
-                                      altText={item.caption}
-                                      className="h-full w-full object-cover"
+                                    <Img
+                                      src={item.image_url}
+                                      alt={item.caption}
                                     />
                                     <div className="absolute top-[-5px] left-1/2 transform -translate-x-1/2 bg-gray-700 rounded-full w-2 h-2 z-10"></div>
                                     <div className="absolute inset-0 flex items-center justify-center">
@@ -673,10 +847,9 @@ export default function ContentTable() {
                                       )
                                     }
                                   >
-                                    <ImageWithProxy
-                                      imageUrl={item.image_url}
-                                      altText={item.caption}
-                                      className="h-full w-full object-cover"
+                                    <Img
+                                      src={item.image_url}
+                                      alt={item.caption}
                                     />
                                     <div className="absolute top-[-5px] left-1/2 transform -translate-x-1/2 bg-gray-700 rounded-full w-2 h-2 z-10"></div>
                                     <div className="absolute inset-0 flex items-center justify-center">
