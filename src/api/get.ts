@@ -216,7 +216,9 @@ const apiGet = (
       limit: String(limit),
       ...(searchTerm && { search: searchTerm }),
     });
-    const url = `/api/ai/jobs/monitored-videos-by-usernames?${String(queryParams)}`;
+    const url = `/api/ai/jobs/monitored-videos-by-usernames?${String(
+      queryParams
+    )}`;
     return await apiCall(apiClient, url, navigate, "GET");
   };
 
@@ -240,7 +242,9 @@ const apiGet = (
     );
   };
 
-  const watchedVideosStatsByShortcode = async (shortcode: string):  Promise<{
+  const watchedVideosStatsByShortcode = async (
+    shortcode: string
+  ): Promise<{
     published_at: Date;
     watched_videos: number;
     fetched: number;
@@ -254,14 +258,16 @@ const apiGet = (
     );
   };
 
-  const verifyExtractionByCode = async (shortcode: string): Promise<boolean> => {
+  const verifyExtractionByCode = async (
+    shortcode: string
+  ): Promise<boolean> => {
     return await apiCall(
       apiClient,
       `/api/video-frames/verify-extraction/${shortcode}`,
       undefined,
       "GET"
     );
-  }
+  };
 
   const runExtractFramesByCode = async (shortcode: string): Promise<void> => {
     return await apiCall(
@@ -269,7 +275,7 @@ const apiGet = (
       `/api/video-frames/run-extract-frames/code/${shortcode}`,
       undefined,
       "GET"
-    )
+    );
   };
 
   const runExtractFramesByPublishedDate = async (date: Date): Promise<void> => {
@@ -278,16 +284,18 @@ const apiGet = (
       `/api/video-frames/run-extract-frames/date/${date}`,
       undefined,
       "GET"
-    )
+    );
   };
 
-  const getRunExtractFramesByPublishedDateProgress = async (date: Date): Promise<void> => {
+  const getRunExtractFramesByPublishedDateProgress = async (
+    date: Date
+  ): Promise<void> => {
     return await apiCall(
       apiClient,
       `/api/video-frames/run-extract-frames/date/${date}/progress`,
       undefined,
       "GET"
-    )
+    );
   };
 
   const runExtractFramesAll = async (): Promise<void> => {
@@ -296,7 +304,7 @@ const apiGet = (
       `/api/video-frames/run-extract-frames/all`,
       undefined,
       "GET"
-    )
+    );
   };
 
   const getRunExtractFramesAllProgress = async (): Promise<void> => {
@@ -305,7 +313,7 @@ const apiGet = (
       `/api/video-frames/run-extract-frames/all/progress`,
       undefined,
       "GET"
-    )
+    );
   };
 
   const getImageUrl = async (id_code: string): Promise<string> => {
@@ -314,7 +322,7 @@ const apiGet = (
       `/api/content/get-image/url/${id_code}`,
       undefined,
       "GET"
-    )
+    );
   };
 
   return {
@@ -338,7 +346,6 @@ const apiGet = (
     monitoredVideosByUsernames,
     allVideoCodes,
     aiJobs,
-    fetchMockAIMatches,
     watchedVideosStatsByShortcode,
     verifyExtractionByCode,
     runExtractFramesByCode,
@@ -346,7 +353,7 @@ const apiGet = (
     getRunExtractFramesByPublishedDateProgress,
     runExtractFramesAll,
     getRunExtractFramesAllProgress,
-    getImageUrl
+    getImageUrl,
   };
 };
 
