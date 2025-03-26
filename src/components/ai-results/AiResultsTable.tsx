@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-unused-vars */
 import { useState, useEffect } from "react";
 import { Input } from "@/components/ui/input";
 // import { formatNumber } from "@/lib/utils";
@@ -38,7 +39,7 @@ interface AIResult {
 
 export default function AIResultsList() {
   const [data, setData] = useState<AIResult[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [_loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
   const LIMIT = 25;
   const [offset, setOffset] = useState(0);
@@ -76,7 +77,6 @@ export default function AIResultsList() {
       }
   }, []);
 
-  // Función para renderizar el badge según expected
   const renderMatchBadge = (result: string) => {
     let label = "";
     let badgeClass = "";
@@ -87,6 +87,9 @@ export default function AIResultsList() {
     } else if (result === "Kind of matches") {
       label = "Kind of matches";
       badgeClass = "bg-yellow-100 text-yellow-700";
+    } else if (result === "Not a match") {
+      label = "Not a match";
+      badgeClass = "bg-red-100 text-white-700";
     } else {
       label = "N/A";
       badgeClass = "bg-gray-100 text-gray-700";

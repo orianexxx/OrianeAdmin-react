@@ -97,6 +97,14 @@ const apiGet = (
     return await apiCall(apiClient, query, navigate);
   };
 
+  const getMediaInfoByCode = async (code: string): Promise<any> => {
+    const query = `/api/tasks/hiker-api-client/media/info/by-code?code=${encodeURIComponent(
+      code
+    )}`;
+
+    return await apiCall(apiClient, query, navigate);
+  };
+
   const getMediaInfoById = async (mediaId: string): Promise<any> => {
     const url = `/api/tasks/hiker-api-client/media/info/by-id?id=${encodeURIComponent(
       mediaId
@@ -125,7 +133,7 @@ const apiGet = (
     limit = 25,
     searchTerm?: string
   ): Promise<{ data: any[]; total: number }> => {
-    let url = `/api/ai/results?offset=${offset}&limit=${limit}`;
+    let url = `/api/ai/results/all?offset=${offset}&limit=${limit}`;
 
     if (searchTerm?.trim()) {
       url += `&search=${encodeURIComponent(searchTerm.trim())}`;
@@ -134,73 +142,18 @@ const apiGet = (
     return await apiCall(apiClient, url, navigate);
   };
 
-  const fetchMockAIResults = async (
+  const fetchAIMatches = async (
     offset = 0,
     limit = 25,
     searchTerm?: string
   ): Promise<{ data: any[]; total: number }> => {
-    let url = `/api/ai/results/mock?offset=${offset}&limit=${limit}`;
+    let url = `/api/ai/results/matches?offset=${offset}&limit=${limit}`;
 
     if (searchTerm?.trim()) {
       url += `&search=${encodeURIComponent(searchTerm.trim())}`;
     }
 
     return await apiCall(apiClient, url, navigate);
-  };
-
-  const fetchMockAIMatches = async (
-    offset = 0,
-    limit = 25,
-    searchTerm?: string
-  ): Promise<{ data: any[]; total: number }> => {
-    let url = `/api/ai/results/mock-match?offset=${offset}&limit=${limit}`;
-
-    if (searchTerm?.trim()) {
-      url += `&search=${encodeURIComponent(searchTerm.trim())}`;
-    }
-
-    return await apiCall(apiClient, url, navigate);
-  };
-
-  const fetchProtectedContent = async (
-    offset = 0,
-    limit = 25,
-    searchTerm?: string
-  ): Promise<{
-    data: any[];
-    total: number;
-  }> => {
-    let url = `/api/content/protected/all?offset=${offset}&limit=${limit}`;
-    if (searchTerm?.trim()) {
-      url += `&search=${encodeURIComponent(searchTerm.trim())}`;
-    }
-
-    return await apiCall(apiClient, url, navigate);
-  };
-
-  const fetchWatchedContent = async (
-    offset = 0,
-    limit = 25,
-    searchTerm?: string
-  ): Promise<{
-    data: any[];
-    total: number;
-  }> => {
-    let url = `/api/content/watched/all?offset=${offset}&limit=${limit}`;
-    if (searchTerm?.trim()) {
-      url += `&search=${encodeURIComponent(searchTerm.trim())}`;
-    }
-
-    return await apiCall(apiClient, url, navigate);
-  };
-
-  const getAllProtectedContentById = async (
-    userId: string
-  ): Promise<{ contents: any[]; total: number }> => {
-    const response = await apiClient.get(`/api/content/protected`, {
-      params: { userId },
-    });
-    return response.data;
   };
 
   const auth = async (): Promise<AuthenticatedUser> => {
@@ -239,10 +192,12 @@ const apiGet = (
     );
   };
 
-  const getAllMatches = async (): Promise<any> => {
+  const refreshWatchedContentByUser = async (
+    username: string
+  ): Promise<{ success: boolean; message: string }> => {
     return await apiCall(
       apiClient,
-      `/api/content/matched/all`,
+      `/api/content/run-update-watched-content/${username}`,
       undefined,
       "GET"
     );
@@ -363,18 +318,16 @@ const apiGet = (
   };
 
   return {
-    getAllMatches,
+    refreshWatchedContentByUser,
     fetchAIResults,
-    fetchMockAIResults,
+    fetchAIMatches,
     orianeUsers,
     getUserMedias,
     getMediaLikers,
+    getMediaInfoByCode,
     instagramUsers,
-    fetchProtectedContent,
     getMediaInfoByUrl,
     getMediaInfoById,
-    getAllProtectedContentById,
-    fetchWatchedContent,
     fetchContent,
     auth,
     runUserScraping,
