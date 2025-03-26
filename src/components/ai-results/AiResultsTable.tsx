@@ -39,7 +39,7 @@ interface AIResult {
 
 export default function AIResultsList() {
   const [data, setData] = useState<AIResult[]>([]);
-  const [_loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
   const LIMIT = 25;
   const [offset, setOffset] = useState(0);
@@ -74,7 +74,7 @@ export default function AIResultsList() {
           console.error("Error loading JSON:", error);
           setLoading(false);
         });
-      }
+    }
   }, []);
 
   const renderMatchBadge = (result: string) => {
