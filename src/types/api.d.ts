@@ -4,22 +4,22 @@ interface ApiFilter {
   value: string | number | boolean;
 }
 
-type AiJobState = 'PROCESSING' | 'DONE' | 'STOPPED';
+type AiJobState = 'STARTING' | 'PROCESSING' | 'DONE' | 'STOPPED' | 'ERROR';
 
 interface AiJob {
   id: string;
-  name: string;
-  description: string | null;
-  model: string;
-  variant: string;
-  params: JSON;
-  monitored_videos: JSON;
-  watched_videos: JSON;
-  state: AiJobState;
-  number_of_permutations: number;
-  permutations_processed: number;
   created_at: Date;
+  model: string;
+  use_gpu: boolean;
+  monitored_video: string;
+  watched_videos: number;
+  extracted_videos: number;
+  current_extracted_videos: number;
+  analyzed_videos: number;
   finished_at: Date | null;
-  finished_in: string | null;
-  gpu: boolean;
+  state: AiJobState;
+  extract_frames_first: boolean;
 }
+
+type AiJobs = AiJob[];
+type AiJobPost = Omit<AiJob, 'id' | 'created_at' | 'finished_at'>;

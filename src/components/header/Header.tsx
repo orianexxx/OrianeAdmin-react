@@ -15,6 +15,8 @@ import { MailIcon, BellIcon } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import EnvironmentSelector from "./EnvironmentSelector";
 
+const DEBUG = false;
+
 interface HeaderProps {
   onToggleSidebar: () => void;
   collapsed: boolean;
@@ -32,8 +34,10 @@ const Header: React.FC<HeaderProps> = ({ onToggleSidebar }) => {
   const currentTitle = routesMap[location.pathname] || "Home";
 
   useEffect(() => {
-    console.log("Header -> Token:", token);
-    console.log("Header -> User:", user);
+    if (DEBUG) {
+      console.log("Header -> Token:", token);
+      console.log("Header -> User:", user);
+    }
   }, [token, user]);
 
   return (

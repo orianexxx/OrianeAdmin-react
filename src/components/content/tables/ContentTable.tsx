@@ -12,7 +12,6 @@ import { BaseContent } from "@/types/content.types";
 interface ContentTableProps {
   type: "monitored" | "watched";
   data: BaseContent[];
-  imageBuffers: { [code: string]: string };
   onStatusToggle: (content: BaseContent) => void;
   onUserClick: (username: string) => void;
 }
@@ -20,7 +19,6 @@ interface ContentTableProps {
 export const ContentTable = ({
   type,
   data,
-  imageBuffers,
   onStatusToggle,
   onUserClick,
 }: ContentTableProps) => {
@@ -50,7 +48,6 @@ export const ContentTable = ({
                 <ContentTableRow
                   key={item.id}
                   item={item}
-                  imageBuffer={imageBuffers[item.code]}
                   onStatusToggle={onStatusToggle}
                   onUserClick={onUserClick}
                   type={type}

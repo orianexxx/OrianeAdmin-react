@@ -1,5 +1,4 @@
-import { useState, useEffect } from "react";
-import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
+import { useState } from "react";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -11,14 +10,6 @@ import {
   AlertDialogDescription,
 } from "@/components/ui/alert-dialog";
 import { toast } from "sonner";
-import {
-  Pagination,
-  PaginationContent,
-  PaginationItem,
-  PaginationNext,
-  PaginationPrevious,
-} from "@/components/ui/pagination";
-
 import useApi from "@/hooks/useApi";
 import { BaseContent } from "@/types/content.types";
 import { ContentHeader } from "./ui/ContentHeader";
@@ -27,14 +18,13 @@ import { ContentTable } from "./tables/ContentTable";
 import { AddContentModal } from "./modals/AddContentModal";
 import { useContentData } from "@/hooks/content/useContentData";
 import { usePagination } from "@/hooks/content/usePagination";
+import { AiJobsFooter } from "../ai-jobs/AiJobsFooter";
 
 const LIMIT = 25;
 
 export default function ContentList() {
   const { get } = useApi();
-  const [activeTab, setActiveTab] = useState<"monitored" | "watched">(
-    "monitored"
-  );
+  const [activeTab] = useState<"monitored" | "watched">("monitored");
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [selectedContent, setSelectedContent] = useState<BaseContent | null>(
@@ -46,10 +36,8 @@ export default function ContentList() {
 
   const {
     data,
-    count,
     searchTerm,
     setSearchTerm,
-    imageBuffers,
     fetchContent,
     handleStatusToggle,
     handleAddContent,
@@ -145,39 +133,10 @@ export default function ContentList() {
     }
   };
 
-  const handleOpenDialog = (content: BaseContent) => {
-    setSelectedContent(content);
-    setIsDialogOpen(true);
-  };
-
   const handleCloseDialog = () => {
     setIsDialogOpen(false);
     setSelectedContent(null);
   };
-
-  const handleUserClick = (username: string) => {
-    setSearchTerm(username);
-  };
-
-  useEffect(() => {
-    const checkUpdateProgress = async () => {
-      try {
-        const progressResponse = await get.contentUpdateProgress();
-        if (progressResponse) {
-          const progressValue = progressResponse.progress;
-          const progressWithPercent = progressValue.toFixed(2) + "%";
-          setUpdateProgress(progressWithPercent);
-        }
-      } catch (error) {
-        console.error("Error checking update progress:", error);
-      }
-    };
-
-    const interval = setInterval(checkUpdateProgress, 5000);
-    checkUpdateProgress();
-
-    return () => clearInterval(interval);
-  }, [get]);
 
   return (
     <div className="p-6 w-full">
@@ -190,105 +149,30 @@ export default function ContentList() {
         onUpdate={handleContentUpdate}
         onAddContent={() => setIsModalOpen(true)}
       />
-
-      <Tabs
-        value={activeTab}
-        onValueChange={(value) => {
-          setActiveTab(value as "monitored" | "watched");
-          localStorage.setItem("activeTab", value);
-        }}
-        className="w-full"
-      >
-        <TabsList className="pl-3 flex gap-4 mb-4 max-w-[230px]">
-          <TabsTrigger value="monitored">From Users</TabsTrigger>
-          <TabsTrigger value="watched">From Watchlist</TabsTrigger>
-        </TabsList>
-
-        <TabsContent value="monitored">
-          <div className="flex justify-between items-center mb-6">
-            <ContentSearch
-              searchTerm={searchTerm}
-              onSearchChange={setSearchTerm}
-            />
-            <span className="text-sm text-gray-500">{count} records</span>
-          </div>
-          <ContentTable
-            type="monitored"
-            data={data}
-            imageBuffers={imageBuffers}
-            onStatusToggle={handleOpenDialog}
-            onUserClick={handleUserClick}
-          />
-        </TabsContent>
-
-        <TabsContent value="watched">
-          <div className="flex justify-between items-center mb-6">
-            <ContentSearch
-              searchTerm={searchTerm}
-              onSearchChange={setSearchTerm}
-            />
-            <span className="text-sm text-gray-500">{count} records</span>
-          </div>
-          <ContentTable
-            type="watched"
-            data={data}
-            imageBuffers={imageBuffers}
-            onStatusToggle={handleOpenDialog}
-            onUserClick={handleUserClick}
-          />
-        </TabsContent>
-      </Tabs>
-
-      <div className="flex justify-center w-full bg-gray-50 sticky bottom-0 z-10 shadow-md">
-        <Pagination>
-          <PaginationContent>
-            <PaginationItem>
-              <PaginationPrevious
-                href="#"
-                onClick={goToPrevPage}
-                className={!prevPage ? "cursor-not-allowed opacity-50" : ""}
-                isActive={!prevPage}
-              >
-                Previous
-              </PaginationPrevious>
-            </PaginationItem>
-            <PaginationItem className="flex items-center">
-              <input
-                type="number"
-                value={pageNumber}
-                onChange={handlePageInputChange}
-                onBlur={handlePageSubmit}
-                min={1}
-                max={totalPages}
-                className="w-12 text-center border rounded-md border-gray-300"
-              />
-              <span className="mx-2">/</span>
-              <span className="mr-2">{totalPages}</span>
-            </PaginationItem>
-            <PaginationItem>
-              <PaginationNext
-                href="#"
-                onClick={goToNextPage}
-                className={!nextPage ? "cursor-not-allowed opacity-50" : ""}
-                isActive={!nextPage}
-              >
-                Next
-              </PaginationNext>
-            </PaginationItem>
-          </PaginationContent>
-        </Pagination>
-      </div>
-
-      <div className="mt-4 text-right text-sm text-gray-500">
-        Sum : {data?.reduce((sum, item) => sum + item.nbAlerts, 0)}
-      </div>
-
+      <ContentSearch searchTerm={searchTerm} onSearchChange={setSearchTerm} />
+      <ContentTable
+        data={data}
+        type={activeTab}
+        onStatusToggle={handleStatusToggle}
+        onUserClick={(username) =>
+          window.open(`https://www.instagram.com/${username}`, "_blank")
+        }
+      />
+      <AiJobsFooter
+        pageNumber={pageNumber}
+        totalPages={totalPages}
+        prevPage={prevPage}
+        nextPage={nextPage}
+        onNextPage={goToNextPage}
+        onPrevPage={goToPrevPage}
+        onPageInputChange={handlePageInputChange}
+        onPageSubmit={handlePageSubmit}
+      />
       <AddContentModal
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
         onSubmit={handleAddContent}
       />
-
       {selectedContent && (
         <AlertDialog open={isDialogOpen} onOpenChange={handleCloseDialog}>
           <AlertDialogContent>
@@ -296,13 +180,11 @@ export default function ContentList() {
               <AlertDialogTitle>Are you sure?</AlertDialogTitle>
               {selectedContent.status === "Active" ? (
                 <AlertDialogDescription>
-                  Do you really want to deactivate this media from{" "}
-                  <strong>{selectedContent.username}</strong>?
+                  Do you really want to deactivate this media?
                 </AlertDialogDescription>
               ) : (
                 <AlertDialogDescription>
-                  Do you want to activate this media from{" "}
-                  <strong>{selectedContent.username}</strong>?
+                  Do you want to activate this media?
                 </AlertDialogDescription>
               )}
             </AlertDialogHeader>
