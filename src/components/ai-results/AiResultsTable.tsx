@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { Input } from "@/components/ui/input";
-import { formatNumber } from "@/lib/utils";
+// import { formatNumber } from "@/lib/utils";
 import {
   Pagination,
   PaginationContent,
@@ -56,21 +56,24 @@ export default function AIResultsList() {
 
   // Cargar el JSON desde public/data
   useEffect(() => {
-    fetch("/data/fake-ai-results.json")
-      .then((response) => {
-        if (!response.ok) {
-          throw new Error("Network response was not ok");
-        }
-        return response.json();
-      })
-      .then((jsonData) => {
-        setData(jsonData);
-        setLoading(false);
-      })
-      .catch((error) => {
-        console.error("Error loading JSON:", error);
-        setLoading(false);
-      });
+    if (!loading) {
+      setLoading(true);
+      fetch("/data/fake-ai-results.json")
+        .then((response) => {
+          if (!response.ok) {
+            throw new Error("Network response was not ok");
+          }
+          return response.json();
+        })
+        .then((jsonData) => {
+          setData(jsonData);
+          setLoading(false);
+        })
+        .catch((error) => {
+          console.error("Error loading JSON:", error);
+          setLoading(false);
+        });
+      }
   }, []);
 
   // Función para renderizar el badge según expected
@@ -154,11 +157,11 @@ export default function AIResultsList() {
     return String(num);
   };
 
-  const handleUserClick = (username: string) => {
-    setSearchTerm(username);
-  };
+  // const handleUserClick = (username: string) => {
+  //   setSearchTerm(username);
+  // };
 
-  const paginatedContent = data;
+  // const paginatedContent = data;
 
   return (
     <div className="p-6 w-full">

@@ -39,11 +39,12 @@ import {
   PaginationNext,
   PaginationPrevious,
 } from "@/components/ui/pagination";
-
 import useApi from "@/hooks/useApi";
-import ImageWithProxy from "../common/ImageWithProxy";
-import { Badge } from "../ui/badge";
-import { BaseContent } from "@/types/content.types";
+import { Badge } from "@/components/ui/badge";
+import { S3Image } from "@/components/common/S3Image";
+import type { BaseContent } from "@/types/content.types";
+
+
 export default function ContentTable() {
   const { get, post, put } = useApi();
   const [searchTerm, setSearchTerm] = useState<string>("");
@@ -136,7 +137,7 @@ export default function ContentTable() {
     setLoading(true);
 
     try {
-      const response = await post.createProtectedContent(url, username);
+      const response = await post.addMonitoredContent(url, username);
 
       if (response.success === false) {
         toast.error("Error", {
@@ -469,10 +470,10 @@ export default function ContentTable() {
                                       )
                                     }
                                   >
-                                    <ImageWithProxy
-                                      imageUrl={item.thumbnail_url}
-                                      altText={item.caption}
-                                      className="h-full w-full object-cover"
+                                    <S3Image
+                                      id_code={item.id}
+                                      getImageUrl={get.getImageUrl}
+                                      alt={item.caption}
                                     />
                                     <div className="absolute top-[-5px] left-1/2 transform -translate-x-1/2 bg-gray-700 rounded-full w-2 h-2 z-10"></div>
                                     <div className="absolute inset-0 flex items-center justify-center">
@@ -664,10 +665,10 @@ export default function ContentTable() {
                                       )
                                     }
                                   >
-                                    <ImageWithProxy
-                                      imageUrl={item.thumbnail_url}
-                                      altText={item.caption}
-                                      className="h-full w-full object-cover"
+                                    <S3Image
+                                      id_code={item.id}
+                                      getImageUrl={get.getImageUrl}
+                                      alt={item.caption}
                                     />
                                     <div className="absolute top-[-5px] left-1/2 transform -translate-x-1/2 bg-gray-700 rounded-full w-2 h-2 z-10"></div>
                                     <div className="absolute inset-0 flex items-center justify-center">

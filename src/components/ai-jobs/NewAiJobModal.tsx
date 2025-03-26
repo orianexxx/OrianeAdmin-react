@@ -8,83 +8,69 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
-import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
-import { SelectVideosModal } from './SelectVideosModal';
-import { ModelParameters } from './ModelParameters';
+import { SelectVideoModal } from './SelectVideoModal';
+import { WatchedContentDisplay } from './WatchedContentDisplay';
+import useApi from '@/hooks/useApi';
 
 interface NewJobModalProps {
   isModalOpen: boolean;
   onClose: () => void;
-  onSubmit: (job: Omit<AiJob, 'id' | 'created_at'>) => Promise<void>;
+  postAiJob: (job: AiJobPost) => Promise<boolean>;
 }
 
-export const NewAiJobModal: React.FC<NewJobModalProps> = ({ isModalOpen, onClose, onSubmit }) => {
-  const [name, setName] = useState('')
+export const NewAiJobModal: React.FC<NewJobModalProps> = ({ isModalOpen, onClose, postAiJob }) => {
+  const { get } = useApi();
   const [model, setModel] = useState('');
-  const [variant, setVariant] = useState('');
-  const [startFrame, setStartFrame] = useState('');
-  const [endFrame, setEndFrame] = useState('');
-  const [splitFrames, setSplitFrames] = useState('');
-  const [selectedUserType, setSelectedUserType] = useState<'users' | 'watched'>('users');
-  const [isSelectUsersModalOpen, setIsSelectUsersModalOpen] = useState(false);
-  const [selectedUserVideoCodes, setSelectedUserVideoCodes] = useState<string[]>([]);
-  const [selectedWatchedVideoCodes, setSelectedWatchedVideoCodes] = useState<string[]>([]);
-  const numberOfPermutations =
-    selectedUserVideoCodes.length > 0 && selectedWatchedVideoCodes.length > 0
-      ? selectedUserVideoCodes.length * selectedWatchedVideoCodes.length
-      : 0;
+  const [monitoredVideo, setMonitoredVideo] = useState('');
+  const [isLoading, setIsLoading] = useState(false);
+  const [runExtractFrames, setRunExtractFrames] = useState(false);
   const [gpu, setGpu] = useState(false);
+  const [isSelectMonitoredModalOpen, setIsSelectMonitoredModalOpen] = useState(false);
+  const [watchedStats, setWatchedStats] = useState<{ 
+    watched_videos: number; fetched: number; extracted: number 
+  } | null>(null);
+  const [publishedDate, setPublishedDate] = useState<Date | undefined>();
 
   useEffect(() => {
     if (!isModalOpen) {
-      setName('');
-      setModel('');
-      setVariant('');
-      setStartFrame('');
-      setEndFrame('');
-      setSplitFrames('');
-      setSelectedUserVideoCodes([]);
-      setSelectedWatchedVideoCodes([]);
+      setModel('SSIM');
+      setMonitoredVideo('');
+      setGpu(false);
+      setWatchedStats(null);
     }
   }, [isModalOpen]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const jobBody: Omit<AiJob, 'id' | 'created_at'> = {
-      name,
-      description: null,
+    if (!monitoredVideo || !watchedStats) return;
+
+    const jobBody: AiJobPost = {
       model,
-      variant,
-      params: JSON.parse(JSON.stringify({
-        startFrame: variant === 'frames_window' ? startFrame : undefined,
-        endFrame: variant === 'frames_window' ? endFrame : undefined,
-        splitFrames: variant === 'frames_splitting' ? splitFrames : undefined,
-      })),
-      monitored_videos: JSON.parse(JSON.stringify(selectedUserVideoCodes)),
-      watched_videos: JSON.parse(JSON.stringify(selectedWatchedVideoCodes)),
-      state: 'PROCESSING',
-      number_of_permutations: numberOfPermutations,
-      permutations_processed: 0,
-      finished_at: null,
-      finished_in: null,
-      gpu,
+      monitored_video: monitoredVideo,
+      watched_videos: watchedStats.watched_videos,
+      extracted_videos: watchedStats.extracted,
+      current_extracted_videos: watchedStats.extracted,
+      analyzed_videos: 0,
+      use_gpu: gpu,
+      state: 'STARTING',
+      extract_frames_first: runExtractFrames,
     };
     try {
-      await onSubmit(jobBody);
+      const posted = await postAiJob(jobBody);
       onClose();
+      if (posted && runExtractFrames && publishedDate) {
+        const res = await get.runExtractFramesByPublishedDate(publishedDate);
+        console.log({ res });
+      }
     } catch (error) {
       console.error("Error submitting AI job:", error);
     }
   };
 
-  const handleSelectVideoCodes = (videoCodes: string[], type: 'users' | 'watched') => {
-    if (type === 'users') {
-      setSelectedUserVideoCodes(videoCodes);
-    } else {
-      setSelectedWatchedVideoCodes(videoCodes);
-    }
+  const handleMonitoredVideoSelect = (videoCode: string) => {
+    setMonitoredVideo(videoCode);
   };
 
   if (!isModalOpen) return null;
@@ -103,138 +89,91 @@ export const NewAiJobModal: React.FC<NewJobModalProps> = ({ isModalOpen, onClose
         </h2>
         <form onSubmit={handleSubmit}>
           <div className="space-y-4">
-            <div className="space-y-1">
-              <Label htmlFor="job-name" className="text-sm font-medium text-gray-700">
-                Job Name
-              </Label>
-              <Input
-                id="job-name"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                placeholder="Enter job name"
-                required
-              />
+            <div className="flex">
+              <div className="space-y-1 w-10/12">
+                <Label htmlFor="select-model" className="text-sm font-medium text-gray-700">
+                  Select Model
+                </Label>
+                <Select value={model} onValueChange={(value) => setModel(value)}>
+                  <SelectTrigger id="select-model">
+                    <SelectValue placeholder="Select a model..." />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="SSIM">
+                      Structural Similarity Index (SSIM)
+                    </SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="w-2/12 space-y-2 mx-4 flex flex-col justify-center">
+                <div>
+                  <Label htmlFor="select-model" className="text-sm font-medium text-gray-700">
+                    Use GPU
+                  </Label>
+                </div>
+                <div className="ml-2">
+                  <Switch
+                    checked={gpu}
+                    onCheckedChange={setGpu}
+                    aria-label="GPU Switch"
+                  />
+                </div>
+              </div>
             </div>
-            <div className="space-y-1">
-              <Label htmlFor="select-model" className="text-sm font-medium text-gray-700">
-                Select Model
-              </Label>
-              <Select value={model} onValueChange={(value) => setModel(value)}>
-                <SelectTrigger id="select-model">
-                  <SelectValue placeholder="Select a model..." />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="facebook/timesformer-base-finetuned-k400">
-                    facebook/timesformer-base-finetuned-k400
-                  </SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-            <div className="space-y-1">
-              <Label htmlFor="select-variant" className="text-sm font-medium text-gray-700">
-                Select Variant
-              </Label>
-              <Select value={variant} onValueChange={(value) => setVariant(value)}>
-                <SelectTrigger id="select-variant">
-                  <SelectValue placeholder="Select variant..." />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="frames_window">Frames Window</SelectItem>
-                  <SelectItem value="frames_splitting">Frames Splitting</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
+
             <div className="space-y-1">
               <Label className="text-sm font-medium text-gray-700">
-                Parameters
+                Monitored Video
               </Label>
-              <ModelParameters
-                variant={variant}
-                startFrame={startFrame}
-                endFrame={endFrame}
-                splitFrames={splitFrames}
-                setStartFrame={setStartFrame}
-                setEndFrame={setEndFrame}
-                setSplitFrames={setSplitFrames}
+              <Button
+                type="button"
+                onClick={() => setIsSelectMonitoredModalOpen(true)}
+                className="w-full bg-white text-gray-800 border border-gray-200 rounded-md
+                  hover:bg-white hover:border-gray-300"
+              >
+                {monitoredVideo ? `Selected: ${monitoredVideo}` : "Select Video"}
+              </Button>
+            </div>
+
+            <div className="space-y-2">
+              <Label className="text-sm font-medium text-gray-700">
+                Watched Videos
+              </Label>
+              <WatchedContentDisplay 
+                monitoredVideo={monitoredVideo}
+                isLoading={isLoading}
+                setIsLoading={setIsLoading}
+                runExtractFrames={runExtractFrames}
+                setRunExtractFrames={setRunExtractFrames}
+                setPublishedDate={setPublishedDate}
+                onStatsUpdate={setWatchedStats}
               />
             </div>
-            <div className="flex justify-between">
-              <div className="space-y-2">
-                <Label className="text-sm font-medium text-gray-700">
-                  Monitored Content
-                </Label>
-                <div>
-                  <Button
-                    type="button"
-                    onClick={() => {
-                      setSelectedUserType('users');
-                      setIsSelectUsersModalOpen(true);
-                    }}
-                  >
-                    {selectedUserVideoCodes.length > 0
-                      ? `${selectedUserVideoCodes.length} selected videos`
-                      : "Select Videos"}
-                  </Button>
-                </div>
-              </div>
-              <div className="space-y-2">
-                <Label className="text-sm font-medium text-gray-700">
-                  Watched Content
-                </Label>
-                <div>
-                  <Button
-                    type="button"
-                    onClick={() => {
-                      setSelectedUserType('watched');
-                      setIsSelectUsersModalOpen(true);
-                    }}
-                  >
-                    {selectedWatchedVideoCodes.length > 0
-                      ? `${selectedWatchedVideoCodes.length} selected videos`
-                      : "Select Videos"}
-                  </Button>
-                </div>
-              </div>
-            </div>
           </div>
-          <div className="my-4">
-            {numberOfPermutations > 0 ? (
-              <Label className="text-center text-sm text-gray-700">
-                <span className="text-lg mr-2">{numberOfPermutations}</span>permutations
-              </Label>
-            ) : (
-              <p className="text-center text-sm text-gray-700">
-                Please select videos in both fields.
-              </p>
-            )}
+
+          <div className="flex">
+            <Button
+              type="submit"
+              disabled={!model || !monitoredVideo || isLoading || !watchedStats || (!watchedStats?.extracted && !runExtractFrames)}
+              className="mt-4 w-full bg-gradient-to-r from-purple-500 to-pink-500 text-white
+              font-semibold py-2 px-4 rounded-md hover:from-purple-600 hover:to-pink-600 disabled:opacity-50"
+            >
+              {runExtractFrames 
+                ? `Extract ${(Number(watchedStats?.watched_videos) - Number(watchedStats?.extracted))?.toLocaleString()}`
+                  + ` and analyze ${watchedStats?.watched_videos?.toLocaleString()} videos`
+                : watchedStats?.watched_videos
+                  ? `Analyze ${watchedStats?.extracted?.toLocaleString()} videos`
+                  : 'Start job'
+              }
+            </Button>
           </div>
-          <div className="flex items-center space-x-2 my-2 mt-4">
-            <Switch
-              checked={gpu}
-              onCheckedChange={setGpu}
-              aria-label="GPU Switch"
-            />      
-            <Label htmlFor="use-gpu" className="font-normal">Use GPU</Label>
-          </div>
-          <Button
-            type="submit"
-            className="mt-4 w-full bg-gradient-to-r from-purple-500 to-pink-500 text-white
-            font-semibold py-2 px-4 rounded-md hover:from-purple-600 hover:to-pink-600"
-          >
-            Start Job
-          </Button>
         </form>
       </div>
-      <SelectVideosModal
-        isModalOpen={isSelectUsersModalOpen}
-        type={selectedUserType}
-        initialSelectedVideoCodes={
-          selectedUserType === 'users'
-            ? selectedUserVideoCodes
-            : selectedWatchedVideoCodes
-        }
-        onSelect={(videoCodes: string[]) => handleSelectVideoCodes(videoCodes, selectedUserType)}
-        onClose={() => setIsSelectUsersModalOpen(false)}
+      <SelectVideoModal
+        isModalOpen={isSelectMonitoredModalOpen}
+        initialSelectedVideoCode={monitoredVideo}
+        onSelect={handleMonitoredVideoSelect}
+        onClose={() => setIsSelectMonitoredModalOpen(false)}
       />
     </div>
   );
