@@ -203,8 +203,7 @@ const apiGet = (
     );
   };
 
-  const videoCodesByUsername = async (
-    type: "users" | "watched",
+  const monitoredVideosByUsernames = async (
     offset = 0,
     limit = 500,
     searchTerm?: string
@@ -213,12 +212,11 @@ const apiGet = (
     total: number;
   }> => {
     const queryParams = new URLSearchParams({
-      user_type: type,
       offset: String(offset),
       limit: String(limit),
       ...(searchTerm && { search: searchTerm }),
     });
-    const url = `/api/handles/video-codes-by-username?${String(queryParams)}`;
+    const url = `/api/ai/jobs/monitored-videos-by-usernames?${String(queryParams)}`;
     return await apiCall(apiClient, url, navigate, "GET");
   };
 
@@ -242,6 +240,83 @@ const apiGet = (
     );
   };
 
+  const watchedVideosStatsByShortcode = async (shortcode: string):  Promise<{
+    published_at: Date;
+    watched_videos: number;
+    fetched: number;
+    extracted: number;
+  }> => {
+    return await apiCall(
+      apiClient,
+      `/api/ai/jobs/watched-videos-stats/${shortcode}`,
+      undefined,
+      "GET"
+    );
+  };
+
+  const verifyExtractionByCode = async (shortcode: string): Promise<boolean> => {
+    return await apiCall(
+      apiClient,
+      `/api/video-frames/verify-extraction/${shortcode}`,
+      undefined,
+      "GET"
+    );
+  }
+
+  const runExtractFramesByCode = async (shortcode: string): Promise<void> => {
+    return await apiCall(
+      apiClient,
+      `/api/video-frames/run-extract-frames/code/${shortcode}`,
+      undefined,
+      "GET"
+    )
+  };
+
+  const runExtractFramesByPublishedDate = async (date: Date): Promise<void> => {
+    return await apiCall(
+      apiClient,
+      `/api/video-frames/run-extract-frames/date/${date}`,
+      undefined,
+      "GET"
+    )
+  };
+
+  const getRunExtractFramesByPublishedDateProgress = async (date: Date): Promise<void> => {
+    return await apiCall(
+      apiClient,
+      `/api/video-frames/run-extract-frames/date/${date}/progress`,
+      undefined,
+      "GET"
+    )
+  };
+
+  const runExtractFramesAll = async (): Promise<void> => {
+    return await apiCall(
+      apiClient,
+      `/api/video-frames/run-extract-frames/all`,
+      undefined,
+      "GET"
+    )
+  };
+
+  const getRunExtractFramesAllProgress = async (): Promise<void> => {
+    return await apiCall(
+      apiClient,
+      `/api/video-frames/run-extract-frames/all/progress`,
+      undefined,
+      "GET"
+    )
+  };
+
+  const getImageUrl = async (id_code: string): Promise<string> => {
+    return await apiCall(
+      apiClient,
+      `/api/content/get-image/url/${id_code}`,
+      undefined,
+      "GET"
+    )
+  };
+
   return {
     refreshWatchedContentByUser,
     fetchAIResults,
@@ -260,9 +335,18 @@ const apiGet = (
     getUserClips,
     orianeUser,
     runScheduleHandles,
-    videoCodesByUsername,
+    monitoredVideosByUsernames,
     allVideoCodes,
     aiJobs,
+    fetchMockAIMatches,
+    watchedVideosStatsByShortcode,
+    verifyExtractionByCode,
+    runExtractFramesByCode,
+    runExtractFramesByPublishedDate,
+    getRunExtractFramesByPublishedDateProgress,
+    runExtractFramesAll,
+    getRunExtractFramesAllProgress,
+    getImageUrl
   };
 };
 
