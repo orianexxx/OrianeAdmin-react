@@ -286,7 +286,16 @@ const apiGet = (
     );
   };
 
+  const imageBufferByCode = async (id_code: string): Promise<any> => {
+    return await apiCall(
+      apiClient,
+      `/api/content/get-image/url/${id_code}`,
+      undefined,
+      "GET"
+    );
+  };
   return {
+    imageBufferByCode,
     refreshWatchedContentByUser,
     fetchAIResults,
     fetchAIMatches,

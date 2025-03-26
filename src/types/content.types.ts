@@ -1,31 +1,20 @@
 export interface BaseContent {
   id: string;
-  media_id: string;
-  user_id: string;
-  username: string;
-  thumbnail_url: string;
-  video_url: string;
-  caption: string;
-  created_at: string;
-  updated_at: string;
-  engagement_rate: number;
-  like_count: number;
-  comment_count: number;
-  views_count: number;
-  play_count: number;
-  reshare_count: number;
-  fb_play_count: number;
-  ig_play_count: number;
-  media_type: number;
+  code: string;
   status: string;
-  duration: number;
-  alerts: number;
-  protected_date?: string;
-  protected_by?: string;
-  watched_by?: string;
-  watched_date?: string;
-  owner?: string;
-  source: "protected" | "watched";
+  caption: string;
+  username: string;
+  image_url: string;
+  publish_date: string;
+  created_at: string;
+  ig_play_count: number;
+  comment_count: number;
+  reshare_count: number;
+  like_count: number;
+  nbAlerts: number;
+  is_watched: boolean;
+  is_monitored: boolean;
+  monitored_by: string[] | string;
 }
 
 export interface ContentTableProps {

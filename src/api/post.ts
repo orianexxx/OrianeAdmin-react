@@ -79,10 +79,13 @@ const apiPost = (
     url: string,
     username: string
   ): Promise<any> => {
-    const response = await apiClient.post(`/api/content/add-protected`, {
-      url,
-      username,
-    });
+    const response = await apiClient.post(
+      `/api/content/add-monitored-content`,
+      {
+        url,
+        username,
+      }
+    );
     return response.data;
   };
 
