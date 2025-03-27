@@ -1,0 +1,71 @@
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { ContentTableRow } from "./ContentTableRow";
+import { BaseContent } from "@/types/content.types";
+
+interface ContentTableProps {
+  type: "monitored" | "watched";
+  data: BaseContent[];
+  onStatusToggle: (content: BaseContent) => void;
+  onUserClick: (username: string) => void;
+}
+
+export const ContentTable = ({
+  type,
+  data,
+  onStatusToggle,
+  onUserClick,
+}: ContentTableProps) => {
+  return (
+    <div className="border rounded-lg overflow-x-auto w-full">
+      <div className="flex-1">
+        <Table className="min-w-max w-full">
+          <TableHeader className="bg-gray-50/80">
+            <TableRow className="border-b">
+              <TableHead className="text-center">Thumbnail</TableHead>
+              <TableHead className="text-center">IG Engagement</TableHead>
+              <TableHead className="text-center">IG Created date</TableHead>
+              <TableHead className="text-center">IG User</TableHead>
+              {type === "monitored" && (
+                <TableHead className="text-center">Oriane User</TableHead>
+              )}
+              <TableHead className="text-center">Type</TableHead>
+              <TableHead className="text-center">Nb Alerts</TableHead>
+              <TableHead className="text-center">Created Date</TableHead>
+              <TableHead className="text-center">Status</TableHead>
+              <TableHead className="text-center">Actions</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {data.length > 0 ? (
+              data.map((item) => (
+                <ContentTableRow
+                  key={item.id}
+                  item={item}
+                  onStatusToggle={onStatusToggle}
+                  onUserClick={onUserClick}
+                  type={type}
+                />
+              ))
+            ) : (
+              <TableRow>
+                <TableCell
+                  colSpan={type === "monitored" ? 10 : 9}
+                  className="text-center py-4 text-gray-500"
+                >
+                  No {type} content found.
+                </TableCell>
+              </TableRow>
+            )}
+          </TableBody>
+        </Table>
+      </div>
+    </div>
+  );
+};

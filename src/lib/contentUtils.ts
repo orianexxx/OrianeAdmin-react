@@ -12,41 +12,28 @@ export const mapApiResponseToContent = (
   source: "protected" | "watched"
 ): BaseContent[] => {
   return response.map((item) => {
-    const isProtected = "protected_by" in item;
-
-    return {
+    const baseContent: BaseContent = {
       id: item.id,
-      media_id: item.media_id,
-      user_id: item.user_id,
-      username: item.username,
-      thumbnail_url: item.thumbnail_url,
-      alerts: item.alerts,
-      video_url: item.video_url,
-      caption: item.caption || "",
-      created_at: item.created_at,
-      updated_at: item.updated_at,
-      engagement_rate: item.engagement_rate,
-      like_count: item.like_count,
-      comment_count: item.comment_count,
-      views_count: item.views_count,
-      play_count: item.play_count,
-      reshare_count: item.reshare_count || 0,
-      fb_play_count: item.fb_play_count || 0,
-      ig_play_count: item.ig_play_count || 0,
-      media_type: item.media_type,
+      code: item.media_id,
       status: item.status,
-      duration: item.duration || 0,
-      protected_date: isProtected
-        ? (item as ProtectedContent).protected_date
-        : undefined,
-      watched_date: !isProtected
-        ? (item as WatchedContent).watched_date
-        : undefined,
-      owner: isProtected
-        ? (item as ProtectedContent).protected_by
-        : (item as WatchedContent).watched_by || "",
-      source,
+      caption: item.caption || "",
+      username: item.username,
+      image_url: item.thumbnail_url,
+      publish_date: item.created_at,
+      created_at: item.created_at,
+      ig_play_count: item.ig_play_count || 0,
+      comment_count: item.comment_count,
+      reshare_count: item.reshare_count || 0,
+      like_count: item.like_count,
+      nbAlerts: item.alerts,
+      is_watched: source === "watched",
+      is_monitored: source === "protected",
+      monitored_by:
+        source === "protected"
+          ? (item as ProtectedContent).protected_by || []
+          : [],
     };
+    return baseContent;
   });
 };
 
