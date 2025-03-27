@@ -20,10 +20,10 @@ interface SelectVideoProps {
 }
 
 type VideoCode = { code: string; is_extracted: boolean };
-type User = { id: string; username: string; video_codes: VideoCode[] };
-type Users = User[];
+type UserVideos = { id: string; username: string; video_codes: VideoCode[] };
+type UsersVideos = UserVideos[];
 
-const LIMIT = 1000;
+const LIMIT = 5;
 
 export const SelectVideoModal: React.FC<SelectVideoProps> = ({
   isModalOpen,
@@ -34,78 +34,97 @@ export const SelectVideoModal: React.FC<SelectVideoProps> = ({
   const { get } = useApi();
   const [searchTerm, setSearchTerm] = useState('');
   const [searchShortcode, setSearchShortcode] = useState('');
-  const [users, setUsers] = useState<Users>([]);
+  const [usersVideos, setUsersVideos] = useState<UsersVideos>([]);
   const [offset, setOffset] = useState(0);
-  const [totalVideos, setTotalVideos] = useState(0);
+  const [totalUsernames, setTotalUsernames] = useState(0);
+  const [totalUsernamesLoaded, setTotalUsernamesLoaded] = useState(0)
   const [loading, setLoading] = useState(false);
   const [selectedVideoCode, setSelectedVideoCode] = useState<string | undefined>(initialSelectedVideoCode);
-  
-  // State to keep track of extraction statuses for each video code:
-  // 'idle' means no extraction process has been triggered,
-  // 'running' means extraction is in progress,
-  // 'done' means extraction is complete.
-  const [extractionStatus, setExtractionStatus] = useState<{ [code: string]: 'idle' | 'running' | 'done' }>({});
-  
-  // Ref to store polling interval IDs for each video code extraction
+  const [extractionStatus, setExtractionStatus] = useState<{ [code: string]: 'idle' | 'running' | 'done' }>({});  
   const extractionIntervalsRef = useRef<{ [code: string]: NodeJS.Timeout }>({});
   
   const containerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (isModalOpen) {
-      setUsers([]);
+      setUsersVideos([]);
       setOffset(0);
-      setTotalVideos(0);
+      setTotalUsernames(0);
+      setTotalUsernamesLoaded(0);
       setSelectedVideoCode(initialSelectedVideoCode);
-      setExtractionStatus({}); // reset extraction statuses on open
+      setExtractionStatus({});
       fetchUsers(0);
     }
   }, [isModalOpen, searchTerm, initialSelectedVideoCode]);
 
   useEffect(() => {
     if (searchShortcode.trim()) {
-      const foundShortcode = users.some(user => 
-        user.video_codes.some(video => video.code === searchShortcode.trim())
+      const foundShortcode = usersVideos.some(userVideos => 
+        userVideos.video_codes.some(video => video.code === searchShortcode.trim())
       );
       if (foundShortcode) {
         setSelectedVideoCode(searchShortcode.trim());
       }
     }
-  }, [searchShortcode, users]);
+  }, [searchShortcode, usersVideos]);
 
   const fetchUsers = async (newOffset: number) => {
     setLoading(true);
     const res = await get.monitoredVideosByUsernames(newOffset, LIMIT, searchTerm);
     if (res?.data) {
+      const newData = res.data as unknown as UsersVideos;
       if (newOffset === 0) {
-        setUsers(res.data as unknown as Users);
+        setUsersVideos(newData);
+        setTotalUsernamesLoaded(newData.length);
       } else {
-        setUsers((prev) => [...prev, ...res.data] as Users);
+        setUsersVideos((prev) => {
+          const mergedMap = new Map<string, UserVideos>();
+          for (const user of prev) {
+            mergedMap.set(user.username, { ...user });
+          }
+          for (const user of newData) {
+            if (mergedMap.has(user.username)) {
+              const existing = mergedMap.get(user.username)!;
+              const combinedCodes = [...existing.video_codes, ...user.video_codes];  
+              const seen = new Set<string>();
+              const uniqueCodes = combinedCodes.filter(vc => {
+                if (seen.has(vc.code)) return false;
+                seen.add(vc.code);
+                return true;
+              });
+              mergedMap.set(user.username, {
+                ...existing,
+                video_codes: uniqueCodes,
+              });
+            } else {
+              mergedMap.set(user.username, { ...user });
+            }
+          }
+          const merged = Array.from(mergedMap.values());
+          setTotalUsernamesLoaded(merged.length);
+          return merged;
+        });
       }
-      setTotalVideos(res.total);
+      setTotalUsernames(res.total);
       setOffset(newOffset + res.data.length);
     }
     setLoading(false);
-  };
+  };  
 
   const handleScroll = () => {
     if (containerRef.current) {
       const { scrollTop, clientHeight, scrollHeight } = containerRef.current;
-      if (scrollTop + clientHeight >= scrollHeight - 10 && !loading && offset < totalVideos) {
+      if (scrollHeight <= clientHeight) return;
+      if (scrollTop + clientHeight >= scrollHeight - 10 && !loading && offset < totalUsernames) {
         fetchUsers(offset);
       }
     }
   };
 
-  // Function to run the extraction process for a given video code.
   const runExtraction = async (videoCode: string) => {
     try {
       await get.runExtractFramesByCode(videoCode);
-      // Assuming the API returns a successful response indicating that the lambda job was activated.
-    
-        // Update the extraction status to 'running'
-      setExtractionStatus(prev => ({ ...prev, [videoCode]: 'running' }));
-      
+      setExtractionStatus(prev => ({ ...prev, [videoCode]: 'running' }));      
       // Start polling every 10 seconds to check if extraction is complete.
       const intervalId = setInterval(async () => {
         try {
@@ -113,13 +132,11 @@ export const SelectVideoModal: React.FC<SelectVideoProps> = ({
           if (verifiedRes === true) {
             clearInterval(extractionIntervalsRef.current[videoCode]);
             delete extractionIntervalsRef.current[videoCode];
-            // Update status to 'done'
             setExtractionStatus(prev => ({ ...prev, [videoCode]: 'done' }));
-            // Also update the corresponding video_code in users state so that it's marked as extracted.
-            setUsers(prevUsers =>
-              prevUsers.map(user => ({
-                ...user,
-                video_codes: user.video_codes.map(video =>
+            setUsersVideos(prevUsersVideos =>
+              prevUsersVideos.map(userVideos => ({
+                ...userVideos,
+                video_codes: userVideos.video_codes.map(video =>
                   video.code === videoCode ? { ...video, is_extracted: true } : video
                 )
               }))
@@ -137,9 +154,6 @@ export const SelectVideoModal: React.FC<SelectVideoProps> = ({
     }
   };
 
-  // Handle clicking on a video code.
-  // If the video is already extracted (or extraction is done), select it.
-  // Otherwise, if extraction isn’t already running, trigger the extraction process.
   const handleVideoClick = (video: VideoCode) => {
     if (video.is_extracted || extractionStatus[video.code] === 'done') {
       setSelectedVideoCode(video.code);
@@ -147,7 +161,6 @@ export const SelectVideoModal: React.FC<SelectVideoProps> = ({
     } else if (!video.is_extracted && extractionStatus[video.code] !== 'running') {
       runExtraction(video.code);
     }
-    // If extraction is already running, clicking does nothing.
   };
 
   const scrollToTop = () => {
@@ -162,14 +175,13 @@ export const SelectVideoModal: React.FC<SelectVideoProps> = ({
     }
   };
 
-  // Allow submission only when the selected video code is extracted.
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     e.stopPropagation();
     if (
       selectedVideoCode &&
-      users.some(user =>
-        user.video_codes.some(video =>
+      usersVideos.some(userVideos =>
+        userVideos.video_codes.some(video =>
           video.code === selectedVideoCode && (video.is_extracted || extractionStatus[video.code] === 'done')
         )
       )
@@ -178,8 +190,6 @@ export const SelectVideoModal: React.FC<SelectVideoProps> = ({
       onClose();
     }
   };
-
-  const totalVideoLoaded = users.reduce((acc, user) => acc + user.video_codes.length, 0);
 
   if (!isModalOpen) return null;
 
@@ -204,8 +214,8 @@ export const SelectVideoModal: React.FC<SelectVideoProps> = ({
               />
             </div>
             <div className="w-1/3 flex flex-col items-end">
-              <span className="text-sm text-gray-700">{totalVideos} videos</span>
-              <span className="text-sm text-gray-700">{totalVideoLoaded} loaded</span>
+              <span className="text-sm text-gray-700">{totalUsernames} usernames</span>
+              <span className="text-sm text-gray-700">{totalUsernamesLoaded} loaded</span>
             </div>
           </div>
           <div className="relative">
@@ -214,11 +224,11 @@ export const SelectVideoModal: React.FC<SelectVideoProps> = ({
               onScroll={handleScroll}
               className="border shadow-inner h-96 overflow-y-scroll rounded-xl"
             >
-              {users.map((user) => (
-                <div key={user.id} className="border-b py-2 px-4">
-                  <h3 className="font-semibold">{user.username}</h3>
+              {usersVideos.map((userVideos) => (
+                <div key={userVideos.id} className="border-b py-2 px-4">
+                  <h3 className="font-semibold">{userVideos.username}</h3>
                   <div className="flex flex-wrap gap-2 mt-2">
-                    {user.video_codes.map((video) => {
+                    {userVideos.video_codes.map((video) => {
                       const isSelected = selectedVideoCode === video.code;
                       const matchesSearch = searchShortcode && video.code.includes(searchShortcode);
                       return (
@@ -277,8 +287,8 @@ export const SelectVideoModal: React.FC<SelectVideoProps> = ({
             type="submit"
             disabled={
               !selectedVideoCode ||
-              !users.some(user =>
-                user.video_codes.some(video =>
+              !usersVideos.some(userVideos =>
+                userVideos.video_codes.some(video =>
                   video.code === selectedVideoCode &&
                   (video.is_extracted || extractionStatus[video.code] === 'done')
                 )

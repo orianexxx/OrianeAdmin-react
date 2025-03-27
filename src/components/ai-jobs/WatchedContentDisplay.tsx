@@ -39,10 +39,8 @@ export const WatchedContentDisplay: React.FC<WatchedContentDisplayProps> = ({
         setWatchedContentInfo(null);
         return;
       }
-
       setIsLoading(true);
       setError(null);
-      
       try {
         const info = await get.watchedVideosStatsByShortcode(monitoredVideo);
         setWatchedContentInfo(info);
@@ -62,7 +60,6 @@ export const WatchedContentDisplay: React.FC<WatchedContentDisplayProps> = ({
         setIsLoading(false);
       }
     };
-
     fetchWatchedContent();
   }, [monitoredVideo, onStatsUpdate]);
 
