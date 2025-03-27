@@ -3,6 +3,8 @@ import { Navigate } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
 import LoadingSpinner from "@/components/common/LoadingSpinner";
 
+const DEBUG = false;
+
 interface ProtectedRouteProps {
   children: React.ReactNode;
 }
@@ -10,8 +12,10 @@ interface ProtectedRouteProps {
 const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children }) => {
   const { isAuthenticated, isLoading } = useAuth();
 
-  console.log("ProtectedRoute -> isLoading:", isLoading);
-  console.log("ProtectedRoute -> isAuthenticated:", isAuthenticated);
+  if (DEBUG) {
+    console.log("ProtectedRoute -> isLoading:", isLoading);
+    console.log("ProtectedRoute -> isAuthenticated:", isAuthenticated);
+  }
 
   if (isLoading) {
     return (
@@ -22,7 +26,9 @@ const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children }) => {
   }
 
   if (!isAuthenticated) {
-    console.log("Redirecting to login...");
+    if (DEBUG) {
+      console.log("Redirecting to login...");
+    }
     return <Navigate to="/" replace />;
   }
 

@@ -1,6 +1,5 @@
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Img } from "react-image";
 import { Power, PowerOff } from "lucide-react";
 import {
   Tooltip,
@@ -9,12 +8,12 @@ import {
   TooltipContent,
 } from "@/components/ui/tooltip";
 import { TableCell, TableRow } from "@/components/ui/table";
+import { S3Image } from "@/components/common/S3Image";
 import { formatNumber } from "@/utils/content/formatters";
-import { BaseContent } from "@/types/content.types";
+import type { BaseContent } from "@/types/content.types";
 
 interface ContentTableRowProps {
   item: BaseContent;
-  imageBuffer?: string;
   onStatusToggle: (content: BaseContent) => void;
   onUserClick: (username: string) => void;
   type: "monitored" | "watched";
@@ -22,7 +21,6 @@ interface ContentTableRowProps {
 
 export const ContentTableRow = ({
   item,
-  imageBuffer,
   onStatusToggle,
   onUserClick,
   type,
@@ -83,7 +81,10 @@ export const ContentTableRow = ({
                     )
                   }
                 >
-                  <Img src={imageBuffer || item.image_url} alt={item.caption} />
+                  <S3Image 
+                    id_code={item.id}
+                    alt={item.caption}
+                  />
                   <div className="absolute top-[-5px] left-1/2 transform -translate-x-1/2 bg-gray-700 rounded-full w-2 h-2 z-10"></div>
                   <div className="absolute inset-0 flex items-center justify-center">
                     <div className="bg-white rounded-full p-1">

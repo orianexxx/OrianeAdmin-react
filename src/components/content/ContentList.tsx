@@ -210,7 +210,7 @@ export default function ContentList() {
               searchTerm={searchTerm}
               onSearchChange={setSearchTerm}
             />
-            <span className="text-sm text-gray-500">{count} records</span>
+            <span className="text-sm text-gray-500">{count.toLocaleString()} records</span>
           </div>
           <ContentTable
             type="monitored"
@@ -227,7 +227,7 @@ export default function ContentList() {
               searchTerm={searchTerm}
               onSearchChange={setSearchTerm}
             />
-            <span className="text-sm text-gray-500">{count} records</span>
+            <span className="text-sm text-gray-500">{count.toLocaleString()} records</span>
           </div>
           <ContentTable
             type="watched"
@@ -239,7 +239,7 @@ export default function ContentList() {
         </TabsContent>
       </Tabs>
 
-      <div className="mt-4 flex justify-center w-full sticky bottom-0 z-10">
+      <div className="mt-4 flex justify-center w-full bottom-0 z-10">
         <Pagination>
           <PaginationContent>
             <PaginationItem>

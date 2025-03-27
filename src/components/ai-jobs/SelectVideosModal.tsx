@@ -36,10 +36,10 @@ export const SelectVideosModal: React.FC<SelectVideosProps> = ({
 
   const fetchUsers = async (newOffset: number) => {
     setLoading(true);
-    const res = await get.videoCodesByUsername(type, newOffset, LIMIT, searchTerm);
+    const res = await get.monitoredVideosByUsernames(newOffset, LIMIT, searchTerm);
     if (res?.data) {
       if (newOffset === 0) {
-        setUsers(res.data as any as Users);
+        setUsers(res.data as unknown as Users);
       } else {
         setUsers((prev) => [...prev, ...res.data] as Users);
       }
