@@ -26,7 +26,8 @@ export function ContentHeader({
   onUpdate,
   onAddContent,
 }: ContentHeaderProps) {
-  const isAcquisitionReady = updateProgress.includes("100%");
+  const isAcquisitionReady =
+    Math.round(Number(updateProgress.split("%")[0])) === 0;
 
   return (
     <div className="flex justify-between items-center mb-6">
