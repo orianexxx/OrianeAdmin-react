@@ -1,10 +1,12 @@
 import { useState, useEffect } from "react";
+import { Img } from "react-image";
+import useApi from "@/hooks/useApi";
 
-export const S3Image = ({ id_code, getImageUrl, alt }: { 
+export const S3Image = ({ id_code, alt }: { 
   id_code: string;
-  getImageUrl: (id_code: string) => Promise<string>;
   alt: string; 
 }) => {
+  const { get } = useApi();
   const [imageUrl, setImageUrl] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
@@ -15,7 +17,7 @@ export const S3Image = ({ id_code, getImageUrl, alt }: {
     setError(false);
     async function fetchUrl() {
       try {
-        const url = await getImageUrl(id_code);
+        const url = await get.getImageUrl(id_code);
         if (isMounted) {
           setImageUrl(url);
         }
@@ -32,7 +34,7 @@ export const S3Image = ({ id_code, getImageUrl, alt }: {
     return () => {
       isMounted = false;
     };
-  }, [id_code, getImageUrl]);
+  }, []);
 
   return (
     <div className="relative h-full w-full flex items-center justify-center">
@@ -42,7 +44,7 @@ export const S3Image = ({ id_code, getImageUrl, alt }: {
         </div>
       )}
       {!error && imageUrl && (
-        <img
+        <Img
           src={imageUrl}
           alt={alt}
           className={`h-full w-full object-cover transition-opacity duration-500 ${
