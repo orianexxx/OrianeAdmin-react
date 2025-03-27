@@ -12,7 +12,8 @@ interface ContentStatusDisplayProps {
 export const ContentStatusDisplay = ({
   progress,
 }: ContentStatusDisplayProps) => {
-  const is100Percent = progress.includes("100%");
+  const is0Percent = Math.round(Number(progress.split("%")[0])) === 0;
+
 
   return (
     <TooltipProvider>
@@ -25,21 +26,21 @@ export const ContentStatusDisplay = ({
                 <div className="relative w-24 h-2 bg-gray-200 rounded-full overflow-hidden">
                   <div
                     className={`absolute top-0 left-0 h-full rounded-full transition-all duration-500 ease-out ${
-                      is100Percent ? "bg-green-500" : "bg-blue-500"
+                      is0Percent ? "bg-green-500" : "bg-blue-500"
                     }`}
                     style={{ width: progress }}
                   ></div>
                 </div>
                 <span
                   className={`text-xs font-bold ${
-                    is100Percent ? "text-green-600" : "text-blue-600"
+                    is0Percent ? "text-green-600" : "text-blue-600"
                   }`}
                 >
                   {progress}
                 </span>
               </div>
             </div>
-            {!is100Percent && (
+            {!is0Percent && (
               <div className="absolute -top-1 -right-1">
                 <span className="flex h-3 w-3">
                   <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-blue-400 opacity-75"></span>
@@ -53,7 +54,7 @@ export const ContentStatusDisplay = ({
           <div className="p-3 max-w-xs">
             <div className="space-y-2">
               <h4 className="font-medium">
-                {is100Percent
+                {is0Percent
                   ? "Ready for acquisition"
                   : "Acquisition in progress"}
               </h4>
@@ -65,14 +66,14 @@ export const ContentStatusDisplay = ({
                 <div className="w-full h-2 bg-gray-100 rounded-full overflow-hidden">
                   <div
                     className={`h-full rounded-full ${
-                      is100Percent ? "bg-green-500" : "bg-blue-500"
+                      is0Percent ? "bg-green-500" : "bg-blue-500"
                     }`}
                     style={{ width: progress }}
                   ></div>
                 </div>
               </div>
               <p className="text-xs text-gray-500">
-                {is100Percent
+                {is0Percent
                   ? "System is ready to start a new content acquisition."
                   : "Please wait until the current acquisition process completes."}
               </p>
