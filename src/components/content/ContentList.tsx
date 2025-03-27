@@ -49,7 +49,6 @@ export default function ContentList() {
     count,
     searchTerm,
     setSearchTerm,
-    imageBuffers,
     fetchContent,
     handleStatusToggle,
     handleAddContent,
@@ -210,12 +209,13 @@ export default function ContentList() {
               searchTerm={searchTerm}
               onSearchChange={setSearchTerm}
             />
-            <span className="text-sm text-gray-500">{count.toLocaleString()} records</span>
+            <span className="text-sm text-gray-500">
+              {count.toLocaleString()} records
+            </span>
           </div>
           <ContentTable
             type="monitored"
             data={data}
-            imageBuffers={imageBuffers}
             onStatusToggle={handleOpenDialog}
             onUserClick={handleUserClick}
           />
@@ -227,12 +227,13 @@ export default function ContentList() {
               searchTerm={searchTerm}
               onSearchChange={setSearchTerm}
             />
-            <span className="text-sm text-gray-500">{count.toLocaleString()} records</span>
+            <span className="text-sm text-gray-500">
+              {count.toLocaleString()} records
+            </span>
           </div>
           <ContentTable
             type="watched"
             data={data}
-            imageBuffers={imageBuffers}
             onStatusToggle={handleOpenDialog}
             onUserClick={handleUserClick}
           />

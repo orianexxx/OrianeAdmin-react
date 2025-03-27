@@ -20,9 +20,6 @@ export const useContentData = ({
   const [data, setData] = useState<BaseContent[]>([]);
   const [count, setCount] = useState(0);
   const [searchTerm, setSearchTerm] = useState("");
-  const [imageBuffers, setImageBuffers] = useState<{ [code: string]: string }>(
-    {}
-  );
 
   const fetchContent = async (offset = 0) => {
     setLoading(true);
@@ -80,7 +77,7 @@ export const useContentData = ({
     setLoading(true);
 
     try {
-      const response = await post.createProtectedContent(url, username);
+      const response = await post.addMonitoredContent(url, username);
 
       if (response.success === false) {
         toast.error("Error", {
@@ -88,7 +85,7 @@ export const useContentData = ({
         });
       } else {
         toast.success("Successful", {
-          description: "Content added!",
+          description: response.message,
         });
         fetchContent(0);
       }
@@ -100,35 +97,14 @@ export const useContentData = ({
         });
       } else {
         toast.error("Error", {
-          description: `Failed to add content for ${username}`,
+          description:
+            "Failed to add content. This user does not exist in Oriane database",
         });
       }
     } finally {
       setLoading(false);
     }
   };
-
-  useEffect(() => {
-    const fetchImageBuffer = async (code: string) => {
-      try {
-        const response = await get.imageBufferByCode(code);
-        if (response.success) {
-          setImageBuffers((prev) => ({
-            ...prev,
-            [code]: response.imageBuffer,
-          }));
-        }
-      } catch (error) {
-        console.error(`Error fetching image buffer for code ${code}:`, error);
-      }
-    };
-
-    data.forEach((item) => {
-      if (item.code && !imageBuffers[item.code]) {
-        fetchImageBuffer(item.code);
-      }
-    });
-  }, [data]);
 
   useEffect(() => {
     fetchContent(0);
@@ -141,7 +117,6 @@ export const useContentData = ({
     error,
     searchTerm,
     setSearchTerm,
-    imageBuffers,
     fetchContent,
     handleStatusToggle,
     handleAddContent,
