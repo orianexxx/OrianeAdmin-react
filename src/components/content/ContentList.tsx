@@ -239,7 +239,7 @@ export default function ContentList() {
         </TabsContent>
       </Tabs>
 
-      <div className="flex justify-center w-full bg-gray-50 sticky bottom-0 z-10 shadow-md">
+      <div className="mt-4 flex justify-center w-full sticky bottom-0 z-10">
         <Pagination>
           <PaginationContent>
             <PaginationItem>
@@ -277,10 +277,6 @@ export default function ContentList() {
             </PaginationItem>
           </PaginationContent>
         </Pagination>
-      </div>
-
-      <div className="mt-4 text-right text-sm text-gray-500">
-        Sum : {data?.reduce((sum, item) => sum + item.nbAlerts, 0)}
       </div>
 
       <AddContentModal
