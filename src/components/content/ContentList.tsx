@@ -44,7 +44,6 @@ import { Badge } from "@/components/ui/badge";
 import { S3Image } from "@/components/common/S3Image";
 import type { BaseContent } from "@/types/content.types";
 
-
 export default function ContentTable() {
   const { get, post, put } = useApi();
   const [searchTerm, setSearchTerm] = useState<string>("");
