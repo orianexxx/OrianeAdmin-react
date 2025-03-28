@@ -222,9 +222,6 @@ export default function AIResultsList() {
                     Similarity
                   </TableHead>
                   <TableHead className="text-center p-4 font-medium text-gray-500">
-                    Result
-                  </TableHead>
-                  <TableHead className="text-center p-4 font-medium text-gray-500">
                     Matching moments
                   </TableHead>
                   <TableHead className="text-center p-4 font-medium text-gray-500">
@@ -284,7 +281,7 @@ export default function AIResultsList() {
                       <TableCell className="p-2 text-center align-middle">
                         {Array.isArray(e.monitoredContent?.monitored_by) &&
                           e.monitoredContent.monitored_by.length > 0 && (
-                            <div className="mt-1 flex flex-col gap-1">
+                            <div className="mt-1 inline-flex flex-col gap-1">
                               {e.monitoredContent.monitored_by.map(
                                 (user: string, index: number) => (
                                   <Badge
@@ -298,6 +295,7 @@ export default function AIResultsList() {
                             </div>
                           )}
                       </TableCell>
+
                       {/* Watched Cell */}
                       <TableCell className="p-2 text-center align-middle">
                         <div
@@ -349,10 +347,6 @@ export default function AIResultsList() {
                             Max: {(e.max_similarity * 100).toFixed(2)}%
                           </Badge>
                         </div>
-                      </TableCell>
-                      {/* Result */}
-                      <TableCell className="p-2 text-center">
-                        {renderMatchBadge(e.max_similarity * 100)}
                       </TableCell>
                       {/* Matching moments */}
                       <TableCell className="p-2 text-center">
@@ -427,9 +421,6 @@ export default function AIResultsList() {
                     Similarity
                   </TableHead>
                   <TableHead className="text-center p-4 font-medium text-gray-500">
-                    Result
-                  </TableHead>
-                  <TableHead className="text-center p-4 font-medium text-gray-500">
                     Matching moments
                   </TableHead>
                   <TableHead className="text-center p-4 font-medium text-gray-500">
@@ -489,7 +480,7 @@ export default function AIResultsList() {
                       <TableCell className="p-2 text-center align-middle">
                         {Array.isArray(e.monitoredContent?.monitored_by) &&
                           e.monitoredContent.monitored_by.length > 0 && (
-                            <div className="mt-1 flex flex-col gap-1">
+                            <div className="mt-1 inline-flex flex-col gap-1">
                               {e.monitoredContent.monitored_by.map(
                                 (user: string, index: number) => (
                                   <Badge
@@ -503,6 +494,7 @@ export default function AIResultsList() {
                             </div>
                           )}
                       </TableCell>
+
                       {/* Watched Cell */}
                       <TableCell className="p-2 text-center align-middle">
                         <div
@@ -554,10 +546,6 @@ export default function AIResultsList() {
                             Max: {(e.max_similarity * 100).toFixed(2)}%
                           </Badge>
                         </div>
-                      </TableCell>
-                      {/* Result */}
-                      <TableCell className="p-2 text-center">
-                        {renderMatchBadge(e.max_similarity * 100)}
                       </TableCell>
                       {/* Matching moments */}
                       <TableCell className="p-2 text-center">
