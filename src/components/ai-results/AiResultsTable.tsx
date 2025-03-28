@@ -213,10 +213,10 @@ export default function AIResultsList() {
                     Monitored
                   </TableHead>
                   <TableHead className="text-center p-4 font-medium text-gray-500">
-                    Watched
+                    Monitored by
                   </TableHead>
                   <TableHead className="text-center p-4 font-medium text-gray-500">
-                    Monitored by
+                    Watched
                   </TableHead>
                   <TableHead className="text-center p-4 font-medium text-gray-500">
                     Similarity
@@ -418,10 +418,10 @@ export default function AIResultsList() {
                     Monitored
                   </TableHead>
                   <TableHead className="text-center p-4 font-medium text-gray-500">
-                    Watched
+                    Monitored by
                   </TableHead>
                   <TableHead className="text-center p-4 font-medium text-gray-500">
-                    Monitored by
+                    Watched
                   </TableHead>
                   <TableHead className="text-center p-4 font-medium text-gray-500">
                     Similarity
