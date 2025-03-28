@@ -366,7 +366,7 @@ export default function AIResultsList() {
                       <TableCell className="p-2 text-center">
                         <TooltipProvider>
                           <Tooltip>
-                            <TooltipTrigger asChild>
+                            <TooltipTrigger>
                               <Badge className="bg-indigo-100 text-indigo-800">
                                 FCM
                               </Badge>
@@ -577,7 +577,7 @@ export default function AIResultsList() {
                       <TableCell className="p-2 text-center">
                         <TooltipProvider>
                           <Tooltip>
-                            <TooltipTrigger asChild>
+                            <TooltipTrigger>
                               <Badge className="bg-indigo-100 text-indigo-800">
                                 FCM
                               </Badge>
