@@ -10,6 +10,12 @@ import {
   PaginationPrevious,
 } from "@/components/ui/pagination";
 import {
+  Tooltip,
+  TooltipProvider,
+  TooltipTrigger,
+  TooltipContent,
+} from "@/components/ui/tooltip";
+import {
   Table,
   TableBody,
   TableCell,
@@ -358,9 +364,21 @@ export default function AIResultsList() {
 
                       {/* AI Model */}
                       <TableCell className="p-2 text-center">
-                        <Badge className="bg-indigo-100 text-indigo-800">
-                          FCM
-                        </Badge>
+                        <TooltipProvider>
+                          <Tooltip>
+                            <TooltipTrigger asChild>
+                              <Badge className="bg-indigo-100 text-indigo-800">
+                                FCM
+                              </Badge>
+                            </TooltipTrigger>
+                            <TooltipContent
+                              side="top"
+                              className="bg-gray-800 text-white p-2 rounded-md"
+                            >
+                              Frames Comparison Modal
+                            </TooltipContent>
+                          </Tooltip>
+                        </TooltipProvider>
                       </TableCell>
                       {/* Created Date */}
                       <TableCell className="p-2 text-center">
@@ -557,9 +575,21 @@ export default function AIResultsList() {
 
                       {/* AI Model */}
                       <TableCell className="p-2 text-center">
-                        <Badge className="bg-indigo-100 text-indigo-800">
-                          FCM
-                        </Badge>
+                        <TooltipProvider>
+                          <Tooltip>
+                            <TooltipTrigger asChild>
+                              <Badge className="bg-indigo-100 text-indigo-800">
+                                FCM
+                              </Badge>
+                            </TooltipTrigger>
+                            <TooltipContent
+                              side="top"
+                              className="bg-gray-800 text-white p-2 rounded-md"
+                            >
+                              Frames Comparison Modal
+                            </TooltipContent>
+                          </Tooltip>
+                        </TooltipProvider>
                       </TableCell>
                       {/* Created Date */}
                       <TableCell className="p-2 text-center">
