@@ -198,10 +198,10 @@ export default function AIResultsList() {
                     Monitored
                   </TableHead>
                   <TableHead className="text-center p-4 font-medium text-gray-500">
-                    Monitored by
+                    Watched
                   </TableHead>
                   <TableHead className="text-center p-4 font-medium text-gray-500">
-                    Watched
+                    Monitored by
                   </TableHead>
                   <TableHead className="text-center p-4 font-medium text-gray-500">
                     Similarity
@@ -263,23 +263,6 @@ export default function AIResultsList() {
                           </Badge>
                         </div>
                       </TableCell>
-                      <TableCell className="p-2 text-center align-middle">
-                        {Array.isArray(e.monitoredContent?.monitored_by) &&
-                          e.monitoredContent.monitored_by.length > 0 && (
-                            <div className="mt-1 inline-flex flex-col gap-1">
-                              {e.monitoredContent.monitored_by.map(
-                                (user: string, index: number) => (
-                                  <Badge
-                                    key={index}
-                                    className="px-2 py-1 rounded-full bg-green-100 hover:bg-green-200 text-green-800 border border-green-300"
-                                  >
-                                    @{user}
-                                  </Badge>
-                                )
-                              )}
-                            </div>
-                          )}
-                      </TableCell>
 
                       {/* Watched Cell */}
                       <TableCell className="p-2 text-center align-middle">
@@ -321,6 +304,23 @@ export default function AIResultsList() {
                             </a>
                           </Badge>
                         </div>
+                      </TableCell>
+                      <TableCell className="p-2 text-center align-middle">
+                        {Array.isArray(e.monitoredContent?.monitored_by) &&
+                          e.monitoredContent.monitored_by.length > 0 && (
+                            <div className="mt-1 inline-flex flex-col gap-1">
+                              {e.monitoredContent.monitored_by.map(
+                                (user: string, index: number) => (
+                                  <Badge
+                                    key={index}
+                                    className="px-2 py-1 rounded-full bg-green-100 hover:bg-green-200 text-green-800 border border-green-300"
+                                  >
+                                    @{user}
+                                  </Badge>
+                                )
+                              )}
+                            </div>
+                          )}
                       </TableCell>
                       {/* Similarity */}
                       <TableCell className="p-2 text-center">
@@ -409,10 +409,10 @@ export default function AIResultsList() {
                     Monitored
                   </TableHead>
                   <TableHead className="text-center p-4 font-medium text-gray-500">
-                    Monitored by
+                    Watched
                   </TableHead>
                   <TableHead className="text-center p-4 font-medium text-gray-500">
-                    Watched
+                    Monitored by
                   </TableHead>
                   <TableHead className="text-center p-4 font-medium text-gray-500">
                     Similarity
@@ -474,23 +474,6 @@ export default function AIResultsList() {
                           </Badge>
                         </div>
                       </TableCell>
-                      <TableCell className="p-2 text-center align-middle">
-                        {Array.isArray(e.monitoredContent?.monitored_by) &&
-                          e.monitoredContent.monitored_by.length > 0 && (
-                            <div className="mt-1 inline-flex flex-col gap-1">
-                              {e.monitoredContent.monitored_by.map(
-                                (user: string, index: number) => (
-                                  <Badge
-                                    key={index}
-                                    className="px-2 py-1 rounded-full bg-green-100 hover:bg-green-200 text-green-800 border border-green-300"
-                                  >
-                                    @{user}
-                                  </Badge>
-                                )
-                              )}
-                            </div>
-                          )}
-                      </TableCell>
 
                       {/* Watched Cell */}
                       <TableCell className="p-2 text-center align-middle">
@@ -532,6 +515,24 @@ export default function AIResultsList() {
                             </a>
                           </Badge>
                         </div>
+                      </TableCell>
+
+                      <TableCell className="p-2 text-center align-middle">
+                        {Array.isArray(e.monitoredContent?.monitored_by) &&
+                          e.monitoredContent.monitored_by.length > 0 && (
+                            <div className="mt-1 inline-flex flex-col gap-1">
+                              {e.monitoredContent.monitored_by.map(
+                                (user: string, index: number) => (
+                                  <Badge
+                                    key={index}
+                                    className="px-2 py-1 rounded-full bg-green-100 hover:bg-green-200 text-green-800 border border-green-300"
+                                  >
+                                    @{user}
+                                  </Badge>
+                                )
+                              )}
+                            </div>
+                          )}
                       </TableCell>
                       {/* Similarity */}
                       <TableCell className="p-2 text-center">
