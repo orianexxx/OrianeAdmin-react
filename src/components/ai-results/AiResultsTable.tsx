@@ -112,27 +112,6 @@ export default function AIResultsList() {
     }
   }, [activeTab, offset, searchTerm]);
 
-  const renderMatchBadge = (result: number) => {
-    let label = "";
-    let badgeClass = "";
-    if (result >= 75) {
-      label = "Match";
-      badgeClass = "bg-green-100 text-green-700";
-    } else if (result >= 50 && result < 75) {
-      label = "Kind of matches";
-      badgeClass = "bg-yellow-100 text-yellow-700";
-    } else if (result < 50) {
-      label = "Not a match";
-      badgeClass = "bg-red-100 text-red-800";
-    } else {
-      label = "N/A";
-      badgeClass = "bg-gray-100 text-gray-700";
-    }
-    return (
-      <Badge className={`px-2 py-1 rounded-full ${badgeClass}`}>{label}</Badge>
-    );
-  };
-
   const goToNextPage = () => {
     const newPage = pageNumber + 1;
     const newOffset = offset + LIMIT;
