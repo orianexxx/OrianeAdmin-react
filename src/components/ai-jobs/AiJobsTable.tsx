@@ -9,19 +9,21 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { Progress } from "@/components/ui/progress";
 import { Button } from "@/components/ui/button";
-import { Pause, Play, Trash2 } from "lucide-react";
+import { Pause, Play, Trash2, Copy } from "lucide-react";
 import {
   Tooltip,
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import useApi from "@/hooks/useApi";
 import { AiJobsHeader } from "./AiJobsHeader";
 import { AiJobsFooter } from "./AiJobsFooter";
 import { NewAiJobModal } from "./NewAiJobModal";
+import { FrameProgress } from "./FrameProgress";
+import { AnalysisProgress } from "./AnalysisProgress";
+import { useClipboard } from "@/hooks/useClipboard";
+import useApi from "@/hooks/useApi";
 
 export default function AiJobsTable() {
   const { get, post } = useApi();
@@ -35,6 +37,7 @@ export default function AiJobsTable() {
   const [totalPages, setTotalPages] = useState(1);
   const [count, setCount] = useState(0);
   const [jobStates, setJobStates] = useState<{ [key: string]: string }>({});
+  const { copyToClipboard } = useClipboard();
 
   const fetchAiJobs = async (
     offset = 0,
@@ -51,11 +54,8 @@ export default function AiJobsTable() {
       if (!response || !response.data) {
         throw new Error("Invalid API response");
       }
-
       setData(response.data);
       setCount(response.total);
-
-      // Initialize job states if not already set
       response.data.forEach((job: AiJob) => {
         if (!jobStates[job.id]) {
           setJobStates((prev) => ({
@@ -163,7 +163,6 @@ export default function AiJobsTable() {
                     <TableHead className="text-center">Progress</TableHead>
                     <TableHead className="text-center">State</TableHead>
                     <TableHead className="text-center">Created At</TableHead>
-                    <TableHead className="text-center">Finished At</TableHead>
                     <TableHead className="text-center">Actions</TableHead>
                   </TableRow>
                 </TableHeader>
@@ -172,14 +171,33 @@ export default function AiJobsTable() {
                     data.map((item) => (
                       <TableRow key={item.id} className="hover:bg-gray-50">
                         <TableCell className="text-center max-w-52 relative">
-                          <div className="overflow-x-auto whitespace-nowrap">
-                            {item.id}
-                          </div>
+                          <Tooltip>
+                            <TooltipTrigger asChild>
+                              <Button
+                                variant="ghost"
+                                size="icon"
+                                className="h-8 w-8"
+                                onClick={() => copyToClipboard(item.id)}
+                              >
+                                <Copy className="h-4 w-4" />
+                              </Button>
+                            </TooltipTrigger>
+                            <TooltipContent side="bottom" align="center">
+                              Copy ID: {item.id}
+                            </TooltipContent>
+                          </Tooltip>
                         </TableCell>
                         <TableCell className="text-center max-w-44 relative">
-                          <div className="overflow-x-auto whitespace-nowrap">
-                            {item.model}
-                          </div>
+                        <Tooltip>
+                          <TooltipTrigger asChild>
+                            <div className="overflow-x-auto whitespace-nowrap">
+                              {item.model}
+                            </div>
+                          </TooltipTrigger>
+                          <TooltipContent side="bottom" align="center">
+                            FrameComparisonModel
+                          </TooltipContent>
+                        </Tooltip>
                         </TableCell>
                         <TableCell className="text-center">
                           {item.use_gpu ? "Yes" : "No"}
@@ -191,38 +209,8 @@ export default function AiJobsTable() {
                         </TableCell>
                         <TableCell className="text-center min-w-[300px]">
                           <div className="space-y-2">
-                            <div className="space-y-1">
-                              <div className="flex justify-between text-xs text-gray-500">
-                                <span>Extracted</span>
-                                <span>
-                                  {item.extracted_videos} /{" "}
-                                  {item.watched_videos}
-                                </span>
-                              </div>
-                              <Progress
-                                value={
-                                  (item.extracted_videos /
-                                    item.watched_videos) *
-                                  100
-                                }
-                                className="h-1"
-                              />
-                            </div>
-                            <div className="space-y-1">
-                              <div className="flex justify-between text-xs text-gray-500">
-                                <span>Analyzed</span>
-                                <span>
-                                  {item.analyzed_videos} / {item.watched_videos}
-                                </span>
-                              </div>
-                              <Progress
-                                value={
-                                  (item.analyzed_videos / item.watched_videos) *
-                                  100
-                                }
-                                className="h-1 bg-blue-200"
-                              />
-                            </div>
+                            <FrameProgress shortcode={item.monitored_video}/>
+                            <AnalysisProgress id={item.id}/>
                           </div>
                         </TableCell>
                         <TableCell className="text-center">
@@ -230,11 +218,6 @@ export default function AiJobsTable() {
                         </TableCell>
                         <TableCell className="text-center">
                           {new Date(item.created_at).toLocaleString()}
-                        </TableCell>
-                        <TableCell className="text-center">
-                          {item.finished_at
-                            ? new Date(item.finished_at).toLocaleString()
-                            : "-"}
                         </TableCell>
                         <TableCell className="text-center">
                           <div className="flex justify-center gap-2">

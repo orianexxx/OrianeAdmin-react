@@ -31,31 +31,44 @@ export const NewAiJobModal: React.FC<NewJobModalProps> = ({ isModalOpen, onClose
   const [watchedStats, setWatchedStats] = useState<{ 
     watched_videos: number; fetched: number; extracted: number 
   } | null>(null);
-  const [publishedDate, setPublishedDate] = useState<Date | undefined>();
+  const [publishedDate, setPublishedDate] = useState<Date>();
 
   useEffect(() => {
     if (!isModalOpen) {
-      setModel('SSIM');
+      setModel('FCM');
       setMonitoredVideo('');
       setGpu(false);
       setWatchedStats(null);
     }
   }, [isModalOpen]);
 
+  useEffect(() => {
+    console.log('Published date changed:', publishedDate);
+  }, [publishedDate]);
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!monitoredVideo || !watchedStats) return;
-
-    const jobBody: AiJobPost = {
+    console.log('Submit state:', {
+      monitoredVideo,
+      watchedStats,
+      publishedDate,
       model,
-      monitored_video: monitoredVideo,
-      watched_videos: watchedStats.watched_videos,
-      extracted_videos: watchedStats.extracted,
-      current_extracted_videos: watchedStats.extracted,
-      analyzed_videos: 0,
-      use_gpu: gpu,
+      gpu
+    });
+    if (!monitoredVideo || !watchedStats || !publishedDate) {
+      console.log('Missing required fields:', {
+        hasMonitoredVideo: !!monitoredVideo,
+        hasWatchedStats: !!watchedStats,
+        hasPublishedDate: !!publishedDate
+      });
+      return;
+    }
+    const jobBody: AiJobPost = {
       state: 'STARTING',
-      extract_frames_first: runExtractFrames,
+      model,
+      use_gpu: gpu,
+      monitored_video: monitoredVideo,
+      published_date: publishedDate,
     };
     try {
       const posted = await postAiJob(jobBody);
@@ -69,8 +82,16 @@ export const NewAiJobModal: React.FC<NewJobModalProps> = ({ isModalOpen, onClose
     }
   };
 
-  const handleMonitoredVideoSelect = (videoCode: string) => {
+  const handleMonitoredVideoSelect = async (videoCode: string) => {
     setMonitoredVideo(videoCode);
+    try {
+      const videoData = await get.getPublishedDateByShortcode(videoCode);
+      if (videoData?.published_date) {
+        setPublishedDate(new Date(videoData.published_date));
+      }
+    } catch (error) {
+      console.error('Error fetching video published date:', error);
+    }
   };
 
   if (!isModalOpen) return null;
@@ -99,8 +120,8 @@ export const NewAiJobModal: React.FC<NewJobModalProps> = ({ isModalOpen, onClose
                     <SelectValue placeholder="Select a model..." />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="SSIM">
-                      Structural Similarity Index (SSIM)
+                    <SelectItem value="FCM">
+                      FrameComparisonModel (FCM)
                     </SelectItem>
                   </SelectContent>
                 </Select>
@@ -170,6 +191,7 @@ export const NewAiJobModal: React.FC<NewJobModalProps> = ({ isModalOpen, onClose
         </form>
       </div>
       <SelectVideoModal
+        model={model}
         isModalOpen={isSelectMonitoredModalOpen}
         initialSelectedVideoCode={monitoredVideo}
         onSelect={handleMonitoredVideoSelect}

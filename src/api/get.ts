@@ -333,7 +333,7 @@ const apiGet = (
 
   const getRunExtractFramesByPublishedDateProgress = async (
     date: Date
-  ): Promise<void> => {
+  ): Promise<{ progress: number, extracted: number, total: number }> => {
     return await apiCall(
       apiClient,
       `/api/video-frames/run-extract-frames/date/${date}/progress`,
@@ -364,6 +364,50 @@ const apiGet = (
     return await apiCall(
       apiClient,
       `/api/content/get-image/url/${id_code}`,
+      undefined,
+      "GET"
+    );
+  };
+
+  const getPublishedDate = async (id: string): Promise<{
+    published_date: Date
+  }> => {
+    return await apiCall(
+      apiClient,
+      `/api/ai/jobs/${id}/published-date`,
+      undefined,
+      "GET"
+    );
+  }
+
+  const getJobAnalysisProgress = async (id: string): Promise<{
+    progress: number;
+    analyzed: number;
+    total: number;
+  }> => {
+    return await apiCall(
+      apiClient,
+      `/api/ai/jobs/${id}/progress`,
+      undefined,
+      "GET"
+    );
+  };
+
+  const runJobAnalysis = async (id: string): Promise<void> => {
+    return await apiCall(
+      apiClient,
+      `/api/ai/jobs/${id}/run-job`,
+      undefined,
+      "GET"
+    );
+  };
+
+  const getPublishedDateByShortcode = async (shortcode: string): Promise<{
+    published_date: Date
+  }> => {
+    return await apiCall(
+      apiClient,
+      `/api/content/get-published-date/${shortcode}`,
       undefined,
       "GET"
     );
@@ -402,6 +446,10 @@ const apiGet = (
     runExtractFramesAll,
     getRunExtractFramesAllProgress,
     getImageUrl,
+    getPublishedDate,
+    getJobAnalysisProgress,
+    runJobAnalysis,
+    getPublishedDateByShortcode,
   };
 };
 

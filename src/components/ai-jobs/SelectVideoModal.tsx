@@ -13,6 +13,7 @@ import { Label } from '@/components/ui/label';
 import useApi from '@/hooks/useApi';
 
 interface SelectVideoProps {
+  model: string;
   isModalOpen: boolean;
   onClose: () => void;
   onSelect: (videoCode: string) => void;
@@ -23,9 +24,10 @@ type VideoCode = { code: string; is_extracted: boolean };
 type UserVideos = { id: string; username: string; video_codes: VideoCode[] };
 type UsersVideos = UserVideos[];
 
-const LIMIT = 5;
+const LIMIT = 1000;
 
 export const SelectVideoModal: React.FC<SelectVideoProps> = ({
+  model,
   isModalOpen,
   onClose,
   onSelect,
