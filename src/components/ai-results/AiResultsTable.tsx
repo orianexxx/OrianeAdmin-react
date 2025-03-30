@@ -1,7 +1,7 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
 import { useState, useEffect } from "react";
 import { Input } from "@/components/ui/input";
-// import { formatNumber } from "@/lib/utils";
+import useApi from "@/hooks/useApi";
+import { toast } from "sonner";
 import {
   Pagination,
   PaginationContent,
@@ -9,6 +9,12 @@ import {
   PaginationNext,
   PaginationPrevious,
 } from "@/components/ui/pagination";
+import {
+  Tooltip,
+  TooltipProvider,
+  TooltipTrigger,
+  TooltipContent,
+} from "@/components/ui/tooltip";
 import {
   Table,
   TableBody,
@@ -19,108 +25,99 @@ import {
 } from "@/components/ui/table";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
-import ImageWithProxy from "../common/ImageWithProxy";
-
-interface AIResult {
-  id: number;
-  name: string;
-  source: string;
-  source_thumbnail: string;
-  comparison: string;
-  comparison_thumbnail: string;
-  expected: string;
-  matching_moments: string;
-  similarity: number;
-  uploadDate: string;
-  createdDate: string;
-  source_username: string;
-  comparison_username: string;
-}
+import { S3Image } from "../common/S3Image";
 
 export default function AIResultsList() {
-  const [data, setData] = useState<AIResult[]>([]);
-  const [loading, setLoading] = useState(true);
+  const { get } = useApi();
+  const [data, setData] = useState<any[]>([]);
+  const [_loading, setLoading] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
+  const [_error, setError] = useState<string | null>(null);
   const LIMIT = 25;
   const [offset, setOffset] = useState(0);
   const [pageNumber, setPageNumber] = useState(1);
+  const [nextPage, setNextPage] = useState(false);
+  const [prevPage, setPrevPage] = useState(false);
+  const [totalPages, setTotalPages] = useState(1);
+  const [count, setCount] = useState(0);
   const [activeTab, setActiveTab] = useState<"all" | "matches">(() => {
     const storedTab = localStorage.getItem("activeTab");
     return storedTab === "all" || storedTab === "matches" ? storedTab : "all";
   });
 
-  // Cada vez que activeTab o data cambien, reiniciamos la paginación
+  const fetchAIResults = async (
+    currentOffset = 0,
+    limit = LIMIT,
+    term?: string
+  ) => {
+    setLoading(true);
+    try {
+      const response = await get.fetchAIResults(currentOffset, limit, term);
+      if (!response || !response.data) {
+        throw new Error("Invalid API response");
+      }
+      setData(response.data);
+      setCount(response.total);
+      const calculatedTotalPages = Math.ceil(response.total / LIMIT) || 1;
+      setTotalPages(calculatedTotalPages);
+      setNextPage(currentOffset + LIMIT < response.total);
+      setPrevPage(currentOffset > 0);
+      setError(null);
+    } catch (err: any) {
+      console.error("Error fetching AI results:", err);
+      setError("Error fetching AI results.");
+      toast.error("Error", {
+        description: "Error fetching AI results. Please try again.",
+      });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const fetchAIMatches = async (
+    currentOffset = 0,
+    limit = LIMIT,
+    term?: string
+  ) => {
+    setLoading(true);
+    try {
+      const response = await get.fetchAIMatches(currentOffset, limit, term);
+      if (!response || !response.data) {
+        throw new Error("Invalid API response");
+      }
+      setData(response.data);
+      setCount(response.total);
+      const calculatedTotalPages = Math.ceil(response.total / LIMIT) || 1;
+      setTotalPages(calculatedTotalPages);
+      setNextPage(currentOffset + LIMIT < response.total);
+      setPrevPage(currentOffset > 0);
+      setError(null);
+    } catch (error) {
+      console.error("Error fetching AI results:", error);
+      setError("Error fetching AI results.");
+      toast.error("Error", {
+        description: "Error fetching AI results. Please try again.",
+      });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // Reiniciamos la paginación cuando cambia el activeTab
   useEffect(() => {
     setOffset(0);
     setPageNumber(1);
-  }, [activeTab, data]);
+  }, [activeTab]);
 
-  // Cargar el JSON desde public/data
+  // Según activeTab, se llama a la función correspondiente
   useEffect(() => {
-    if (!loading) {
-      setLoading(true);
-      fetch("/data/fake-ai-results.json")
-        .then((response) => {
-          if (!response.ok) {
-            throw new Error("Network response was not ok");
-          }
-          return response.json();
-        })
-        .then((jsonData) => {
-          setData(jsonData);
-          setLoading(false);
-        })
-        .catch((error) => {
-          console.error("Error loading JSON:", error);
-          setLoading(false);
-        });
+    if (activeTab === "all") {
+      fetchAIResults(offset, LIMIT, searchTerm);
+    } else if (activeTab === "matches") {
+      fetchAIMatches(offset, LIMIT, searchTerm);
     }
-  }, []);
+  }, [activeTab, offset, searchTerm]);
 
-  const renderMatchBadge = (result: string) => {
-    let label = "";
-    let badgeClass = "";
-
-    if (result === "Match") {
-      label = "Match";
-      badgeClass = "bg-green-100 text-green-700";
-    } else if (result === "Kind of matches") {
-      label = "Kind of matches";
-      badgeClass = "bg-yellow-100 text-yellow-700";
-    } else if (result === "Not a match") {
-      label = "Not a match";
-      badgeClass = "bg-red-100 text-white-700";
-    } else {
-      label = "N/A";
-      badgeClass = "bg-gray-100 text-gray-700";
-    }
-
-    return (
-      <Badge className={`px-2 py-1 rounded-full ${badgeClass}`}>{label}</Badge>
-    );
-  };
-
-  // Filtramos según búsqueda y según activeTab ("matches" => similarity > 75)
-  const filteredData = data.filter((item) => {
-    const matchesSearch = item.name
-      .toLowerCase()
-      .includes(searchTerm.toLowerCase());
-    if (activeTab === "matches") {
-      return matchesSearch && item.similarity > 75;
-    }
-    return matchesSearch;
-  });
-
-  filteredData.sort(
-    (a, b) =>
-      new Date(b.uploadDate).getTime() - new Date(a.uploadDate).getTime()
-  );
-
-  const total = activeTab === "all" ? 8670 : 223;
-  const totalPages = Math.ceil(total / LIMIT) || 1;
-  const paginatedAIResults = filteredData.slice(offset, offset + LIMIT);
-
-  // Funciones de paginación
   const goToNextPage = () => {
     const newPage = pageNumber + 1;
     const newOffset = offset + LIMIT;
@@ -160,11 +157,7 @@ export default function AIResultsList() {
     return String(num);
   };
 
-  // const handleUserClick = (username: string) => {
-  //   setSearchTerm(username);
-  // };
-
-  // const paginatedContent = data;
+  const paginatedAIResults = data;
 
   return (
     <div className="p-6 w-full">
@@ -183,7 +176,6 @@ export default function AIResultsList() {
           <TabsTrigger value="all">All</TabsTrigger>
           <TabsTrigger value="matches">Matches</TabsTrigger>
         </TabsList>
-
         <div className="flex flex-wrap justify-between items-center mb-4 gap-4">
           <Input
             placeholder="Search AI results"
@@ -193,12 +185,10 @@ export default function AIResultsList() {
           />
           <div className="flex flex-col gap-4">
             <span className="text-sm text-gray-500">
-              {activeTab === "all" ? formatNumber(8670) : formatNumber(223)}{" "}
-              records
+              {formatNumber(count)} records
             </span>
           </div>
         </div>
-
         <TabsContent value="all">
           <div className="border rounded-lg overflow-x-auto w-full">
             <Table className="min-w-max w-full">
@@ -211,10 +201,10 @@ export default function AIResultsList() {
                     Watched
                   </TableHead>
                   <TableHead className="text-center p-4 font-medium text-gray-500">
-                    Similarity
+                    Monitored by
                   </TableHead>
                   <TableHead className="text-center p-4 font-medium text-gray-500">
-                    Result
+                    Similarity
                   </TableHead>
                   <TableHead className="text-center p-4 font-medium text-gray-500">
                     Matching moments
@@ -231,14 +221,20 @@ export default function AIResultsList() {
                 {paginatedAIResults.length > 0 ? (
                   paginatedAIResults.map((e) => (
                     <TableRow key={e.id} className="border-b hover:bg-gray-50">
-                      <TableCell className="p-2 text-purple-600 text-center align-middle">
+                      {/* Monitored Cell */}
+                      <TableCell className="p-2 text-center align-middle">
                         <div
                           className="relative w-full max-w-[70px] h-[120px] mx-auto aspect-square rounded-lg overflow-hidden bg-gray-50 border-gray-600 border-2"
-                          onClick={() => window.open(e.source, "_blank")}
+                          onClick={() =>
+                            window.open(
+                              `https://www.instagram.com/reel/${e.monitored_video}`,
+                              "_blank"
+                            )
+                          }
                         >
-                          <ImageWithProxy
-                            imageUrl={e.source_thumbnail}
-                            className="h-full w-full object-cover"
+                          <S3Image
+                            id_code={e.monitored_video}
+                            alt={e.monitoredContent?.caption || ""}
                           />
                           <div className="absolute top-[-5px] left-1/2 transform -translate-x-1/2 bg-gray-700 rounded-full w-2 h-2 z-10"></div>
                           <div className="absolute inset-0 flex items-center justify-center">
@@ -255,25 +251,33 @@ export default function AIResultsList() {
                           </div>
                         </div>
                         <div className="mt-2 text-xs font-medium">
-                          <Badge className="px-2 py-1 rounded-full bg-[#405de6] hover:bg-blue-300 text-white border-1 border-black">
+                          {/* Badge del username */}
+                          <Badge className="px-2 py-1 rounded-full bg-[#405de6] hover:bg-blue-300 text-white border border-black">
                             <a
                               target="_blank"
                               rel="noopener noreferrer"
                               className="font-medium"
                             >
-                              @{e.source_username}
+                              @{e.monitoredContent?.username}
                             </a>
                           </Badge>
                         </div>
                       </TableCell>
+
+                      {/* Watched Cell */}
                       <TableCell className="p-2 text-center align-middle">
                         <div
                           className="relative w-full max-w-[70px] h-[120px] mx-auto aspect-square rounded-lg overflow-hidden bg-gray-50 border-gray-600 border-2"
-                          onClick={() => window.open(e.comparison, "_blank")}
+                          onClick={() =>
+                            window.open(
+                              `https://www.instagram.com/reel/${e.watched_video}`,
+                              "_blank"
+                            )
+                          }
                         >
-                          <ImageWithProxy
-                            imageUrl={e.comparison_thumbnail}
-                            className="h-full w-full object-cover"
+                          <S3Image
+                            id_code={e.watched_video}
+                            alt={e.watchedContent?.caption || ""}
                           />
                           <div className="absolute top-[-5px] left-1/2 transform -translate-x-1/2 bg-gray-700 rounded-full w-2 h-2 z-10"></div>
                           <div className="absolute inset-0 flex items-center justify-center">
@@ -291,27 +295,94 @@ export default function AIResultsList() {
                         </div>
                         <div className="mt-2 text-xs font-medium">
                           <Badge className="px-2 py-1 rounded-full bg-primary text-white border-1 border-black hover:bg-purple-300">
-                            @{e.comparison_username}
+                            <a
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="font-medium"
+                            >
+                              @{e.watchedContent?.username}
+                            </a>
                           </Badge>
                         </div>
                       </TableCell>
-                      <TableCell className="p-2 text-center">
-                        {e.similarity}
+                      <TableCell className="p-2 text-center align-middle">
+                        {Array.isArray(e.monitoredContent?.monitored_by) &&
+                          e.monitoredContent.monitored_by.length > 0 && (
+                            <div className="mt-1 inline-flex flex-col gap-1">
+                              {e.monitoredContent.monitored_by.map(
+                                (user: string, index: number) => (
+                                  <Badge
+                                    key={index}
+                                    className="px-2 py-1 rounded-full bg-green-100 hover:bg-green-200 text-green-800 border border-green-300"
+                                  >
+                                    @{user}
+                                  </Badge>
+                                )
+                              )}
+                            </div>
+                          )}
                       </TableCell>
+                      {/* Similarity */}
                       <TableCell className="p-2 text-center">
-                        {renderMatchBadge(e.expected)}
+                        <div className="flex flex-col items-center gap-1">
+                          <Badge className="bg-blue-100 text-blue-800">
+                            Avg: {(e.avg_similarity * 100).toFixed(2)}%
+                          </Badge>
+                          <Badge className="bg-green-100 text-green-800">
+                            Max: {(e.max_similarity * 100).toFixed(2)}%
+                          </Badge>
+                        </div>
                       </TableCell>
+                      {/* Matching moments */}
                       <TableCell className="p-2 text-center">
-                        {Array.isArray(e.matching_moments)
-                          ? (e.matching_moments as number[])
-                              .slice()
-                              .sort((a, b) => a - b)
-                              .join(", ")
-                          : e.matching_moments}
+                        {Array.isArray(e.frame_results) ? (
+                          (() => {
+                            const filteredFrames = (
+                              e.frame_results as {
+                                similarity: number;
+                                frame_number: number;
+                              }[]
+                            ).filter((frame) => frame.similarity > 0.5);
+                            return filteredFrames.length > 0 ? (
+                              <Badge className="bg-purple-100 text-purple-800">
+                                {filteredFrames
+                                  .map((frame) => frame.frame_number)
+                                  .join(", ")}
+                              </Badge>
+                            ) : (
+                              <Badge className="bg-red-100 text-red-800">
+                                No frames above threshold
+                              </Badge>
+                            );
+                          })()
+                        ) : (
+                          <Badge className="bg-gray-100 text-gray-700">
+                            No data
+                          </Badge>
+                        )}
                       </TableCell>
-                      <TableCell className="p-2 text-center">Feiss</TableCell>
+
+                      {/* AI Model */}
                       <TableCell className="p-2 text-center">
-                        {e.uploadDate}
+                        <TooltipProvider>
+                          <Tooltip>
+                            <TooltipTrigger>
+                              <Badge className="bg-indigo-100 text-indigo-800">
+                                FCM
+                              </Badge>
+                            </TooltipTrigger>
+                            <TooltipContent
+                              side="top"
+                              className="bg-gray-800 text-white p-2 rounded-md"
+                            >
+                              Frames Comparison Modal
+                            </TooltipContent>
+                          </Tooltip>
+                        </TooltipProvider>
+                      </TableCell>
+                      {/* Created Date */}
+                      <TableCell className="p-2 text-center">
+                        {new Date(e.created_at).toLocaleDateString()}
                       </TableCell>
                     </TableRow>
                   ))
@@ -329,9 +400,7 @@ export default function AIResultsList() {
             </Table>
           </div>
         </TabsContent>
-
         <TabsContent value="matches">
-          {/* La pestaña "matches" usará el mismo renderizado, ya que el filtrado se hace arriba */}
           <div className="border rounded-lg overflow-x-auto w-full">
             <Table className="min-w-max w-full">
               <TableHeader className="bg-gray-50/80">
@@ -343,10 +412,10 @@ export default function AIResultsList() {
                     Watched
                   </TableHead>
                   <TableHead className="text-center p-4 font-medium text-gray-500">
-                    Similarity
+                    Monitored by
                   </TableHead>
                   <TableHead className="text-center p-4 font-medium text-gray-500">
-                    Result
+                    Similarity
                   </TableHead>
                   <TableHead className="text-center p-4 font-medium text-gray-500">
                     Matching moments
@@ -363,14 +432,20 @@ export default function AIResultsList() {
                 {paginatedAIResults.length > 0 ? (
                   paginatedAIResults.map((e) => (
                     <TableRow key={e.id} className="border-b hover:bg-gray-50">
-                      <TableCell className="p-2 text-purple-600 text-center align-middle">
+                      {/* Monitored Cell */}
+                      <TableCell className="p-2 text-center align-middle">
                         <div
                           className="relative w-full max-w-[70px] h-[120px] mx-auto aspect-square rounded-lg overflow-hidden bg-gray-50 border-gray-600 border-2"
-                          onClick={() => window.open(e.source, "_blank")}
+                          onClick={() =>
+                            window.open(
+                              `https://www.instagram.com/reel/${e.monitored_video}`,
+                              "_blank"
+                            )
+                          }
                         >
-                          <ImageWithProxy
-                            imageUrl={e.source_thumbnail}
-                            className="h-full w-full object-cover"
+                          <S3Image
+                            id_code={e.monitored_video}
+                            alt={e.monitoredContent?.caption || ""}
                           />
                           <div className="absolute top-[-5px] left-1/2 transform -translate-x-1/2 bg-gray-700 rounded-full w-2 h-2 z-10"></div>
                           <div className="absolute inset-0 flex items-center justify-center">
@@ -387,25 +462,33 @@ export default function AIResultsList() {
                           </div>
                         </div>
                         <div className="mt-2 text-xs font-medium">
-                          <Badge className="px-2 py-1 rounded-full bg-[#405de6] hover:bg-blue-300 text-white border-1 border-black">
+                          {/* Badge del username */}
+                          <Badge className="px-2 py-1 rounded-full bg-[#405de6] hover:bg-blue-300 text-white border border-black">
                             <a
                               target="_blank"
                               rel="noopener noreferrer"
                               className="font-medium"
                             >
-                              @{e.source_username}
+                              @{e.monitoredContent?.username}
                             </a>
                           </Badge>
                         </div>
                       </TableCell>
+
+                      {/* Watched Cell */}
                       <TableCell className="p-2 text-center align-middle">
                         <div
                           className="relative w-full max-w-[70px] h-[120px] mx-auto aspect-square rounded-lg overflow-hidden bg-gray-50 border-gray-600 border-2"
-                          onClick={() => window.open(e.comparison, "_blank")}
+                          onClick={() =>
+                            window.open(
+                              `https://www.instagram.com/reel/${e.watched_video}`,
+                              "_blank"
+                            )
+                          }
                         >
-                          <ImageWithProxy
-                            imageUrl={e.comparison_thumbnail}
-                            className="h-full w-full object-cover"
+                          <S3Image
+                            id_code={e.watched_video}
+                            alt={e.watchedContent?.caption || ""}
                           />
                           <div className="absolute top-[-5px] left-1/2 transform -translate-x-1/2 bg-gray-700 rounded-full w-2 h-2 z-10"></div>
                           <div className="absolute inset-0 flex items-center justify-center">
@@ -423,27 +506,95 @@ export default function AIResultsList() {
                         </div>
                         <div className="mt-2 text-xs font-medium">
                           <Badge className="px-2 py-1 rounded-full bg-primary text-white border-1 border-black hover:bg-purple-300">
-                            @{e.comparison_username}
+                            <a
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="font-medium"
+                            >
+                              @{e.watchedContent?.username}
+                            </a>
                           </Badge>
                         </div>
                       </TableCell>
-                      <TableCell className="p-2 text-center">
-                        {e.similarity}
+
+                      <TableCell className="p-2 text-center align-middle">
+                        {Array.isArray(e.monitoredContent?.monitored_by) &&
+                          e.monitoredContent.monitored_by.length > 0 && (
+                            <div className="mt-1 inline-flex flex-col gap-1">
+                              {e.monitoredContent.monitored_by.map(
+                                (user: string, index: number) => (
+                                  <Badge
+                                    key={index}
+                                    className="px-2 py-1 rounded-full bg-green-100 hover:bg-green-200 text-green-800 border border-green-300"
+                                  >
+                                    @{user}
+                                  </Badge>
+                                )
+                              )}
+                            </div>
+                          )}
                       </TableCell>
+                      {/* Similarity */}
                       <TableCell className="p-2 text-center">
-                        {renderMatchBadge(e.expected)}
+                        <div className="flex flex-col items-center gap-1">
+                          <Badge className="bg-blue-100 text-blue-800">
+                            Avg: {(e.avg_similarity * 100).toFixed(2)}%
+                          </Badge>
+                          <Badge className="bg-green-100 text-green-800">
+                            Max: {(e.max_similarity * 100).toFixed(2)}%
+                          </Badge>
+                        </div>
                       </TableCell>
+                      {/* Matching moments */}
                       <TableCell className="p-2 text-center">
-                        {Array.isArray(e.matching_moments)
-                          ? (e.matching_moments as number[])
-                              .slice()
-                              .sort((a, b) => a - b)
-                              .join(", ")
-                          : e.matching_moments}
+                        {Array.isArray(e.frame_results) ? (
+                          (() => {
+                            const filteredFrames = (
+                              e.frame_results as {
+                                similarity: number;
+                                frame_number: number;
+                              }[]
+                            ).filter((frame) => frame.similarity > 0.5);
+                            return filteredFrames.length > 0 ? (
+                              <Badge className="bg-purple-100 text-purple-800">
+                                {filteredFrames
+                                  .map((frame) => frame.frame_number)
+                                  .join(", ")}
+                              </Badge>
+                            ) : (
+                              <Badge className="bg-red-100 text-red-800">
+                                No frames above threshold
+                              </Badge>
+                            );
+                          })()
+                        ) : (
+                          <Badge className="bg-gray-100 text-gray-700">
+                            No data
+                          </Badge>
+                        )}
                       </TableCell>
-                      <TableCell className="p-2 text-center">Feiss</TableCell>
+
+                      {/* AI Model */}
                       <TableCell className="p-2 text-center">
-                        {e.uploadDate}
+                        <TooltipProvider>
+                          <Tooltip>
+                            <TooltipTrigger>
+                              <Badge className="bg-indigo-100 text-indigo-800">
+                                FCM
+                              </Badge>
+                            </TooltipTrigger>
+                            <TooltipContent
+                              side="top"
+                              className="bg-gray-800 text-white p-2 rounded-md"
+                            >
+                              Frames Comparison Modal
+                            </TooltipContent>
+                          </Tooltip>
+                        </TooltipProvider>
+                      </TableCell>
+                      {/* Created Date */}
+                      <TableCell className="p-2 text-center">
+                        {new Date(e.created_at).toLocaleDateString()}
                       </TableCell>
                     </TableRow>
                   ))
@@ -453,7 +604,7 @@ export default function AIResultsList() {
                       colSpan={8}
                       className="text-center py-4 text-gray-500"
                     >
-                      No AI results found.
+                      No AI matches found.
                     </TableCell>
                   </TableRow>
                 )}
@@ -462,7 +613,6 @@ export default function AIResultsList() {
           </div>
         </TabsContent>
       </Tabs>
-
       <div className="flex justify-center w-full mt-4">
         <Pagination>
           <PaginationContent>
@@ -470,7 +620,8 @@ export default function AIResultsList() {
               <PaginationPrevious
                 href="#"
                 onClick={goToPrevPage}
-                className={offset === 0 ? "cursor-not-allowed opacity-50" : ""}
+                className={!prevPage ? "cursor-not-allowed opacity-50" : ""}
+                isActive={!prevPage}
               >
                 Previous
               </PaginationPrevious>
@@ -492,9 +643,8 @@ export default function AIResultsList() {
               <PaginationNext
                 href="#"
                 onClick={goToNextPage}
-                className={
-                  offset + LIMIT >= total ? "cursor-not-allowed opacity-50" : ""
-                }
+                className={!nextPage ? "cursor-not-allowed opacity-50" : ""}
+                isActive={!nextPage}
               >
                 Next
               </PaginationNext>
