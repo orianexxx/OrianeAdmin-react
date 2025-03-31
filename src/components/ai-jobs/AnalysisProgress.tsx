@@ -38,7 +38,7 @@ export const AnalysisProgress: React.FC<{ id: string }> = ({ id }) => {
         className="h-1 w-full bg-gray-300 overflow-hidden rounded"
       >
         <Progress.Indicator
-          className="bg-blue-500 h-full"
+          className="bg-green-500 h-full"
           style={{
             width: `${progress}%`,
             transition: 'width 0.3s ease'

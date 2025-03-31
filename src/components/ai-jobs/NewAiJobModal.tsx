@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { IconX } from '@tabler/icons-react';
+import { toast } from 'sonner';
 import {
   Select,
   SelectTrigger,
@@ -17,7 +18,7 @@ import useApi from '@/hooks/useApi';
 interface NewJobModalProps {
   isModalOpen: boolean;
   onClose: () => void;
-  postAiJob: (job: AiJobPost) => Promise<boolean>;
+  postAiJob: (job: AiJobPost) => Promise<string | null>;
 }
 
 export const NewAiJobModal: React.FC<NewJobModalProps> = ({ isModalOpen, onClose, postAiJob }) => {
@@ -42,21 +43,10 @@ export const NewAiJobModal: React.FC<NewJobModalProps> = ({ isModalOpen, onClose
     }
   }, [isModalOpen]);
 
-  useEffect(() => {
-    console.log('Published date changed:', publishedDate);
-  }, [publishedDate]);
-
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    console.log('Submit state:', {
-      monitoredVideo,
-      watchedStats,
-      publishedDate,
-      model,
-      gpu
-    });
     if (!monitoredVideo || !watchedStats || !publishedDate) {
-      console.log('Missing required fields:', {
+      console.error('Missing required fields:', {
         hasMonitoredVideo: !!monitoredVideo,
         hasWatchedStats: !!watchedStats,
         hasPublishedDate: !!publishedDate
@@ -71,14 +61,25 @@ export const NewAiJobModal: React.FC<NewJobModalProps> = ({ isModalOpen, onClose
       published_date: publishedDate,
     };
     try {
-      const posted = await postAiJob(jobBody);
+      const jobId = await postAiJob(jobBody);
       onClose();
-      if (posted && runExtractFrames && publishedDate) {
-        const res = await get.runExtractFramesByPublishedDate(publishedDate);
-        console.log({ res });
+      if (jobId) {
+        if (runExtractFrames && publishedDate) {
+          const res = await get.runExtractFramesByPublishedDate(publishedDate);
+          toast.success(`Started job extraction for ${monitoredVideo}: ${res.dispatched}/${res.total}`);
+        }
+        const runJobRes = await get.runJobAnalysis(jobId);
+        if (runJobRes) {
+          toast.success(`Started job analysis for ${monitoredVideo}: ${runJobRes.dispatched}/${runJobRes.total}`);
+        } else {
+          throw new Error('Error running the AI job. Please try again.');
+        }
+      } else {
+        throw new Error('Error posting the AI job. Please try again.');
       }
     } catch (error) {
-      console.error("Error submitting AI job:", error);
+      console.error(error);
+      toast.error('Error submitting AI job. Please try again.');
     }
   };
 
@@ -87,7 +88,7 @@ export const NewAiJobModal: React.FC<NewJobModalProps> = ({ isModalOpen, onClose
     try {
       const videoData = await get.getPublishedDateByShortcode(videoCode);
       if (videoData?.published_date) {
-        setPublishedDate(new Date(videoData.published_date));
+        setPublishedDate(videoData.published_date);
       }
     } catch (error) {
       console.error('Error fetching video published date:', error);

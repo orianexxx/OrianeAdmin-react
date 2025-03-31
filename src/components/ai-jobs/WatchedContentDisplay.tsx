@@ -50,7 +50,7 @@ export const WatchedContentDisplay: React.FC<WatchedContentDisplayProps> = ({
           extracted: info.extracted
         });
         if (watchedContentInfo) {
-          setPublishedDate(new Date(watchedContentInfo.published_at));
+          setPublishedDate(watchedContentInfo.published_at);
         }
       } catch (error) {
         console.error("Error fetching watched content:", error);

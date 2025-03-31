@@ -322,7 +322,10 @@ const apiGet = (
     );
   };
 
-  const runExtractFramesByPublishedDate = async (date: Date): Promise<void> => {
+  const runExtractFramesByPublishedDate = async (date: Date): Promise<{
+    total: number;
+    dispatched: number;
+  }> => {
     return await apiCall(
       apiClient,
       `/api/video-frames/run-extract-frames/date/${date}`,
@@ -393,7 +396,10 @@ const apiGet = (
     );
   };
 
-  const runJobAnalysis = async (id: string): Promise<void> => {
+  const runJobAnalysis = async (id: string): Promise<{
+    total: number;
+    dispatched: number;
+  }> => {
     return await apiCall(
       apiClient,
       `/api/ai/jobs/${id}/run-job`,
@@ -408,6 +414,24 @@ const apiGet = (
     return await apiCall(
       apiClient,
       `/api/content/get-published-date/${shortcode}`,
+      undefined,
+      "GET"
+    );
+  };
+
+  const aiJob = async (id: string): Promise<any> => {
+    return await apiCall(
+      apiClient,
+      `/api/ai/jobs/${id}`,
+      undefined,
+      "GET"
+    );
+  };
+
+  const aiJobByCode = async (code: string): Promise<any> => {
+    return await apiCall(
+      apiClient,
+      `/api/ai/jobs/code/${code}`,
       undefined,
       "GET"
     );
@@ -450,6 +474,8 @@ const apiGet = (
     getJobAnalysisProgress,
     runJobAnalysis,
     getPublishedDateByShortcode,
+    aiJob,
+    aiJobByCode
   };
 };
 

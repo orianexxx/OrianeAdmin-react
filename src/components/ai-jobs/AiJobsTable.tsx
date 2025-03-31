@@ -10,7 +10,8 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
-import { Pause, Play, Trash2, Copy } from "lucide-react";
+import { Pause, Play, Trash2, Copy, Download } from "lucide-react";
+import { toast } from "sonner";
 import {
   Tooltip,
   TooltipContent,
@@ -49,14 +50,13 @@ export default function AiJobsTable() {
     }
     setLoading(true);
     try {
-      const response = await get.aiJobs(offset, limit, searchTerm);
-
-      if (!response || !response.data) {
-        throw new Error("Invalid API response");
+      const res = await get.aiJobs(offset, limit, searchTerm);
+      if (!res || !res.data) {
+        throw new Error("Invalid API res");
       }
-      setData(response.data);
-      setCount(response.total);
-      response.data.forEach((job: AiJob) => {
+      setData(res.data);
+      setCount(res.total);
+      res.data.forEach((job: AiJob) => {
         if (!jobStates[job.id]) {
           setJobStates((prev) => ({
             ...prev,
@@ -64,8 +64,7 @@ export default function AiJobsTable() {
           }));
         }
       });
-
-      const calculatedTotalPages = Math.ceil(response.total / LIMIT) || 1;
+      const calculatedTotalPages = Math.ceil(res.total / LIMIT) || 1;
       setTotalPages(calculatedTotalPages);
     } catch (err) {
       console.error("Error fetching content:", err);
@@ -115,27 +114,65 @@ export default function AiJobsTable() {
     fetchAiJobs(newOffset, LIMIT, searchTerm);
   };
 
-  const postAiJob = async (job: AiJobPost): Promise<boolean> => {
+  const postAiJob = async (job: AiJobPost): Promise<string | null> => {
     try {
-      await post.aiJobs(job);
+      const res = await post.aiJobs(job);
       setIsModalOpen(false);
       fetchAiJobs(offset, LIMIT, searchTerm);
-      return true;
+      return res.id;
     } catch (error) {
       console.error("Error submitting AI job:", error);
-      return false;
+      return null;
     }
   };
 
+  const runJobExtraction = async (jobId: string) => {
+    if (!jobId) {
+      toast.error('No job ID provided in run extraction');
+      return;
+    }
+    try {
+      toast.info('Starting job extraction...');
+      const res = await get.aiJob(jobId);
+      if (!res) {
+        toast.error('No job found in run extraction');
+        return;
+      }
+      const publishedDate = res.published_date;
+      if (!publishedDate) {
+        toast.error('No published date found in run extraction');
+        return;
+      }
+      const extractFramesRes = await get.runExtractFramesByPublishedDate(publishedDate);
+      toast.success(`Started job extraction for ${jobId}: ${extractFramesRes.dispatched}/${extractFramesRes.total}`);
+
+    } catch (error) {
+      console.error(error);
+      toast.error(`Error extracting frames for ${jobId}. Please try again.`);
+    }
+  }
+
+  const runJobAnalysis = async (jobId: string) => {
+    if (!jobId) {
+      toast.error('No job ID provided in run analysis');
+      return;
+    }
+    try {
+      toast.info('Starting job analysis...');
+      const runJobRes = await get.runJobAnalysis(jobId);
+      if (runJobRes) {
+        toast.success(`Started job analysis for ${jobId}: ${runJobRes.dispatched}/${runJobRes.total}`);
+      } else {
+        throw new Error('Error running the AI job. Please try again.');
+      }
+    } catch (error) {
+      console.error(error);
+      toast.error(`Error analyzing job ${jobId}. Please try again.`);
+    }
+  }
+
   const refresh = () => {
     fetchAiJobs(offset, LIMIT, searchTerm);
-  };
-
-  const handlePauseResume = (jobId: string) => {
-    setJobStates((prev) => ({
-      ...prev,
-      [jobId]: prev[jobId] === "paused" ? "running" : "paused",
-    }));
   };
 
   return (
@@ -227,37 +264,30 @@ export default function AiJobsTable() {
                                   variant="ghost"
                                   size="icon"
                                   className="h-8 w-8"
-                                  onClick={() => handlePauseResume(item.id)}
+                                  onClick={() => runJobExtraction(item.id)}
                                 >
-                                  {jobStates[item.id] === "paused" ? (
-                                    <Play className="h-4 w-4" />
-                                  ) : (
-                                    <Pause className="h-4 w-4" />
-                                  )}
+                                  <Download className="h-4 w-4" />
                                 </Button>
                               </TooltipTrigger>
                               <TooltipContent side="bottom" align="center">
-                                {jobStates[item.id] === "paused"
-                                  ? "Resume job"
-                                  : "Pause job"}
+                                Run Frame Extraction
                               </TooltipContent>
                             </Tooltip>
-                            {jobStates[item.id] === "paused" && (
-                              <Tooltip>
-                                <TooltipTrigger asChild>
-                                  <Button
-                                    variant="ghost"
-                                    size="icon"
-                                    className="h-8 w-8 text-red-500 hover:text-red-600"
-                                  >
-                                    <Trash2 className="h-4 w-4" />
-                                  </Button>
-                                </TooltipTrigger>
-                                <TooltipContent side="bottom" align="center">
-                                  Delete job
-                                </TooltipContent>
-                              </Tooltip>
-                            )}
+                            <Tooltip>
+                              <TooltipTrigger asChild>
+                                <Button
+                                  variant="ghost"
+                                  size="icon"
+                                  className="h-8 w-8"
+                                  onClick={() => runJobAnalysis(item.id)}
+                                >
+                                  <Play className="h-4 w-4" />
+                                </Button>
+                              </TooltipTrigger>
+                              <TooltipContent side="bottom" align="center">
+                                Run Analysis
+                              </TooltipContent>
+                            </Tooltip>
                           </div>
                         </TableCell>
                       </TableRow>
