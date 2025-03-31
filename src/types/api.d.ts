@@ -6,20 +6,20 @@ interface ApiFilter {
 
 type AiJobState = 'STARTING' | 'PROCESSING' | 'DONE' | 'STOPPED' | 'ERROR';
 
-interface AiJob {
-  id: string;
+interface isAuditable {
   created_at: Date;
+  updated_at: Date;
+  is_removed?: boolean;
+}
+
+interface AiJob extends isAuditable{
+  id: string;
+  state: AiJobState;
   model: string;
   use_gpu: boolean;
   monitored_video: string;
-  watched_videos: number;
-  extracted_videos: number;
-  current_extracted_videos: number;
-  analyzed_videos: number;
-  finished_at: Date | null;
-  state: AiJobState;
-  extract_frames_first: boolean;
+  published_date: Date;
 }
 
 type AiJobs = AiJob[];
-type AiJobPost = Omit<AiJob, 'id' | 'created_at' | 'finished_at'>;
+type AiJobPost = Omit<AiJob, 'id' | 'created_at' | 'updated_at'>;

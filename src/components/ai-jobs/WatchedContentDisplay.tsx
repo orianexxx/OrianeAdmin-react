@@ -39,10 +39,8 @@ export const WatchedContentDisplay: React.FC<WatchedContentDisplayProps> = ({
         setWatchedContentInfo(null);
         return;
       }
-
       setIsLoading(true);
       setError(null);
-      
       try {
         const info = await get.watchedVideosStatsByShortcode(monitoredVideo);
         setWatchedContentInfo(info);
@@ -52,7 +50,7 @@ export const WatchedContentDisplay: React.FC<WatchedContentDisplayProps> = ({
           extracted: info.extracted
         });
         if (watchedContentInfo) {
-          setPublishedDate(new Date(watchedContentInfo.published_at));
+          setPublishedDate(watchedContentInfo.published_at);
         }
       } catch (error) {
         console.error("Error fetching watched content:", error);
@@ -62,7 +60,6 @@ export const WatchedContentDisplay: React.FC<WatchedContentDisplayProps> = ({
         setIsLoading(false);
       }
     };
-
     fetchWatchedContent();
   }, [monitoredVideo, onStatsUpdate]);
 

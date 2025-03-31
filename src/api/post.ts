@@ -89,7 +89,7 @@ const apiPost = (
   const watchedContent = async (data: object) =>
     await apiCall(apiClient, "/api/content/watched", navigate, "POST", data);
 
-  const aiJobs = async (body: AiJobPost) => {
+  const aiJobs = async (body: AiJobPost): Promise<{ id: string }> => {
     return await apiCall(apiClient, "/api/ai/jobs", navigate, "POST", body);
   };
 

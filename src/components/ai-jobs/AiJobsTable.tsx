@@ -9,19 +9,22 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { Progress } from "@/components/ui/progress";
 import { Button } from "@/components/ui/button";
-import { Pause, Play, Trash2 } from "lucide-react";
+import { Pause, Play, Trash2, Copy, Download } from "lucide-react";
+import { toast } from "sonner";
 import {
   Tooltip,
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import useApi from "@/hooks/useApi";
 import { AiJobsHeader } from "./AiJobsHeader";
 import { AiJobsFooter } from "./AiJobsFooter";
 import { NewAiJobModal } from "./NewAiJobModal";
+import { FrameProgress } from "./FrameProgress";
+import { AnalysisProgress } from "./AnalysisProgress";
+import { useClipboard } from "@/hooks/useClipboard";
+import useApi from "@/hooks/useApi";
 
 export default function AiJobsTable() {
   const { get, post } = useApi();
@@ -35,6 +38,7 @@ export default function AiJobsTable() {
   const [totalPages, setTotalPages] = useState(1);
   const [count, setCount] = useState(0);
   const [jobStates, setJobStates] = useState<{ [key: string]: string }>({});
+  const { copyToClipboard } = useClipboard();
 
   const fetchAiJobs = async (
     offset = 0,
@@ -46,17 +50,13 @@ export default function AiJobsTable() {
     }
     setLoading(true);
     try {
-      const response = await get.aiJobs(offset, limit, searchTerm);
-
-      if (!response || !response.data) {
-        throw new Error("Invalid API response");
+      const res = await get.aiJobs(offset, limit, searchTerm);
+      if (!res || !res.data) {
+        throw new Error("Invalid API res");
       }
-
-      setData(response.data);
-      setCount(response.total);
-
-      // Initialize job states if not already set
-      response.data.forEach((job: AiJob) => {
+      setData(res.data);
+      setCount(res.total);
+      res.data.forEach((job: AiJob) => {
         if (!jobStates[job.id]) {
           setJobStates((prev) => ({
             ...prev,
@@ -64,8 +64,7 @@ export default function AiJobsTable() {
           }));
         }
       });
-
-      const calculatedTotalPages = Math.ceil(response.total / LIMIT) || 1;
+      const calculatedTotalPages = Math.ceil(res.total / LIMIT) || 1;
       setTotalPages(calculatedTotalPages);
     } catch (err) {
       console.error("Error fetching content:", err);
@@ -115,27 +114,65 @@ export default function AiJobsTable() {
     fetchAiJobs(newOffset, LIMIT, searchTerm);
   };
 
-  const postAiJob = async (job: AiJobPost): Promise<boolean> => {
+  const postAiJob = async (job: AiJobPost): Promise<string | null> => {
     try {
-      await post.aiJobs(job);
+      const res = await post.aiJobs(job);
       setIsModalOpen(false);
       fetchAiJobs(offset, LIMIT, searchTerm);
-      return true;
+      return res.id;
     } catch (error) {
       console.error("Error submitting AI job:", error);
-      return false;
+      return null;
     }
   };
 
+  const runJobExtraction = async (jobId: string) => {
+    if (!jobId) {
+      toast.error('No job ID provided in run extraction');
+      return;
+    }
+    try {
+      toast.info('Starting job extraction...');
+      const res = await get.aiJob(jobId);
+      if (!res) {
+        toast.error('No job found in run extraction');
+        return;
+      }
+      const publishedDate = res.published_date;
+      if (!publishedDate) {
+        toast.error('No published date found in run extraction');
+        return;
+      }
+      const extractFramesRes = await get.runExtractFramesByPublishedDate(publishedDate);
+      toast.success(`Started job extraction for ${jobId}: ${extractFramesRes.dispatched}/${extractFramesRes.total}`);
+
+    } catch (error) {
+      console.error(error);
+      toast.error(`Error extracting frames for ${jobId}. Please try again.`);
+    }
+  }
+
+  const runJobAnalysis = async (jobId: string) => {
+    if (!jobId) {
+      toast.error('No job ID provided in run analysis');
+      return;
+    }
+    try {
+      toast.info('Starting job analysis...');
+      const runJobRes = await get.runJobAnalysis(jobId);
+      if (runJobRes) {
+        toast.success(`Started job analysis for ${jobId}: ${runJobRes.dispatched}/${runJobRes.total}`);
+      } else {
+        throw new Error('Error running the AI job. Please try again.');
+      }
+    } catch (error) {
+      console.error(error);
+      toast.error(`Error analyzing job ${jobId}. Please try again.`);
+    }
+  }
+
   const refresh = () => {
     fetchAiJobs(offset, LIMIT, searchTerm);
-  };
-
-  const handlePauseResume = (jobId: string) => {
-    setJobStates((prev) => ({
-      ...prev,
-      [jobId]: prev[jobId] === "paused" ? "running" : "paused",
-    }));
   };
 
   return (
@@ -163,7 +200,6 @@ export default function AiJobsTable() {
                     <TableHead className="text-center">Progress</TableHead>
                     <TableHead className="text-center">State</TableHead>
                     <TableHead className="text-center">Created At</TableHead>
-                    <TableHead className="text-center">Finished At</TableHead>
                     <TableHead className="text-center">Actions</TableHead>
                   </TableRow>
                 </TableHeader>
@@ -172,14 +208,33 @@ export default function AiJobsTable() {
                     data.map((item) => (
                       <TableRow key={item.id} className="hover:bg-gray-50">
                         <TableCell className="text-center max-w-52 relative">
-                          <div className="overflow-x-auto whitespace-nowrap">
-                            {item.id}
-                          </div>
+                          <Tooltip>
+                            <TooltipTrigger asChild>
+                              <Button
+                                variant="ghost"
+                                size="icon"
+                                className="h-8 w-8"
+                                onClick={() => copyToClipboard(item.id)}
+                              >
+                                <Copy className="h-4 w-4" />
+                              </Button>
+                            </TooltipTrigger>
+                            <TooltipContent side="bottom" align="center">
+                              Copy ID: {item.id}
+                            </TooltipContent>
+                          </Tooltip>
                         </TableCell>
                         <TableCell className="text-center max-w-44 relative">
-                          <div className="overflow-x-auto whitespace-nowrap">
-                            {item.model}
-                          </div>
+                        <Tooltip>
+                          <TooltipTrigger asChild>
+                            <div className="overflow-x-auto whitespace-nowrap">
+                              {item.model}
+                            </div>
+                          </TooltipTrigger>
+                          <TooltipContent side="bottom" align="center">
+                            FrameComparisonModel
+                          </TooltipContent>
+                        </Tooltip>
                         </TableCell>
                         <TableCell className="text-center">
                           {item.use_gpu ? "Yes" : "No"}
@@ -191,38 +246,8 @@ export default function AiJobsTable() {
                         </TableCell>
                         <TableCell className="text-center min-w-[300px]">
                           <div className="space-y-2">
-                            <div className="space-y-1">
-                              <div className="flex justify-between text-xs text-gray-500">
-                                <span>Extracted</span>
-                                <span>
-                                  {item.extracted_videos} /{" "}
-                                  {item.watched_videos}
-                                </span>
-                              </div>
-                              <Progress
-                                value={
-                                  (item.extracted_videos /
-                                    item.watched_videos) *
-                                  100
-                                }
-                                className="h-1"
-                              />
-                            </div>
-                            <div className="space-y-1">
-                              <div className="flex justify-between text-xs text-gray-500">
-                                <span>Analyzed</span>
-                                <span>
-                                  {item.analyzed_videos} / {item.watched_videos}
-                                </span>
-                              </div>
-                              <Progress
-                                value={
-                                  (item.analyzed_videos / item.watched_videos) *
-                                  100
-                                }
-                                className="h-1 bg-blue-200"
-                              />
-                            </div>
+                            <FrameProgress shortcode={item.monitored_video}/>
+                            <AnalysisProgress id={item.id}/>
                           </div>
                         </TableCell>
                         <TableCell className="text-center">
@@ -232,11 +257,6 @@ export default function AiJobsTable() {
                           {new Date(item.created_at).toLocaleString()}
                         </TableCell>
                         <TableCell className="text-center">
-                          {item.finished_at
-                            ? new Date(item.finished_at).toLocaleString()
-                            : "-"}
-                        </TableCell>
-                        <TableCell className="text-center">
                           <div className="flex justify-center gap-2">
                             <Tooltip>
                               <TooltipTrigger asChild>
@@ -244,37 +264,30 @@ export default function AiJobsTable() {
                                   variant="ghost"
                                   size="icon"
                                   className="h-8 w-8"
-                                  onClick={() => handlePauseResume(item.id)}
+                                  onClick={() => runJobExtraction(item.id)}
                                 >
-                                  {jobStates[item.id] === "paused" ? (
-                                    <Play className="h-4 w-4" />
-                                  ) : (
-                                    <Pause className="h-4 w-4" />
-                                  )}
+                                  <Download className="h-4 w-4" />
                                 </Button>
                               </TooltipTrigger>
                               <TooltipContent side="bottom" align="center">
-                                {jobStates[item.id] === "paused"
-                                  ? "Resume job"
-                                  : "Pause job"}
+                                Run Frame Extraction
                               </TooltipContent>
                             </Tooltip>
-                            {jobStates[item.id] === "paused" && (
-                              <Tooltip>
-                                <TooltipTrigger asChild>
-                                  <Button
-                                    variant="ghost"
-                                    size="icon"
-                                    className="h-8 w-8 text-red-500 hover:text-red-600"
-                                  >
-                                    <Trash2 className="h-4 w-4" />
-                                  </Button>
-                                </TooltipTrigger>
-                                <TooltipContent side="bottom" align="center">
-                                  Delete job
-                                </TooltipContent>
-                              </Tooltip>
-                            )}
+                            <Tooltip>
+                              <TooltipTrigger asChild>
+                                <Button
+                                  variant="ghost"
+                                  size="icon"
+                                  className="h-8 w-8"
+                                  onClick={() => runJobAnalysis(item.id)}
+                                >
+                                  <Play className="h-4 w-4" />
+                                </Button>
+                              </TooltipTrigger>
+                              <TooltipContent side="bottom" align="center">
+                                Run Analysis
+                              </TooltipContent>
+                            </Tooltip>
                           </div>
                         </TableCell>
                       </TableRow>
