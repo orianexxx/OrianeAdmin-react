@@ -10,7 +10,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
-import { Pause, Play, Trash2, Copy, Download } from "lucide-react";
+import { Play, Copy, Download } from "lucide-react";
 import { toast } from "sonner";
 import {
   Tooltip,
@@ -128,48 +128,53 @@ export default function AiJobsTable() {
 
   const runJobExtraction = async (jobId: string) => {
     if (!jobId) {
-      toast.error('No job ID provided in run extraction');
+      toast.error("No job ID provided in run extraction");
       return;
     }
     try {
-      toast.info('Starting job extraction...');
+      toast.info("Starting job extraction...");
       const res = await get.aiJob(jobId);
       if (!res) {
-        toast.error('No job found in run extraction');
+        toast.error("No job found in run extraction");
         return;
       }
       const publishedDate = res.published_date;
       if (!publishedDate) {
-        toast.error('No published date found in run extraction');
+        toast.error("No published date found in run extraction");
         return;
       }
-      const extractFramesRes = await get.runExtractFramesByPublishedDate(publishedDate);
-      toast.success(`Started job extraction for ${jobId}: ${extractFramesRes.dispatched}/${extractFramesRes.total}`);
-
+      const extractFramesRes = await get.runExtractFramesByPublishedDate(
+        publishedDate
+      );
+      toast.success(
+        `Started job extraction for ${jobId}: ${extractFramesRes.dispatched}/${extractFramesRes.total}`
+      );
     } catch (error) {
       console.error(error);
       toast.error(`Error extracting frames for ${jobId}. Please try again.`);
     }
-  }
+  };
 
   const runJobAnalysis = async (jobId: string) => {
     if (!jobId) {
-      toast.error('No job ID provided in run analysis');
+      toast.error("No job ID provided in run analysis");
       return;
     }
     try {
-      toast.info('Starting job analysis...');
+      toast.info("Starting job analysis...");
       const runJobRes = await get.runJobAnalysis(jobId);
       if (runJobRes) {
-        toast.success(`Started job analysis for ${jobId}: ${runJobRes.dispatched}/${runJobRes.total}`);
+        toast.success(
+          `Started job analysis for ${jobId}: ${runJobRes.dispatched}/${runJobRes.total}`
+        );
       } else {
-        throw new Error('Error running the AI job. Please try again.');
+        throw new Error("Error running the AI job. Please try again.");
       }
     } catch (error) {
       console.error(error);
       toast.error(`Error analyzing job ${jobId}. Please try again.`);
     }
-  }
+  };
 
   const refresh = () => {
     fetchAiJobs(offset, LIMIT, searchTerm);
@@ -225,16 +230,16 @@ export default function AiJobsTable() {
                           </Tooltip>
                         </TableCell>
                         <TableCell className="text-center max-w-44 relative">
-                        <Tooltip>
-                          <TooltipTrigger asChild>
-                            <div className="overflow-x-auto whitespace-nowrap">
-                              {item.model}
-                            </div>
-                          </TooltipTrigger>
-                          <TooltipContent side="bottom" align="center">
-                            FrameComparisonModel
-                          </TooltipContent>
-                        </Tooltip>
+                          <Tooltip>
+                            <TooltipTrigger asChild>
+                              <div className="overflow-x-auto whitespace-nowrap">
+                                {item.model}
+                              </div>
+                            </TooltipTrigger>
+                            <TooltipContent side="bottom" align="center">
+                              FrameComparisonModel
+                            </TooltipContent>
+                          </Tooltip>
                         </TableCell>
                         <TableCell className="text-center">
                           {item.use_gpu ? "Yes" : "No"}
@@ -246,8 +251,8 @@ export default function AiJobsTable() {
                         </TableCell>
                         <TableCell className="text-center min-w-[300px]">
                           <div className="space-y-2">
-                            <FrameProgress shortcode={item.monitored_video}/>
-                            <AnalysisProgress id={item.id}/>
+                            <FrameProgress shortcode={item.monitored_video} />
+                            <AnalysisProgress id={item.id} />
                           </div>
                         </TableCell>
                         <TableCell className="text-center">

@@ -9,6 +9,7 @@ import {
   Calendar,
   Clock,
   MoreHorizontal,
+  CheckCircle2,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -34,6 +35,8 @@ import {
 
 interface TableRowProps {
   result: AIResult;
+  copiedId: string | null;
+  onCopyId: (id: string) => void;
   onMouseEnter: (id: string) => void;
   onMouseLeave: () => void;
 }
@@ -142,6 +145,8 @@ const renderMatchingMoments = (moments: number[] | FrameResult[] | string) => {
 
 export function TableRow({
   result,
+  copiedId,
+  onCopyId,
   onMouseEnter,
   onMouseLeave,
 }: TableRowProps) {
@@ -166,9 +171,13 @@ export function TableRow({
                 variant="ghost"
                 size="icon"
                 className="h-8 w-8"
-                onClick={() => navigator.clipboard.writeText(result.id)}
+                onClick={() => onCopyId(result.id)}
               >
-                <Copy className="h-4 w-4" />
+                {copiedId === result.id ? (
+                  <CheckCircle2 className="h-4 w-4 text-green-500" />
+                ) : (
+                  <Copy className="h-4 w-4" />
+                )}
               </Button>
             </TooltipTrigger>
             <TooltipContent>Copy ID</TooltipContent>
