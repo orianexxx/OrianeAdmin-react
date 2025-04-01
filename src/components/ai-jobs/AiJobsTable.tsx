@@ -10,7 +10,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
-import { Pause, Play, Trash2, Copy, Download } from "lucide-react";
+import { Play, Copy, Download } from "lucide-react";
 import { toast } from "sonner";
 import {
   Tooltip,
@@ -23,6 +23,7 @@ import { AiJobsFooter } from "./AiJobsFooter";
 import { NewAiJobModal } from "./NewAiJobModal";
 import { FrameProgress } from "./FrameProgress";
 import { AnalysisProgress } from "./AnalysisProgress";
+import { AiJobState } from "./JobState";
 import { useClipboard } from "@/hooks/useClipboard";
 import useApi from "@/hooks/useApi";
 
@@ -160,6 +161,7 @@ export default function AiJobsTable() {
     try {
       toast.info('Starting job analysis...');
       const runJobRes = await get.runJobAnalysis(jobId);
+      console.log({ runJobRes });
       if (runJobRes) {
         toast.success(`Started job analysis for ${jobId}: ${runJobRes.dispatched}/${runJobRes.total}`);
       } else {
@@ -251,7 +253,7 @@ export default function AiJobsTable() {
                           </div>
                         </TableCell>
                         <TableCell className="text-center">
-                          {item.state}
+                          <AiJobState jobId={item.id}/>
                         </TableCell>
                         <TableCell className="text-center">
                           {new Date(item.created_at).toLocaleString()}

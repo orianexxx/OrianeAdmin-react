@@ -1,7 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Loader2, CheckCircle2 } from 'lucide-react';
-import { Switch } from "@/components/ui/switch";
-import { Label } from '@/components/ui/label';
+import { Loader2, CheckCircle2, RefreshCcw } from 'lucide-react';
 import useApi from '@/hooks/useApi';
 
 interface WatchedContentInfo {
@@ -14,8 +12,6 @@ interface WatchedContentDisplayProps {
   monitoredVideo: string;
   isLoading: boolean;
   setIsLoading: (isLoading: boolean) => void;
-  runExtractFrames: boolean;
-  setRunExtractFrames: (runExtractFrames: boolean) => void;
   setPublishedDate: (publishedDate: Date) => void;
   onStatsUpdate?: (stats: { watched_videos: number; fetched: number; extracted: number }) => void;
 }
@@ -24,8 +20,6 @@ export const WatchedContentDisplay: React.FC<WatchedContentDisplayProps> = ({
   monitoredVideo,
   isLoading,
   setIsLoading,
-  runExtractFrames,
-  setRunExtractFrames,
   setPublishedDate,
   onStatsUpdate
 }) => {
@@ -33,33 +27,34 @@ export const WatchedContentDisplay: React.FC<WatchedContentDisplayProps> = ({
   const [watchedContentInfo, setWatchedContentInfo] = useState<WatchedContentInfo | null>(null);
   const [error, setError] = useState<string | null>(null);
 
+  const fetchWatchedContent = async () => {
+    if (!monitoredVideo) {
+      setWatchedContentInfo(null);
+      return;
+    }
+    setIsLoading(true);
+    setError(null);
+    try {
+      const info = await get.watchedVideosStatsByShortcode(monitoredVideo);
+      setWatchedContentInfo(info);
+      onStatsUpdate?.({
+        watched_videos: info.watched_videos,
+        fetched: info.fetched,
+        extracted: info.extracted
+      });
+      if (watchedContentInfo) {
+        setPublishedDate(watchedContentInfo.published_at);
+      }
+    } catch (error) {
+      console.error("Error fetching watched content:", error);
+      setError("Failed to fetch watched content. Please try again.");
+      setWatchedContentInfo(null);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
   useEffect(() => {
-    const fetchWatchedContent = async () => {
-      if (!monitoredVideo) {
-        setWatchedContentInfo(null);
-        return;
-      }
-      setIsLoading(true);
-      setError(null);
-      try {
-        const info = await get.watchedVideosStatsByShortcode(monitoredVideo);
-        setWatchedContentInfo(info);
-        onStatsUpdate?.({
-          watched_videos: info.watched_videos,
-          fetched: info.fetched,
-          extracted: info.extracted
-        });
-        if (watchedContentInfo) {
-          setPublishedDate(watchedContentInfo.published_at);
-        }
-      } catch (error) {
-        console.error("Error fetching watched content:", error);
-        setError("Failed to fetch watched content. Please try again.");
-        setWatchedContentInfo(null);
-      } finally {
-        setIsLoading(false);
-      }
-    };
     fetchWatchedContent();
   }, [monitoredVideo, onStatsUpdate]);
 
@@ -72,7 +67,16 @@ export const WatchedContentDisplay: React.FC<WatchedContentDisplayProps> = ({
             <span className="text-gray-500 italic">Loading watched content...</span>
           </>
         ) : error ? (
-          <span className="text-red-500">{error}</span>
+          <div className="flex items-center gap-2">
+            <span className="text-red-500">{error}</span>
+            <button
+              onClick={() => fetchWatchedContent()}
+              className="p-1 hover:bg-gray-100 rounded-full"
+              title="Retry"
+            >
+              <RefreshCcw className="w-4 h-4 text-gray-500" />
+            </button>
+          </div>
         ) : watchedContentInfo ? (
           <div className="space-y-1">
             <div className="flex items-center gap-2">
@@ -85,18 +89,6 @@ export const WatchedContentDisplay: React.FC<WatchedContentDisplayProps> = ({
             <div className="ml-6 text-gray-500">
               <span>Extracted frames: {watchedContentInfo.extracted.toLocaleString()}</span>
             </div>
-            {Number(watchedContentInfo.extracted) !== Number(watchedContentInfo.watched_videos) && (
-              <div className="pt-1">
-                <Switch
-                  checked={runExtractFrames}
-                  onCheckedChange={setRunExtractFrames}
-                  aria-label="GPU Switch"
-                />
-                <Label htmlFor="select-model" className="ml-2 text-sm font-medium text-gray-700">
-                  Extract all frames before starting the analysis
-                </Label>
-              </div>
-            )}
           </div>
         ) : (
           <span className="text-gray-500 italic">

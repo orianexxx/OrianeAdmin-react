@@ -11,14 +11,13 @@ export const FrameProgress: React.FC<{ shortcode: string }> = ({ shortcode }) =>
   const [total, setTotal] = useState(0);
   
   const fetchProgress = async () => {
-    const res = await get.watchedVideosStatsByShortcode(shortcode);
-    console.log(res);
+    const res = await get.getRunExtractFramesByCodeProgress(shortcode);
     if (res) {
-      const progress = Math.round((res.extracted / res.watched_videos) * 100 * 100) / 100;
+      const progress = Math.round((res.extracted / res.total) * 100 * 100) / 100;
       setProgress(progress);
       setExtracted(res.extracted);
       if (!total) {
-        setTotal(res.watched_videos);
+        setTotal(res.total);
       }
     }
   };
@@ -33,7 +32,7 @@ export const FrameProgress: React.FC<{ shortcode: string }> = ({ shortcode }) =>
     <div className="space-y-1">
       <div className="flex justify-between text-xs text-gray-500">
         <span>Extracted</span>
-        <span>{extracted} / {total}</span>
+        <span>{extracted.toLocaleString()} / {total.toLocaleString()}</span>
       </div>
       <Progress.Root
         value={progress}
@@ -42,7 +41,7 @@ export const FrameProgress: React.FC<{ shortcode: string }> = ({ shortcode }) =>
         <Progress.Indicator
           className="bg-blue-500 h-full"
           style={{
-            width: `${progress}%`,
+            width: `${Math.min(progress, 100)}%`,
             transition: 'width 0.3s ease'
           }}
         />

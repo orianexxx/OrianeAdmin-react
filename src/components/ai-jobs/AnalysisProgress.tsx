@@ -31,7 +31,7 @@ export const AnalysisProgress: React.FC<{ id: string }> = ({ id }) => {
     <div className="space-y-1">
       <div className="flex justify-between text-xs text-gray-500">
         <span>Analyzed</span>
-        <span>{analyzed} / {total}</span>
+        <span>{analyzed.toLocaleString()} / {total.toLocaleString()}</span>
       </div>
       <Progress.Root
         value={progress}

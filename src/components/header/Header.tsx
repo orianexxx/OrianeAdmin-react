@@ -96,7 +96,7 @@ const Header: React.FC<HeaderProps> = ({ onToggleSidebar }) => {
 
   return (
     <motion.header
-      className={`sticky top-0 z-30 flex h-16 items-center gap-4 border-b bg-background/95 px-6 backdrop-blur supports-[backdrop-filter]:bg-background/60 transition-shadow duration-200 ${
+      className={`sticky top-0 z-30 flex h-16 items-center gap-4 bg-background/95 px-6 backdrop-blur supports-[backdrop-filter]:bg-background/60 transition-shadow duration-200 ${
         isScrolled ? "shadow-sm" : ""
       }`}
       initial={{ y: -20, opacity: 0 }}

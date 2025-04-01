@@ -322,6 +322,14 @@ const apiGet = (
     );
   };
 
+  const getRunExtractFramesByCodeProgress = async (shortcode: string): Promise<{
+    progress: number;
+    extracted: number;
+    total: number;
+  }> => {
+    return await apiCall(apiClient, `/api/video-frames/run-extract-frames/code/${shortcode}/progress`, undefined, "GET");
+  };
+
   const runExtractFramesByPublishedDate = async (date: Date): Promise<{
     total: number;
     dispatched: number;
@@ -408,9 +416,7 @@ const apiGet = (
     );
   };
 
-  const getPublishedDateByShortcode = async (shortcode: string): Promise<{
-    published_date: Date
-  }> => {
+  const getPublishedDateByShortcode = async (shortcode: string): Promise<Date> => {
     return await apiCall(
       apiClient,
       `/api/content/get-published-date/${shortcode}`,
@@ -419,7 +425,7 @@ const apiGet = (
     );
   };
 
-  const aiJob = async (id: string): Promise<any> => {
+  const aiJob = async (id: string): Promise<AiJob> => {
     return await apiCall(
       apiClient,
       `/api/ai/jobs/${id}`,
@@ -428,10 +434,19 @@ const apiGet = (
     );
   };
 
-  const aiJobByCode = async (code: string): Promise<any> => {
+  const aiJobByCode = async (code: string): Promise<AiJob> => {
     return await apiCall(
       apiClient,
       `/api/ai/jobs/code/${code}`,
+      undefined,
+      "GET"
+    );
+  };
+
+  const aiJobState = async (id: string): Promise<{ state: string }> => {
+    return await apiCall(
+      apiClient,
+      `/api/ai/jobs/${id}/state`,
       undefined,
       "GET"
     );
@@ -465,6 +480,7 @@ const apiGet = (
     watchedVideosStatsByShortcode,
     verifyExtractionByCode,
     runExtractFramesByCode,
+    getRunExtractFramesByCodeProgress,
     runExtractFramesByPublishedDate,
     getRunExtractFramesByPublishedDateProgress,
     runExtractFramesAll,
@@ -475,7 +491,8 @@ const apiGet = (
     runJobAnalysis,
     getPublishedDateByShortcode,
     aiJob,
-    aiJobByCode
+    aiJobByCode,
+    aiJobState,
   };
 };
 

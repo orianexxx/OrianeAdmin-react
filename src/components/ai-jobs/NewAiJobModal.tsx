@@ -26,7 +26,6 @@ export const NewAiJobModal: React.FC<NewJobModalProps> = ({ isModalOpen, onClose
   const [model, setModel] = useState('');
   const [monitoredVideo, setMonitoredVideo] = useState('');
   const [isLoading, setIsLoading] = useState(false);
-  const [runExtractFrames, setRunExtractFrames] = useState(false);
   const [gpu, setGpu] = useState(false);
   const [isSelectMonitoredModalOpen, setIsSelectMonitoredModalOpen] = useState(false);
   const [watchedStats, setWatchedStats] = useState<{ 
@@ -64,7 +63,7 @@ export const NewAiJobModal: React.FC<NewJobModalProps> = ({ isModalOpen, onClose
       const jobId = await postAiJob(jobBody);
       onClose();
       if (jobId) {
-        if (runExtractFrames && publishedDate) {
+        if (publishedDate) {
           const res = await get.runExtractFramesByPublishedDate(publishedDate);
           toast.success(`Started job extraction for ${monitoredVideo}: ${res.dispatched}/${res.total}`);
         }
@@ -86,9 +85,9 @@ export const NewAiJobModal: React.FC<NewJobModalProps> = ({ isModalOpen, onClose
   const handleMonitoredVideoSelect = async (videoCode: string) => {
     setMonitoredVideo(videoCode);
     try {
-      const videoData = await get.getPublishedDateByShortcode(videoCode);
-      if (videoData?.published_date) {
-        setPublishedDate(videoData.published_date);
+      const publishDate = await get.getPublishedDateByShortcode(videoCode);
+      if (publishDate) {
+        setPublishedDate(publishDate);
       }
     } catch (error) {
       console.error('Error fetching video published date:', error);
@@ -165,8 +164,6 @@ export const NewAiJobModal: React.FC<NewJobModalProps> = ({ isModalOpen, onClose
                 monitoredVideo={monitoredVideo}
                 isLoading={isLoading}
                 setIsLoading={setIsLoading}
-                runExtractFrames={runExtractFrames}
-                setRunExtractFrames={setRunExtractFrames}
                 setPublishedDate={setPublishedDate}
                 onStatsUpdate={setWatchedStats}
               />
@@ -176,16 +173,13 @@ export const NewAiJobModal: React.FC<NewJobModalProps> = ({ isModalOpen, onClose
           <div className="flex">
             <Button
               type="submit"
-              disabled={!model || !monitoredVideo || isLoading || !watchedStats || (!watchedStats?.extracted && !runExtractFrames)}
+              disabled={!model || !monitoredVideo || isLoading || !watchedStats}
               className="mt-4 w-full bg-gradient-to-r from-purple-500 to-pink-500 text-white
               font-semibold py-2 px-4 rounded-md hover:from-purple-600 hover:to-pink-600 disabled:opacity-50"
             >
-              {runExtractFrames 
-                ? `Extract ${(Number(watchedStats?.watched_videos) - Number(watchedStats?.extracted))?.toLocaleString()}`
-                  + ` and analyze ${watchedStats?.watched_videos?.toLocaleString()} videos`
-                : watchedStats?.watched_videos
-                  ? `Analyze ${watchedStats?.extracted?.toLocaleString()} videos`
-                  : 'Start job'
+              {watchedStats?.watched_videos
+                ? `Extract and analyze ${watchedStats?.watched_videos?.toLocaleString()} videos`
+                : 'Start job'
               }
             </Button>
           </div>
