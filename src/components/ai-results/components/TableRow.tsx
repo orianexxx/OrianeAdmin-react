@@ -61,7 +61,7 @@ const renderMatchingMoments = (moments: number[] | FrameResult[] | string) => {
       moments[0] !== null
     ) {
       momentNumbers = (moments as FrameResult[])
-        .filter((frame) => frame.similarity * 100 > 50)
+        .filter((frame) => frame.similarity * 100 > 75)
         .map((frame) => frame.frame_number);
     } else {
       momentNumbers = moments as number[];
@@ -181,19 +181,6 @@ export function TableRow({
               </Button>
             </TooltipTrigger>
             <TooltipContent>Copy ID</TooltipContent>
-          </Tooltip>
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Button
-                variant="ghost"
-                size="icon"
-                className="h-8 w-8"
-                onClick={() => downloadResultAsCSV(result)}
-              >
-                <Download className="h-4 w-4" />
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent>Download CSV</TooltipContent>
           </Tooltip>
         </div>
       </TableCell>
