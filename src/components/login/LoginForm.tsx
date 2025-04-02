@@ -22,10 +22,10 @@ import {
   IconLockFilled,
   IconLockOpen,
 } from "@tabler/icons-react";
+import { toast } from "sonner";
+import { LoadingSpinner } from "@/components/common/LoadingSpinner";
 import useApi from "@/hooks/useApi";
 import { useAuth } from "@/hooks/useAuth";
-import { toast } from "sonner";
-import LoadingSpinner from "../common/LoadingSpinner";
 
 export default function LoginForm({
   className,

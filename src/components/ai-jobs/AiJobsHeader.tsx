@@ -22,6 +22,7 @@ export const AiJobsHeader: React.FC<AiJobsHeaderProps> = ({
   setIsModalOpen,
   refresh,
 }) => {
+  
   return (
     <>
       <div className="flex justify-between items-center mb-4">
@@ -47,10 +48,10 @@ export const AiJobsHeader: React.FC<AiJobsHeaderProps> = ({
             {count !== null ? formatNumber(count) : 0} records
           </span>
           <Button
-            className="ml-4 bg-gray-400"
+            className="ml-4 bg-gray-400 hover:bg-gray-500 w-8 h-8"
             onClick={refresh}
           >
-            <RefreshCwIcon />
+            <RefreshCwIcon className="w-4 h-4" />
           </Button>
         </div>
       </div>
