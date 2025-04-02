@@ -4,7 +4,7 @@ interface ApiFilter {
   value: string | number | boolean;
 }
 
-type AiJobState = 'STARTING' | 'PROCESSING' | 'DONE' | 'STOPPED' | 'ERROR';
+type AiJobState = 'STARTING' | 'PROCESSING' | 'FINISHED' | 'STOPPED' | 'ERROR';
 
 interface isAuditable {
   created_at: Date;

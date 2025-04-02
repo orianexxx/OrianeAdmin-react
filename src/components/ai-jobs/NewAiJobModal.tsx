@@ -58,8 +58,8 @@ export const NewAiJobModal: React.FC<NewJobModalProps> = ({ isModalOpen, onClose
       use_gpu: gpu,
       monitored_video: monitoredVideo,
       published_date: publishedDate,
-      processed_videos: [watchedStats.watched_videos],
-      start_dates: [new Date()],
+      processed_videos: [],
+      start_dates: [],
       end_dates: [],
     };
     try {

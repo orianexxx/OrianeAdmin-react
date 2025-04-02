@@ -4,7 +4,17 @@ import useApi from '@/hooks/useApi';
 
 const SECONDS_TO_UPDATE = 10;
 
-export const AnalysisProgress: React.FC<{ id: string, state: string }> = ({ id, state }) => {
+interface AnalysisProgressProps {
+  id: string;
+  state: string;
+  setNewContent: (content: number) => void;
+}
+
+export const AnalysisProgress: React.FC<AnalysisProgressProps> = ({ 
+  id,
+  state,
+  setNewContent
+}) => {
   const { get } = useApi();
   const [progress, setProgress] = useState(0);
   const [analyzed, setAnalyzed] = useState(0);
@@ -16,9 +26,9 @@ export const AnalysisProgress: React.FC<{ id: string, state: string }> = ({ id, 
     if (res) {
       setProgress(res.progress);
       setAnalyzed(res.analyzed);
-      if (!total) {
-        setTotal(res.total);
-      }
+      const totalRes = await get.getJobTotalProcessedVideos(id);
+      setTotal(totalRes.total);
+      setNewContent(res.total - totalRes.total);
     }
   };
 

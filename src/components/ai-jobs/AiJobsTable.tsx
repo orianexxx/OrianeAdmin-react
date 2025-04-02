@@ -8,7 +8,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
-import { Play, Copy, Download, MoreHorizontal } from "lucide-react";
+import { Play, Copy, MoreHorizontal } from "lucide-react";
 import { toast } from "sonner";
 import {
   Tooltip,
@@ -22,14 +22,16 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { LoadingSpinner } from "@/components/common/LoadingSpinner";
 import { AiJobsHeader } from "./AiJobsHeader";
 import { AiJobsFooter } from "./AiJobsFooter";
 import { NewAiJobModal } from "./NewAiJobModal";
 import { ExtractionProgress } from "./ExtractionProgress";
 import { AnalysisProgress } from "./AnalysisProgress";
 import { AnalysisState } from "./AnalysisState";
-import { ExtractionState } from "./ExtractionState";
+import { Matches } from "./Matches";
 import { useClipboard } from "@/hooks/useClipboard";
+import { formatDuration } from "@/lib/utils";
 import useApi from "@/hooks/useApi";
 
 export default function AiJobsTable() {
@@ -44,20 +46,13 @@ export default function AiJobsTable() {
   const [totalPages, setTotalPages] = useState(1);
   const [count, setCount] = useState(0);
   const [jobStates, setJobStates] = useState<{ [key: string]: string }>({});
-  const [extractionStates, setExtractionStates] = useState<{ [key: string]: string }>({});
+  const [newContent, setNewContent] = useState(0);
   const { copyToClipboard } = useClipboard();
 
   const handleJobStateUpdate = (jobId: string, state: string) => {
     setJobStates(prev => ({
       ...prev,
       [jobId]: state
-    }));
-  };
-
-  const handleExtractionStateUpdate = (code: string, state: string) => {
-    setExtractionStates(prev => ({
-      ...prev,
-      [code]: state
     }));
   };
 
@@ -103,7 +98,6 @@ export default function AiJobsTable() {
   const goToNextPage = () => {
     const newPageNumber = pageNumber + 1;
     const newOffset = offset + LIMIT;
-
     if (newPageNumber <= totalPages) {
       setPageNumber(newPageNumber);
       setOffset(newOffset);
@@ -114,7 +108,6 @@ export default function AiJobsTable() {
   const goToPrevPage = () => {
     const newPageNumber = pageNumber - 1;
     const newOffset = offset - LIMIT;
-
     if (newPageNumber >= 1) {
       setPageNumber(newPageNumber);
       setOffset(newOffset);
@@ -187,7 +180,10 @@ export default function AiJobsTable() {
     }
     try {
       toast.info("Starting job analysis...");
-      const runJobRes = await get.runJobAnalysis(jobId);
+      const [runJobRes] = await Promise.all([
+        get.runJobAnalysis(jobId),
+        runJobExtraction(jobId)
+      ]);
       if (runJobRes) {
         toast.success(
           `Started job analysis for ${jobId}`
@@ -230,14 +226,23 @@ export default function AiJobsTable() {
                     <TableHead className="text-center">GPU</TableHead>
                     <TableHead className="text-center">Progress</TableHead>
                     <TableHead className="text-center">State</TableHead>
-                    <TableHead className="text-center">Started At</TableHead>
-                    <TableHead className="text-center">Finished At</TableHead>
                     <TableHead className="text-center">Duration</TableHead>
+                    <TableHead className="text-center">Matches</TableHead>
+                    <TableHead className="text-center">New Content</TableHead>
                     <TableHead className="text-center">Actions</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {data.length > 0 ? (
+                  {loading ? (
+                    <TableRow>
+                      <TableCell colSpan={11} className="text-center py-8">
+                        <div className="flex flex-col items-center justify-center space-y-2 h-[50vh]">
+                          <LoadingSpinner size="md" />
+                          <span className="text-sm text-gray-500">Loading AI jobs...</span>
+                        </div>
+                      </TableCell>
+                    </TableRow>
+                  ) : data.length > 0 ? (
                     data.map((item) => (
                       <TableRow key={item.id} className="hover:bg-gray-50">
                         <TableCell className="text-center max-w-52 relative">
@@ -283,27 +288,46 @@ export default function AiJobsTable() {
                         </TableCell>
                         <TableCell className="text-center min-w-[300px]">
                           <div className="space-y-2">
-                            <ExtractionProgress shortcode={item.monitored_video} state={extractionStates[item.monitored_video]} />
-                            <AnalysisProgress id={item.id} state={jobStates[item.id]} />
+                            <ExtractionProgress shortcode={item.monitored_video} state={jobStates[item.id]} />
+                            <AnalysisProgress id={item.id} state={jobStates[item.id]} setNewContent={setNewContent} />
                           </div>
                         </TableCell>
                         <TableCell className="text-center">
                           <div className="space-y-2">
-                            <ExtractionState code={item.monitored_video} setExtractionState={handleExtractionStateUpdate}/>
                             <AnalysisState jobId={item.id} setJobIdState={handleJobStateUpdate} />
+                            {item.state === "FINISHED" && (
+                              <div className="text-xs text-gray-500">
+                                <div>
+                                  {new Date(item.end_dates[item.end_dates.length - 1]).toLocaleString().split(',')[0]}
+                                </div>
+                                <div>
+                                  {new Date(item.end_dates[item.end_dates.length - 1]).toLocaleString().split(',')[1]}
+                                </div>
+                              </div>
+                            )}
                           </div>
                         </TableCell>
                         <TableCell className="text-center space-y-2">
-                          <div>Started At</div>
-                          <div>Started At</div>
+                          <div className="text-sm text-gray-600">
+                            {formatDuration(
+                              new Date(item.start_dates[0]),
+                              new Date(item.end_dates[item.end_dates.length - 1])
+                            )}
+                          </div>
+                          <div className="text-xs text-gray-500">
+                            {formatDuration(
+                              new Date(item.start_dates[item.start_dates.length - 1]),
+                              new Date(item.end_dates[item.end_dates.length - 1])
+                            )}
+                          </div>
                         </TableCell>
                         <TableCell className="text-center space-y-2">
-                          <div>Finished At</div>
-                          <div>Finished At</div>
+                          <Matches jobId={item.id} />
                         </TableCell>
                         <TableCell className="text-center space-y-2">
-                          <div>Duration</div>
-                          <div>Duration</div>
+                          <div>
+                            {newContent}
+                          </div>
                         </TableCell>
                         <TableCell className="text-center">
                           <div className="flex justify-center">
@@ -317,20 +341,13 @@ export default function AiJobsTable() {
                                   <MoreHorizontal className="h-4 w-4" />
                                 </Button>
                               </DropdownMenuTrigger>
-                              <DropdownMenuContent align="end" className="w-44 p-1">
-                                <DropdownMenuItem
-                                  className="cursor-pointer flex items-center gap-2 py-2"
-                                  onClick={() => runJobExtraction(item.id)}
-                                >
-                                  <Download className="h-4 w-4" />
-                                  Rerun extraction
-                                </DropdownMenuItem>
+                              <DropdownMenuContent align="end" className="w-32 p-1">
                                 <DropdownMenuItem
                                   className="cursor-pointer flex items-center gap-2 py-2"
                                   onClick={() => runJobAnalysis(item.id)}
                                 >
                                   <Play className="h-4 w-4" />
-                                  Rerun analysis
+                                  Rerun job
                                 </DropdownMenuItem>
                               </DropdownMenuContent>
                             </DropdownMenu>
