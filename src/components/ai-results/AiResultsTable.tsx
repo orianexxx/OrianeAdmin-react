@@ -17,6 +17,7 @@ export default function AIResultsList() {
   const { get } = useApi();
   const [data, setData] = useState<AIResult[]>([]);
   const [searchTerm, setSearchTerm] = useState("");
+  const [debouncedSearchTerm, setDebouncedSearchTerm] = useState("");
   const LIMIT = 25;
   const [offset, setOffset] = useState(0);
   const [pageNumber, setPageNumber] = useState(1);
@@ -29,6 +30,17 @@ export default function AIResultsList() {
     const storedTab = localStorage.getItem("activeTab");
     return storedTab === "all" || storedTab === "matches" ? storedTab : "all";
   });
+
+  // Debounce search term
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      if (searchTerm.length >= 3 || searchTerm.length === 0) {
+        setDebouncedSearchTerm(searchTerm);
+      }
+    }, 500); // 500ms delay
+
+    return () => clearTimeout(timer);
+  }, [searchTerm]);
 
   const copyToClipboard = (id: string) => {
     navigator.clipboard.writeText(id);
@@ -106,11 +118,11 @@ export default function AIResultsList() {
 
   useEffect(() => {
     if (activeTab === "all") {
-      fetchAIResults(offset, LIMIT, searchTerm);
+      fetchAIResults(offset, LIMIT, debouncedSearchTerm);
     } else if (activeTab === "matches") {
-      fetchAIMatches(offset, LIMIT, searchTerm);
+      fetchAIMatches(offset, LIMIT, debouncedSearchTerm);
     }
-  }, [activeTab, offset, searchTerm]);
+  }, [activeTab, offset, debouncedSearchTerm]);
 
   const goToNextPage = () => {
     const newPage = pageNumber + 1;
@@ -157,7 +169,7 @@ export default function AIResultsList() {
           <div className="relative w-full sm:w-[300px]">
             <Search className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
             <Input
-              placeholder="Search by ID, username..."
+              placeholder="Search by ID, username... (min 3 characters)"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               className="pl-10 pr-4 border-gray-300 focus:border-blue-500 focus:ring-blue-500"
