@@ -288,7 +288,7 @@ export default function AiJobsTable() {
                         </TableCell>
                         <TableCell className="text-center min-w-[300px]">
                           <div className="space-y-2">
-                            <ExtractionProgress shortcode={item.monitored_video} state={jobStates[item.id]} />
+                            <ExtractionProgress shortcode={item.monitored_video} state={jobStates[item.id]} jobId={item.id} />
                             <AnalysisProgress id={item.id} state={jobStates[item.id]} setNewContent={setNewContent} />
                           </div>
                         </TableCell>
@@ -326,7 +326,7 @@ export default function AiJobsTable() {
                         </TableCell>
                         <TableCell className="text-center space-y-2">
                           <div>
-                            {newContent}
+                            {Math.max(newContent, 0)}
                           </div>
                         </TableCell>
                         <TableCell className="text-center">

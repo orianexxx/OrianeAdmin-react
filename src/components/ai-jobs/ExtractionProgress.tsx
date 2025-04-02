@@ -4,7 +4,7 @@ import useApi from '@/hooks/useApi';
 
 const SECONDS_TO_UPDATE = 10;
 
-export const ExtractionProgress: React.FC<{ shortcode: string, state: string }> = ({ shortcode, state }) => {
+export const ExtractionProgress: React.FC<{ shortcode: string, state: string, jobId: string }> = ({ shortcode, state, jobId }) => {
   const { get } = useApi();
   const [progress, setProgress] = useState(0);
   const [extracted, setExtracted] = useState(0);
@@ -17,9 +17,8 @@ export const ExtractionProgress: React.FC<{ shortcode: string, state: string }> 
       const progress = Math.round((res.extracted / res.total) * 100 * 100) / 100;
       setProgress(progress);
       setExtracted(res.extracted);
-      if (!total) {
-        setTotal(res.total);
-      }
+      const totalRes = await get.getJobTotalProcessedVideos(jobId);
+      setTotal(totalRes.total);
     }
   };
 
