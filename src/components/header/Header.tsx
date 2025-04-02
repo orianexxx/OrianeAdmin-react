@@ -331,17 +331,6 @@ const Header: React.FC<HeaderProps> = ({ onToggleSidebar }) => {
             </DropdownMenuContent>
           </DropdownMenu>
         </div>
-        {isAuthenticated && (
-          <Button
-            onClick={logout}
-            variant="outline"
-            size="sm"
-            className="hidden md:flex gap-1 group"
-          >
-            <span>Sign Out</span>
-            <LogOut className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-          </Button>
-        )}
       </motion.header>
     </TooltipProvider>
   );
