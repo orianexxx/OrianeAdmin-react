@@ -85,9 +85,16 @@ export const WatchedContentDisplay: React.FC<WatchedContentDisplayProps> = ({
                 {watchedContentInfo.watched_videos.toLocaleString()} videos after{' '}
                 {new Date(watchedContentInfo.published_at).toLocaleString()}
               </span>
+              <button
+                onClick={() => fetchWatchedContent()}
+                className="p-1 hover:bg-gray-100 rounded-full"
+                title="Retry"
+              >
+                <RefreshCcw className="w-4 h-4 text-gray-500" />
+              </button>
             </div>
             <div className="ml-6 text-gray-500">
-              <span>Extracted frames: {watchedContentInfo.extracted.toLocaleString()}</span>
+              <span>{watchedContentInfo.extracted.toLocaleString()} videos with extracted frames</span>
             </div>
           </div>
         ) : (

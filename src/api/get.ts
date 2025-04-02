@@ -330,6 +330,12 @@ const apiGet = (
     return await apiCall(apiClient, `/api/video-frames/run-extract-frames/code/${shortcode}/progress`, undefined, "GET");
   };
 
+  const getRunExtractFramesByCodeState = async (shortcode: string): Promise<{
+    state: string;
+  }> => {
+    return await apiCall(apiClient, `/api/video-frames/run-extract-frames/code/${shortcode}/state`, undefined, "GET");
+  };
+
   const runExtractFramesByPublishedDate = async (date: Date): Promise<{
     total: number;
     dispatched: number;
@@ -452,6 +458,18 @@ const apiGet = (
     );
   };
 
+  const getWatchedAndExtractedStats = async (publishDate: Date): Promise<{
+    watched_count: number;
+    extracted_count: number;
+  }> => {
+    return await apiCall(
+      apiClient,
+      `/api/content/watched-extracted-stats?publish_date=${publishDate.toISOString()}`,
+      undefined,
+      "GET"
+    );
+  };
+
   return {
     refreshWatchedContentByUser,
     fetchAIResults,
@@ -481,6 +499,7 @@ const apiGet = (
     verifyExtractionByCode,
     runExtractFramesByCode,
     getRunExtractFramesByCodeProgress,
+    getRunExtractFramesByCodeState,
     runExtractFramesByPublishedDate,
     getRunExtractFramesByPublishedDateProgress,
     runExtractFramesAll,
@@ -493,6 +512,7 @@ const apiGet = (
     aiJob,
     aiJobByCode,
     aiJobState,
+    getWatchedAndExtractedStats,
   };
 };
 

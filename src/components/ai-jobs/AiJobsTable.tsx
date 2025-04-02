@@ -1,5 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
-/* eslint-disable @typescript-eslint/no-unused-vars */
 import { useState, useEffect } from "react";
 import {
   Table,
@@ -10,7 +8,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
-import { Play, Copy, Download } from "lucide-react";
+import { Play, Copy, Download, MoreHorizontal } from "lucide-react";
 import { toast } from "sonner";
 import {
   Tooltip,
@@ -18,12 +16,19 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { AiJobsHeader } from "./AiJobsHeader";
 import { AiJobsFooter } from "./AiJobsFooter";
 import { NewAiJobModal } from "./NewAiJobModal";
-import { FrameProgress } from "./FrameProgress";
+import { ExtractionProgress } from "./ExtractionProgress";
 import { AnalysisProgress } from "./AnalysisProgress";
-import { AiJobState } from "./JobState";
+import { AnalysisState } from "./AnalysisState";
+import { ExtractionState } from "./ExtractionState";
 import { useClipboard } from "@/hooks/useClipboard";
 import useApi from "@/hooks/useApi";
 
@@ -39,7 +44,22 @@ export default function AiJobsTable() {
   const [totalPages, setTotalPages] = useState(1);
   const [count, setCount] = useState(0);
   const [jobStates, setJobStates] = useState<{ [key: string]: string }>({});
+  const [extractionStates, setExtractionStates] = useState<{ [key: string]: string }>({});
   const { copyToClipboard } = useClipboard();
+
+  const handleJobStateUpdate = (jobId: string, state: string) => {
+    setJobStates(prev => ({
+      ...prev,
+      [jobId]: state
+    }));
+  };
+
+  const handleExtractionStateUpdate = (code: string, state: string) => {
+    setExtractionStates(prev => ({
+      ...prev,
+      [code]: state
+    }));
+  };
 
   const fetchAiJobs = async (
     offset = 0,
@@ -144,12 +164,16 @@ export default function AiJobsTable() {
         toast.error("No published date found in run extraction");
         return;
       }
-      const extractFramesRes = await get.runExtractFramesByPublishedDate(
+      const runExtrRes = await get.runExtractFramesByPublishedDate(
         publishedDate
       );
-      toast.success(
-        `Started job extraction for ${jobId}: ${extractFramesRes.dispatched}/${extractFramesRes.total}`
-      );
+      if (runExtrRes) {
+        toast.success(
+          `Started job extraction for ${jobId}`
+        );
+      } else {
+        throw new Error("Error running the AI job. Please try again.");
+      }
     } catch (error) {
       console.error(error);
       toast.error(`Error extracting frames for ${jobId}. Please try again.`);
@@ -164,10 +188,9 @@ export default function AiJobsTable() {
     try {
       toast.info("Starting job analysis...");
       const runJobRes = await get.runJobAnalysis(jobId);
-      console.log({ runJobRes });
       if (runJobRes) {
         toast.success(
-          `Started job analysis for ${jobId}: ${runJobRes.dispatched}/${runJobRes.total}`
+          `Started job analysis for ${jobId}`
         );
       } else {
         throw new Error("Error running the AI job. Please try again.");
@@ -199,14 +222,17 @@ export default function AiJobsTable() {
                 <TableHeader className="bg-gray-50/80">
                   <TableRow className="border-b">
                     <TableHead className="text-center">Id</TableHead>
-                    <TableHead className="text-center">Model</TableHead>
-                    <TableHead className="text-center">GPU</TableHead>
+                    <TableHead className="text-center">Created At</TableHead>
                     <TableHead className="text-center">
                       Monitored Video
                     </TableHead>
+                    <TableHead className="text-center">Model</TableHead>
+                    <TableHead className="text-center">GPU</TableHead>
                     <TableHead className="text-center">Progress</TableHead>
                     <TableHead className="text-center">State</TableHead>
-                    <TableHead className="text-center">Created At</TableHead>
+                    <TableHead className="text-center">Started At</TableHead>
+                    <TableHead className="text-center">Finished At</TableHead>
+                    <TableHead className="text-center">Duration</TableHead>
                     <TableHead className="text-center">Actions</TableHead>
                   </TableRow>
                 </TableHeader>
@@ -231,6 +257,15 @@ export default function AiJobsTable() {
                             </TooltipContent>
                           </Tooltip>
                         </TableCell>
+                        <TableCell className="text-center">
+                          <div>{new Date(item.created_at).toLocaleString().split(',')[0]}</div>
+                          <div>{new Date(item.updated_at).toLocaleString().split(',')[1]}</div>
+                        </TableCell>
+                        <TableCell className="text-center max-w-44 relative">
+                          <div className="overflow-x-auto whitespace-nowrap">
+                            {item.monitored_video}
+                          </div>
+                        </TableCell>
                         <TableCell className="text-center max-w-44 relative">
                           <Tooltip>
                             <TooltipTrigger asChild>
@@ -244,57 +279,61 @@ export default function AiJobsTable() {
                           </Tooltip>
                         </TableCell>
                         <TableCell className="text-center">
-                          {item.use_gpu ? "Yes" : "No"}
-                        </TableCell>
-                        <TableCell className="text-center max-w-44 relative">
-                          <div className="overflow-x-auto whitespace-nowrap">
-                            {item.monitored_video}
-                          </div>
+                          {item.use_gpu ? "YES" : "NO"}
                         </TableCell>
                         <TableCell className="text-center min-w-[300px]">
                           <div className="space-y-2">
-                            <FrameProgress shortcode={item.monitored_video} />
-                            <AnalysisProgress id={item.id} />
+                            <ExtractionProgress shortcode={item.monitored_video} state={extractionStates[item.monitored_video]} />
+                            <AnalysisProgress id={item.id} state={jobStates[item.id]} />
                           </div>
                         </TableCell>
                         <TableCell className="text-center">
-                          <AiJobState jobId={item.id}/>
+                          <div className="space-y-2">
+                            <ExtractionState code={item.monitored_video} setExtractionState={handleExtractionStateUpdate}/>
+                            <AnalysisState jobId={item.id} setJobIdState={handleJobStateUpdate} />
+                          </div>
+                        </TableCell>
+                        <TableCell className="text-center space-y-2">
+                          <div>Started At</div>
+                          <div>Started At</div>
+                        </TableCell>
+                        <TableCell className="text-center space-y-2">
+                          <div>Finished At</div>
+                          <div>Finished At</div>
+                        </TableCell>
+                        <TableCell className="text-center space-y-2">
+                          <div>Duration</div>
+                          <div>Duration</div>
                         </TableCell>
                         <TableCell className="text-center">
-                          {new Date(item.created_at).toLocaleString()}
-                        </TableCell>
-                        <TableCell className="text-center">
-                          <div className="flex justify-center gap-2">
-                            <Tooltip>
-                              <TooltipTrigger asChild>
+                          <div className="flex justify-center">
+                            <DropdownMenu>
+                              <DropdownMenuTrigger asChild>
                                 <Button
                                   variant="ghost"
                                   size="icon"
-                                  className="h-8 w-8"
+                                  className="h-8 w-8 rounded-full hover:bg-gray-100"
+                                >
+                                  <MoreHorizontal className="h-4 w-4" />
+                                </Button>
+                              </DropdownMenuTrigger>
+                              <DropdownMenuContent align="end" className="w-44 p-1">
+                                <DropdownMenuItem
+                                  className="cursor-pointer flex items-center gap-2 py-2"
                                   onClick={() => runJobExtraction(item.id)}
                                 >
                                   <Download className="h-4 w-4" />
-                                </Button>
-                              </TooltipTrigger>
-                              <TooltipContent side="bottom" align="center">
-                                Run Frame Extraction
-                              </TooltipContent>
-                            </Tooltip>
-                            <Tooltip>
-                              <TooltipTrigger asChild>
-                                <Button
-                                  variant="ghost"
-                                  size="icon"
-                                  className="h-8 w-8"
+                                  Rerun extraction
+                                </DropdownMenuItem>
+                                <DropdownMenuItem
+                                  className="cursor-pointer flex items-center gap-2 py-2"
                                   onClick={() => runJobAnalysis(item.id)}
                                 >
                                   <Play className="h-4 w-4" />
-                                </Button>
-                              </TooltipTrigger>
-                              <TooltipContent side="bottom" align="center">
-                                Run Analysis
-                              </TooltipContent>
-                            </Tooltip>
+                                  Rerun analysis
+                                </DropdownMenuItem>
+                              </DropdownMenuContent>
+                            </DropdownMenu>
                           </div>
                         </TableCell>
                       </TableRow>

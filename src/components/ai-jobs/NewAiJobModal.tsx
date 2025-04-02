@@ -58,6 +58,9 @@ export const NewAiJobModal: React.FC<NewJobModalProps> = ({ isModalOpen, onClose
       use_gpu: gpu,
       monitored_video: monitoredVideo,
       published_date: publishedDate,
+      processed_videos: [watchedStats.watched_videos],
+      start_dates: [new Date()],
+      end_dates: [],
     };
     try {
       const jobId = await postAiJob(jobBody);
@@ -65,11 +68,15 @@ export const NewAiJobModal: React.FC<NewJobModalProps> = ({ isModalOpen, onClose
       if (jobId) {
         if (publishedDate) {
           const res = await get.runExtractFramesByPublishedDate(publishedDate);
-          toast.success(`Started job extraction for ${monitoredVideo}: ${res.dispatched}/${res.total}`);
+          if (res) {
+            toast.success(`Started job extraction for ${monitoredVideo}: ${res.dispatched}/${res.total}`);
+          } else {
+            throw new Error('Error running the AI job. Please try again.');
+          }
         }
         const runJobRes = await get.runJobAnalysis(jobId);
         if (runJobRes) {
-          toast.success(`Started job analysis for ${monitoredVideo}: ${runJobRes.dispatched}/${runJobRes.total}`);
+          toast.success(`Started job analysis for ${monitoredVideo}`);
         } else {
           throw new Error('Error running the AI job. Please try again.');
         }
@@ -175,11 +182,12 @@ export const NewAiJobModal: React.FC<NewJobModalProps> = ({ isModalOpen, onClose
               type="submit"
               disabled={!model || !monitoredVideo || isLoading || !watchedStats}
               className="mt-4 w-full bg-gradient-to-r from-purple-500 to-pink-500 text-white
-              font-semibold py-2 px-4 rounded-md hover:from-purple-600 hover:to-pink-600 disabled:opacity-50"
+                font-semibold py-2 px-4 rounded-md hover:from-purple-600 hover:to-pink-600 disabled:opacity-50"
             >
               {watchedStats?.watched_videos
-                ? `Extract and analyze ${watchedStats?.watched_videos?.toLocaleString()} videos`
-                : 'Start job'
+                ? `Extract ${(watchedStats?.watched_videos - watchedStats?.extracted)?.toLocaleString()} 
+                  and analyze ${watchedStats?.watched_videos?.toLocaleString()} videos`
+                : 'Fill in all fields'
               }
             </Button>
           </div>

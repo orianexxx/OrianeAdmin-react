@@ -1,14 +1,15 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import * as Progress from '@radix-ui/react-progress';
 import useApi from '@/hooks/useApi';
 
-const INTERVAL = 5000;
+const SECONDS_TO_UPDATE = 10;
 
-export const FrameProgress: React.FC<{ shortcode: string }> = ({ shortcode }) => {
+export const ExtractionProgress: React.FC<{ shortcode: string, state: string }> = ({ shortcode, state }) => {
   const { get } = useApi();
   const [progress, setProgress] = useState(0);
   const [extracted, setExtracted] = useState(0);
   const [total, setTotal] = useState(0);
+  const intervalRef = useRef<NodeJS.Timeout>();
   
   const fetchProgress = async () => {
     const res = await get.getRunExtractFramesByCodeProgress(shortcode);
@@ -24,9 +25,17 @@ export const FrameProgress: React.FC<{ shortcode: string }> = ({ shortcode }) =>
 
   useEffect(() => {
     fetchProgress();
-    const intervalId = setInterval(fetchProgress, INTERVAL);
-    return () => clearInterval(intervalId);
-  }, []); 
+    intervalRef.current = setInterval(fetchProgress, SECONDS_TO_UPDATE * 1000);
+    if (state === 'FINISHED') {
+      clearInterval(intervalRef.current);
+    }
+    /* Remove interval when component unmounts */
+    return () => {
+      if (intervalRef.current) {
+        clearInterval(intervalRef.current);
+      }
+    };
+  }, [state]);
 
   return (
     <div className="space-y-1">
@@ -35,7 +44,7 @@ export const FrameProgress: React.FC<{ shortcode: string }> = ({ shortcode }) =>
         <span>{extracted.toLocaleString()} / {total.toLocaleString()}</span>
       </div>
       <Progress.Root
-        value={progress}
+        value={Math.min(progress, 100)}
         className="h-1 w-full bg-gray-300 overflow-hidden rounded"
       >
         <Progress.Indicator
