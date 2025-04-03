@@ -326,7 +326,7 @@ export default function AiJobsTable() {
                         </TableCell>
                         <TableCell className="text-center space-y-2">
                           <div>
-                            {Math.max(newContent, 0)}
+                            {Math.max(newContent, 0).toLocaleString()}
                           </div>
                         </TableCell>
                         <TableCell className="text-center">

@@ -14,10 +14,10 @@ export const ExtractionProgress: React.FC<{ shortcode: string, state: string, jo
   const fetchProgress = async () => {
     const res = await get.getRunExtractFramesByCodeProgress(shortcode);
     if (res) {
-      const progress = Math.round((res.extracted / res.total) * 100 * 100) / 100;
-      setProgress(progress);
       setExtracted(res.extracted);
       const totalRes = await get.getJobTotalProcessedVideos(jobId);
+      const progress = Math.round((res.extracted / totalRes.total) * 100 * 100) / 100;
+      setProgress(progress);
       setTotal(totalRes.total);
     }
   };
@@ -39,7 +39,7 @@ export const ExtractionProgress: React.FC<{ shortcode: string, state: string, jo
   return (
     <div className="space-y-1">
       <div className="flex justify-between text-xs text-gray-500">
-        <span>Extracted</span>
+        <span>Extracted<span> {progress.toFixed(2)}%</span></span>
         <span>{extracted.toLocaleString()} / {total.toLocaleString()}</span>
       </div>
       <Progress.Root

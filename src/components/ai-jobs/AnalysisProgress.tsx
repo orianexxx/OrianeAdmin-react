@@ -24,9 +24,10 @@ export const AnalysisProgress: React.FC<AnalysisProgressProps> = ({
   const fetchProgress = async () => {
     const res = await get.getJobAnalysisProgress(id);
     if (res) {
-      setProgress(res.progress);
       setAnalyzed(res.analyzed);
       const totalRes = await get.getJobTotalProcessedVideos(id);
+      const progress = Math.round((res.analyzed / totalRes.total) * 100 * 100) / 100;
+      setProgress(progress);
       setTotal(totalRes.total);
       setNewContent(res.total - totalRes.total);
     }
@@ -49,7 +50,7 @@ export const AnalysisProgress: React.FC<AnalysisProgressProps> = ({
   return (
     <div className="space-y-1">
       <div className="flex justify-between text-xs text-gray-500">
-        <span>Analyzed</span>
+        <span>Analyzed<span> {progress.toFixed(2)}%</span></span>
         <span>{analyzed.toLocaleString()} / {total.toLocaleString()}</span>
       </div>
       <Progress.Root
