@@ -26,7 +26,7 @@ export const AnalysisProgress: React.FC<AnalysisProgressProps> = ({
     if (res) {
       setAnalyzed(res.analyzed);
       const totalRes = await get.getJobTotalProcessedVideos(id);
-      const progress = Math.round((res.analyzed / totalRes.total) * 100 * 100) / 100;
+      const progress = Math.round((Number(res.analyzed) / Number(totalRes.total)) * 100 * 100) / 100;
       setProgress(progress);
       setTotal(totalRes.total);
       setNewContent(res.total - totalRes.total);

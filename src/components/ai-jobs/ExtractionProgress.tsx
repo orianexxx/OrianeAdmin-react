@@ -16,7 +16,7 @@ export const ExtractionProgress: React.FC<{ shortcode: string, state: string, jo
     if (res) {
       setExtracted(res.extracted);
       const totalRes = await get.getJobTotalProcessedVideos(jobId);
-      const progress = Math.round((res.extracted / totalRes.total) * 100 * 100) / 100;
+      const progress = Math.round((Number(res.extracted) / Number(totalRes.total)) * 100 * 100) / 100;
       setProgress(progress);
       setTotal(totalRes.total);
     }
