@@ -1,3 +1,4 @@
+import { AlertCircle } from "lucide-react";
 import {
   Table,
   TableBody,
@@ -57,9 +58,15 @@ export const ContentTable = ({
               <TableRow>
                 <TableCell
                   colSpan={type === "monitored" ? 10 : 9}
-                  className="text-center py-4 text-gray-500"
+                  className="text-center py-8 text-gray-500"
                 >
-                  No {type} content found.
+                  <div className="flex flex-col items-center gap-2">
+                    <AlertCircle className="h-8 w-8 text-gray-400" />
+                    <p>No content found</p>
+                    <p className="text-sm text-gray-400">
+                      Try adjusting your search or filters
+                    </p>
+                  </div>
                 </TableCell>
               </TableRow>
             )}

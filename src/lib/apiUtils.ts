@@ -3,13 +3,13 @@ import { PutApiMethods } from "@/types/api.types";
 export async function toggleStatus(
   contentId: string,
   currentStatus: string,
-  contentType: "protected" | "watched",
+  contentType: "monitored" | "watched",
   api: PutApiMethods
 ) {
   try {
     const newStatus = currentStatus === "Active" ? "Not Active" : "Active";
 
-    if (contentType === "protected") {
+    if (contentType === "monitored") {
       await api.updateProtectedContentStatusById(contentId, newStatus);
     } else {
       await api.updateWatchedContentStatusById(contentId, newStatus);

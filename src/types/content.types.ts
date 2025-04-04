@@ -7,6 +7,7 @@ export interface BaseContent {
   image_url: string;
   publish_date: string;
   created_at: string;
+  updated_at: string;
   ig_play_count: number;
   comment_count: number;
   reshare_count: number;
@@ -20,7 +21,7 @@ export interface BaseContent {
 export interface ContentTableProps {
   data: BaseContent[];
   loading: boolean;
-  activeTab: "protected" | "watched";
+  activeTab: "monitored" | "watched";
   error?: string;
   toggleStatus: (contentId: string) => Promise<void>;
 }

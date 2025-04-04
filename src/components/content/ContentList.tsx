@@ -10,6 +10,8 @@ import {
   AlertDialogTitle,
   AlertDialogDescription,
 } from "@/components/ui/alert-dialog";
+import { Badge } from "@/components/ui/badge";
+import { formatNumber } from "@/utils/content/formatters";
 import { toast } from "sonner";
 import {
   Pagination,
@@ -209,9 +211,12 @@ export default function ContentList() {
               searchTerm={searchTerm}
               onSearchChange={setSearchTerm}
             />
-            <span className="text-sm text-gray-500">
-              {count.toLocaleString()} records
-            </span>
+            <Badge
+              variant="outline"
+              className="bg-blue-50 text-blue-600 border-blue-200 px-2.5 py-1"
+            >
+              {formatNumber(count)} records
+            </Badge>
           </div>
           <ContentTable
             type="monitored"
@@ -227,9 +232,12 @@ export default function ContentList() {
               searchTerm={searchTerm}
               onSearchChange={setSearchTerm}
             />
-            <span className="text-sm text-gray-500">
-              {count.toLocaleString()} records
-            </span>
+            <Badge
+              variant="outline"
+              className="bg-blue-50 text-blue-600 border-blue-200 px-2.5 py-1"
+            >
+              {formatNumber(count)} records
+            </Badge>
           </div>
           <ContentTable
             type="watched"

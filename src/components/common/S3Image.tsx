@@ -1,39 +1,60 @@
-import { useState, useEffect } from "react";
-import { Img } from "react-image";
-import useApi from "@/hooks/useApi";
+import { useState, useEffect, useCallback } from "react";
 
-export const S3Image = ({ id_code, alt }: { 
+export const S3Image = ({
+  id_code,
+  getImageUrl,
+  alt,
+}: {
   id_code: string;
-  alt: string; 
+  getImageUrl: (id_code: string) => Promise<string>;
+  alt: string;
 }) => {
-  const { get } = useApi();
   const [imageUrl, setImageUrl] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
 
   useEffect(() => {
     let isMounted = true;
-    setLoading(true);
-    setError(false);
-    async function fetchUrl() {
+    const controller = new AbortController();
+
+    const fetchUrl = async () => {
       try {
-        const url = await get.getImageUrl(id_code);
+        setLoading(true);
+        setError(false);
+        const url = await getImageUrl(id_code);
         if (isMounted) {
           setImageUrl(url);
         }
       } catch (err) {
+        if (err instanceof Error && err.name === "AbortError") {
+          return; // Ignore abort errors
+        }
         console.error("Error fetching image URL:", err);
         if (isMounted) {
-          setLoading(false);
           setError(true);
         }
+      } finally {
+        if (isMounted) {
+          setLoading(false);
+        }
       }
-    }
+    };
+
     fetchUrl();
 
     return () => {
       isMounted = false;
+      controller.abort();
     };
+  }, [id_code, getImageUrl]);
+
+  const handleImageLoad = useCallback(() => {
+    setLoading(false);
+  }, []);
+
+  const handleImageError = useCallback(() => {
+    setLoading(false);
+    setError(true);
   }, []);
 
   return (
@@ -44,17 +65,14 @@ export const S3Image = ({ id_code, alt }: {
         </div>
       )}
       {!error && imageUrl && (
-        <Img
+        <img
           src={imageUrl}
           alt={alt}
           className={`h-full w-full object-cover transition-opacity duration-500 ${
             loading ? "opacity-0" : "opacity-100"
           }`}
-          onLoad={() => setLoading(false)}
-          onError={() => {
-            setLoading(false);
-            setError(true);
-          }}
+          onLoad={handleImageLoad}
+          onError={handleImageError}
         />
       )}
     </div>

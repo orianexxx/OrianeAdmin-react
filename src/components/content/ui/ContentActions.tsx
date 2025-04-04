@@ -31,7 +31,7 @@ export const ContentActions = ({
     <div className="flex items-center gap-4">
       {activeTab === "monitored" && (
         <Button
-          className="bg-purple-500 hover:bg-purple-600"
+          className="bg-gradient-to-r from-[#833ab4] via-[#fd1d1d] to-[#fcb045] hover:from-[#9946c7] hover:via-[#fd3434] hover:to-[#fcbc5c] text-white shadow-md hover:shadow-lg transition-all duration-200"
           onClick={onModalOpen}
         >
           Add Content

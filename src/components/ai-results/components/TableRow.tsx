@@ -32,6 +32,8 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import useApi from "@/hooks/useApi";
+import { useCallback } from "react";
 
 interface TableRowProps {
   result: AIResult;
@@ -150,6 +152,14 @@ export function TableRow({
   onMouseEnter,
   onMouseLeave,
 }: TableRowProps) {
+  const { get } = useApi();
+
+  const getImageUrl = useCallback(
+    async (id_code: string) => {
+      return get.getImageUrl(id_code);
+    },
+    [get]
+  );
   return (
     <motion.tr
       key={result.id}
@@ -197,6 +207,7 @@ export function TableRow({
           >
             <S3Image
               id_code={result.monitored_video}
+              getImageUrl={getImageUrl}
               alt={result.monitored_caption || ""}
             />
             <div className="absolute top-[-5px] left-1/2 transform -translate-x-1/2 bg-gray-700 rounded-full w-2 h-2 z-10"></div>
@@ -235,6 +246,7 @@ export function TableRow({
           >
             <S3Image
               id_code={result.watched_video}
+              getImageUrl={getImageUrl}
               alt={result.watched_caption || ""}
             />
             <div className="absolute top-[-5px] left-1/2 transform -translate-x-1/2 bg-gray-700 rounded-full w-2 h-2 z-10"></div>
