@@ -7,6 +7,7 @@ const apiGet = (
   apiClient: AxiosInstance,
   navigate?: (path: string) => void
 ) => {
+
   const orianeUsers = async (
     environment: string,
     type: "users" | "watched",
@@ -21,15 +22,12 @@ const apiGet = (
     let url = `/api/handles/get?environment=${encodeURIComponent(
       environment
     )}&offset=${offset}&limit=${limit}&user_type=${type}`;
-
     if (searchTerm?.trim()) {
       url += `&search=${encodeURIComponent(searchTerm.trim())}`;
     }
-
     if (filters && filters.length > 0) {
       url += `&filters=${encodeURIComponent(JSON.stringify(filters))}`;
     }
-
     return await apiCall(apiClient, url, navigate);
   };
 
@@ -55,7 +53,6 @@ const apiGet = (
     const url = `/api/tasks/hiker-api-client/user/medias?user_id=${encodeURIComponent(
       userId
     )}${pageId ? `&page_id=${encodeURIComponent(pageId)}` : ""}`;
-
     return await apiCall(apiClient, url, navigate);
   };
 
@@ -66,7 +63,6 @@ const apiGet = (
     const url = `/api/tasks/hiker-api-client/media/comments?id=${encodeURIComponent(
       mediaId
     )}${pageId ? `&page_id=${encodeURIComponent(pageId)}` : ""}`;
-
     return await apiCall(apiClient, url, navigate);
   };
 
@@ -77,7 +73,6 @@ const apiGet = (
     const url = `/api/tasks/hiker-api-client/user/clips?user_id=${encodeURIComponent(
       userId
     )}${pageId ? `&page_id=${encodeURIComponent(pageId)}` : ""}`;
-
     return await apiCall(apiClient, url, navigate);
   };
 
@@ -85,7 +80,6 @@ const apiGet = (
     const url = `/api/tasks/hiker-api-client/media/likers?id=${encodeURIComponent(
       mediaId
     )}`;
-
     return await apiCall(apiClient, url, navigate);
   };
 
@@ -93,7 +87,6 @@ const apiGet = (
     const query = `/api/tasks/hiker-api-client/media/info/by-url?url=${encodeURIComponent(
       url
     )}`;
-
     return await apiCall(apiClient, query, navigate);
   };
 
@@ -101,7 +94,6 @@ const apiGet = (
     const query = `/api/tasks/hiker-api-client/media/info/by-code?code=${encodeURIComponent(
       code
     )}`;
-
     return await apiCall(apiClient, query, navigate);
   };
 
@@ -109,7 +101,6 @@ const apiGet = (
     const url = `/api/tasks/hiker-api-client/media/info/by-id?id=${encodeURIComponent(
       mediaId
     )}`;
-
     return await apiCall(apiClient, url, navigate);
   };
 
@@ -120,11 +111,9 @@ const apiGet = (
     searchTerm?: string
   ): Promise<{ data: any[]; total: number }> => {
     let url = `/api/content/all?offset=${offset}&limit=${limit}&content_type=${type}`;
-
     if (searchTerm?.trim()) {
       url += `&search=${encodeURIComponent(searchTerm.trim())}`;
     }
-
     return await apiCall(apiClient, url, navigate);
   };
 
@@ -134,11 +123,9 @@ const apiGet = (
     searchTerm?: string
   ): Promise<{ data: any[]; total: number }> => {
     let url = `/api/ai/results/all?offset=${offset}&limit=${limit}`;
-
     if (searchTerm?.trim()) {
       url += `&search=${encodeURIComponent(searchTerm.trim())}`;
     }
-
     return await apiCall(apiClient, url, navigate);
   };
 
@@ -148,11 +135,14 @@ const apiGet = (
     searchTerm?: string
   ): Promise<{ data: any[]; total: number }> => {
     let url = `/api/ai/results/matches?offset=${offset}&limit=${limit}`;
-
     if (searchTerm?.trim()) {
       url += `&search=${encodeURIComponent(searchTerm.trim())}`;
     }
+    return await apiCall(apiClient, url, navigate);
+  };
 
+  const getNumberOfMatches = async (jobId: string): Promise<{ matches: number }> => {
+    const url = `/api/ai/results/matches/number/${jobId}`;
     return await apiCall(apiClient, url, navigate);
   };
 
@@ -213,6 +203,7 @@ const apiGet = (
       "GET"
     );
   };
+
   const contentUpdateProgress = async (): Promise<{
     progress: number;
   }> => {
@@ -322,6 +313,20 @@ const apiGet = (
     );
   };
 
+  const getRunExtractFramesByCodeProgress = async (shortcode: string): Promise<{
+    progress: number;
+    extracted: number;
+    total: number;
+  }> => {
+    return await apiCall(apiClient, `/api/video-frames/run-extract-frames/code/${shortcode}/progress`, undefined, "GET");
+  };
+
+  const getRunExtractFramesByCodeState = async (shortcode: string): Promise<{
+    state: string;
+  }> => {
+    return await apiCall(apiClient, `/api/video-frames/run-extract-frames/code/${shortcode}/state`, undefined, "GET");
+  };
+
   const runExtractFramesByPublishedDate = async (date: Date): Promise<{
     total: number;
     dispatched: number;
@@ -396,6 +401,17 @@ const apiGet = (
     );
   };
 
+  const getJobTotalProcessedVideos = async (id: string): Promise<{
+    total: number;
+  }> => {
+    return await apiCall(
+      apiClient,
+      `/api/ai/jobs/${id}/total-processed-videos`,
+      undefined,
+      "GET"
+    );
+  }
+
   const runJobAnalysis = async (id: string): Promise<{
     total: number;
     dispatched: number;
@@ -408,9 +424,7 @@ const apiGet = (
     );
   };
 
-  const getPublishedDateByShortcode = async (shortcode: string): Promise<{
-    published_date: Date
-  }> => {
+  const getPublishedDateByShortcode = async (shortcode: string): Promise<Date> => {
     return await apiCall(
       apiClient,
       `/api/content/get-published-date/${shortcode}`,
@@ -419,7 +433,7 @@ const apiGet = (
     );
   };
 
-  const aiJob = async (id: string): Promise<any> => {
+  const aiJob = async (id: string): Promise<AiJob> => {
     return await apiCall(
       apiClient,
       `/api/ai/jobs/${id}`,
@@ -428,10 +442,31 @@ const apiGet = (
     );
   };
 
-  const aiJobByCode = async (code: string): Promise<any> => {
+  const aiJobByCode = async (code: string): Promise<AiJob> => {
     return await apiCall(
       apiClient,
       `/api/ai/jobs/code/${code}`,
+      undefined,
+      "GET"
+    );
+  };
+
+  const aiJobState = async (id: string): Promise<{ state: string }> => {
+    return await apiCall(
+      apiClient,
+      `/api/ai/jobs/${id}/state`,
+      undefined,
+      "GET"
+    );
+  };
+
+  const getWatchedAndExtractedStats = async (publishDate: Date): Promise<{
+    watched_count: number;
+    extracted_count: number;
+  }> => {
+    return await apiCall(
+      apiClient,
+      `/api/content/watched-extracted-stats?publish_date=${publishDate.toISOString()}`,
       undefined,
       "GET"
     );
@@ -441,6 +476,7 @@ const apiGet = (
     refreshWatchedContentByUser,
     fetchAIResults,
     fetchAIMatches,
+    getNumberOfMatches,
     orianeUsers,
     getUserMedias,
     getMediaLikers,
@@ -465,6 +501,8 @@ const apiGet = (
     watchedVideosStatsByShortcode,
     verifyExtractionByCode,
     runExtractFramesByCode,
+    getRunExtractFramesByCodeProgress,
+    getRunExtractFramesByCodeState,
     runExtractFramesByPublishedDate,
     getRunExtractFramesByPublishedDateProgress,
     runExtractFramesAll,
@@ -472,10 +510,13 @@ const apiGet = (
     getImageUrl,
     getPublishedDate,
     getJobAnalysisProgress,
+    getJobTotalProcessedVideos,
     runJobAnalysis,
     getPublishedDateByShortcode,
     aiJob,
-    aiJobByCode
+    aiJobByCode,
+    aiJobState,
+    getWatchedAndExtractedStats,
   };
 };
 

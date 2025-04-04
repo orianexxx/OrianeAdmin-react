@@ -52,7 +52,7 @@ const VARIANTS = {
   ),
 };
 
-export default function LoadingSpinner({
+export function LoadingSpinner({
   variant = "default",
   size = "md",
   className = "",

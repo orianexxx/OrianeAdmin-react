@@ -1,10 +1,10 @@
 import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { useState, useEffect } from "react";
+import { AnimatePresence, motion } from "framer-motion";
+import { LoadingSpinner } from "@/components/common/LoadingSpinner";
 import ProtectedRoute from "@/middleware/ProtectedRoute";
-import LoadingSpinner from "@/components/common/LoadingSpinner";
 import LoginPage from "@/pages/login-page";
 import AppLayout from "@/layouts/app";
-import { AnimatePresence, motion } from "framer-motion";
 import { navItems } from "./navItems";
 
 const Router = () => {

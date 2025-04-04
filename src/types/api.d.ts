@@ -4,12 +4,12 @@ interface ApiFilter {
   value: string | number | boolean;
 }
 
-type AiJobState = 'STARTING' | 'PROCESSING' | 'DONE' | 'STOPPED' | 'ERROR';
+type AiJobState = 'STARTING' | 'PROCESSING' | 'FINISHED' | 'STOPPED' | 'ERROR';
 
 interface isAuditable {
   created_at: Date;
   updated_at: Date;
-  is_removed?: boolean;
+  is_removed?: boolean; /* Logical deletion (optional) */
 }
 
 interface AiJob extends isAuditable{
@@ -19,6 +19,9 @@ interface AiJob extends isAuditable{
   use_gpu: boolean;
   monitored_video: string;
   published_date: Date;
+  processed_videos: number[];
+  start_dates: Date[];
+  end_dates: Date[];
 }
 
 type AiJobs = AiJob[];

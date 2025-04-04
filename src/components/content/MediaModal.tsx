@@ -4,8 +4,7 @@ import { BadgeCheck, Play, Pause, LockOpen, Lock } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import useApi from "@/hooks/useApi";
 import ImageWithProxy from "@/components/common/ImageWithProxy";
-import LoadingSpinner from "@/components/common/LoadingSpinner";
-console.log("test");
+import { LoadingSpinner } from "@/components/common/LoadingSpinner";
 
 interface MediaModalProps {
   isOpen: boolean;
