@@ -31,7 +31,8 @@ export const mapApiResponseToContent = (
       comment_count: item.comment_count,
       reshare_count: item.reshare_count || 0,
       like_count: item.like_count,
-      nbAlerts: 0, // This field might need to be updated based on your needs
+      nbAlerts: 0,
+      updated_at: item.updated_at,
       is_watched: item.is_watched,
       is_monitored: item.is_monitored,
       monitored_by: item.monitored_by ? [item.monitored_by] : [],
