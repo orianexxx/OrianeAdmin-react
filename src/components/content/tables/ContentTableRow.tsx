@@ -12,6 +12,8 @@ import {
   Calendar,
   Eye,
   Clock,
+  MoreVertical,
+  RefreshCw,
 } from "lucide-react";
 import {
   Tooltip,
@@ -19,11 +21,18 @@ import {
   TooltipTrigger,
   TooltipContent,
 } from "@/components/ui/tooltip";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { TableCell } from "@/components/ui/table";
 import { S3Image } from "@/components/common/S3Image";
 import { formatNumber } from "@/utils/content/formatters";
 import type { BaseContent } from "@/types/content.types";
 import useApi from "@/hooks/useApi";
+import { LoadingSpinner } from "@/components/common/LoadingSpinner";
 
 interface ContentTableRowProps {
   item: BaseContent;
@@ -31,12 +40,16 @@ interface ContentTableRowProps {
   onUserClick: (username: string) => void;
   type: "monitored" | "watched";
   index?: number;
+  onRefresh: (content: BaseContent) => void;
+  refreshingContentCode: string | null;
 }
 
 export const ContentTableRow = ({
   item,
   onStatusToggle,
   onUserClick,
+  onRefresh,
+  refreshingContentCode,
   type,
   index = 0,
 }: ContentTableRowProps) => {
@@ -54,7 +67,6 @@ export const ContentTableRow = ({
       return { date: "N/A", time: "N/A" };
     }
     try {
-      // Si ya contiene 'T', asume que es ISO
       const isoString = dateString.includes("T")
         ? dateString
         : dateString.replace(" ", "T");
@@ -317,6 +329,27 @@ export const ContentTableRow = ({
               <Power className="w-5 h-5" />
             )}
           </Button>
+        </div>
+      </TableCell>
+      <TableCell className="text-center align-middle">
+        <div className="flex items-center justify-center">
+          {refreshingContentCode === item.code ? (
+            <LoadingSpinner size="sm" />
+          ) : (
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="ghost" size="icon">
+                  <MoreVertical className="h-4 w-4" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuItem onClick={() => onRefresh(item)}>
+                  <RefreshCw className="h-4 w-4 mr-2" />
+                  Refresh Content
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          )}
         </div>
       </TableCell>
     </motion.tr>

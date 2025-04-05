@@ -34,7 +34,6 @@ export const useContentData = ({
       setCount(response.total);
       setError("");
 
-      // Update pagination state
       if (onPaginationUpdate) {
         onPaginationUpdate(response.total);
       }

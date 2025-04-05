@@ -15,6 +15,8 @@ interface ContentTableProps {
   data: BaseContent[];
   onStatusToggle: (content: BaseContent) => void;
   onUserClick: (username: string) => void;
+  onRefresh: (content: BaseContent) => void;
+  refreshingContentCode: string | null;
 }
 
 export const ContentTable = ({
@@ -22,6 +24,8 @@ export const ContentTable = ({
   data,
   onStatusToggle,
   onUserClick,
+  onRefresh,
+  refreshingContentCode,
 }: ContentTableProps) => {
   return (
     <div className="border rounded-lg overflow-x-auto w-full">
@@ -52,6 +56,8 @@ export const ContentTable = ({
                   onStatusToggle={onStatusToggle}
                   onUserClick={onUserClick}
                   type={type}
+                  onRefresh={onRefresh}
+                  refreshingContentCode={refreshingContentCode}
                 />
               ))
             ) : (
@@ -64,7 +70,7 @@ export const ContentTable = ({
                     <AlertCircle className="h-8 w-8 text-gray-400" />
                     <p>No content found</p>
                     <p className="text-sm text-gray-400">
-                      Try adjusting your search or filters
+                      Try adjusting your search
                     </p>
                   </div>
                 </TableCell>

@@ -1,30 +1,20 @@
 import { Button } from "@/components/ui/button";
-import { RefreshCw, Power, Plus } from "lucide-react";
-import {
-  Tooltip,
-  TooltipProvider,
-  TooltipTrigger,
-  TooltipContent,
-} from "@/components/ui/tooltip";
+import { Power, Plus } from "lucide-react";
 import { Progress } from "@/components/ui/progress";
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
-
 interface ContentHeaderProps {
   type: "monitored" | "watched";
-  isRefreshing: boolean;
+  refreshingContentCode: string | null;
   updateProgress: string;
-  refreshProgress: string;
-  onRefresh: () => void;
   onUpdate: () => void;
   onAddContent: () => void;
   isAcquisitionRunning?: boolean;
 }
 
-// Add custom animations
 const animationStyles = {
   __html: `
     @keyframes shimmer {
@@ -69,10 +59,7 @@ const animationStyles = {
 
 export function ContentHeader({
   type,
-  isRefreshing,
   updateProgress,
-  refreshProgress,
-  onRefresh,
   onUpdate,
   onAddContent,
   isAcquisitionRunning = false,
@@ -90,28 +77,6 @@ export function ContentHeader({
       <style dangerouslySetInnerHTML={animationStyles} />
       <div className="flex items-center gap-4">
         <h1 className="text-2xl font-bold">Content List</h1>
-        <TooltipProvider>
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Button
-                variant="outline"
-                size="icon"
-                onClick={onRefresh}
-                disabled={isRefreshing}
-                className={`${
-                  isRefreshing ? "animate-spin" : ""
-                } border-gray-300`}
-              >
-                <RefreshCw className="h-4 w-4" />
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent>
-              {isRefreshing
-                ? `Refreshing... ${refreshProgress}`
-                : "Refresh content"}
-            </TooltipContent>
-          </Tooltip>
-        </TooltipProvider>
       </div>
 
       <div className="flex items-center gap-4">
@@ -147,7 +112,7 @@ export function ContentHeader({
                         ? "Running"
                         : acquisitionStatus === "completed"
                         ? "Completed"
-                        : "Stopped"}
+                        : "Standing by"}
                     </span>
                   </Button>
                 </PopoverTrigger>

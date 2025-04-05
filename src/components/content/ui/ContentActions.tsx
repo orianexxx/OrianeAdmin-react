@@ -11,8 +11,6 @@ import { ContentStatusDisplay } from "./ContentStatusDisplay";
 interface ContentActionsProps {
   activeTab: "monitored" | "watched";
   isRefreshing: boolean;
-  refreshProgress: string;
-  handleContentRefresh: () => void;
   updateProgress: string;
   handleContentUpdate: () => void;
   onModalOpen: () => void;
@@ -21,8 +19,6 @@ interface ContentActionsProps {
 export const ContentActions = ({
   activeTab,
   isRefreshing,
-  refreshProgress,
-  handleContentRefresh,
   updateProgress,
   handleContentUpdate,
   onModalOpen,
@@ -59,7 +55,7 @@ export const ContentActions = ({
             <Button
               variant="ghost"
               size="icon"
-              onClick={handleContentRefresh}
+              onClick={handleContentUpdate}
               disabled={isRefreshing}
               className={`${isRefreshing ? "animate-spin" : ""}`}
             >
@@ -68,8 +64,8 @@ export const ContentActions = ({
           </TooltipTrigger>
           <TooltipContent>
             {isRefreshing
-              ? `Refresh in progress: ${refreshProgress}`
-              : "Refresh content"}
+              ? `Update in progress: ${updateProgress}`
+              : "Update content"}
           </TooltipContent>
         </Tooltip>
       </TooltipProvider>

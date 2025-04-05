@@ -1,5 +1,7 @@
 export interface FrameResult {
   similarity: number;
+  watched_frame: number;
+  monitored_frame: number;
   frame_number: number;
 }
 
@@ -16,6 +18,7 @@ export interface AIResult {
   avg_similarity: number;
   max_similarity: number;
   frame_results: FrameResult[] | number[] | string;
+  model: string;
   created_at: string;
 }
 

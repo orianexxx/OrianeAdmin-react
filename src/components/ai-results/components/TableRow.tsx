@@ -10,6 +10,7 @@ import {
   Clock,
   MoreHorizontal,
   CheckCircle2,
+  Eye,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -18,6 +19,7 @@ import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
+  TooltipProvider,
 } from "@/components/ui/tooltip";
 import { AIResult, FrameResult } from "../types";
 import {
@@ -43,108 +45,6 @@ interface TableRowProps {
   onMouseLeave: () => void;
 }
 
-const renderMatchingMoments = (moments: number[] | FrameResult[] | string) => {
-  if (typeof moments === "string") {
-    return (
-      <Badge
-        variant="outline"
-        className="bg-red-50 text-red-500 border-red-200 px-3 py-1"
-      >
-        {moments}
-      </Badge>
-    );
-  }
-
-  let momentNumbers: number[] = [];
-  if (Array.isArray(moments)) {
-    if (
-      moments.length > 0 &&
-      typeof moments[0] === "object" &&
-      moments[0] !== null
-    ) {
-      momentNumbers = (moments as FrameResult[])
-        .filter((frame) => frame.similarity * 100 > 75)
-        .map((frame) => frame.frame_number);
-    } else {
-      momentNumbers = moments as number[];
-    }
-  }
-
-  if (momentNumbers.length === 0) {
-    return (
-      <Badge
-        variant="outline"
-        className="bg-red-50 text-red-500 border-red-200 px-3 py-1"
-      >
-        No frames above threshold
-      </Badge>
-    );
-  }
-
-  if (momentNumbers.length <= 3) {
-    return (
-      <div className="flex flex-wrap gap-1.5 justify-center">
-        {momentNumbers.map((moment, idx) => (
-          <Badge
-            key={idx}
-            className="bg-purple-100 text-purple-700 border-none px-2.5 py-1"
-          >
-            {moment}
-          </Badge>
-        ))}
-      </div>
-    );
-  }
-
-  if (momentNumbers.length > 3) {
-    return (
-      <div className="flex flex-wrap gap-1.5 justify-center">
-        {momentNumbers.slice(0, 3).map((moment, idx) => (
-          <Badge
-            key={idx}
-            className="bg-purple-100 text-purple-700 border-none px-2.5 py-1"
-          >
-            {moment}
-          </Badge>
-        ))}
-        <Tooltip>
-          <TooltipTrigger>
-            <Badge className="bg-purple-100 text-purple-700 border-none px-2.5 py-1 cursor-pointer hover:bg-purple-200 transition-colors">
-              +
-            </Badge>
-          </TooltipTrigger>
-          <TooltipContent side="top" className="p-2 bg-purple-900 text-white">
-            <p className="text-sm">All moments: {momentNumbers.join(", ")}</p>
-          </TooltipContent>
-        </Tooltip>
-      </div>
-    );
-  }
-
-  return (
-    <div className="flex flex-wrap gap-1.5 justify-center">
-      {momentNumbers.slice(0, 3).map((moment, idx) => (
-        <Badge
-          key={idx}
-          className="bg-purple-100 text-purple-700 border-none px-2.5 py-1"
-        >
-          {moment}
-        </Badge>
-      ))}
-      <Tooltip>
-        <TooltipTrigger>
-          <Badge className="bg-purple-100 text-purple-700 border-none px-2.5 py-1 cursor-pointer hover:bg-purple-200 transition-colors">
-            +
-          </Badge>
-        </TooltipTrigger>
-        <TooltipContent side="top" className="p-2 bg-purple-900 text-white">
-          <p className="text-sm">All moments: {momentNumbers.join(", ")}</p>
-        </TooltipContent>
-      </Tooltip>
-    </div>
-  );
-};
-
 export function TableRow({
   result,
   copiedId,
@@ -160,6 +60,119 @@ export function TableRow({
     },
     [get]
   );
+
+  const renderMatchingMoments = (
+    moments: number[] | FrameResult[] | string
+  ) => {
+    // Si moments es un string, simplemente lo mostramos en un badge
+    if (typeof moments === "string") {
+      return (
+        <Badge
+          variant="outline"
+          className="bg-red-50 text-red-500 border-red-200 px-3 py-1"
+        >
+          {moments}
+        </Badge>
+      );
+    }
+
+    let momentResults: string[] = [];
+
+    if (Array.isArray(moments)) {
+      // Si es un array de objetos (FrameResult)
+      if (
+        moments.length > 0 &&
+        typeof moments[0] === "object" &&
+        moments[0] !== null
+      ) {
+        momentResults = (moments as FrameResult[])
+          .filter((frame) => frame.similarity * 100 > 75)
+          .map((frame) => `${frame.monitored_frame} | ${frame.watched_frame}`);
+      } else {
+        // En caso de ser un array de números, los convertimos a string
+        momentResults = (moments as number[]).map((num) => num.toString());
+      }
+    }
+
+    // Si no hay resultados que cumplan el umbral, mostramos un badge informativo
+    if (momentResults.length === 0) {
+      return (
+        <Badge
+          variant="outline"
+          className="bg-red-50 text-red-500 border-red-200 px-3 py-1"
+        >
+          No frames above threshold
+        </Badge>
+      );
+    }
+
+    // Si hay 3 o menos resultados, se muestran directamente
+    if (momentResults.length <= 3) {
+      return (
+        <div className="flex flex-wrap gap-1.5 justify-center">
+          {momentResults.map((result, idx) => (
+            <Badge
+              key={idx}
+              className="bg-purple-100 text-purple-700 border-none px-2.5 py-1"
+            >
+              {result}
+            </Badge>
+          ))}
+        </div>
+      );
+    }
+
+    // Si hay más de 3 resultados, mostramos los primeros 3 y un tooltip con el resto
+    if (momentResults.length > 3) {
+      return (
+        <div className="flex flex-wrap gap-1.5 justify-center">
+          {momentResults.slice(0, 3).map((result, idx) => (
+            <Badge
+              key={idx}
+              className="bg-purple-100 text-purple-700 border-none px-2.5 py-1"
+            >
+              {result}
+            </Badge>
+          ))}
+          <Tooltip>
+            <TooltipTrigger>
+              <Badge className="bg-purple-100 text-purple-700 border-none px-2.5 py-1 cursor-pointer hover:bg-purple-200 transition-colors">
+                +
+              </Badge>
+            </TooltipTrigger>
+            <TooltipContent side="top" className="p-2 bg-purple-900 text-white">
+              <p className="text-sm">All moments: {momentResults.join(", ")}</p>
+            </TooltipContent>
+          </Tooltip>
+        </div>
+      );
+    }
+
+    // Fallback (en teoría no se debería llegar aquí)
+    return (
+      <div className="flex flex-wrap gap-1.5 justify-center">
+        {momentResults.slice(0, 3).map((result, idx) => (
+          <Badge
+            key={idx}
+            className="bg-purple-100 text-purple-700 border-none px-2.5 py-1"
+          >
+            {result}
+          </Badge>
+        ))}
+        <Tooltip>
+          <TooltipTrigger>
+            <Badge className="bg-purple-100 text-purple-700 border-none px-2.5 py-1 cursor-pointer hover:bg-purple-200 transition-colors">
+              +
+            </Badge>
+          </TooltipTrigger>
+          <TooltipContent side="top" className="p-2 bg-purple-900 text-white">
+            <p className="text-sm">All moments: {momentResults.join(", ")}</p>
+          </TooltipContent>
+        </Tooltip>
+      </div>
+    );
+  };
+
   return (
     <motion.tr
       key={result.id}
@@ -195,7 +208,11 @@ export function TableRow({
         </div>
       </TableCell>
       <TableCell className="text-center align-middle">
-        <div className="flex flex-col items-center justify-center h-full">
+        <motion.div
+          className="flex flex-col items-center justify-center space-y-4 max-w-[70px] mx-auto"
+          whileHover={{ scale: 1.1 }}
+          transition={{ type: "spring", stiffness: 400, damping: 10 }}
+        >
           <div
             className="relative w-full max-w-[70px] h-[120px] mx-auto aspect-square rounded-lg overflow-hidden bg-gray-50 border-gray-600 border-2"
             onClick={() =>
@@ -223,6 +240,23 @@ export function TableRow({
                 </svg>
               </div>
             </div>
+            <TooltipProvider>
+              <Tooltip>
+                <TooltipTrigger>
+                  <div className="absolute bottom-2 right-3 bg-black/50 rounded-full p-1 cursor-pointer hover:bg-black/70 transition-colors">
+                    <Eye className="h-4 w-4 text-white" />
+                  </div>
+                </TooltipTrigger>
+                <TooltipContent
+                  side="right"
+                  className="max-w-[250px] bg-gray-800 text-white p-3"
+                >
+                  <p className="text-sm">
+                    {result.monitored_caption || "No caption available"}
+                  </p>
+                </TooltipContent>
+              </Tooltip>
+            </TooltipProvider>
           </div>
           <div className="mt-2 text-xs font-medium">
             <Badge className="bg-gradient-to-r from-blue-500 to-blue-600 text-white border-none mx-auto px-3 py-1 shadow-sm hover:shadow-md transition-shadow">
@@ -231,10 +265,14 @@ export function TableRow({
               </a>
             </Badge>
           </div>
-        </div>
+        </motion.div>
       </TableCell>
       <TableCell className="text-center align-middle">
-        <div className="flex flex-col items-center justify-center h-full">
+        <motion.div
+          className="flex flex-col items-center justify-center space-y-4 max-w-[70px] mx-auto"
+          whileHover={{ scale: 1.1 }}
+          transition={{ type: "spring", stiffness: 400, damping: 10 }}
+        >
           <div
             className="relative w-full max-w-[70px] h-[120px] mx-auto aspect-square rounded-lg overflow-hidden bg-gray-50 border-gray-600 border-2"
             onClick={() =>
@@ -262,6 +300,23 @@ export function TableRow({
                 </svg>
               </div>
             </div>
+            <TooltipProvider>
+              <Tooltip>
+                <TooltipTrigger>
+                  <div className="absolute bottom-2 right-2 bg-black/50 rounded-full p-1 cursor-pointer hover:bg-black/70 transition-colors">
+                    <Eye className="h-4 w-4 text-white" />
+                  </div>
+                </TooltipTrigger>
+                <TooltipContent
+                  side="right"
+                  className="max-w-[250px] bg-gray-800 text-white p-3"
+                >
+                  <p className="text-sm">
+                    {result.watched_caption || "No caption available"}
+                  </p>
+                </TooltipContent>
+              </Tooltip>
+            </TooltipProvider>
           </div>
           <div className="mt-2 text-xs font-medium">
             <Badge className="bg-gradient-to-r from-purple-500 to-purple-600 text-white border-none mx-auto px-3 py-1 shadow-sm hover:shadow-md transition-shadow">
@@ -270,7 +325,7 @@ export function TableRow({
               </a>
             </Badge>
           </div>
-        </div>
+        </motion.div>
       </TableCell>
       <TableCell className="text-center align-middle">
         {Array.isArray(result.monitored_monitored_by) &&
@@ -345,17 +400,25 @@ export function TableRow({
       </TableCell>
       <TableCell className="text-center">
         <div className="flex items-center gap-2 justify-center">
-          <Badge className="bg-blue-100 text-blue-700 border-none px-3 py-1.5 shadow-sm">
-            FCM
-          </Badge>
-          <Tooltip>
-            <TooltipTrigger>
-              <Info className="h-4 w-4 text-gray-400 cursor-help" />
-            </TooltipTrigger>
-            <TooltipContent side="top" className="bg-gray-900 text-white">
-              <p className="text-sm">Frames Comparison Modal</p>
-            </TooltipContent>
-          </Tooltip>
+          {result.model === "FCM" ? (
+            <>
+              <Badge className="bg-blue-100 text-blue-700 border-none px-3 py-1.5 shadow-sm">
+                {result.model}
+              </Badge>
+              <Tooltip>
+                <TooltipTrigger>
+                  <Info className="h-4 w-4 text-gray-400 cursor-help" />
+                </TooltipTrigger>
+                <TooltipContent side="top" className="bg-gray-900 text-white">
+                  <p className="text-sm">Frames Comparison Modal</p>
+                </TooltipContent>
+              </Tooltip>
+            </>
+          ) : (
+            <Badge className="bg-blue-100 text-blue-700 border-none px-3 py-1.5 shadow-sm">
+              {result.model}
+            </Badge>
+          )}
         </div>
       </TableCell>
       <TableCell className="text-center justify-center">

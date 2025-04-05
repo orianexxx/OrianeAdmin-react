@@ -42,9 +42,10 @@ export default function ContentList() {
   const [selectedContent, setSelectedContent] = useState<BaseContent | null>(
     null
   );
-  const [isRefreshing, setIsRefreshing] = useState(false);
+  const [refreshingContentCode, setRefreshingContentCode] = useState<
+    string | null
+  >(null);
   const [updateProgress, setUpdateProgress] = useState<string>("0%");
-  const [refreshProgress, setRefreshProgress] = useState<string>("0%");
 
   const {
     data,
@@ -77,51 +78,6 @@ export default function ContentList() {
     onPageChange: fetchContent,
   });
 
-  const handleContentRefresh = async () => {
-    try {
-      setIsRefreshing(true);
-      setRefreshProgress("0%");
-      const response = await get.contentRefresh();
-
-      if (response.success) {
-        toast.success("Content refresh started", {
-          description: response.message,
-        });
-
-        const progressInterval = setInterval(async () => {
-          try {
-            const progressResponse = await get.contentRefreshProgress();
-            if (progressResponse) {
-              const progressValue = progressResponse.progress;
-              setRefreshProgress(`${progressValue}%`);
-              if (progressValue >= 100) {
-                clearInterval(progressInterval);
-                setIsRefreshing(false);
-                setRefreshProgress("100%");
-                fetchContent(0);
-              }
-            }
-          } catch (error) {
-            console.error("Error checking refresh progress:", error);
-          }
-        }, 2000);
-      } else {
-        toast.error("Error", {
-          description: response.message,
-        });
-        setIsRefreshing(false);
-        setRefreshProgress("0%");
-      }
-    } catch (error) {
-      console.error("Error starting content refresh:", error);
-      toast.error("Error", {
-        description: "Failed to start content refresh",
-      });
-      setIsRefreshing(false);
-      setRefreshProgress("0%");
-    }
-  };
-
   const handleContentUpdate = async () => {
     try {
       setUpdateProgress("0%");
@@ -143,6 +99,30 @@ export default function ContentList() {
         description: "Failed to start content update",
       });
       setUpdateProgress("0%");
+    }
+  };
+
+  const refreshContent = async (content: BaseContent) => {
+    setRefreshingContentCode(content.code);
+    try {
+      const response = await get.refreshContentByCode(content.code);
+      if (response.success) {
+        toast.success("Content refreshed successfully", {
+          description: response.message,
+        });
+        fetchContent(0);
+      } else {
+        toast.error("Error", {
+          description: response.message,
+        });
+      }
+    } catch (error) {
+      console.error("Error refreshing content:", error);
+      toast.error("Error", {
+        description: "Failed to refresh content. Please try again.",
+      });
+    } finally {
+      setRefreshingContentCode(null);
     }
   };
 
@@ -184,10 +164,8 @@ export default function ContentList() {
     <div className="p-6 w-full">
       <ContentHeader
         type={activeTab}
-        isRefreshing={isRefreshing}
+        refreshingContentCode={refreshingContentCode}
         updateProgress={updateProgress}
-        refreshProgress={refreshProgress}
-        onRefresh={handleContentRefresh}
         onUpdate={handleContentUpdate}
         onAddContent={() => setIsModalOpen(true)}
       />
@@ -223,6 +201,8 @@ export default function ContentList() {
             data={data}
             onStatusToggle={handleOpenDialog}
             onUserClick={handleUserClick}
+            onRefresh={refreshContent}
+            refreshingContentCode={refreshingContentCode}
           />
         </TabsContent>
 
@@ -244,6 +224,8 @@ export default function ContentList() {
             data={data}
             onStatusToggle={handleOpenDialog}
             onUserClick={handleUserClick}
+            onRefresh={refreshContent}
+            refreshingContentCode={refreshingContentCode}
           />
         </TabsContent>
       </Tabs>
