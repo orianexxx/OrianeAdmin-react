@@ -54,48 +54,16 @@ export function TableRow({
 }: TableRowProps) {
   const { get } = useApi();
 
-  const getImageUrl = useCallback(
-    async (id_code: string) => {
-      return get.getImageUrl(id_code);
-    },
-    [get]
-  );
+  const getImageUrl = useCallback(async (id_code: string) => {
+    return get.getImageUrl(id_code);
+  }, []);
 
-  const renderMatchingMoments = (
-    moments: number[] | FrameResult[] | string
-  ) => {
-    // Si moments es un string, simplemente lo mostramos en un badge
-    if (typeof moments === "string") {
-      return (
-        <Badge
-          variant="outline"
-          className="bg-red-50 text-red-500 border-red-200 px-3 py-1"
-        >
-          {moments}
-        </Badge>
-      );
-    }
+  const renderMatchingMoments = (moments: FrameResult[]) => {
+    const filtered = moments.filter(
+      (frame) => Number(frame.similarity) * 100 > 60
+    );
 
-    let momentResults: string[] = [];
-
-    if (Array.isArray(moments)) {
-      // Si es un array de objetos (FrameResult)
-      if (
-        moments.length > 0 &&
-        typeof moments[0] === "object" &&
-        moments[0] !== null
-      ) {
-        momentResults = (moments as FrameResult[])
-          .filter((frame) => frame.similarity * 100 > 75)
-          .map((frame) => `${frame.monitored_frame} | ${frame.watched_frame}`);
-      } else {
-        // En caso de ser un array de números, los convertimos a string
-        momentResults = (moments as number[]).map((num) => num.toString());
-      }
-    }
-
-    // Si no hay resultados que cumplan el umbral, mostramos un badge informativo
-    if (momentResults.length === 0) {
+    if (filtered.length === 0) {
       return (
         <Badge
           variant="outline"
@@ -106,69 +74,83 @@ export function TableRow({
       );
     }
 
-    // Si hay 3 o menos resultados, se muestran directamente
+    const momentResults = filtered.map((frame) => ({
+      display: `${frame.watched_frame} | ${frame.monitored_frame}`,
+      similarity: (Number(frame.similarity) * 100).toFixed(2) + "%",
+    }));
+
+    const badgeElements = momentResults.map((result, idx) => (
+      <Tooltip key={idx}>
+        <TooltipTrigger>
+          <Badge className="bg-purple-100 text-purple-700 border-none px-2.5 py-1 cursor-pointer">
+            {result.display}
+          </Badge>
+        </TooltipTrigger>
+        <TooltipContent side="top" className="p-2 bg-purple-900 text-white">
+          <p className="text-sm">Similarity: {result.similarity}</p>
+        </TooltipContent>
+      </Tooltip>
+    ));
+
+    let content;
     if (momentResults.length <= 3) {
-      return (
+      content = (
         <div className="flex flex-wrap gap-1.5 justify-center">
-          {momentResults.map((result, idx) => (
-            <Badge
-              key={idx}
-              className="bg-purple-100 text-purple-700 border-none px-2.5 py-1"
-            >
-              {result}
-            </Badge>
-          ))}
+          {badgeElements}
         </div>
       );
-    }
-
-    // Si hay más de 3 resultados, mostramos los primeros 3 y un tooltip con el resto
-    if (momentResults.length > 3) {
-      return (
+    } else {
+      content = (
         <div className="flex flex-wrap gap-1.5 justify-center">
-          {momentResults.slice(0, 3).map((result, idx) => (
-            <Badge
-              key={idx}
-              className="bg-purple-100 text-purple-700 border-none px-2.5 py-1"
-            >
-              {result}
-            </Badge>
-          ))}
+          {badgeElements.slice(0, 3)}
           <Tooltip>
             <TooltipTrigger>
               <Badge className="bg-purple-100 text-purple-700 border-none px-2.5 py-1 cursor-pointer hover:bg-purple-200 transition-colors">
                 +
               </Badge>
             </TooltipTrigger>
-            <TooltipContent side="top" className="p-2 bg-purple-900 text-white">
-              <p className="text-sm">All moments: {momentResults.join(", ")}</p>
+            <TooltipContent
+              side="top"
+              className="p-2 bg-purple-900 text-white max-h-64 overflow-y-auto"
+            >
+              <p className="text-sm mb-1">All moments:</p>
+              <ul className="list-disc pl-4">
+                {momentResults.map((r, i) => (
+                  <li key={i} className="text-sm">
+                    {r.display} – Similarity: {r.similarity}
+                  </li>
+                ))}
+              </ul>
             </TooltipContent>
           </Tooltip>
         </div>
       );
     }
 
-    // Fallback (en teoría no se debería llegar aquí)
-    return (
-      <div className="flex flex-wrap gap-1.5 justify-center">
-        {momentResults.slice(0, 3).map((result, idx) => (
-          <Badge
-            key={idx}
-            className="bg-purple-100 text-purple-700 border-none px-2.5 py-1"
+    const infoButton = (
+      <Tooltip>
+        <TooltipTrigger>
+          <Button
+            variant="ghost"
+            size="icon"
+            className="absolute top-1 right-1"
           >
-            {result}
-          </Badge>
-        ))}
-        <Tooltip>
-          <TooltipTrigger>
-            <Badge className="bg-purple-100 text-purple-700 border-none px-2.5 py-1 cursor-pointer hover:bg-purple-200 transition-colors">
-              +
-            </Badge>
-          </TooltipTrigger>
-          <TooltipContent side="top" className="p-2 bg-purple-900 text-white">
-            <p className="text-sm">All moments: {momentResults.join(", ")}</p>
-          </TooltipContent>
-        </Tooltip>
+            <Info className="h-4 w-4 text-gray-400" />
+          </Button>
+        </TooltipTrigger>
+        <TooltipContent side="top" className="p-2 bg-gray-900 text-white">
+          <p className="text-sm">
+            Format: <strong>watched video frame | monitored video frame</strong>
+            . Hover over each badge to see the similarity.
+          </p>
+        </TooltipContent>
+      </Tooltip>
+    );
+
+    return (
+      <div className="flex flex-col items-center">
+        <div>{content}</div>
+        <div className="mt-1">{infoButton}</div>
       </div>
     );
   };
@@ -414,10 +396,26 @@ export function TableRow({
                 </TooltipContent>
               </Tooltip>
             </>
+          ) : result.model === "SSCD" ? (
+            <>
+              <Badge className="bg-blue-100 text-blue-700 border-none px-3 py-1.5 shadow-sm">
+                {result.model}
+              </Badge>
+              <Tooltip>
+                <TooltipTrigger>
+                  <Info className="h-4 w-4 text-gray-400 cursor-help" />
+                </TooltipTrigger>
+                <TooltipContent side="top" className="bg-gray-900 text-white">
+                  <p className="text-sm">Self-Supervised Copy Detection</p>
+                </TooltipContent>
+              </Tooltip>
+            </>
           ) : (
-            <Badge className="bg-blue-100 text-blue-700 border-none px-3 py-1.5 shadow-sm">
-              {result.model}
-            </Badge>
+            <>
+              <Badge className="bg-blue-100 text-blue-700 border-none px-3 py-1.5 shadow-sm">
+                {result.model}
+              </Badge>
+            </>
           )}
         </div>
       </TableCell>

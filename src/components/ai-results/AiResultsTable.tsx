@@ -31,13 +31,12 @@ export default function AIResultsList() {
     return storedTab === "all" || storedTab === "matches" ? storedTab : "all";
   });
 
-  // Debounce search term
   useEffect(() => {
     const timer = setTimeout(() => {
       if (searchTerm.length >= 3 || searchTerm.length === 0) {
         setDebouncedSearchTerm(searchTerm);
       }
-    }, 500); // 500ms delay
+    }, 500);
 
     return () => clearTimeout(timer);
   }, [searchTerm]);

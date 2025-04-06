@@ -152,7 +152,6 @@ export const SelectVideoModal: React.FC<SelectVideoProps> = ({
     try {
       await get.runExtractFramesByCode(videoCode);
       setExtractionStatus(prev => ({ ...prev, [videoCode]: 'running' }));      
-      // Start polling every 10 seconds to check if extraction is complete.
       const intervalId = setInterval(async () => {
         try {
           const verifiedRes = await get.verifyExtractionByCode(videoCode);

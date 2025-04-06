@@ -1,5 +1,5 @@
 import { Button } from "@/components/ui/button";
-import { Power, Plus } from "lucide-react";
+import { Power, Plus, ClipboardList } from "lucide-react";
 import { Progress } from "@/components/ui/progress";
 import {
   Popover,
@@ -75,8 +75,13 @@ export function ContentHeader({
   return (
     <div className="flex justify-between items-center mb-6">
       <style dangerouslySetInnerHTML={animationStyles} />
-      <div className="flex items-center gap-4">
-        <h1 className="text-2xl font-bold">Content List</h1>
+      <div className="flex items-center gap-3">
+        <div className="bg-blue-500 p-2 rounded-lg">
+          <ClipboardList className="h-5 w-5 text-white" />
+        </div>
+        <h2 className="text-2xl font-semibold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
+          Content List
+        </h2>
       </div>
 
       <div className="flex items-center gap-4">

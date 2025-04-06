@@ -27,7 +27,7 @@ export const S3Image = ({
         }
       } catch (err) {
         if (err instanceof Error && err.name === "AbortError") {
-          return; // Ignore abort errors
+          return;
         }
         console.error("Error fetching image URL:", err);
         if (isMounted) {
@@ -46,7 +46,7 @@ export const S3Image = ({
       isMounted = false;
       controller.abort();
     };
-  }, [id_code, getImageUrl]);
+  }, []);
 
   const handleImageLoad = useCallback(() => {
     setLoading(false);

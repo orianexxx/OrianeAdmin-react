@@ -62,7 +62,6 @@ export const useContentData = ({
         description: `Content status changed to "${updatedStatus}" successfully.`,
       });
 
-      // Refresh content after status update
       fetchContent(0);
     } catch (error) {
       console.error("Error updating content status:", error);

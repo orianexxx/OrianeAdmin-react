@@ -38,7 +38,7 @@ export const useAuth = () => {
       setToken(storedToken);
 
       const decodedUser = decodeToken(storedToken);
-      setUser(decodedUser); // Guardamos los datos del usuario extraídos del token
+      setUser(decodedUser);
     } else {
       setUser(null);
     }

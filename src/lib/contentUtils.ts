@@ -11,7 +11,6 @@ export const mapApiResponseToContent = (
   response: InstagramContent[]
 ): BaseContent[] => {
   return response.map((item) => {
-    // Log the incoming dates
     console.log("Mapping content dates:", {
       id: item.id,
       created_at: item.created_at,

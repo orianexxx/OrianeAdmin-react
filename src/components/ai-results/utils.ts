@@ -50,7 +50,6 @@ export function downloadResultAsCSV(result: AIResult) {
   try {
     console.log("Starting download for result:", result.id);
 
-    // Create CSV headers
     const headers = [
       "Job ID",
       "Monitored Video",
@@ -66,7 +65,6 @@ export function downloadResultAsCSV(result: AIResult) {
       "Created At",
     ];
 
-    // Format the data
     const row = [
       result.id,
       result.monitored_video,
@@ -89,7 +87,7 @@ export function downloadResultAsCSV(result: AIResult) {
                 "frame_number" in frame &&
                 frame.similarity > 0.7
             )
-            .map((frame: FrameResult) => frame.frame_number)
+            .map((frame: FrameResult) => frame.similarity)
             .join(", ")
         : "",
       new Date(result.created_at).toLocaleString(),
@@ -97,13 +95,11 @@ export function downloadResultAsCSV(result: AIResult) {
 
     console.log("CSV content prepared:", { headers, row });
 
-    // Create CSV content
     const csvContent = [
       headers.join(","),
       row.map((cell) => `"${cell}"`).join(","),
     ].join("\n");
 
-    // Create blob and download
     const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
     const link = document.createElement("a");
     const url = URL.createObjectURL(blob);
@@ -116,7 +112,6 @@ export function downloadResultAsCSV(result: AIResult) {
     link.click();
     document.body.removeChild(link);
 
-    // Clean up the URL object
     URL.revokeObjectURL(url);
 
     console.log("Download triggered for:", result.id);

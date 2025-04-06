@@ -55,12 +55,9 @@ export const ContentTableRow = ({
 }: ContentTableRowProps) => {
   const { get } = useApi();
 
-  const getImageUrl = useCallback(
-    async (id_code: string) => {
-      return get.getImageUrl(id_code);
-    },
-    [get]
-  );
+  const getImageUrl = useCallback(async (id_code: string) => {
+    return get.getImageUrl(id_code);
+  }, []);
 
   const formatDate = (dateString: string) => {
     if (!dateString) {
