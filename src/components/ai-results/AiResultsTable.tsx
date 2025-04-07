@@ -198,7 +198,7 @@ export default function AIResultsList() {
                 value="matches"
                 className="rounded-md data-[state=active]:bg-white data-[state=active]:shadow-sm"
               >
-                Matches
+                Potential Matches
               </TabsTrigger>
             </TabsList>
             <Badge

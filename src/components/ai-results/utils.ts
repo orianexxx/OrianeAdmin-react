@@ -85,7 +85,7 @@ export function downloadResultAsCSV(result: AIResult) {
                 typeof frame === "object" &&
                 "similarity" in frame &&
                 "frame_number" in frame &&
-                frame.similarity > 0.7
+                frame.similarity > 0.5
             )
             .map((frame: FrameResult) => frame.similarity)
             .join(", ")

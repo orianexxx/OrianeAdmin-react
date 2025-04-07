@@ -62,7 +62,7 @@ export function TableRow({
     const filtered = moments.filter((frame) => {
       if (frame.similarity == null) return false;
       const similarityNumber = Number(frame.similarity);
-      return !isNaN(similarityNumber) && similarityNumber * 100 > 60;
+      return !isNaN(similarityNumber) && similarityNumber * 100 > 50;
     });
 
     if (filtered.length === 0) {
@@ -191,7 +191,7 @@ export function TableRow({
           </Tooltip>
         </div>
       </TableCell>
-      <TableCell className="text-center align-middle">
+      <TableCell className="text-center align-middle px-4">
         <motion.div
           className="flex flex-col items-center justify-center space-y-4 max-w-[70px] mx-auto"
           whileHover={{ scale: 1.1 }}
@@ -251,7 +251,7 @@ export function TableRow({
           </div>
         </motion.div>
       </TableCell>
-      <TableCell className="text-center align-middle">
+      <TableCell className="text-center align-middle px-4">
         <motion.div
           className="flex flex-col items-center justify-center space-y-4 max-w-[70px] mx-auto"
           whileHover={{ scale: 1.1 }}
