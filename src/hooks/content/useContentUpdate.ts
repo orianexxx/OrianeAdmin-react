@@ -47,13 +47,11 @@ export const useContentUpdate = () => {
       setUpdateProgress("0%");
       const response = await get.contentUpdate();
 
-      if (response.success) {
-        toast.success("Content update started", {
-          description: response.message,
-        });
+      if (response) {
+        toast.info("Content update started", {});
       } else {
         toast.error("Error", {
-          description: response.message,
+          description: "Failed to start content update",
         });
         setIsUpdating(false);
       }

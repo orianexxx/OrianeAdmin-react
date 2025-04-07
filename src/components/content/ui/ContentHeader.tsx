@@ -136,7 +136,7 @@ export function ContentHeader({
                         className={`w-full h-2.5 ${
                           acquisitionProgress === 100
                             ? "bg-green-500"
-                            : "bg-gray-500"
+                            : "bg-gray-300"
                         }`}
                       />
                       <p className="text-xs text-gray-500 mt-2">
