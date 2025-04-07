@@ -21,7 +21,7 @@ export function AppSidebar({ collapsed, ...props }: AppSidebarProps) {
           <img
             src={logoSmall}
             alt="Logo Compacto"
-            className="h-6 mx-auto my-1"
+            className="h-6 mx-auto my-1 !z-[9999]"
           />
         ) : (
           <div className="flex items-center gap-2 px-3 my-1">

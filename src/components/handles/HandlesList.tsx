@@ -1,13 +1,23 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 /* eslint-disable @typescript-eslint/no-unused-vars */
 import { useState, useEffect } from "react";
-import { Power, PowerOff, Eye, RotateCcw, Loader2 } from "lucide-react";
+import { motion } from "framer-motion";
 import {
-  Tooltip,
-  TooltipProvider,
-  TooltipTrigger,
-  TooltipContent,
-} from "@/components/ui/tooltip";
+  Bell,
+  Power,
+  Clock,
+  PowerOff,
+  Eye,
+  RotateCcw,
+  Loader2,
+  AlertTriangle,
+  AlertCircle,
+  Shield,
+  CheckCircle2,
+  XCircle,
+  Calendar,
+  CalendarClock,
+} from "lucide-react";
 import { Input } from "@/components/ui/input";
 import UploadModal from "./UploadModal";
 import { formatNumber } from "@/lib/utils";
@@ -58,10 +68,10 @@ export default function HandlesList() {
   const [profileError, setProfileError] = useState(false);
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [selectedUser, setSelectedUser] = useState<OrianeUser | null>(null);
-  const [_imageSrc, _setImageSrc] = useState<string | null>(null);
   const [_validationErrors, setValidationErrors] = useState<{
     username?: string;
   }>({});
+  const [_hoveredRow, setHoveredRow] = useState<string | null>(null);
   const [isUploadModalOpen, setIsUploadModalOpen] = useState(false);
   const LIMIT = 50;
   const [offset, setOffset] = useState(0);
@@ -438,7 +448,7 @@ export default function HandlesList() {
     return `${minutes} minutes`;
   };
 
-  const startScraping = async (username: string) => {
+  const startProfileScraping = async (username: string) => {
     setLoadingScraping(username);
 
     try {
@@ -502,6 +512,30 @@ export default function HandlesList() {
     }
   };
 
+  const startContentScraping = async (username: string) => {
+    setLoadingScraping(username);
+
+    try {
+      const result = await api.get.refreshWatchedContentByUser(username);
+
+      if (result.success) {
+        toast.success("Success", {
+          description: result.message,
+        });
+      } else {
+        toast.error("Error", {
+          description: result.message,
+        });
+      }
+    } catch (err: any) {
+      toast.error("Error", {
+        description: "An unexpected error occurred during scraping.",
+      });
+    } finally {
+      setLoadingScraping(null);
+    }
+  };
+
   const openProfileModal = async (username: string) => {
     try {
       const profile = await api.get.instagramUsers(username);
@@ -535,56 +569,97 @@ export default function HandlesList() {
     setProfileError(false);
   };
 
-  const getPriorityBadge = (priority: string) => {
+  const renderPriorityBadge = (priority: string) => {
     switch (priority) {
-      case "low":
+      case "high":
         return (
-          <span className="px-2 py-1 bg-green-100 text-green-700 rounded-full text-sm">
-            {priority}
-          </span>
+          <Badge className="bg-red-100 text-red-700 border-none px-2.5 py-1 flex items-center gap-1.5">
+            <AlertTriangle className="h-3.5 w-3.5" />
+            High
+          </Badge>
         );
       case "medium":
         return (
-          <span className="px-2 py-1 bg-yellow-100 text-yellow-700 rounded-full text-sm">
-            {priority}
-          </span>
+          <Badge className="bg-yellow-100 text-yellow-700 border-none px-2.5 py-1 flex items-center gap-1.5">
+            <AlertCircle className="h-3.5 w-3.5" />
+            Medium
+          </Badge>
         );
-      case "high":
+      case "low":
         return (
-          <span className="px-2 py-1 bg-red-100 text-red-700 rounded-full text-sm">
-            {priority}
-          </span>
+          <Badge className="bg-blue-100 text-blue-700 border-none px-2.5 py-1 flex items-center gap-1.5">
+            <Shield className="h-3.5 w-3.5" />
+            Low
+          </Badge>
         );
       default:
-        return priority;
+        return null;
     }
   };
 
-  const renderRoleBadge = (isCreator: boolean, isWatched: boolean) => {
-    let label = "";
-    let badgeClass = "";
-
-    if (isCreator && isWatched) {
-      label = "Both";
-      badgeClass = "bg-purple-100 text-purple-700";
-    } else if (isCreator) {
-      label = "User";
-      badgeClass = "bg-blue-100 text-blue-700";
-    } else if (isWatched) {
-      label = "Watched";
-      badgeClass = "bg-green-100 text-green-700";
+  const renderStatusBadge = (status: string) => {
+    switch (status) {
+      case "Checked":
+        return (
+          <Badge className="bg-green-100 text-green-700 border-none px-2.5 py-1 flex items-center gap-1.5">
+            <CheckCircle2 className="h-3.5 w-3.5" />
+            Checked
+          </Badge>
+        );
+      case "Error":
+        return (
+          <Badge className="bg-red-100 text-red-700 border-none px-2.5 py-1 flex items-center gap-1.5">
+            <XCircle className="h-3.5 w-3.5" />
+            Error
+          </Badge>
+        );
+      case "Pending":
+        return (
+          <Badge className="bg-yellow-100 text-yellow-700 border-none px-2.5 py-1 flex items-center gap-1.5">
+            <Loader2 className="h-3.5 w-3.5 animate-spin" />
+            Pending
+          </Badge>
+        );
+      default:
+        return null;
     }
+  };
 
-    return (
-      <Badge className={`px-2 py-1 rounded-full ${badgeClass}`}>{label}</Badge>
-    );
+  const renderRoleBadge = (user: boolean, watched: boolean) => {
+    if (!user && watched) {
+      return (
+        <Badge className="bg-green-100 text-green-700 border-none px-2.5 py-1 flex items-center gap-1.5">
+          <Eye className="h-3.5 w-3.5" />
+          Watched
+        </Badge>
+      );
+    } else if (user && !watched) {
+      return (
+        <Badge className="bg-blue-100 text-blue-700 border-none px-2.5 py-1 flex items-center gap-1.5">
+          <Bell className="h-3.5 w-3.5" />
+          Monitored
+        </Badge>
+      );
+    } else if (user && watched) {
+      return (
+        <Badge className="bg-purple-100 text-purple-700 border-none px-2.5 py-1 flex items-center gap-1.5">
+          <Shield className="h-3.5 w-3.5" />
+          Both
+        </Badge>
+      );
+    }
   };
 
   return (
     <div className="p-6 w-full">
-      <h1 className="text-2xl font-semibold mb-6">
-        {activeTab === "users" ? "Users" : "Watched"}
-      </h1>
+      <div className="flex items-center gap-3 mb-3">
+        <div className="bg-purple-500 p-2 rounded-lg">
+          <Eye className="h-5 w-5 text-white" />
+        </div>
+        <h2 className="text-2xl font-semibold bg-gradient-to-r from-purple-600 to-indigo-600 bg-clip-text text-transparent">
+          {activeTab === "users" ? "Users" : "Watched"}
+        </h2>
+      </div>
       <Tabs
         value={activeTab}
         onValueChange={(value) => {
@@ -593,7 +668,7 @@ export default function HandlesList() {
         }}
         className="w-full"
       >
-        <TabsList className="flex gap-4 mb-4 max-w-[190px]">
+        <TabsList className="flex gap-4 mt-6 max-w-[190px]">
           <TabsTrigger value="users">Users</TabsTrigger>
           <TabsTrigger value="watched">Watched</TabsTrigger>
         </TabsList>
@@ -616,10 +691,14 @@ export default function HandlesList() {
             >
               {activeTab === "users" ? "Add User" : "Add to Watchlist"}
             </Button>
-            <span className="text-sm text-gray-500">
-              {" "}
-              {count != null ? formatNumber(count) : 0} records
-            </span>
+            <div className="flex justify-end">
+              <Badge
+                variant="outline"
+                className="bg-blue-50 text-blue-600 border-blue-200 px-2.5 py-1"
+              >
+                {formatNumber(count)} records
+              </Badge>
+            </div>
           </div>
         </div>
 
@@ -657,60 +736,45 @@ export default function HandlesList() {
                 </TableHeader>
                 <TableBody>
                   {paginatedUsers.length > 0 ? (
-                    paginatedUsers.map((user) => (
-                      <TableRow
+                    paginatedUsers.map((user, index) => (
+                      <motion.tr
                         key={user.id}
-                        className="border-b hover:bg-gray-50"
+                        initial={{ opacity: 0, y: 10 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.3, delay: index * 0.05 }}
+                        className="group border-b border-gray-100 hover:bg-gray-50/50"
+                        onMouseEnter={() => setHoveredRow(user.id)}
+                        onMouseLeave={() => setHoveredRow(null)}
                       >
                         <TableCell className="p-2 text-purple-600 text-center">
                           {user.username}
                         </TableCell>
                         <TableCell className="p-2 text-center">
-                          {user.account_status === "Error" ? (
-                            <TooltipProvider>
-                              <Tooltip>
-                                <TooltipTrigger>
-                                  <Badge className="px-2 py-1 rounded-full bg-red-100 text-red-700">
-                                    Error
-                                  </Badge>
-                                </TooltipTrigger>
-                                <TooltipContent className="px-2 py-1 rounded-full bg-red-100 text-red-700">
-                                  <span>
-                                    {user.error_message || "Unknown error"}
-                                  </span>
-                                </TooltipContent>
-                              </Tooltip>
-                            </TooltipProvider>
-                          ) : (
-                            <Badge
-                              className={`px-2 py-1 rounded-full ${
-                                user.account_status === "Checked"
-                                  ? "bg-green-100 text-green-700"
-                                  : "bg-gray-100 text-gray-700"
-                              }`}
-                            >
-                              {user.account_status}
-                            </Badge>
-                          )}
+                          {renderStatusBadge(user.account_status)}
                         </TableCell>
                         <TableCell className="p-2 text-center">
-                          {formatCheckFrequency(user.check_frequency)}
+                          <Badge className="bg-gray-100 text-gray-700 border-none px-2.5 py-1 flex items-center gap-1.5">
+                            <CalendarClock className="h-3.5 w-3.5" />
+                            {formatCheckFrequency(user.check_frequency)}
+                          </Badge>
                         </TableCell>
                         <TableCell className="p-2 text-center">
-                          {getPriorityBadge(user.priority)}
+                          {renderPriorityBadge(user.priority)}
                         </TableCell>
                         <TableCell className="p-2 text-center">
                           {renderRoleBadge(user.is_creator, user.is_watched)}
                         </TableCell>
                         <TableCell className="p-2 text-center">
-                          {user.last_checked
-                            ? new Date(user.last_checked).toLocaleString()
-                            : "N/A"}
+                          <div className="flex items-center gap-1.5 text-gray-700">
+                            <Clock className="h-4 w-4 text-gray-500" />
+                            {user.last_checked}
+                          </div>
                         </TableCell>
                         <TableCell className="p-2 text-center">
-                          {user.next_check_at
-                            ? new Date(user.next_check_at).toLocaleString()
-                            : "N/A"}
+                          <div className="flex items-center gap-1.5 text-gray-700">
+                            <Calendar className="h-4 w-4 text-gray-500" />
+                            {user.next_check_at}
+                          </div>
                         </TableCell>
                         <TableCell className="p-2 text-center">
                           <div className="flex flex-wrap gap-2 justify-center">
@@ -744,7 +808,9 @@ export default function HandlesList() {
                             <Button
                               variant="outline"
                               size="sm"
-                              onClick={() => startScraping(user.username)}
+                              onClick={() =>
+                                startProfileScraping(user.username)
+                              }
                               disabled={loadingScraping === user.username}
                             >
                               {loadingScraping === user.username ? (
@@ -763,7 +829,7 @@ export default function HandlesList() {
                             </Button>
                           </div>
                         </TableCell>
-                      </TableRow>
+                      </motion.tr>
                     ))
                   ) : (
                     <TableRow>
@@ -815,60 +881,45 @@ export default function HandlesList() {
                 </TableHeader>
                 <TableBody>
                   {paginatedUsers.length > 0 ? (
-                    paginatedUsers.map((user) => (
-                      <TableRow
+                    paginatedUsers.map((user, index) => (
+                      <motion.tr
                         key={user.id}
-                        className="border-b hover:bg-gray-50"
+                        initial={{ opacity: 0, y: 10 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.3, delay: index * 0.05 }}
+                        className="group border-b border-gray-100 hover:bg-gray-50/50"
+                        onMouseEnter={() => setHoveredRow(user.id)}
+                        onMouseLeave={() => setHoveredRow(null)}
                       >
                         <TableCell className="p-2 text-purple-600 text-center">
                           {user.username}
                         </TableCell>
                         <TableCell className="p-2 text-center">
-                          {user.account_status === "Error" ? (
-                            <TooltipProvider>
-                              <Tooltip>
-                                <TooltipTrigger>
-                                  <Badge className="px-2 py-1 rounded-full bg-red-100 text-red-700">
-                                    Error
-                                  </Badge>
-                                </TooltipTrigger>
-                                <TooltipContent className="px-2 py-1 rounded-full bg-red-100 text-red-700">
-                                  <span>
-                                    {user.error_message || "Unknown error"}
-                                  </span>
-                                </TooltipContent>
-                              </Tooltip>
-                            </TooltipProvider>
-                          ) : (
-                            <Badge
-                              className={`px-2 py-1 rounded-full ${
-                                user.account_status === "Checked"
-                                  ? "bg-green-100 text-green-700"
-                                  : "bg-gray-100 text-gray-700"
-                              }`}
-                            >
-                              {user.account_status}
-                            </Badge>
-                          )}
+                          {renderStatusBadge(user.account_status)}
                         </TableCell>
                         <TableCell className="p-2 text-center">
-                          {formatCheckFrequency(user.check_frequency)}
+                          <Badge className="bg-gray-100 text-gray-700 border-none px-2.5 py-1 flex items-center gap-1.5">
+                            <CalendarClock className="h-3.5 w-3.5" />
+                            {formatCheckFrequency(user.check_frequency)}
+                          </Badge>
                         </TableCell>
                         <TableCell className="p-2 text-center">
-                          {getPriorityBadge(user.priority)}
+                          {renderPriorityBadge(user.priority)}
                         </TableCell>
                         <TableCell className="p-2 text-center">
                           {renderRoleBadge(user.is_creator, user.is_watched)}
                         </TableCell>
                         <TableCell className="p-2 text-center">
-                          {user.last_checked
-                            ? new Date(user.last_checked).toLocaleString()
-                            : "N/A"}
+                          <div className="flex items-center gap-1.5 text-gray-700">
+                            <Clock className="h-4 w-4 text-gray-500" />
+                            {user.last_checked}
+                          </div>
                         </TableCell>
                         <TableCell className="p-2 text-center">
-                          {user.next_check_at
-                            ? new Date(user.next_check_at).toLocaleString()
-                            : "N/A"}
+                          <div className="flex items-center gap-1.5 text-gray-700">
+                            <Calendar className="h-4 w-4 text-gray-500" />
+                            {user.next_check_at}
+                          </div>
                         </TableCell>
                         <TableCell className="p-2 text-center">
                           <div className="flex gap-2 justify-center">
@@ -903,7 +954,24 @@ export default function HandlesList() {
                             <Button
                               variant="outline"
                               size="sm"
-                              onClick={() => startScraping(user.username)}
+                              onClick={() =>
+                                startProfileScraping(user.username)
+                              }
+                              disabled={loadingScraping === user.username}
+                            >
+                              {loadingScraping === user.username ? (
+                                <Loader2 className="h-4 w-4 animate-spin" />
+                              ) : (
+                                <RotateCcw className="h-4 w-4" />
+                              )}
+                            </Button>
+                            <Button
+                              variant="outline"
+                              className="bg-primary"
+                              size="sm"
+                              onClick={() =>
+                                startContentScraping(user.username)
+                              }
                               disabled={loadingScraping === user.username}
                             >
                               {loadingScraping === user.username ? (
@@ -922,7 +990,7 @@ export default function HandlesList() {
                             </Button>
                           </div>
                         </TableCell>
-                      </TableRow>
+                      </motion.tr>
                     ))
                   ) : (
                     <TableRow>

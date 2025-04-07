@@ -21,15 +21,12 @@ const apiGet = (
     let url = `/api/handles/get?environment=${encodeURIComponent(
       environment
     )}&offset=${offset}&limit=${limit}&user_type=${type}`;
-
     if (searchTerm?.trim()) {
       url += `&search=${encodeURIComponent(searchTerm.trim())}`;
     }
-
     if (filters && filters.length > 0) {
       url += `&filters=${encodeURIComponent(JSON.stringify(filters))}`;
     }
-
     return await apiCall(apiClient, url, navigate);
   };
 
@@ -55,7 +52,6 @@ const apiGet = (
     const url = `/api/tasks/hiker-api-client/user/medias?user_id=${encodeURIComponent(
       userId
     )}${pageId ? `&page_id=${encodeURIComponent(pageId)}` : ""}`;
-
     return await apiCall(apiClient, url, navigate);
   };
 
@@ -66,7 +62,6 @@ const apiGet = (
     const url = `/api/tasks/hiker-api-client/media/comments?id=${encodeURIComponent(
       mediaId
     )}${pageId ? `&page_id=${encodeURIComponent(pageId)}` : ""}`;
-
     return await apiCall(apiClient, url, navigate);
   };
 
@@ -77,7 +72,6 @@ const apiGet = (
     const url = `/api/tasks/hiker-api-client/user/clips?user_id=${encodeURIComponent(
       userId
     )}${pageId ? `&page_id=${encodeURIComponent(pageId)}` : ""}`;
-
     return await apiCall(apiClient, url, navigate);
   };
 
@@ -85,7 +79,6 @@ const apiGet = (
     const url = `/api/tasks/hiker-api-client/media/likers?id=${encodeURIComponent(
       mediaId
     )}`;
-
     return await apiCall(apiClient, url, navigate);
   };
 
@@ -93,7 +86,13 @@ const apiGet = (
     const query = `/api/tasks/hiker-api-client/media/info/by-url?url=${encodeURIComponent(
       url
     )}`;
+    return await apiCall(apiClient, query, navigate);
+  };
 
+  const getMediaInfoByCode = async (code: string): Promise<any> => {
+    const query = `/api/tasks/hiker-api-client/media/info/by-code?code=${encodeURIComponent(
+      code
+    )}`;
     return await apiCall(apiClient, query, navigate);
   };
 
@@ -101,7 +100,6 @@ const apiGet = (
     const url = `/api/tasks/hiker-api-client/media/info/by-id?id=${encodeURIComponent(
       mediaId
     )}`;
-
     return await apiCall(apiClient, url, navigate);
   };
 
@@ -112,11 +110,9 @@ const apiGet = (
     searchTerm?: string
   ): Promise<{ data: any[]; total: number }> => {
     let url = `/api/content/all?offset=${offset}&limit=${limit}&content_type=${type}`;
-
     if (searchTerm?.trim()) {
       url += `&search=${encodeURIComponent(searchTerm.trim())}`;
     }
-
     return await apiCall(apiClient, url, navigate);
   };
 
@@ -125,82 +121,30 @@ const apiGet = (
     limit = 25,
     searchTerm?: string
   ): Promise<{ data: any[]; total: number }> => {
-    let url = `/api/ai/results?offset=${offset}&limit=${limit}`;
-
+    let url = `/api/ai/results/all?offset=${offset}&limit=${limit}`;
     if (searchTerm?.trim()) {
       url += `&search=${encodeURIComponent(searchTerm.trim())}`;
     }
-
     return await apiCall(apiClient, url, navigate);
   };
 
-  const fetchMockAIResults = async (
+  const fetchAIMatches = async (
     offset = 0,
     limit = 25,
     searchTerm?: string
   ): Promise<{ data: any[]; total: number }> => {
-    let url = `/api/ai/results/mock?offset=${offset}&limit=${limit}`;
-
+    let url = `/api/ai/results/matches?offset=${offset}&limit=${limit}`;
     if (searchTerm?.trim()) {
       url += `&search=${encodeURIComponent(searchTerm.trim())}`;
     }
-
     return await apiCall(apiClient, url, navigate);
   };
 
-  const fetchMockAIMatches = async (
-    offset = 0,
-    limit = 25,
-    searchTerm?: string
-  ): Promise<{ data: any[]; total: number }> => {
-    let url = `/api/ai/results/mock-match?offset=${offset}&limit=${limit}`;
-
-    if (searchTerm?.trim()) {
-      url += `&search=${encodeURIComponent(searchTerm.trim())}`;
-    }
-
+  const getNumberOfMatches = async (
+    jobId: string
+  ): Promise<{ matches: number }> => {
+    const url = `/api/ai/results/matches/number/${jobId}`;
     return await apiCall(apiClient, url, navigate);
-  };
-
-  const fetchProtectedContent = async (
-    offset = 0,
-    limit = 25,
-    searchTerm?: string
-  ): Promise<{
-    data: any[];
-    total: number;
-  }> => {
-    let url = `/api/content/protected/all?offset=${offset}&limit=${limit}`;
-    if (searchTerm?.trim()) {
-      url += `&search=${encodeURIComponent(searchTerm.trim())}`;
-    }
-
-    return await apiCall(apiClient, url, navigate);
-  };
-
-  const fetchWatchedContent = async (
-    offset = 0,
-    limit = 25,
-    searchTerm?: string
-  ): Promise<{
-    data: any[];
-    total: number;
-  }> => {
-    let url = `/api/content/watched/all?offset=${offset}&limit=${limit}`;
-    if (searchTerm?.trim()) {
-      url += `&search=${encodeURIComponent(searchTerm.trim())}`;
-    }
-
-    return await apiCall(apiClient, url, navigate);
-  };
-
-  const getAllProtectedContentById = async (
-    userId: string
-  ): Promise<{ contents: any[]; total: number }> => {
-    const response = await apiClient.get(`/api/content/protected`, {
-      params: { userId },
-    });
-    return response.data;
   };
 
   const auth = async (): Promise<AuthenticatedUser> => {
@@ -227,6 +171,51 @@ const apiGet = (
     );
   };
 
+  const contentRefresh = async (): Promise<{
+    success: boolean;
+    message: string;
+  }> => {
+    return await apiCall(
+      apiClient,
+      `/api/content/refresh-content/all`,
+      undefined,
+      "GET"
+    );
+  };
+
+  const contentRefreshProgress = async (): Promise<{
+    progress: number;
+  }> => {
+    return await apiCall(
+      apiClient,
+      `/api/content/refresh-content/all/progress`,
+      undefined,
+      "GET"
+    );
+  };
+  const contentUpdate = async (): Promise<{
+    success: boolean;
+    message: string;
+  }> => {
+    return await apiCall(
+      apiClient,
+      `/api/content/run-update-watched-content/all`,
+      undefined,
+      "GET"
+    );
+  };
+
+  const contentUpdateProgress = async (): Promise<{
+    progress: number;
+  }> => {
+    return await apiCall(
+      apiClient,
+      `/api/content/run-update-watched-content/all/progress`,
+      undefined,
+      "GET"
+    );
+  };
+
   const runScheduleHandles = async (): Promise<{
     success: boolean;
     message: string;
@@ -239,17 +228,18 @@ const apiGet = (
     );
   };
 
-  const getAllMatches = async (): Promise<any> => {
+  const refreshWatchedContentByUser = async (
+    username: string
+  ): Promise<{ success: boolean; message: string }> => {
     return await apiCall(
       apiClient,
-      `/api/content/matched/all`,
+      `/api/content/run-update-watched-content/${username}`,
       undefined,
       "GET"
     );
   };
 
-  const videoCodesByUsername = async (
-    type: "users" | "watched",
+  const monitoredVideosByUsernames = async (
     offset = 0,
     limit = 500,
     searchTerm?: string
@@ -258,12 +248,13 @@ const apiGet = (
     total: number;
   }> => {
     const queryParams = new URLSearchParams({
-      user_type: type,
       offset: String(offset),
       limit: String(limit),
       ...(searchTerm && { search: searchTerm }),
     });
-    const url = `/api/handles/video-codes-by-username?${String(queryParams)}`;
+    const url = `/api/ai/jobs/monitored-videos-by-usernames?${String(
+      queryParams
+    )}`;
     return await apiCall(apiClient, url, navigate, "GET");
   };
 
@@ -287,19 +278,261 @@ const apiGet = (
     );
   };
 
+  const watchedVideosStatsByShortcode = async (
+    shortcode: string
+  ): Promise<{
+    published_at: Date;
+    watched_videos: number;
+    fetched: number;
+    extracted: number;
+  }> => {
+    return await apiCall(
+      apiClient,
+      `/api/ai/jobs/watched-videos-stats/${shortcode}`,
+      undefined,
+      "GET"
+    );
+  };
+
+  const verifyExtractionByCode = async (
+    shortcode: string
+  ): Promise<boolean> => {
+    return await apiCall(
+      apiClient,
+      `/api/video-frames/verify-extraction/${shortcode}`,
+      undefined,
+      "GET"
+    );
+  };
+
+  const runExtractFramesByCode = async (shortcode: string): Promise<void> => {
+    return await apiCall(
+      apiClient,
+      `/api/video-frames/run-extract-frames/code/${shortcode}`,
+      undefined,
+      "GET"
+    );
+  };
+
+  const getRunExtractFramesByCodeProgress = async (
+    shortcode: string
+  ): Promise<{
+    progress: number;
+    extracted: number;
+    total: number;
+  }> => {
+    return await apiCall(
+      apiClient,
+      `/api/video-frames/run-extract-frames/code/${shortcode}/progress`,
+      undefined,
+      "GET"
+    );
+  };
+
+  const getRunExtractFramesByCodeState = async (
+    shortcode: string
+  ): Promise<{
+    state: string;
+  }> => {
+    return await apiCall(
+      apiClient,
+      `/api/video-frames/run-extract-frames/code/${shortcode}/state`,
+      undefined,
+      "GET"
+    );
+  };
+
+  const runExtractFramesByPublishedDate = async (
+    date: Date
+  ): Promise<{
+    total: number;
+    dispatched: number;
+  }> => {
+    return await apiCall(
+      apiClient,
+      `/api/video-frames/run-extract-frames/date/${date}`,
+      undefined,
+      "GET"
+    );
+  };
+
+  const getRunExtractFramesByPublishedDateProgress = async (
+    date: Date
+  ): Promise<{ progress: number; extracted: number; total: number }> => {
+    return await apiCall(
+      apiClient,
+      `/api/video-frames/run-extract-frames/date/${date}/progress`,
+      undefined,
+      "GET"
+    );
+  };
+
+  const runExtractFramesAll = async (): Promise<void> => {
+    return await apiCall(
+      apiClient,
+      `/api/video-frames/run-extract-frames/all`,
+      undefined,
+      "GET"
+    );
+  };
+
+  const getRunExtractFramesAllProgress = async (): Promise<void> => {
+    return await apiCall(
+      apiClient,
+      `/api/video-frames/run-extract-frames/all/progress`,
+      undefined,
+      "GET"
+    );
+  };
+
+  const getImageUrl = async (id_code: string): Promise<string> => {
+    return await apiCall(
+      apiClient,
+      `/api/content/get-image/url/${id_code}`,
+      undefined,
+      "GET"
+    );
+  };
+
+  const getPublishedDate = async (
+    id: string
+  ): Promise<{
+    published_date: Date;
+  }> => {
+    return await apiCall(
+      apiClient,
+      `/api/ai/jobs/${id}/published-date`,
+      undefined,
+      "GET"
+    );
+  };
+
+  const getJobAnalysisProgress = async (
+    id: string
+  ): Promise<{
+    progress: number;
+    analyzed: number;
+    total: number;
+  }> => {
+    return await apiCall(
+      apiClient,
+      `/api/ai/jobs/${id}/progress`,
+      undefined,
+      "GET"
+    );
+  };
+
+  const getJobTotalProcessedVideos = async (
+    id: string
+  ): Promise<{
+    total: number;
+  }> => {
+    return await apiCall(
+      apiClient,
+      `/api/ai/jobs/${id}/total-processed-videos`,
+      undefined,
+      "GET"
+    );
+  };
+
+  const runJobAnalysis = async (
+    id: string
+  ): Promise<{
+    total: number;
+    dispatched: number;
+  }> => {
+    return await apiCall(
+      apiClient,
+      `/api/ai/jobs/${id}/run-job`,
+      undefined,
+      "GET"
+    );
+  };
+
+  const getPublishedDateByShortcode = async (
+    shortcode: string
+  ): Promise<Date> => {
+    return await apiCall(
+      apiClient,
+      `/api/content/get-published-date/${shortcode}`,
+      undefined,
+      "GET"
+    );
+  };
+
+  const aiJob = async (id: string): Promise<AiJob> => {
+    return await apiCall(apiClient, `/api/ai/jobs/${id}`, undefined, "GET");
+  };
+
+  const aiJobByCode = async (code: string): Promise<AiJob> => {
+    return await apiCall(
+      apiClient,
+      `/api/ai/jobs/code/${code}`,
+      undefined,
+      "GET"
+    );
+  };
+
+  const aiJobState = async (id: string): Promise<{ state: string }> => {
+    return await apiCall(
+      apiClient,
+      `/api/ai/jobs/${id}/state`,
+      undefined,
+      "GET"
+    );
+  };
+
+  const getWatchedAndExtractedStats = async (
+    publishDate: Date
+  ): Promise<{
+    watched_count: number;
+    extracted_count: number;
+  }> => {
+    return await apiCall(
+      apiClient,
+      `/api/content/watched-extracted-stats?publish_date=${publishDate.toISOString()}`,
+      undefined,
+      "GET"
+    );
+  };
+
+  const refreshContentByCode = async (
+    code: string
+  ): Promise<{ success: boolean; message: string }> => {
+    return await apiCall(
+      apiClient,
+      `/api/content/refresh-content/${code}`,
+      undefined,
+      "GET"
+    );
+  };
+
+  const refreshAllHandles = async (): Promise<{
+    success: boolean;
+    message: string;
+  }> => {
+    return await apiCall(
+      apiClient,
+      `/api/handle-scheduler/refresh-handles`,
+      undefined,
+      "GET"
+    );
+  };
+
   return {
-    getAllMatches,
+    refreshAllHandles,
+    refreshWatchedContentByUser,
+    refreshContentByCode,
     fetchAIResults,
-    fetchMockAIResults,
+    fetchAIMatches,
+    getNumberOfMatches,
     orianeUsers,
     getUserMedias,
     getMediaLikers,
+    getMediaInfoByCode,
     instagramUsers,
-    fetchProtectedContent,
     getMediaInfoByUrl,
     getMediaInfoById,
-    getAllProtectedContentById,
-    fetchWatchedContent,
     fetchContent,
     auth,
     runUserScraping,
@@ -307,10 +540,32 @@ const apiGet = (
     getUserClips,
     orianeUser,
     runScheduleHandles,
-    videoCodesByUsername,
+    monitoredVideosByUsernames,
     allVideoCodes,
     aiJobs,
-    fetchMockAIMatches,
+    contentRefresh,
+    contentRefreshProgress,
+    contentUpdate,
+    contentUpdateProgress,
+    watchedVideosStatsByShortcode,
+    verifyExtractionByCode,
+    runExtractFramesByCode,
+    getRunExtractFramesByCodeProgress,
+    getRunExtractFramesByCodeState,
+    runExtractFramesByPublishedDate,
+    getRunExtractFramesByPublishedDateProgress,
+    runExtractFramesAll,
+    getRunExtractFramesAllProgress,
+    getImageUrl,
+    getPublishedDate,
+    getJobAnalysisProgress,
+    getJobTotalProcessedVideos,
+    runJobAnalysis,
+    getPublishedDateByShortcode,
+    aiJob,
+    aiJobByCode,
+    aiJobState,
+    getWatchedAndExtractedStats,
   };
 };
 

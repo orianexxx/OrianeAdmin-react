@@ -11,7 +11,7 @@ const baseURL = import.meta.env.VITE_API_URL || "No API URL set";
 
 export const apiClient = axios.create({
   baseURL: normalizeUrl(baseURL),
-  timeout: 25000,
+  timeout: 1000000,
 });
 
 apiClient.interceptors.request.use(

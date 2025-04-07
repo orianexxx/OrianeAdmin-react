@@ -1,6 +1,5 @@
 import * as React from "react"
 import { cva, type VariantProps } from "class-variance-authority"
-
 import { cn } from "@/lib/utils"
 
 const badgeVariants = cva(
@@ -15,6 +14,9 @@ const badgeVariants = cva(
         destructive:
           "border-transparent bg-destructive text-destructive-foreground shadow hover:bg-destructive/80",
         outline: "text-foreground",
+        success: "border-transparent bg-green-500 text-white shadow hover:bg-green-500/80",
+        warning: "border-transparent bg-yellow-500 text-white shadow hover:bg-yellow-500/80",
+        info: "border-transparent bg-blue-500 text-white shadow hover:bg-blue-500/80",
       },
     },
     defaultVariants: {
@@ -33,4 +35,5 @@ function Badge({ className, variant, ...props }: BadgeProps) {
   )
 }
 
+// eslint-disable-next-line react-refresh/only-export-components
 export { Badge, badgeVariants }

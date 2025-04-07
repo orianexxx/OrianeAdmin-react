@@ -75,11 +75,11 @@ const apiPost = (
   const instagramUsers = async (data: object) =>
     await apiCall(apiClient, "/api/users/instagram", navigate, "POST", data);
 
-  const createProtectedContent = async (
+  const addMonitoredContent = async (
     url: string,
     username: string
   ): Promise<any> => {
-    const response = await apiClient.post(`/api/content/add-protected`, {
+    const response = await apiClient.post(`/api/content/add-monitored-content`, {
       url,
       username,
     });
@@ -89,7 +89,7 @@ const apiPost = (
   const watchedContent = async (data: object) =>
     await apiCall(apiClient, "/api/content/watched", navigate, "POST", data);
 
-  const aiJobs = async (body: Omit<AiJob, "id" | "created_at">) => {
+  const aiJobs = async (body: AiJobPost): Promise<{ id: string }> => {
     return await apiCall(apiClient, "/api/ai/jobs", navigate, "POST", body);
   };
 
@@ -98,7 +98,7 @@ const apiPost = (
     signUp,
     forgotPassword,
     instagramUsers,
-    createProtectedContent,
+    addMonitoredContent,
     watchedContent,
     addUser,
     uploadCSV,

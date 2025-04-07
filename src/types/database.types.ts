@@ -8,9 +8,9 @@ export interface OrianeUser {
   priority: string;
   environment: string;
 
-  next_check_at?: string;
+  next_check_at: string;
   last_cursor?: string;
-  last_checked?: string;
+  last_checked: string;
 
   is_deactivated: boolean;
   state_error: boolean;
@@ -163,4 +163,31 @@ export interface AuthenticatedUser {
   name?: string;
   createdAt: string;
   updatedAt: string;
+}
+
+export interface InstagramContent {
+  id: string;
+  media_id: string;
+  user_id: string;
+  username: string;
+  status: string;
+  code: string;
+  caption: string;
+  created_at: string;
+  publish_date: string;
+  is_monitored: boolean;
+  is_watched: boolean;
+  ig_play_count: number;
+  reshare_count: number;
+  comment_count: number;
+  like_count: number;
+  video_url: string;
+  is_extracted: boolean;
+  is_removed: boolean;
+  image_url: string;
+  coauthor_producers: string;
+  last_refreshed_at: string;
+  updated_at: string;
+  monitored_by: string;
+  search_text: string;
 }

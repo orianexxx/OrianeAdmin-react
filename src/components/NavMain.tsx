@@ -1,4 +1,5 @@
 import { ChevronRight, type LucideIcon } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
 import {
   Collapsible,
   CollapsibleContent,
@@ -33,48 +34,66 @@ export function NavMain({
     <SidebarGroup>
       <SidebarMenu>
         {items.map((item) => {
-          const isActive = location.pathname === item.url;
           const IconComponent = item.icon;
-
           return (
             <Collapsible
               key={item.title}
               asChild
-              defaultOpen={isActive}
+              defaultOpen={false}
               className="group/collapsible"
             >
               <SidebarMenuItem>
                 <CollapsibleTrigger asChild>
-                  <NavLink
-                    to={item.url}
-                    className={({ isActive }) =>
-                      `flex items-center py-3 text-sm font-medium ${
-                        isActive ? "text-blue-500 font-bold" : "text-gray-700"
-                      }`
-                    }
-                  >
-                    <SidebarMenuButton tooltip={item.title} className="h-9">
-                      {IconComponent && <IconComponent className="h-5 w-5" />}
-                      <span className="ml-2">{item.title}</span>
-                      {item.items && (
-                        <ChevronRight className="ml-auto transition-transform duration-200" />
-                      )}
-                    </SidebarMenuButton>
+                  <NavLink to={item.url}>
+                    {({ isActive }) => (
+                      <SidebarMenuButton
+                        tooltip={item.title}
+                        className={`h-9 relative flex items-center transition-colors duration-200 ${
+                          isActive ? "text-blue-500 font-bold" : "text-gray-700"
+                        }`}
+                      >
+                        {IconComponent && <IconComponent className="h-5 w-5" />}
+                        <span className="ml-2">{item.title}</span>
+                        {item.items && (
+                          <ChevronRight className="ml-auto transition-transform duration-200" />
+                        )}
+                        <AnimatePresence>
+                          {isActive && (
+                            <motion.div
+                              layoutId="activeIndicator"
+                              className="absolute inset-0 bg-blue-100 rounded-md -z-10"
+                              initial={{ opacity: 0, scale: 0.95 }}
+                              animate={{ opacity: 1, scale: 1 }}
+                              exit={{ opacity: 0, scale: 0.95 }}
+                              transition={{ duration: 0.2 }}
+                              style={{
+                                left: "2px",
+                                right: "2px",
+                                top: "2px",
+                                bottom: "2px",
+                              }}
+                            />
+                          )}
+                        </AnimatePresence>
+                      </SidebarMenuButton>
+                    )}
                   </NavLink>
                 </CollapsibleTrigger>
-                <CollapsibleContent>
-                  <SidebarMenuSub>
-                    {item.items?.map((subItem) => (
-                      <SidebarMenuSubItem key={subItem.title}>
-                        <SidebarMenuSubButton asChild>
-                          <a href={subItem.url}>
-                            <span>{subItem.title}</span>
-                          </a>
-                        </SidebarMenuSubButton>
-                      </SidebarMenuSubItem>
-                    ))}
-                  </SidebarMenuSub>
-                </CollapsibleContent>
+                {item.items && (
+                  <CollapsibleContent>
+                    <SidebarMenuSub>
+                      {item.items?.map((subItem) => (
+                        <SidebarMenuSubItem key={subItem.title}>
+                          <SidebarMenuSubButton asChild>
+                            <a href={subItem.url}>
+                              <span>{subItem.title}</span>
+                            </a>
+                          </SidebarMenuSubButton>
+                        </SidebarMenuSubItem>
+                      ))}
+                    </SidebarMenuSub>
+                  </CollapsibleContent>
+                )}
               </SidebarMenuItem>
             </Collapsible>
           );

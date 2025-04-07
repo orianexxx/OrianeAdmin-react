@@ -1,5 +1,6 @@
 import React from 'react';
 import { RefreshCwIcon } from "lucide-react"
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 
@@ -22,6 +23,7 @@ export const AiJobsHeader: React.FC<AiJobsHeaderProps> = ({
   setIsModalOpen,
   refresh,
 }) => {
+  
   return (
     <>
       <div className="flex justify-between items-center mb-4">
@@ -42,15 +44,20 @@ export const AiJobsHeader: React.FC<AiJobsHeaderProps> = ({
           onChange={(e) => setSearchTerm(e.target.value)}
           className="max-w-sm"
         />
-        <div>
-          <span className="text-sm text-gray-500">
-            {count !== null ? formatNumber(count) : 0} records
-          </span>
+        <div className="flex">
+          <div className="flex justify-end">
+            <Badge
+              variant="outline"
+              className="bg-blue-50 text-blue-600 border-blue-200 px-2.5 py-1"
+            >
+              {formatNumber(count || 0)} records
+            </Badge>
+            </div>
           <Button
-            className="ml-4 bg-gray-400"
+            className="ml-3 bg-gray-400 hover:bg-gray-500 w-7 h-7"
             onClick={refresh}
           >
-            <RefreshCwIcon />
+            <RefreshCwIcon className="w-3 h-3" />
           </Button>
         </div>
       </div>

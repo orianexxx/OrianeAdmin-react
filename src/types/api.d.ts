@@ -4,22 +4,25 @@ interface ApiFilter {
   value: string | number | boolean;
 }
 
-type AiJobState = 'PROCESSING' | 'DONE' | 'STOPPED';
+type AiJobState = 'STARTING' | 'PROCESSING' | 'FINISHED' | 'STOPPED' | 'ERROR';
 
-interface AiJob {
-  id: string;
-  name: string;
-  description: string | null;
-  model: string;
-  variant: string;
-  params: JSON;
-  monitored_videos: JSON;
-  watched_videos: JSON;
-  state: AiJobState;
-  number_of_permutations: number;
-  permutations_processed: number;
+interface isAuditable {
   created_at: Date;
-  finished_at: Date | null;
-  finished_in: string | null;
-  gpu: boolean;
+  updated_at: Date;
+  is_removed?: boolean; /* Logical deletion (optional) */
 }
+
+interface AiJob extends isAuditable{
+  id: string;
+  state: AiJobState;
+  model: string;
+  use_gpu: boolean;
+  monitored_video: string;
+  published_date: Date;
+  processed_videos: number[];
+  start_dates: Date[];
+  end_dates: Date[];
+}
+
+type AiJobs = AiJob[];
+type AiJobPost = Omit<AiJob, 'id' | 'created_at' | 'updated_at'>;

@@ -1,6 +1,8 @@
 import { useContext, useEffect, useState } from "react";
 import { AuthContext } from "@/context/AuthContext";
 
+const DEBUG = false;
+
 export const useAuth = () => {
   const context = useContext(AuthContext);
   if (!context) {
@@ -17,29 +19,37 @@ export const useAuth = () => {
       const payload = JSON.parse(atob(token.split(".")[1]));
       return payload;
     } catch (error) {
-      console.error("Error decoding token:", error);
+      if (DEBUG) {
+        console.error("Error decoding token:", error);
+      }
       return null;
     }
   };
 
   useEffect(() => {
-    console.log("Checking localStorage for access_token...");
+    if (DEBUG) {
+      console.log("Checking localStorage for access_token...");
+    }
     const storedToken = localStorage.getItem("access_token");
     if (storedToken) {
-      console.log("Token found:", storedToken);
+      if (DEBUG) {
+        console.log("Token found:", storedToken);
+      }
       setToken(storedToken);
 
       const decodedUser = decodeToken(storedToken);
-      setUser(decodedUser); // Guardamos los datos del usuario extraídos del token
+      setUser(decodedUser);
     } else {
       setUser(null);
     }
     setIsLoading(false);
   }, [setToken]);
 
-  console.log("useAuth -> token:", token);
-  console.log("useAuth -> isLoading:", isLoading);
-  console.log("useAuth -> user:", user);
+  if (DEBUG) {
+    console.log("useAuth -> token:", token);
+    console.log("useAuth -> isLoading:", isLoading);
+    console.log("useAuth -> user:", user);
+  }
 
   return {
     token,
