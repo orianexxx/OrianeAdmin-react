@@ -51,16 +51,12 @@ import {
 import { Input } from "@/components/ui/input";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Separator } from "@/components/ui/separator";
-import { SidebarTrigger } from "../ui/sidebar";
+import { SidebarTrigger } from "@/components/ui/sidebar";
 import { useAuth } from "@/hooks/useAuth";
+import { useUIStore } from "@/stores/ui";
 import EnvironmentSelector from "./EnvironmentSelector";
 
 const DEBUG = false;
-
-interface HeaderProps {
-  onToggleSidebar: () => void;
-  collapsed: boolean;
-}
 
 const routesMap: { [key: string]: string } = {
   "/dashboard": "Dashboard",
@@ -68,9 +64,10 @@ const routesMap: { [key: string]: string } = {
   "/content": "Content",
 };
 
-const Header: React.FC<HeaderProps> = ({ onToggleSidebar }) => {
+const Header: React.FC = () => {
   const location = useLocation();
   const { token, user, isAuthenticated, logout } = useAuth();
+  const { sidebarOpen, setSidebarOpen } = useUIStore();
   const currentTitle = routesMap[location.pathname] || "Home";
   const [notifications] = useState(3);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
@@ -104,7 +101,10 @@ const Header: React.FC<HeaderProps> = ({ onToggleSidebar }) => {
         transition={{ duration: 0.3 }}
       >
         <div className="flex items-center gap-2 md:gap-6">
-          <SidebarTrigger onClick={onToggleSidebar} className="-ml-1" />
+          <SidebarTrigger 
+            onClick={() => setSidebarOpen(!sidebarOpen)} 
+            className="-ml-1" 
+          />
           <Separator orientation="vertical" className="mr-2 h-4" />
           <Breadcrumb>
             <BreadcrumbList>
