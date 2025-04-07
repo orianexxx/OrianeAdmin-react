@@ -679,7 +679,7 @@ export default function HandlesList() {
             <Eye className="h-5 w-5 text-white" />
           </div>
           <h2 className="text-2xl font-semibold bg-gradient-to-r from-violet-600 via-fuchsia-600 to-violet-600 bg-clip-text text-transparent">
-            {activeTab === "users" ? "Users" : "Watchedd"}
+            {activeTab === "users" ? "Users" : "Watched"}
           </h2>
         </div>
         <div className="flex items-center gap-3">
