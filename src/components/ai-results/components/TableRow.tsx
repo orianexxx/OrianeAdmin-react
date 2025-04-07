@@ -1,3 +1,4 @@
+import { useCallback } from "react";
 import { motion } from "framer-motion";
 import {
   Copy,
@@ -27,7 +28,7 @@ import {
   getSimilarityGradient,
   downloadResultAsCSV,
 } from "../utils";
-import { S3Image } from "../../common/S3Image";
+import { S3Image } from "@/components/common/S3Image";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -35,7 +36,6 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import useApi from "@/hooks/useApi";
-import { useCallback } from "react";
 
 interface TableRowProps {
   result: AIResult;
@@ -384,24 +384,10 @@ export function TableRow({
       </TableCell>
       <TableCell className="text-center">
         <div className="flex items-center gap-2 justify-center">
-          {result.model === "FCM" ? (
+          {result.model?.toLowerCase().includes("sscd") ? (
             <>
               <Badge className="bg-blue-100 text-blue-700 border-none px-3 py-1.5 shadow-sm">
-                {result.model}
-              </Badge>
-              <Tooltip>
-                <TooltipTrigger>
-                  <Info className="h-4 w-4 text-gray-400 cursor-help" />
-                </TooltipTrigger>
-                <TooltipContent side="top" className="bg-gray-900 text-white">
-                  <p className="text-sm">Frames Comparison Modal</p>
-                </TooltipContent>
-              </Tooltip>
-            </>
-          ) : result.model === "SSCD" ? (
-            <>
-              <Badge className="bg-blue-100 text-blue-700 border-none px-3 py-1.5 shadow-sm">
-                {result.model}
+                {result.model?.toUpperCase()}
               </Badge>
               <Tooltip>
                 <TooltipTrigger>
@@ -415,7 +401,7 @@ export function TableRow({
           ) : (
             <>
               <Badge className="bg-blue-100 text-blue-700 border-none px-3 py-1.5 shadow-sm">
-                {result.model}
+                {result.model?.toUpperCase()}
               </Badge>
             </>
           )}

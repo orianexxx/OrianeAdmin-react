@@ -14,6 +14,7 @@ import { Label } from '@/components/ui/label';
 import { SelectVideoModal } from './SelectVideoModal';
 import { WatchedContentDisplay } from './WatchedContentDisplay';
 import useApi from '@/hooks/useApi';
+import models from '@/models/models.json';
 
 interface NewJobModalProps {
   isModalOpen: boolean;
@@ -35,7 +36,7 @@ export const NewAiJobModal: React.FC<NewJobModalProps> = ({ isModalOpen, onClose
 
   useEffect(() => {
     if (!isModalOpen) {
-      setModel('FCM');
+      setModel(models[0]);
       setMonitoredVideo('');
       setGpu(false);
       setWatchedStats(null);
@@ -127,9 +128,11 @@ export const NewAiJobModal: React.FC<NewJobModalProps> = ({ isModalOpen, onClose
                     <SelectValue placeholder="Select a model..." />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="FCM">
-                      FrameComparisonModel (FCM)
-                    </SelectItem>
+                    {models.map((model) => (
+                      <SelectItem key={model} value={model}>
+                        {model}
+                      </SelectItem>
+                    ))}
                   </SelectContent>
                 </Select>
               </div>
