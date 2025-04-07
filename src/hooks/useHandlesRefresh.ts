@@ -15,8 +15,13 @@ export const useHandlesRefresh = ({
   >("ready");
   const [refreshProgress, setRefreshProgress] = useState(0);
 
+  const resetRefresh = () => {
+    setRefreshStatus("ready");
+    setRefreshProgress(0);
+  };
+
   useEffect(() => {
-    const checkProgress = async () => {
+    const interval = setInterval(async () => {
       try {
         console.log("Checking progress...");
         const response = await get.handlesRefreshProgress();
@@ -25,33 +30,31 @@ export const useHandlesRefresh = ({
         if (response && typeof response.progress === "number") {
           setRefreshProgress(response.progress);
 
-          if (response.progress > 0 && response.progress < 100) {
-            setRefreshStatus("ongoing");
-          } else if (response.progress >= 100) {
+          if (response.progress >= 100) {
             setRefreshStatus("completed");
-            if (onRefreshComplete) onRefreshComplete();
+            if (onRefreshComplete) {
+              onRefreshComplete();
+            }
+            // Reset after 5 seconds
+            setTimeout(() => {
+              resetRefresh();
+            }, 5000);
+          } else if (response.progress > 0) {
+            setRefreshStatus("ongoing");
           } else {
             setRefreshStatus("ready");
           }
         }
-      } catch (error: any) {
+      } catch (error: unknown) {
         console.error("Error checking progress:", error);
-        if (error?.response?.status !== 404) {
-          setRefreshStatus("ready");
-          setRefreshProgress(0);
+        const axiosError = error as { response?: { status?: number } };
+        if (axiosError?.response?.status !== 404) {
+          resetRefresh();
         }
       }
-    };
+    }, 5000);
 
-    // Check immediately
-    checkProgress();
-
-    // Then check every 5 seconds
-    const interval = setInterval(checkProgress, 5000);
-
-    return () => {
-      clearInterval(interval);
-    };
+    return () => clearInterval(interval);
   }, [get, onRefreshComplete]);
 
   const handleRefreshAll = async () => {
@@ -70,9 +73,10 @@ export const useHandlesRefresh = ({
           description: response?.message || "Failed to start refresh.",
         });
       }
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("Error refreshing handles:", error);
-      if (error?.response?.status !== 404) {
+      const axiosError = error as { response?: { status?: number } };
+      if (axiosError?.response?.status !== 404) {
         toast.error("Error", {
           description: "Failed to refresh handles.",
         });
@@ -84,5 +88,6 @@ export const useHandlesRefresh = ({
     refreshStatus,
     refreshProgress,
     handleRefreshAll,
+    resetRefresh,
   };
 };

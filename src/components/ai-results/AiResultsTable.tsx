@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { Input } from "@/components/ui/input";
 import useApi from "@/hooks/useApi";
 import { toast } from "sonner";
-import { Sparkles, RefreshCw } from "lucide-react";
+import { Sparkles } from "lucide-react";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
 import { Table, TableBody } from "@/components/ui/table";
@@ -12,7 +12,6 @@ import { TableRow } from "./components/TableRow";
 import { PaginationComponent } from "./components/PaginationComponent";
 import { AIResult, TabType } from "./types";
 import { formatNumber, calculatePagination } from "./utils";
-import { Button } from "@/components/ui/button";
 
 export default function AIResultsList() {
   const { get } = useApi();
@@ -154,10 +153,6 @@ export default function AIResultsList() {
     setOffset(newOffset);
   };
 
-  const handleRefresh = () => {
-    // Implement the refresh logic here
-  };
-
   return (
     <div className="p-6 w-full">
       <div className="flex items-center gap-3 mb-3">
@@ -200,14 +195,6 @@ export default function AIResultsList() {
             onChange={(e) => setSearchTerm(e.target.value)}
           />
           <div className="flex items-center gap-2">
-            <Button
-              variant="outline"
-              size="icon"
-              onClick={handleRefresh}
-              className="border-gray-200 bg-white hover:bg-gray-50 shadow-sm"
-            >
-              <RefreshCw className="h-4 w-4" />
-            </Button>
             <Badge
               variant="outline"
               className="bg-violet-50 text-violet-600 border-violet-200 px-2.5 py-1"

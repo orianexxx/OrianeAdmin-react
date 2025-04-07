@@ -66,7 +66,7 @@ export function ContentHeader({
   onAddContent,
   isAcquisitionRunning = false,
 }: ContentHeaderProps) {
-  let acquisitionProgress = parseFloat(updateProgress);
+  const acquisitionProgress = parseFloat(updateProgress);
   const [localStatus, setLocalStatus] = useState<
     "ongoing" | "completed" | "ready"
   >("ready");
@@ -79,7 +79,6 @@ export function ContentHeader({
       // Reset to ready state after 5 seconds
       const timer = setTimeout(() => {
         setLocalStatus("ready");
-        acquisitionProgress = 0;
       }, 5000);
       return () => clearTimeout(timer);
     }

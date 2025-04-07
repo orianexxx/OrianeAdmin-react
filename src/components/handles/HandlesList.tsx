@@ -72,7 +72,7 @@ const baseProxyUrl =
 export default function HandlesList() {
   const api = useApi();
   const { currentEnvironment } = useEnvironment();
-  const { refreshStatus, refreshProgress, handleRefreshAll } =
+  const { refreshStatus, refreshProgress, handleRefreshAll, resetRefresh } =
     useHandlesRefresh({
       onRefreshComplete: () =>
         fetchUsersData(activeTab, offset, LIMIT, searchTerm),
@@ -759,6 +759,16 @@ export default function HandlesList() {
                 refreshStatus === "ongoing" ? "animate-spin" : ""
               }`}
             />
+          </Button>
+          <Button
+            variant="outline"
+            size="icon"
+            onClick={resetRefresh}
+            disabled={refreshStatus === "ongoing"}
+            className="border-gray-200 bg-white hover:bg-gray-50 shadow-sm"
+            title="Reset refresh status"
+          >
+            <RotateCcw className="h-4 w-4" />
           </Button>
         </div>
       </div>
