@@ -651,7 +651,7 @@ export default function HandlesList() {
   };
 
   return (
-    <div className="p-6 w-full">
+    <div className="flex justify-between items-center mb-6">
       <div className="flex items-center gap-3">
         <div className="bg-purple-500 p-2 rounded-lg">
           <Eye className="h-5 w-5 text-white" />
