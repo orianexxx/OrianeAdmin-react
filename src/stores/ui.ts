@@ -14,7 +14,7 @@ const name = 'oriane.ui';
 const storeCreator: StateCreator<UIState> = (set) => ({
   navbar: {
     isOpen: false,
-    setIsOpen: (isOpen: boolean) => set({ navbar: { isOpen } }),
+    setIsOpen: (isOpen: boolean) => set((state) => ({ navbar: { ...state.navbar, isOpen } })),
   },
 });
 
