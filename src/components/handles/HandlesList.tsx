@@ -668,7 +668,7 @@ export default function HandlesList() {
         }}
         className="w-full"
       >
-        <TabsList className="flex gap-4 mb-4 max-w-[190px]">
+        <TabsList className="flex gap-4 mt-6 max-w-[190px]">
           <TabsTrigger value="users">Users</TabsTrigger>
           <TabsTrigger value="watched">Watched</TabsTrigger>
         </TabsList>
@@ -691,10 +691,14 @@ export default function HandlesList() {
             >
               {activeTab === "users" ? "Add User" : "Add to Watchlist"}
             </Button>
-            <span className="text-sm text-gray-500">
-              {" "}
-              {count != null ? formatNumber(count) : 0} records
-            </span>
+            <div className="flex justify-end">
+              <Badge
+                variant="outline"
+                className="bg-blue-50 text-blue-600 border-blue-200 px-2.5 py-1"
+              >
+                {formatNumber(count)} records
+              </Badge>
+            </div>
           </div>
         </div>
 

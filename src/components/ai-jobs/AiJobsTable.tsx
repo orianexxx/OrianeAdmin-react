@@ -8,7 +8,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
-import { Play, Copy, MoreHorizontal } from "lucide-react";
+import { Play, Copy, MoreHorizontal, AlertCircle } from "lucide-react";
 import { toast } from "sonner";
 import {
   Tooltip,
@@ -358,10 +358,16 @@ export default function AiJobsTable() {
                   ) : (
                     <TableRow>
                       <TableCell
-                        colSpan={9}
-                        className="text-center py-4 text-gray-500 h-[50vh]"
+                        colSpan={11}
+                        className="text-center py-8 text-gray-500"
                       >
-                        No AI Jobs found. Start a new job.
+                        <div className="flex flex-col items-center gap-2 w-full">
+                          <AlertCircle className="h-8 w-8 text-gray-400" />
+                          <p>No jobs found</p>
+                          <p className="text-sm text-gray-400">
+                            Try adjusting your search
+                          </p>
+                        </div>
                       </TableCell>
                     </TableRow>
                   )}
