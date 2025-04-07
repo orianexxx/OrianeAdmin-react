@@ -650,6 +650,37 @@ export default function HandlesList() {
     }
   };
 
+  const formatDate = (dateString: string) => {
+    if (!dateString) {
+      return { date: "N/A", time: "N/A" };
+    }
+    try {
+      const isoString = dateString.includes("T")
+        ? dateString
+        : dateString.replace(" ", "T");
+      const date = new Date(isoString);
+
+      if (isNaN(date.getTime())) {
+        return { date: "N/A", time: "N/A" };
+      }
+
+      const formattedDate = date.toLocaleDateString("en-US", {
+        year: "numeric",
+        month: "short",
+        day: "numeric",
+      });
+      const formattedTime = date.toLocaleTimeString("en-US", {
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: true,
+      });
+      return { date: formattedDate, time: formattedTime };
+    } catch (error) {
+      console.error("Error parsing date:", dateString, error);
+      return { date: "N/A", time: "N/A" };
+    }
+  };
+
   return (
     <div className="flex justify-between items-center mb-6">
       <div className="flex items-center gap-3">
@@ -761,15 +792,27 @@ export default function HandlesList() {
                           {renderRoleBadge(user.is_creator, user.is_watched)}
                         </TableCell>
                         <TableCell className="p-2 text-center">
-                          <div className="flex items-center gap-1.5 text-gray-700">
-                            <Clock className="h-4 w-4 text-gray-500" />
-                            {user.last_checked}
+                          <div className="flex flex-col space-y-1 mx-auto w-fit">
+                            <div className="flex items-center text-sm text-gray-700">
+                              <Calendar className="h-3.5 w-3.5 mr-1.5 text-gray-500" />
+                              {formatDate(user.last_checked).date}
+                            </div>
+                            <div className="flex items-center text-sm text-gray-500">
+                              <Clock className="h-3.5 w-3.5 mr-1.5 text-gray-400" />
+                              {formatDate(user.last_checked).time}
+                            </div>
                           </div>
                         </TableCell>
                         <TableCell className="p-2 text-center">
-                          <div className="flex items-center gap-1.5 text-gray-700">
-                            <Calendar className="h-4 w-4 text-gray-500" />
-                            {user.next_check_at}
+                          <div className="flex flex-col space-y-1 mx-auto w-fit">
+                            <div className="flex items-center text-sm text-gray-700">
+                              <Calendar className="h-3.5 w-3.5 mr-1.5 text-gray-500" />
+                              {formatDate(user.next_check_at).date}
+                            </div>
+                            <div className="flex items-center text-sm text-gray-500">
+                              <Clock className="h-3.5 w-3.5 mr-1.5 text-gray-400" />
+                              {formatDate(user.next_check_at).time}
+                            </div>
                           </div>
                         </TableCell>
                         <TableCell className="p-2 text-center">

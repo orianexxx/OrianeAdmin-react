@@ -8,9 +8,9 @@ export interface OrianeUser {
   priority: string;
   environment: string;
 
-  next_check_at?: string;
+  next_check_at: string;
   last_cursor?: string;
-  last_checked?: string;
+  last_checked: string;
 
   is_deactivated: boolean;
   state_error: boolean;
