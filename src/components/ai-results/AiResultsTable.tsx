@@ -168,46 +168,30 @@ export default function AIResultsList() {
           AI Results
         </h2>
       </div>
-
-      <Tabs
-        value={activeTab}
-        onValueChange={(value) => {
-          setActiveTab(value as "all" | "matches");
-          localStorage.setItem("activeTab", value);
-        }}
-        className="w-full"
-      >
-        <TabsList className="flex gap-2 my-6 w-fit bg-white/80 backdrop-blur-sm p-1 shadow-sm border border-gray-100 rounded-lg">
-          <TabsTrigger
-            value="all"
-            className="rounded-md px-3 py-1.5 text-sm font-medium transition-all data-[state=active]:bg-gradient-to-r data-[state=active]:from-violet-500 data-[state=active]:to-fuchsia-500 data-[state=active]:text-white data-[state=active]:shadow-sm hover:text-violet-600 data-[state=active]:hover:text-white"
-          >
-            All
-          </TabsTrigger>
-          <TabsTrigger
-            value="matches"
-            className="rounded-md px-3 py-1.5 text-sm font-medium transition-all data-[state=active]:bg-gradient-to-r data-[state=active]:from-violet-500 data-[state=active]:to-fuchsia-500 data-[state=active]:text-white data-[state=active]:shadow-sm hover:text-violet-600 data-[state=active]:hover:text-white"
-          >
-            Matches
-          </TabsTrigger>
-        </TabsList>
-
-        <div className="flex flex-wrap justify-between items-center mb-4 gap-4">
-          <Input
-            placeholder="Search results..."
-            className="max-w-md flex-grow"
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-          />
-          <div className="flex items-center gap-2">
-            <Button
-              variant="outline"
-              size="icon"
-              onClick={handleRefresh}
-              className="border-gray-200 bg-white hover:bg-gray-50 shadow-sm"
-            >
-              <RefreshCw className="h-4 w-4" />
-            </Button>
+      <TooltipProvider>
+        <Tabs
+          value={activeTab}
+          onValueChange={(value) => {
+            setActiveTab(value as TabType);
+            localStorage.setItem("activeTab", value);
+          }}
+          className="w-full"
+        >
+          <div className="flex justify-between items-center mb-6">
+            <TabsList className="grid grid-cols-2 w-full sm:w-[220px] bg-gray-100 p-1">
+              <TabsTrigger
+                value="all"
+                className="rounded-md data-[state=active]:bg-white data-[state=active]:shadow-sm"
+              >
+                All
+              </TabsTrigger>
+              <TabsTrigger
+                value="matches"
+                className="rounded-md data-[state=active]:bg-white data-[state=active]:shadow-sm"
+              >
+                Matches
+              </TabsTrigger>
+            </TabsList>
             <Badge
               variant="outline"
               className="bg-violet-50 text-violet-600 border-violet-200 px-2.5 py-1"
@@ -215,11 +199,8 @@ export default function AIResultsList() {
               {formatNumber(count)} records
             </Badge>
           </div>
-        </div>
-
-        <TooltipProvider>
           <TabsContent value="all">
-            <div className="border overflow-x-auto w-full">
+            <div className="border rounded-lg overflow-x-auto w-full">
               <Table>
                 <TableHeaderComponent />
                 <TableBody>
