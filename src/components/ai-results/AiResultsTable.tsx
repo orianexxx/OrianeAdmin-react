@@ -176,7 +176,6 @@ export default function AIResultsList() {
           </div>
         </div>
       </div>
-
       <TooltipProvider>
         <Tabs
           value={activeTab}
@@ -208,9 +207,8 @@ export default function AIResultsList() {
               {formatNumber(count)} records
             </Badge>
           </div>
-
           <TabsContent value="all">
-            <div className="border overflow-x-auto w-full">
+            <div className="border rounded-lg overflow-x-auto w-full">
               <Table>
                 <TableHeaderComponent />
                 <TableBody>
