@@ -1,8 +1,9 @@
-import React from 'react';
-import { RefreshCwIcon } from "lucide-react"
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
+import React from "react";
+import { RefreshCwIcon } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { BrainCircuit } from "lucide-react";
 
 interface AiJobsHeaderProps {
   searchTerm: string;
@@ -13,7 +14,7 @@ interface AiJobsHeaderProps {
 }
 
 const formatNumber = (num: number) => {
-  return new Intl.NumberFormat('en-US').format(num);
+  return new Intl.NumberFormat("en-US").format(num);
 };
 
 export const AiJobsHeader: React.FC<AiJobsHeaderProps> = ({
@@ -23,41 +24,43 @@ export const AiJobsHeader: React.FC<AiJobsHeaderProps> = ({
   setIsModalOpen,
   refresh,
 }) => {
-  
   return (
     <>
-      <div className="flex justify-between items-center mb-4">
-        <h1 className="text-2xl font-semibold">AI Jobs</h1>
-        <div className="flex gap-3">
-          <Button
-            className="bg-purple-500 hover:bg-purple-600"
-            onClick={() => setIsModalOpen(true)}
-          >
-            Start a job
-          </Button>
+      <div className="flex items-center gap-3 mb-3">
+        <div className="bg-gradient-to-br from-violet-500 to-fuchsia-600 p-2.5 rounded-xl shadow-md">
+          <BrainCircuit className="h-5 w-5 text-white" />
         </div>
+        <h2 className="text-2xl font-semibold bg-gradient-to-r from-violet-600 via-fuchsia-600 to-violet-600 bg-clip-text text-transparent">
+          AI Jobs
+        </h2>
       </div>
-      <div className="flex justify-between items-center mb-6">
+      <div className="flex justify-between items-center mb-4">
         <Input
           placeholder="Search for jobs..."
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
           className="max-w-sm"
         />
-        <div className="flex">
-          <div className="flex justify-end">
-            <Badge
-              variant="outline"
-              className="bg-blue-50 text-blue-600 border-blue-200 px-2.5 py-1"
-            >
-              {formatNumber(count || 0)} records
-            </Badge>
-            </div>
+        <div className="flex items-center gap-2">
           <Button
-            className="ml-3 bg-gray-400 hover:bg-gray-500 w-7 h-7"
-            onClick={refresh}
+            className="bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:from-violet-700 hover:to-fuchsia-700 text-white shadow-md"
+            onClick={() => setIsModalOpen(true)}
           >
-            <RefreshCwIcon className="w-3 h-3" />
+            Start a job
+          </Button>
+          <Badge
+            variant="outline"
+            className="bg-violet-50 text-violet-600 border-violet-200 px-2.5 py-1"
+          >
+            {formatNumber(count || 0)} records
+          </Badge>
+          <Button
+            variant="outline"
+            size="icon"
+            onClick={refresh}
+            className="border-gray-200 bg-white hover:bg-gray-50 shadow-sm"
+          >
+            <RefreshCwIcon className="h-4 w-4" />
           </Button>
         </div>
       </div>

@@ -1,11 +1,13 @@
 import { Button } from "@/components/ui/button";
 import { Power, Plus, ClipboardList } from "lucide-react";
 import { Progress } from "@/components/ui/progress";
+import { useEffect, useState } from "react";
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
+
 interface ContentHeaderProps {
   type: "monitored" | "watched";
   refreshingContentCode: string | null;
@@ -65,26 +67,38 @@ export function ContentHeader({
   isAcquisitionRunning = false,
 }: ContentHeaderProps) {
   const acquisitionProgress = parseFloat(updateProgress);
+  const [localStatus, setLocalStatus] = useState<
+    "ongoing" | "completed" | "ready"
+  >("ready");
 
-  const acquisitionStatus = isAcquisitionRunning
-    ? "ongoing"
-    : acquisitionProgress >= 100
-    ? "completed"
-    : "ready";
+  useEffect(() => {
+    if (isAcquisitionRunning) {
+      setLocalStatus("ongoing");
+    } else if (acquisitionProgress >= 100) {
+      setLocalStatus("completed");
+      // Reset to ready state after 5 seconds
+      const timer = setTimeout(() => {
+        setLocalStatus("ready");
+      }, 5000);
+      return () => clearTimeout(timer);
+    }
+  }, [isAcquisitionRunning, acquisitionProgress]);
+
+  const acquisitionStatus = localStatus;
 
   return (
     <div className="flex justify-between items-center mb-6">
       <style dangerouslySetInnerHTML={animationStyles} />
       <div className="flex items-center gap-3">
-        <div className="bg-blue-500 p-2 rounded-lg">
+        <div className="bg-gradient-to-br from-violet-500 to-fuchsia-600 p-2.5 rounded-xl shadow-md">
           <ClipboardList className="h-5 w-5 text-white" />
         </div>
-        <h2 className="text-2xl font-semibold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
+        <h2 className="text-2xl font-semibold bg-gradient-to-r from-violet-600 via-fuchsia-600 to-violet-600 bg-clip-text text-transparent">
           Content List
         </h2>
       </div>
 
-      <div className="flex items-center gap-4">
+      <div className="flex items-center gap-3">
         {type === "watched" && (
           <div className="flex items-center gap-3">
             <div className="relative">
@@ -121,7 +135,7 @@ export function ContentHeader({
                     </span>
                   </Button>
                 </PopoverTrigger>
-                <PopoverContent className="w-80 p-4">
+                <PopoverContent className="w-80">
                   <div className="space-y-4">
                     <h4 className="font-medium">Acquisition Status</h4>
                     <div className="space-y-2">
@@ -185,7 +199,7 @@ export function ContentHeader({
               </div>
 
               {/* Button content */}
-              <span className="relative flex items-center gap-2 z-10">
+              <span className="relative flex items-center gap-2">
                 <Power
                   className={`h-4 w-4 ${
                     acquisitionStatus === "ongoing"
@@ -210,7 +224,7 @@ export function ContentHeader({
         {type === "monitored" && (
           <Button
             onClick={onAddContent}
-            className="bg-gradient-to-r from-[#833ab4] via-[#fd1d1d] to-[#fcb045] hover:from-[#9946c7] hover:via-[#fd3434] hover:to-[#fcbc5c] text-white shadow-md hover:shadow-lg transition-all duration-200"
+            className="bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:from-violet-700 hover:to-fuchsia-700 text-white shadow-md"
           >
             <Plus className="h-4 w-4 mr-2" />
             Add Content

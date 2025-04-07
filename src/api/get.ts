@@ -519,7 +519,31 @@ const apiGet = (
     );
   };
 
+  const handlesRefreshProgress = async (): Promise<{
+    progress: number;
+  }> => {
+    return await apiCall(
+      apiClient,
+      `/api/handle-scheduler/refresh-progress`,
+      undefined,
+      "GET"
+    );
+  };
+
+  const getFramesImage = async (
+    code: string,
+    frameNumber: number
+  ): Promise<string> => {
+    return await apiCall(
+      apiClient,
+      `/api/content/get-frames-image/${code}/${frameNumber}`,
+      undefined,
+      "GET"
+    );
+  };
+
   return {
+    handlesRefreshProgress,
     refreshAllHandles,
     refreshWatchedContentByUser,
     refreshContentByCode,
@@ -566,6 +590,7 @@ const apiGet = (
     aiJobByCode,
     aiJobState,
     getWatchedAndExtractedStats,
+    getFramesImage,
   };
 };
 

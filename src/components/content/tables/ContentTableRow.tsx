@@ -130,8 +130,8 @@ export const ContentTableRow = ({
         <TooltipProvider>
           <Tooltip>
             <TooltipTrigger>
-              <div className="absolute bottom-2 right-2 bg-black/50 rounded-full p-1 cursor-pointer hover:bg-black/70 transition-colors">
-                <Eye className="h-4 w-4 text-white" />
+              <div className="absolute bottom-1 right-1 bg-black/50 rounded-full p-1 cursor-pointer hover:bg-black/70 transition-colors">
+                <Eye className="h-3 w-3 text-white" />
               </div>
             </TooltipTrigger>
             <TooltipContent

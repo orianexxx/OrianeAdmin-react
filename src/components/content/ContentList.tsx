@@ -137,9 +137,19 @@ export default function ContentList() {
         }}
         className="w-full"
       >
-        <TabsList className="pl-3 flex gap-4 mb-4 max-w-[230px]">
-          <TabsTrigger value="monitored">From Users</TabsTrigger>
-          <TabsTrigger value="watched">From Watchlist</TabsTrigger>
+        <TabsList className="flex gap-2 my-6 w-fit bg-white/80 backdrop-blur-sm p-1 shadow-sm border border-gray-100 rounded-lg">
+          <TabsTrigger
+            value="monitored"
+            className="rounded-md px-3 py-1.5 text-sm font-medium transition-all data-[state=active]:bg-gradient-to-r data-[state=active]:from-violet-500 data-[state=active]:to-fuchsia-500 data-[state=active]:text-white data-[state=active]:shadow-sm hover:text-violet-600 data-[state=active]:hover:text-white"
+          >
+            Monitored
+          </TabsTrigger>
+          <TabsTrigger
+            value="watched"
+            className="rounded-md px-3 py-1.5 text-sm font-medium transition-all data-[state=active]:bg-gradient-to-r data-[state=active]:from-violet-500 data-[state=active]:to-fuchsia-500 data-[state=active]:text-white data-[state=active]:shadow-sm hover:text-violet-600 data-[state=active]:hover:text-white"
+          >
+            Watched
+          </TabsTrigger>
         </TabsList>
 
         <TabsContent value="monitored">

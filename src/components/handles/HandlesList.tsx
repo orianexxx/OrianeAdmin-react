@@ -17,6 +17,9 @@ import {
   XCircle,
   Calendar,
   CalendarClock,
+  MoreHorizontal,
+  BarChart3,
+  RefreshCw,
 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import UploadModal from "./UploadModal";
@@ -49,6 +52,19 @@ import { Pencil } from "lucide-react";
 import { AxiosError } from "axios";
 import ImageWithProxy from "../common/ImageWithProxy";
 import { useEnvironment } from "@/hooks/useEnvironment";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
+import { Progress } from "@/components/ui/progress";
+import { useHandlesRefresh } from "@/hooks/useHandlesRefresh";
 
 const baseProxyUrl =
   import.meta.env.VITE_PROXY_URL || "Add VITE_PROXY_URL .env";
@@ -56,6 +72,11 @@ const baseProxyUrl =
 export default function HandlesList() {
   const api = useApi();
   const { currentEnvironment } = useEnvironment();
+  const { refreshStatus, refreshProgress, handleRefreshAll } =
+    useHandlesRefresh({
+      onRefreshComplete: () =>
+        fetchUsersData(activeTab, offset, LIMIT, searchTerm),
+    });
   const [users, setUsers] = useState<OrianeUser[]>([]);
   const [searchTerm, setSearchTerm] = useState("");
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
@@ -573,21 +594,21 @@ export default function HandlesList() {
     switch (priority) {
       case "high":
         return (
-          <Badge className="bg-red-100 text-red-700 border-none px-2.5 py-1 flex items-center gap-1.5">
+          <Badge className="bg-rose-50 text-rose-600 border-rose-200 px-2.5 py-1 flex items-center gap-1.5">
             <AlertTriangle className="h-3.5 w-3.5" />
             High
           </Badge>
         );
       case "medium":
         return (
-          <Badge className="bg-yellow-100 text-yellow-700 border-none px-2.5 py-1 flex items-center gap-1.5">
+          <Badge className="bg-amber-50 text-amber-600 border-amber-200 px-2.5 py-1 flex items-center gap-1.5">
             <AlertCircle className="h-3.5 w-3.5" />
             Medium
           </Badge>
         );
       case "low":
         return (
-          <Badge className="bg-blue-100 text-blue-700 border-none px-2.5 py-1 flex items-center gap-1.5">
+          <Badge className="bg-sky-50 text-sky-600 border-sky-200 px-2.5 py-1 flex items-center gap-1.5">
             <Shield className="h-3.5 w-3.5" />
             Low
           </Badge>
@@ -601,21 +622,21 @@ export default function HandlesList() {
     switch (status) {
       case "Checked":
         return (
-          <Badge className="bg-green-100 text-green-700 border-none px-2.5 py-1 flex items-center gap-1.5">
+          <Badge className="bg-emerald-50 text-emerald-600 border-emerald-200 px-2.5 py-1 flex items-center gap-1.5">
             <CheckCircle2 className="h-3.5 w-3.5" />
             Checked
           </Badge>
         );
       case "Error":
         return (
-          <Badge className="bg-red-100 text-red-700 border-none px-2.5 py-1 flex items-center gap-1.5">
+          <Badge className="bg-rose-50 text-rose-600 border-rose-200 px-2.5 py-1 flex items-center gap-1.5">
             <XCircle className="h-3.5 w-3.5" />
             Error
           </Badge>
         );
       case "Pending":
         return (
-          <Badge className="bg-yellow-100 text-yellow-700 border-none px-2.5 py-1 flex items-center gap-1.5">
+          <Badge className="bg-amber-50 text-amber-600 border-amber-200 px-2.5 py-1 flex items-center gap-1.5">
             <Loader2 className="h-3.5 w-3.5 animate-spin" />
             Pending
           </Badge>
@@ -628,21 +649,21 @@ export default function HandlesList() {
   const renderRoleBadge = (user: boolean, watched: boolean) => {
     if (!user && watched) {
       return (
-        <Badge className="bg-green-100 text-green-700 border-none px-2.5 py-1 flex items-center gap-1.5">
+        <Badge className="bg-emerald-50 text-emerald-600 border-emerald-200 px-2.5 py-1 flex items-center gap-1.5">
           <Eye className="h-3.5 w-3.5" />
           Watched
         </Badge>
       );
     } else if (user && !watched) {
       return (
-        <Badge className="bg-blue-100 text-blue-700 border-none px-2.5 py-1 flex items-center gap-1.5">
+        <Badge className="bg-sky-50 text-sky-600 border-sky-200 px-2.5 py-1 flex items-center gap-1.5">
           <Bell className="h-3.5 w-3.5" />
           Monitored
         </Badge>
       );
     } else if (user && watched) {
       return (
-        <Badge className="bg-purple-100 text-purple-700 border-none px-2.5 py-1 flex items-center gap-1.5">
+        <Badge className="bg-violet-50 text-violet-600 border-violet-200 px-2.5 py-1 flex items-center gap-1.5">
           <Shield className="h-3.5 w-3.5" />
           Both
         </Badge>
@@ -652,13 +673,94 @@ export default function HandlesList() {
 
   return (
     <div className="p-6 w-full">
-      <div className="flex items-center gap-3 mb-3">
-        <div className="bg-purple-500 p-2 rounded-lg">
-          <Eye className="h-5 w-5 text-white" />
+      <div className="flex items-center justify-between mb-3">
+        <div className="flex items-center gap-3">
+          <div className="bg-gradient-to-br from-violet-500 to-fuchsia-600 p-2.5 rounded-xl shadow-md">
+            <Eye className="h-5 w-5 text-white" />
+          </div>
+          <h2 className="text-2xl font-semibold bg-gradient-to-r from-violet-600 via-fuchsia-600 to-violet-600 bg-clip-text text-transparent">
+            {activeTab === "users" ? "Users" : "Watched"}
+          </h2>
         </div>
-        <h2 className="text-2xl font-semibold bg-gradient-to-r from-purple-600 to-indigo-600 bg-clip-text text-transparent">
-          {activeTab === "users" ? "Users" : "Watched"}
-        </h2>
+        <div className="flex items-center gap-3">
+          <div className="relative">
+            <Popover>
+              <PopoverTrigger asChild>
+                <Button
+                  variant="outline"
+                  className={`
+                    relative overflow-hidden border-2 px-4 py-2 flex items-center gap-2
+                    ${
+                      refreshStatus === "ongoing"
+                        ? "border-yellow-500 text-yellow-600"
+                        : refreshStatus === "completed"
+                        ? "border-green-500 text-green-600"
+                        : "border-gray-300 text-gray-600"
+                    }
+                  `}
+                >
+                  <div
+                    className={`w-2.5 h-2.5 rounded-full ${
+                      refreshStatus === "ongoing"
+                        ? "bg-yellow-500 animate-pulse"
+                        : refreshStatus === "completed"
+                        ? "bg-green-500"
+                        : "bg-gray-400"
+                    }`}
+                  ></div>
+                  <span className="font-medium">
+                    {refreshStatus === "ongoing"
+                      ? "Running"
+                      : refreshStatus === "completed"
+                      ? "Completed"
+                      : "Standing by"}
+                  </span>
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent className="w-80">
+                <div className="space-y-4">
+                  <h4 className="font-medium">Refresh Status</h4>
+                  <div className="space-y-2">
+                    <div className="flex justify-between text-sm">
+                      <span>Progress</span>
+                      <span className="font-medium">
+                        {refreshProgress.toFixed(2)}%
+                      </span>
+                    </div>
+                    <Progress
+                      value={refreshProgress}
+                      className={`w-full h-2.5 ${
+                        refreshStatus === "completed"
+                          ? "bg-green-500"
+                          : "bg-gray-300"
+                      }`}
+                    />
+                    <p className="text-xs text-gray-500 mt-2">
+                      {refreshStatus === "ongoing"
+                        ? "Refresh is currently in progress. Please wait until it completes."
+                        : refreshStatus === "completed"
+                        ? "Refresh has been completed successfully."
+                        : "System is ready to start a new refresh."}
+                    </p>
+                  </div>
+                </div>
+              </PopoverContent>
+            </Popover>
+          </div>
+          <Button
+            variant="outline"
+            size="icon"
+            onClick={handleRefreshAll}
+            disabled={refreshStatus === "ongoing"}
+            className="border-gray-200 bg-white hover:bg-gray-50 shadow-sm"
+          >
+            <RefreshCw
+              className={`h-4 w-4 ${
+                refreshStatus === "ongoing" ? "animate-spin" : ""
+              }`}
+            />
+          </Button>
+        </div>
       </div>
       <Tabs
         value={activeTab}
@@ -668,9 +770,19 @@ export default function HandlesList() {
         }}
         className="w-full"
       >
-        <TabsList className="flex gap-4 mt-6 max-w-[190px]">
-          <TabsTrigger value="users">Users</TabsTrigger>
-          <TabsTrigger value="watched">Watched</TabsTrigger>
+        <TabsList className="flex gap-2 my-6 w-fit bg-white/80 backdrop-blur-sm p-1 shadow-sm border border-gray-100 rounded-lg">
+          <TabsTrigger
+            value="users"
+            className="rounded-md px-3 py-1.5 text-sm font-medium transition-all data-[state=active]:bg-gradient-to-r data-[state=active]:from-violet-500 data-[state=active]:to-fuchsia-500 data-[state=active]:text-white data-[state=active]:shadow-sm hover:text-violet-600 data-[state=active]:hover:text-white"
+          >
+            Users
+          </TabsTrigger>
+          <TabsTrigger
+            value="watched"
+            className="rounded-md px-3 py-1.5 text-sm font-medium transition-all data-[state=active]:bg-gradient-to-r data-[state=active]:from-violet-500 data-[state=active]:to-fuchsia-500 data-[state=active]:text-white data-[state=active]:shadow-sm hover:text-violet-600 data-[state=active]:hover:text-white"
+          >
+            Watched
+          </TabsTrigger>
         </TabsList>
 
         <div className="flex flex-wrap justify-between items-center mb-4 gap-4">
@@ -682,7 +794,7 @@ export default function HandlesList() {
           />
           <div className="flex flex-col gap-4">
             <Button
-              className="bg-purple-500 text-white"
+              className="bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:from-violet-700 hover:to-fuchsia-700 text-white shadow-md"
               onClick={() =>
                 activeTab === "users"
                   ? setIsAddModalOpen(true)
@@ -694,7 +806,7 @@ export default function HandlesList() {
             <div className="flex justify-end">
               <Badge
                 variant="outline"
-                className="bg-blue-50 text-blue-600 border-blue-200 px-2.5 py-1"
+                className="bg-violet-50 text-violet-600 border-violet-200 px-2.5 py-1"
               >
                 {formatNumber(count)} records
               </Badge>
@@ -747,7 +859,17 @@ export default function HandlesList() {
                         onMouseLeave={() => setHoveredRow(null)}
                       >
                         <TableCell className="p-2 text-purple-600 text-center">
-                          {user.username}
+                          <div className="mx-auto w-fit">
+                            <Badge className="bg-[#405de6] text-white border-none px-3 py-1 hover:opacity-90 transition-opacity">
+                              <a
+                                href={`https://www.instagram.com/${user.username}`}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                              >
+                                @{user.username}
+                              </a>
+                            </Badge>
+                          </div>
                         </TableCell>
                         <TableCell className="p-2 text-center">
                           {renderStatusBadge(user.account_status)}
@@ -765,68 +887,109 @@ export default function HandlesList() {
                           {renderRoleBadge(user.is_creator, user.is_watched)}
                         </TableCell>
                         <TableCell className="p-2 text-center">
-                          <div className="flex items-center gap-1.5 text-gray-700">
-                            <Clock className="h-4 w-4 text-gray-500" />
-                            {user.last_checked}
+                          <div className="flex flex-col space-y-1 mx-auto w-fit">
+                            <div className="flex items-center text-sm text-gray-700">
+                              <Calendar className="h-3.5 w-3.5 mr-1.5 text-gray-500" />
+                              {new Date(user.last_checked).toLocaleDateString()}
+                            </div>
+                            <div className="flex items-center text-sm text-gray-500">
+                              <Clock className="h-3.5 w-3.5 mr-1.5 text-gray-400" />
+                              {new Date(user.last_checked).toLocaleTimeString(
+                                [],
+                                {
+                                  hour: "2-digit",
+                                  minute: "2-digit",
+                                }
+                              )}
+                            </div>
                           </div>
                         </TableCell>
                         <TableCell className="p-2 text-center">
-                          <div className="flex items-center gap-1.5 text-gray-700">
-                            <Calendar className="h-4 w-4 text-gray-500" />
-                            {user.next_check_at}
+                          <div className="flex flex-col space-y-1 mx-auto w-fit">
+                            <div className="flex items-center text-sm text-gray-700">
+                              <Calendar className="h-3.5 w-3.5 mr-1.5 text-gray-500" />
+                              {new Date(
+                                user.next_check_at
+                              ).toLocaleDateString()}
+                            </div>
+                            <div className="flex items-center text-sm text-gray-500">
+                              <Clock className="h-3.5 w-3.5 mr-1.5 text-gray-400" />
+                              {new Date(user.next_check_at).toLocaleTimeString(
+                                [],
+                                {
+                                  hour: "2-digit",
+                                  minute: "2-digit",
+                                }
+                              )}
+                            </div>
                           </div>
                         </TableCell>
-                        <TableCell className="p-2 text-center">
-                          <div className="flex flex-wrap gap-2 justify-center">
-                            <Button
-                              variant="outline"
-                              size="sm"
-                              onClick={() =>
-                                user.is_deactivated
-                                  ? toggleActivate(user.id)
-                                  : toggleDeactivate(user.id)
-                              }
-                              className={
-                                user.is_deactivated
-                                  ? "text-green-600"
-                                  : "text-red-600"
-                              }
-                            >
-                              {user.is_deactivated ? (
-                                <Power className="h-4 w-4" />
-                              ) : (
-                                <PowerOff className="h-4 w-4" />
-                              )}
-                            </Button>
-                            <Button
-                              onClick={() => openEditModal(user)}
-                              variant="outline"
-                              size="sm"
-                            >
-                              <Pencil className="h-4 w-4" />
-                            </Button>
-                            <Button
-                              variant="outline"
-                              size="sm"
-                              onClick={() =>
-                                startProfileScraping(user.username)
-                              }
-                              disabled={loadingScraping === user.username}
-                            >
-                              {loadingScraping === user.username ? (
-                                <Loader2 className="h-4 w-4 animate-spin" />
-                              ) : (
-                                <RotateCcw className="h-4 w-4" />
-                              )}
-                            </Button>
-                            <Button
-                              variant="outline"
-                              size="sm"
-                              onClick={() => openProfileModal(user.username)}
-                              disabled={user.account_status !== "Checked"}
-                            >
-                              <Eye className="h-4 w-4" />
-                            </Button>
+                        <TableCell className="text-center">
+                          <div className="flex justify-center">
+                            <DropdownMenu>
+                              <DropdownMenuTrigger asChild>
+                                <Button
+                                  variant="ghost"
+                                  size="icon"
+                                  className="h-8 w-8 rounded-full"
+                                >
+                                  <MoreHorizontal className="h-4 w-4" />
+                                </Button>
+                              </DropdownMenuTrigger>
+                              <DropdownMenuContent align="end" className="w-56">
+                                <DropdownMenuItem
+                                  onClick={() =>
+                                    user.is_deactivated
+                                      ? toggleActivate(user.id)
+                                      : toggleDeactivate(user.id)
+                                  }
+                                  className="flex items-center gap-2"
+                                >
+                                  {user.is_deactivated ? (
+                                    <>
+                                      <Power className="h-4 w-4 text-emerald-600" />
+                                      <span>Activate</span>
+                                    </>
+                                  ) : (
+                                    <>
+                                      <PowerOff className="h-4 w-4 text-rose-600" />
+                                      <span>Deactivate</span>
+                                    </>
+                                  )}
+                                </DropdownMenuItem>
+                                <DropdownMenuItem
+                                  onClick={() => openEditModal(user)}
+                                  className="flex items-center gap-2"
+                                >
+                                  <Pencil className="h-4 w-4 text-sky-600" />
+                                  <span>Edit</span>
+                                </DropdownMenuItem>
+                                <DropdownMenuItem
+                                  onClick={() =>
+                                    startProfileScraping(user.username)
+                                  }
+                                  disabled={loadingScraping === user.username}
+                                  className="flex items-center gap-2"
+                                >
+                                  {loadingScraping === user.username ? (
+                                    <Loader2 className="h-4 w-4 animate-spin text-amber-600" />
+                                  ) : (
+                                    <RotateCcw className="h-4 w-4 text-amber-600" />
+                                  )}
+                                  <span>Refresh Profile</span>
+                                </DropdownMenuItem>
+                                <DropdownMenuItem
+                                  onClick={() =>
+                                    openProfileModal(user.username)
+                                  }
+                                  disabled={user.account_status !== "Checked"}
+                                  className="flex items-center gap-2"
+                                >
+                                  <Eye className="h-4 w-4 text-emerald-600" />
+                                  <span>View Profile</span>
+                                </DropdownMenuItem>
+                              </DropdownMenuContent>
+                            </DropdownMenu>
                           </div>
                         </TableCell>
                       </motion.tr>
@@ -892,7 +1055,17 @@ export default function HandlesList() {
                         onMouseLeave={() => setHoveredRow(null)}
                       >
                         <TableCell className="p-2 text-purple-600 text-center">
-                          {user.username}
+                          <div className="mx-auto w-fit">
+                            <Badge className="bg-[#405de6] text-white border-none px-3 py-1 hover:opacity-90 transition-opacity">
+                              <a
+                                href={`https://www.instagram.com/${user.username}`}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                              >
+                                @{user.username}
+                              </a>
+                            </Badge>
+                          </div>
                         </TableCell>
                         <TableCell className="p-2 text-center">
                           {renderStatusBadge(user.account_status)}
@@ -910,84 +1083,125 @@ export default function HandlesList() {
                           {renderRoleBadge(user.is_creator, user.is_watched)}
                         </TableCell>
                         <TableCell className="p-2 text-center">
-                          <div className="flex items-center gap-1.5 text-gray-700">
-                            <Clock className="h-4 w-4 text-gray-500" />
-                            {user.last_checked}
+                          <div className="flex flex-col space-y-1 mx-auto w-fit">
+                            <div className="flex items-center text-sm text-gray-700">
+                              <Calendar className="h-3.5 w-3.5 mr-1.5 text-gray-500" />
+                              {new Date(user.last_checked).toLocaleDateString()}
+                            </div>
+                            <div className="flex items-center text-sm text-gray-500">
+                              <Clock className="h-3.5 w-3.5 mr-1.5 text-gray-400" />
+                              {new Date(user.last_checked).toLocaleTimeString(
+                                [],
+                                {
+                                  hour: "2-digit",
+                                  minute: "2-digit",
+                                }
+                              )}
+                            </div>
                           </div>
                         </TableCell>
                         <TableCell className="p-2 text-center">
-                          <div className="flex items-center gap-1.5 text-gray-700">
-                            <Calendar className="h-4 w-4 text-gray-500" />
-                            {user.next_check_at}
+                          <div className="flex flex-col space-y-1 mx-auto w-fit">
+                            <div className="flex items-center text-sm text-gray-700">
+                              <Calendar className="h-3.5 w-3.5 mr-1.5 text-gray-500" />
+                              {new Date(
+                                user.next_check_at
+                              ).toLocaleDateString()}
+                            </div>
+                            <div className="flex items-center text-sm text-gray-500">
+                              <Clock className="h-3.5 w-3.5 mr-1.5 text-gray-400" />
+                              {new Date(user.next_check_at).toLocaleTimeString(
+                                [],
+                                {
+                                  hour: "2-digit",
+                                  minute: "2-digit",
+                                }
+                              )}
+                            </div>
                           </div>
                         </TableCell>
-                        <TableCell className="p-2 text-center">
-                          <div className="flex gap-2 justify-center">
-                            <Button
-                              variant="outline"
-                              size="sm"
-                              onClick={() =>
-                                user.is_deactivated
-                                  ? toggleActivate(user.id)
-                                  : toggleDeactivate(user.id)
-                              }
-                              className={
-                                user.is_deactivated
-                                  ? "text-green-600"
-                                  : "text-red-600"
-                              }
-                            >
-                              {user.is_deactivated ? (
-                                <Power className="h-4 w-4" />
-                              ) : (
-                                <PowerOff className="h-4 w-4" />
-                              )}
-                            </Button>
-
-                            <Button
-                              onClick={() => openEditModal(user)}
-                              variant="outline"
-                              size="sm"
-                            >
-                              <Pencil className="h-4 w-4" />
-                            </Button>
-                            <Button
-                              variant="outline"
-                              size="sm"
-                              onClick={() =>
-                                startProfileScraping(user.username)
-                              }
-                              disabled={loadingScraping === user.username}
-                            >
-                              {loadingScraping === user.username ? (
-                                <Loader2 className="h-4 w-4 animate-spin" />
-                              ) : (
-                                <RotateCcw className="h-4 w-4" />
-                              )}
-                            </Button>
-                            <Button
-                              variant="outline"
-                              className="bg-primary"
-                              size="sm"
-                              onClick={() =>
-                                startContentScraping(user.username)
-                              }
-                              disabled={loadingScraping === user.username}
-                            >
-                              {loadingScraping === user.username ? (
-                                <Loader2 className="h-4 w-4 animate-spin" />
-                              ) : (
-                                <RotateCcw className="h-4 w-4" />
-                              )}
-                            </Button>
-                            <Button
-                              variant="outline"
-                              size="sm"
-                              onClick={() => openProfileModal(user.username)}
-                              disabled={user.account_status !== "Checked"}
-                            >
-                              <Eye className="h-4 w-4" />
-                            </Button>
+                        <TableCell className="text-center">
+                          <div className="flex justify-center">
+                            <DropdownMenu>
+                              <DropdownMenuTrigger asChild>
+                                <Button
+                                  variant="ghost"
+                                  size="icon"
+                                  className="h-8 w-8 rounded-full"
+                                >
+                                  <MoreHorizontal className="h-4 w-4" />
+                                </Button>
+                              </DropdownMenuTrigger>
+                              <DropdownMenuContent align="end" className="w-56">
+                                <DropdownMenuItem
+                                  onClick={() =>
+                                    user.is_deactivated
+                                      ? toggleActivate(user.id)
+                                      : toggleDeactivate(user.id)
+                                  }
+                                  className="flex items-center gap-2"
+                                >
+                                  {user.is_deactivated ? (
+                                    <>
+                                      <Power className="h-4 w-4 text-emerald-600" />
+                                      <span>Activate</span>
+                                    </>
+                                  ) : (
+                                    <>
+                                      <PowerOff className="h-4 w-4 text-rose-600" />
+                                      <span>Deactivate</span>
+                                    </>
+                                  )}
+                                </DropdownMenuItem>
+                                <DropdownMenuItem
+                                  onClick={() => openEditModal(user)}
+                                  className="flex items-center gap-2"
+                                >
+                                  <Pencil className="h-4 w-4 text-sky-600" />
+                                  <span>Edit</span>
+                                </DropdownMenuItem>
+                                <DropdownMenuItem
+                                  onClick={() =>
+                                    startProfileScraping(user.username)
+                                  }
+                                  disabled={loadingScraping === user.username}
+                                  className="flex items-center gap-2"
+                                >
+                                  {loadingScraping === user.username ? (
+                                    <Loader2 className="h-4 w-4 animate-spin text-amber-600" />
+                                  ) : (
+                                    <RotateCcw className="h-4 w-4 text-amber-600" />
+                                  )}
+                                  <span>Refresh Profile</span>
+                                </DropdownMenuItem>
+                                {activeTab === "watched" && (
+                                  <DropdownMenuItem
+                                    onClick={() =>
+                                      startContentScraping(user.username)
+                                    }
+                                    disabled={loadingScraping === user.username}
+                                    className="flex items-center gap-2"
+                                  >
+                                    {loadingScraping === user.username ? (
+                                      <Loader2 className="h-4 w-4 animate-spin text-violet-600" />
+                                    ) : (
+                                      <BarChart3 className="h-4 w-4 text-violet-600" />
+                                    )}
+                                    <span>Refresh Content</span>
+                                  </DropdownMenuItem>
+                                )}
+                                <DropdownMenuItem
+                                  onClick={() =>
+                                    openProfileModal(user.username)
+                                  }
+                                  disabled={user.account_status !== "Checked"}
+                                  className="flex items-center gap-2"
+                                >
+                                  <Eye className="h-4 w-4 text-emerald-600" />
+                                  <span>View Profile</span>
+                                </DropdownMenuItem>
+                              </DropdownMenuContent>
+                            </DropdownMenu>
                           </div>
                         </TableCell>
                       </motion.tr>

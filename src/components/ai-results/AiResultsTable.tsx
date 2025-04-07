@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { Input } from "@/components/ui/input";
 import useApi from "@/hooks/useApi";
 import { toast } from "sonner";
-import { Search, BarChart2 } from "lucide-react";
+import { Sparkles, RefreshCw } from "lucide-react";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
 import { Table, TableBody } from "@/components/ui/table";
@@ -12,6 +12,7 @@ import { TableRow } from "./components/TableRow";
 import { PaginationComponent } from "./components/PaginationComponent";
 import { AIResult, TabType } from "./types";
 import { formatNumber, calculatePagination } from "./utils";
+import { Button } from "@/components/ui/button";
 
 export default function AIResultsList() {
   const { get } = useApi();
@@ -153,62 +154,70 @@ export default function AIResultsList() {
     setOffset(newOffset);
   };
 
+  const handleRefresh = () => {
+    // Implement the refresh logic here
+  };
+
   return (
     <div className="p-6 w-full">
-      <div className="flex justify-between items-center mb-8">
-        <div className="flex flex-col gap-6">
-          <div className="flex items-center gap-3">
-            <div className="bg-blue-500 p-2 rounded-lg">
-              <BarChart2 className="h-5 w-5 text-white" />
-            </div>
-            <h2 className="text-2xl font-semibold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
-              AI Results
-            </h2>
-          </div>
-          <div className="relative w-full sm:w-[300px]">
-            <Search className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
-            <Input
-              placeholder="Search by ID, username... (min 3 characters)"
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              className="pl-10 pr-4 border-gray-300 focus:border-blue-500 focus:ring-blue-500"
-            />
-          </div>
+      <div className="flex items-center gap-3 mb-3">
+        <div className="bg-gradient-to-br from-violet-500 to-fuchsia-600 p-2.5 rounded-xl shadow-md">
+          <Sparkles className="h-5 w-5 text-white" />
         </div>
+        <h2 className="text-2xl font-semibold bg-gradient-to-r from-violet-600 via-fuchsia-600 to-violet-600 bg-clip-text text-transparent">
+          AI Results
+        </h2>
       </div>
 
-      <TooltipProvider>
-        <Tabs
-          value={activeTab}
-          onValueChange={(value) => {
-            setActiveTab(value as TabType);
-            localStorage.setItem("activeTab", value);
-          }}
-          className="w-full"
-        >
-          <div className="flex justify-between items-center mb-6">
-            <TabsList className="grid grid-cols-2 w-full sm:w-[220px] bg-gray-100 p-1">
-              <TabsTrigger
-                value="all"
-                className="rounded-md data-[state=active]:bg-white data-[state=active]:shadow-sm"
-              >
-                All
-              </TabsTrigger>
-              <TabsTrigger
-                value="matches"
-                className="rounded-md data-[state=active]:bg-white data-[state=active]:shadow-sm"
-              >
-                Potential Matches
-              </TabsTrigger>
-            </TabsList>
+      <Tabs
+        value={activeTab}
+        onValueChange={(value) => {
+          setActiveTab(value as "all" | "matches");
+          localStorage.setItem("activeTab", value);
+        }}
+        className="w-full"
+      >
+        <TabsList className="flex gap-2 my-6 w-fit bg-white/80 backdrop-blur-sm p-1 shadow-sm border border-gray-100 rounded-lg">
+          <TabsTrigger
+            value="all"
+            className="rounded-md px-3 py-1.5 text-sm font-medium transition-all data-[state=active]:bg-gradient-to-r data-[state=active]:from-violet-500 data-[state=active]:to-fuchsia-500 data-[state=active]:text-white data-[state=active]:shadow-sm hover:text-violet-600 data-[state=active]:hover:text-white"
+          >
+            All
+          </TabsTrigger>
+          <TabsTrigger
+            value="matches"
+            className="rounded-md px-3 py-1.5 text-sm font-medium transition-all data-[state=active]:bg-gradient-to-r data-[state=active]:from-violet-500 data-[state=active]:to-fuchsia-500 data-[state=active]:text-white data-[state=active]:shadow-sm hover:text-violet-600 data-[state=active]:hover:text-white"
+          >
+            Matches
+          </TabsTrigger>
+        </TabsList>
+
+        <div className="flex flex-wrap justify-between items-center mb-4 gap-4">
+          <Input
+            placeholder="Search results..."
+            className="max-w-md flex-grow"
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+          />
+          <div className="flex items-center gap-2">
+            <Button
+              variant="outline"
+              size="icon"
+              onClick={handleRefresh}
+              className="border-gray-200 bg-white hover:bg-gray-50 shadow-sm"
+            >
+              <RefreshCw className="h-4 w-4" />
+            </Button>
             <Badge
               variant="outline"
-              className="bg-blue-50 text-blue-600 border-blue-200 px-2.5 py-1"
+              className="bg-violet-50 text-violet-600 border-violet-200 px-2.5 py-1"
             >
               {formatNumber(count)} records
             </Badge>
           </div>
+        </div>
 
+        <TooltipProvider>
           <TabsContent value="all">
             <div className="border overflow-x-auto w-full">
               <Table>
@@ -247,8 +256,8 @@ export default function AIResultsList() {
               </Table>
             </div>
           </TabsContent>
-        </Tabs>
-      </TooltipProvider>
+        </TooltipProvider>
+      </Tabs>
       <PaginationComponent
         pageNumber={pageNumber}
         totalPages={totalPages}

@@ -1,4 +1,10 @@
-import { LayoutDashboard, Users, ClipboardList, BrainCircuit, Sparkles } from "lucide-react";
+import {
+  LayoutDashboard,
+  Users,
+  ClipboardList,
+  BrainCircuit,
+  Sparkles,
+} from "lucide-react";
 import DashboardPage from "@/pages/dashboard";
 import HandlesPage from "@/pages/handles";
 import ContentPage from "@/pages/content";
