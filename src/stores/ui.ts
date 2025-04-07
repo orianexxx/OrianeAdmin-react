@@ -2,25 +2,24 @@ import { create, StateCreator } from 'zustand';
 import { createJSONStorage, devtools, persist } from 'zustand/middleware';
 
 interface UIState {
-  navbar: {
-    isOpen: boolean;
-    setIsOpen: (isOpen: boolean) => void;
-  };
+  sidebarOpen: boolean;
+  setSidebarOpen: (open: boolean) => void;
 }
 
 const envName = (import.meta.env.VITE_ENV as string) || 'production';
 const name = 'oriane.ui';
 
 const storeCreator: StateCreator<UIState> = (set) => ({
-  navbar: {
-    isOpen: false,
-    setIsOpen: (isOpen: boolean) => set((state) => ({ navbar: { ...state.navbar, isOpen } })),
-  },
+  sidebarOpen: false,
+  setSidebarOpen: (open: boolean) => set({ sidebarOpen: open }),
 });
 
 const storeWithPersistence = persist(storeCreator, {
   name,
   storage: createJSONStorage(() => localStorage),
+  partialize: (state) => ({ 
+    sidebarOpen: state.sidebarOpen,
+  }),
 });
 
 export const useUIStore = create<UIState>(
