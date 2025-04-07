@@ -57,9 +57,17 @@ export function TableRow({
   const [isFrameViewerOpen, setIsFrameViewerOpen] = useState(false);
   const [selectedFrame, setSelectedFrame] = useState<FrameResult | null>(null);
 
-  const getImageUrl = useCallback(async (id_code: string) => {
-    return get.getImageUrl(id_code);
-  }, []);
+  const getImageUrl = useCallback(
+    async (id_code: string) => {
+      try {
+        return await get.getImageUrl(id_code);
+      } catch (error: unknown) {
+        console.error("Error getting image URL:", error);
+        return "";
+      }
+    },
+    [get]
+  );
 
   const renderMatchingMoments = (moments: FrameResult[]) => {
     const filtered = moments.filter((frame) => {
