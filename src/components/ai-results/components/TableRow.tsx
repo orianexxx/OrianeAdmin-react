@@ -59,9 +59,11 @@ export function TableRow({
   }, []);
 
   const renderMatchingMoments = (moments: FrameResult[]) => {
-    const filtered = moments.filter(
-      (frame) => Number(frame.similarity) * 100 > 60
-    );
+    const filtered = moments.filter((frame) => {
+      if (frame.similarity == null) return false;
+      const similarityNumber = Number(frame.similarity);
+      return !isNaN(similarityNumber) && similarityNumber * 100 > 60;
+    });
 
     if (filtered.length === 0) {
       return (

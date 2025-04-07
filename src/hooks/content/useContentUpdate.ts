@@ -7,6 +7,9 @@ export const useContentUpdate = () => {
   const [isUpdating, setIsUpdating] = useState(false);
   const [updateProgress, setUpdateProgress] = useState<string>("0%");
 
+  const isAcquisitionRunning = (progressValue: number): boolean =>
+    progressValue > 0 && progressValue < 100;
+
   useEffect(() => {
     const checkUpdateProgress = async () => {
       try {
@@ -16,7 +19,7 @@ export const useContentUpdate = () => {
         const progressValue = progressResponse.progress;
         const progressWithPercent = progressValue.toFixed(2) + "%";
         setUpdateProgress(progressWithPercent);
-        setIsUpdating(progressValue !== 100);
+        setIsUpdating(isAcquisitionRunning(progressValue));
 
         if (progressValue === 100) {
           console.log("Clearing interval - reached 100%");
@@ -59,7 +62,6 @@ export const useContentUpdate = () => {
       toast.error("Error", {
         description: "Failed to start content update",
       });
-      setIsUpdating(false);
     }
   };
 

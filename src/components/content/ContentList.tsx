@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import {
   AlertDialog,
@@ -29,6 +29,7 @@ import { ContentTable } from "./tables/ContentTable";
 import { AddContentModal } from "./modals/AddContentModal";
 import { useContentData } from "@/hooks/content/useContentData";
 import { usePagination } from "@/hooks/content/usePagination";
+import { useContentUpdate } from "@/hooks/content/useContentUpdate";
 
 const LIMIT = 25;
 
@@ -45,7 +46,8 @@ export default function ContentList() {
   const [refreshingContentCode, setRefreshingContentCode] = useState<
     string | null
   >(null);
-  const [updateProgress, setUpdateProgress] = useState<string>("0%");
+  const { isUpdating, updateProgress, handleContentUpdate } =
+    useContentUpdate();
 
   const {
     data,
@@ -77,30 +79,6 @@ export default function ContentList() {
     limit: LIMIT,
     onPageChange: fetchContent,
   });
-
-  const handleContentUpdate = async () => {
-    try {
-      setUpdateProgress("0%");
-      const response = await get.contentUpdate();
-
-      if (response.success) {
-        toast.success("Content update started", {
-          description: response.message,
-        });
-      } else {
-        toast.error("Error", {
-          description: response.message,
-        });
-        setUpdateProgress("0%");
-      }
-    } catch (error) {
-      console.error("Error starting content update:", error);
-      toast.error("Error", {
-        description: "Failed to start content update",
-      });
-      setUpdateProgress("0%");
-    }
-  };
 
   const refreshContent = async (content: BaseContent) => {
     setRefreshingContentCode(content.code);
@@ -140,26 +118,6 @@ export default function ContentList() {
     setSearchTerm(username);
   };
 
-  useEffect(() => {
-    const checkUpdateProgress = async () => {
-      try {
-        const progressResponse = await get.contentUpdateProgress();
-        if (progressResponse) {
-          const progressValue = progressResponse.progress;
-          const progressWithPercent = progressValue.toFixed(2) + "%";
-          setUpdateProgress(progressWithPercent);
-        }
-      } catch (error) {
-        console.error("Error checking update progress:", error);
-      }
-    };
-
-    const interval = setInterval(checkUpdateProgress, 5000);
-    checkUpdateProgress();
-
-    return () => clearInterval(interval);
-  }, [get]);
-
   return (
     <div className="p-6 w-full">
       <ContentHeader
@@ -168,6 +126,7 @@ export default function ContentList() {
         updateProgress={updateProgress}
         onUpdate={handleContentUpdate}
         onAddContent={() => setIsModalOpen(true)}
+        isAcquisitionRunning={isUpdating}
       />
 
       <Tabs

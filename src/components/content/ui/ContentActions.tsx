@@ -38,9 +38,13 @@ export const ContentActions = ({
           <ContentStatusDisplay progress={updateProgress} />
           <Button
             onClick={handleContentUpdate}
-            disabled={Math.round(Number(updateProgress.split("%")[0])) === 0}
+            disabled={
+              parseFloat(updateProgress) > 0 &&
+              parseFloat(updateProgress) <= 100
+            }
             className={`bg-blue-500 hover:bg-blue-600 text-white ${
-              !updateProgress.includes("100%")
+              parseFloat(updateProgress) > 0 &&
+              parseFloat(updateProgress) <= 100
                 ? "opacity-75 cursor-not-allowed"
                 : ""
             }`}
