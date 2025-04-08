@@ -419,14 +419,13 @@ export default function AiJobsTable() {
                         <TableCell className="text-center space-y-2">
                           <Matches jobId={item.id} />
                         </TableCell>
-                        <TableCell className="text-center space-y-2">
-                          <div className="flex items-center gap-1.5">
+                        <TableCell className="items-center justify-center space-y-2">
+                          <div className="flex w-[90%] mx-auto justify-center text-center gap-1.5">
                             <BarChart2 className="h-4 w-4 text-gray-400" />
                             <span className="font-mono text-sm">
                               {Math.max(newContent, 0).toLocaleString()}
                             </span>
                           </div>
-                          <div></div>
                         </TableCell>
                         <TableCell className="text-center">
                           <div className="flex justify-center">
