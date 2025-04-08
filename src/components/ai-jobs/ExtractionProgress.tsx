@@ -1,22 +1,29 @@
-import React, { useState, useEffect, useRef } from 'react';
-import * as Progress from '@radix-ui/react-progress';
-import useApi from '@/hooks/useApi';
+import React, { useState, useEffect, useRef } from "react";
+import * as Progress from "@radix-ui/react-progress";
+import useApi from "@/hooks/useApi";
 
 const SECONDS_TO_UPDATE = 10;
 
-export const ExtractionProgress: React.FC<{ shortcode: string, state: string, jobId: string }> = ({ shortcode, state, jobId }) => {
+export const ExtractionProgress: React.FC<{
+  shortcode: string;
+  state: string;
+  jobId: string;
+}> = ({ shortcode, state, jobId }) => {
   const { get } = useApi();
   const [progress, setProgress] = useState(0);
   const [extracted, setExtracted] = useState(0);
   const [total, setTotal] = useState(0);
   const intervalRef = useRef<NodeJS.Timeout>();
-  
+
   const fetchProgress = async () => {
     const res = await get.getRunExtractFramesByCodeProgress(shortcode);
     if (res) {
       setExtracted(res.extracted);
       const totalRes = await get.getJobTotalProcessedVideos(jobId);
-      const progress = Math.round((Number(res.extracted) / Number(totalRes.total)) * 100 * 100) / 100;
+      const progress =
+        Math.round(
+          (Number(res.extracted) / Number(totalRes.total)) * 100 * 100
+        ) / 100;
       setProgress(progress);
       setTotal(totalRes.total);
     }
@@ -25,7 +32,7 @@ export const ExtractionProgress: React.FC<{ shortcode: string, state: string, jo
   useEffect(() => {
     fetchProgress();
     intervalRef.current = setInterval(fetchProgress, SECONDS_TO_UPDATE * 1000);
-    if (state === 'FINISHED') {
+    if (state === "FINISHED") {
       clearInterval(intervalRef.current);
     }
     /* Remove interval when component unmounts */
@@ -39,8 +46,12 @@ export const ExtractionProgress: React.FC<{ shortcode: string, state: string, jo
   return (
     <div className="space-y-1">
       <div className="flex justify-between text-xs text-gray-500">
-        <span>Extracted<span> {progress.toFixed(2)}%</span></span>
-        <span>{extracted.toLocaleString()} / {total.toLocaleString()}</span>
+        <span className="text-blue-600 font-medium">
+          Extracted {progress.toFixed(2)}%
+        </span>
+        <span>
+          {extracted.toLocaleString()} / {total.toLocaleString()}
+        </span>
       </div>
       <Progress.Root
         value={Math.min(progress, 100)}
@@ -50,7 +61,7 @@ export const ExtractionProgress: React.FC<{ shortcode: string, state: string, jo
           className="bg-blue-500 h-full"
           style={{
             width: `${Math.min(progress, 100)}%`,
-            transition: 'width 0.3s ease'
+            transition: "width 0.3s ease",
           }}
         />
       </Progress.Root>
