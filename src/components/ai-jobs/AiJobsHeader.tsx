@@ -26,13 +26,22 @@ export const AiJobsHeader: React.FC<AiJobsHeaderProps> = ({
 }) => {
   return (
     <>
-      <div className="flex items-center gap-3 mb-3">
-        <div className="bg-gradient-to-br from-violet-500 to-fuchsia-600 p-2.5 rounded-xl shadow-md">
-          <BrainCircuit className="h-5 w-5 text-white" />
+      <div className="flex justify-between items-center mb-4">
+        <div className="flex items-center gap-3 mb-3">
+          <div className="bg-gradient-to-br from-violet-500 to-fuchsia-600 p-2.5 rounded-xl shadow-md">
+            <BrainCircuit className="h-5 w-5 text-white" />
+          </div>
+          <h2 className="text-2xl font-semibold bg-gradient-to-r from-violet-600 via-fuchsia-600 to-violet-600 bg-clip-text text-transparent">
+            AI Jobs
+          </h2>
         </div>
-        <h2 className="text-2xl font-semibold bg-gradient-to-r from-violet-600 via-fuchsia-600 to-violet-600 bg-clip-text text-transparent">
-          AI Jobs
-        </h2>
+        <Button
+          className="bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:from-violet-700 hover:to-fuchsia-700 
+            text-white shadow-md"
+          onClick={() => setIsModalOpen(true)}
+        >
+          Start a job
+        </Button>
       </div>
       <div className="flex justify-between items-center mb-4">
         <Input
@@ -41,27 +50,24 @@ export const AiJobsHeader: React.FC<AiJobsHeaderProps> = ({
           onChange={(e) => setSearchTerm(e.target.value)}
           className="max-w-sm"
         />
-        <div className="flex items-center gap-2">
-          <Button
-            className="bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:from-violet-700 hover:to-fuchsia-700 text-white shadow-md"
-            onClick={() => setIsModalOpen(true)}
-          >
-            Start a job
-          </Button>
-          <Badge
-            variant="outline"
-            className="bg-violet-50 text-violet-600 border-violet-200 px-2.5 py-1"
-          >
-            {formatNumber(count || 0)} records
-          </Badge>
-          <Button
-            variant="outline"
-            size="icon"
-            onClick={refresh}
-            className="border-gray-200 bg-white hover:bg-gray-50 shadow-sm"
-          >
-            <RefreshCwIcon className="h-4 w-4" />
-          </Button>
+        <div>
+          
+          <div className="flex items-center gap-2">
+            <Badge
+              variant="outline"
+              className="bg-violet-50 text-violet-600 border-violet-200 px-2.5 py-1"
+            >
+              {formatNumber(count || 0)} records
+            </Badge>
+            <Button
+              variant="outline"
+              size="icon"
+              onClick={refresh}
+              className="border-gray-200 bg-white hover:bg-gray-50 shadow-sm h-7 w-7"
+            >
+              <RefreshCwIcon className="h-4 w-4" />
+            </Button>
+          </div>
         </div>
       </div>
     </>
