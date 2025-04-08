@@ -780,21 +780,32 @@ export default function HandlesList() {
         }}
         className="w-full"
       >
-        <TabsList className="flex gap-2 my-6 w-fit bg-white/80 backdrop-blur-sm p-1 shadow-sm border border-gray-100 rounded-lg">
-          <TabsTrigger
-            value="users"
-            className="rounded-md px-3 py-1.5 text-sm font-medium transition-all data-[state=active]:bg-gradient-to-r data-[state=active]:from-violet-500 data-[state=active]:to-fuchsia-500 data-[state=active]:text-white data-[state=active]:shadow-sm hover:text-violet-600 data-[state=active]:hover:text-white"
+        <div className="flex justify-between items-center">
+          <TabsList className="flex gap-2 my-4 w-fit bg-white/80 backdrop-blur-sm p-1 shadow-sm border border-gray-100 rounded-lg">
+            <TabsTrigger
+              value="users"
+              className="rounded-md px-3 py-1.5 text-sm font-medium transition-all data-[state=active]:bg-gradient-to-r data-[state=active]:from-violet-500 data-[state=active]:to-fuchsia-500 data-[state=active]:text-white data-[state=active]:shadow-sm hover:text-violet-600 data-[state=active]:hover:text-white"
+            >
+              Users
+            </TabsTrigger>
+            <TabsTrigger
+              value="watched"
+              className="rounded-md px-3 py-1.5 text-sm font-medium transition-all data-[state=active]:bg-gradient-to-r data-[state=active]:from-violet-500 data-[state=active]:to-fuchsia-500 data-[state=active]:text-white data-[state=active]:shadow-sm hover:text-violet-600 data-[state=active]:hover:text-white"
+            >
+              Watched
+            </TabsTrigger>
+          </TabsList>
+          <Button
+            className="bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:from-violet-700 hover:to-fuchsia-700 text-white shadow-md"
+            onClick={() =>
+              activeTab === "users"
+                ? setIsAddModalOpen(true)
+                : setIsUploadModalOpen(true)
+            }
           >
-            Users
-          </TabsTrigger>
-          <TabsTrigger
-            value="watched"
-            className="rounded-md px-3 py-1.5 text-sm font-medium transition-all data-[state=active]:bg-gradient-to-r data-[state=active]:from-violet-500 data-[state=active]:to-fuchsia-500 data-[state=active]:text-white data-[state=active]:shadow-sm hover:text-violet-600 data-[state=active]:hover:text-white"
-          >
-            Watched
-          </TabsTrigger>
-        </TabsList>
-
+            {activeTab === "users" ? "Add User" : "Add to Watchlist"}
+          </Button>
+        </div>
         <div className="flex flex-wrap justify-between items-center mb-4 gap-4">
           <Input
             placeholder="Search handles"
@@ -803,16 +814,6 @@ export default function HandlesList() {
             onChange={(e) => setSearchTerm(e.target.value)}
           />
           <div className="flex flex-col gap-4">
-            <Button
-              className="bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:from-violet-700 hover:to-fuchsia-700 text-white shadow-md"
-              onClick={() =>
-                activeTab === "users"
-                  ? setIsAddModalOpen(true)
-                  : setIsUploadModalOpen(true)
-              }
-            >
-              {activeTab === "users" ? "Add User" : "Add to Watchlist"}
-            </Button>
             <div className="flex justify-end">
               <Badge
                 variant="outline"
