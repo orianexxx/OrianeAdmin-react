@@ -15,13 +15,13 @@ interface AppSidebarProps extends React.ComponentProps<typeof Sidebar> {
 
 export function AppSidebar({ collapsed, ...props }: AppSidebarProps) {
   return (
-    <Sidebar collapsible="icon" {...props}>
+    <Sidebar collapsible="icon" {...props} className="!z-[9999]">
       <SidebarHeader>
         {collapsed ? (
           <img
             src={logoSmall}
             alt="Logo Compacto"
-            className="h-6 mx-auto my-1 !z-[9999]"
+            className="h-6 mx-auto my-1"
           />
         ) : (
           <div className="flex items-center gap-2 px-3 my-1">
