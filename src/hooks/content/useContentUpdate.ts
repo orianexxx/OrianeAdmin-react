@@ -24,7 +24,6 @@ export const useContentUpdate = () => {
         if (progressValue === 100) {
           console.log("Clearing interval - reached 100%");
           clearInterval(interval);
-          setUpdateProgress("0%");
           setIsUpdating(false);
         }
       } catch (error) {

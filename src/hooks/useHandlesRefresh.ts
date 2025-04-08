@@ -35,10 +35,6 @@ export const useHandlesRefresh = ({
             if (onRefreshComplete) {
               onRefreshComplete();
             }
-            // Reset after 5 seconds
-            setTimeout(() => {
-              resetRefresh();
-            }, 5000);
           } else if (response.progress > 0) {
             setRefreshStatus("ongoing");
           } else {
