@@ -13,6 +13,7 @@ import {
   Copy,
   MoreHorizontal,
   AlertCircle,
+  Clock,
   BarChart2,
   Film,
   Zap,
@@ -41,8 +42,8 @@ import { ExtractionProgress } from "./ExtractionProgress";
 import { AnalysisProgress } from "./AnalysisProgress";
 import { AnalysisState } from "./AnalysisState";
 import { Matches } from "./Matches";
-import { JobDuration } from './JobDuration';
 import { useClipboard } from "@/hooks/useClipboard";
+import { formatDuration } from "@/lib/utils";
 import useApi from "@/hooks/useApi";
 
 export default function AiJobsTable() {
@@ -386,11 +387,34 @@ export default function AiJobsTable() {
                             )}
                           </div>
                         </TableCell>
-                        <TableCell className="text-center space-y-2">
-                          <JobDuration 
-                            startDate={item.start_dates[0]} 
-                            endDate={item.end_dates[item.end_dates.length - 1]} 
-                          />
+                        <TableCell className="text-center">
+                          <div className="flex flex-col items-center gap-1">
+                            <div className="flex items-center gap-1.5">
+                              <Clock className="h-4 w-4 text-gray-400" />
+                              <div className="flex flex-col items-center">
+                                <span className="font-mono text-sm">
+                                  {formatDuration(
+                                    new Date(item.start_dates[0]),
+                                    new Date(
+                                      item.end_dates[item.end_dates.length - 1]
+                                    )
+                                  )}
+                                </span>
+                                <span className="text-xs text-gray-500">
+                                  {formatDuration(
+                                    new Date(
+                                      item.start_dates[
+                                        item.start_dates.length - 1
+                                      ]
+                                    ),
+                                    new Date(
+                                      item.end_dates[item.end_dates.length - 1]
+                                    )
+                                  )}
+                                </span>
+                              </div>
+                            </div>
+                          </div>
                         </TableCell>
                         <TableCell className="text-center space-y-2">
                           <Matches jobId={item.id} />

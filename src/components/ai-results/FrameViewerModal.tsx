@@ -204,10 +204,7 @@ export const FrameViewerModal = ({
       {fullscreenImage && (
         <div
           className="fixed inset-0 z-[100] bg-black/90 flex items-center justify-center"
-          onClick={(e) => {
-            e.stopPropagation();
-            setFullscreenImage(null);
-          }}
+          onClick={() => setFullscreenImage(null)}
         >
           <div
             className="relative max-w-[90vw] max-h-[90vh]"
@@ -217,14 +214,12 @@ export const FrameViewerModal = ({
               src={fullscreenImage}
               alt="Fullscreen view"
               className="max-w-full max-h-[90vh] object-contain"
-              onClick={(e) => e.stopPropagation()}
             />
             <Button
-              variant="secondary"
+              variant="outline"
               size="sm"
-              className="absolute top-4 right-4 bg-black/50 hover:bg-black/70 text-white border-0 transition-colors duration-200"
+              className="absolute top-4 right-4 bg-black/50 text-white border-gray-700 hover:bg-black/70"
               onClick={(e) => {
-                e.preventDefault();
                 e.stopPropagation();
                 setFullscreenImage(null);
               }}

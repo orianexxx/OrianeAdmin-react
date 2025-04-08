@@ -65,7 +65,7 @@ export function TableRow({
     const filtered = moments.filter((frame) => {
       if (frame.similarity == null) return false;
       const similarityNumber = Number(frame.similarity);
-      return !isNaN(similarityNumber) && similarityNumber * 100 > 50;
+      return !isNaN(similarityNumber) && similarityNumber * 100 > 70;
     });
 
     if (filtered.length === 0) {
