@@ -1,12 +1,13 @@
 import { useState, useEffect } from 'react';
 import { formatDuration } from '@/lib/utils';
+import { Clock } from 'lucide-react';
 
-interface CurrentDurationProps {
+interface JobDurationProps {
   startDate: Date;
   endDate?: Date;
 }
 
-export function CurrentDuration({ startDate, endDate }: CurrentDurationProps) {
+export function JobDuration({ startDate, endDate }: JobDurationProps) {
   const [duration, setDuration] = useState<string>('');
 
   useEffect(() => {
@@ -15,14 +16,17 @@ export function CurrentDuration({ startDate, endDate }: CurrentDurationProps) {
       setDuration(formatDuration(new Date(startDate), new Date(endDate)));
       return;
     }
-
     // If no end date, update every second
     const interval = setInterval(() => {
       setDuration(formatDuration(new Date(startDate), new Date()));
     }, 1000);
-
     return () => clearInterval(interval);
   }, [startDate, endDate]);
 
-  return <div className="text-sm text-gray-600">{duration}</div>;
+  return (
+    <div className="flex items-center gap-1 w-full justify-center">
+      <Clock className="h-4 w-4 text-gray-400" />
+      <div className="text-sm text-gray-600">{duration}</div>
+    </div>
+  );
 }

@@ -8,7 +8,18 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
-import { Play, Copy, MoreHorizontal, AlertCircle } from "lucide-react";
+import {
+  Play,
+  Copy,
+  MoreHorizontal,
+  AlertCircle,
+  BarChart2,
+  Film,
+  Zap,
+  Layers,
+  Cpu,
+} from "lucide-react";
+import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
 import {
   Tooltip,
@@ -30,10 +41,9 @@ import { ExtractionProgress } from "./ExtractionProgress";
 import { AnalysisProgress } from "./AnalysisProgress";
 import { AnalysisState } from "./AnalysisState";
 import { Matches } from "./Matches";
+import { JobDuration } from './JobDuration';
 import { useClipboard } from "@/hooks/useClipboard";
-import { formatDuration } from "@/lib/utils";
 import useApi from "@/hooks/useApi";
-import { CurrentDuration } from './CurrentDuration';
 
 export default function AiJobsTable() {
   const { get, post } = useApi();
@@ -49,12 +59,11 @@ export default function AiJobsTable() {
   const [jobStates, setJobStates] = useState<{ [key: string]: string }>({});
   const [newContent, setNewContent] = useState(0);
   const { copyToClipboard } = useClipboard();
-  const [duration, setDuration] = useState<string | null>(null);
 
   const handleJobStateUpdate = (jobId: string, state: string) => {
-    setJobStates(prev => ({
+    setJobStates((prev) => ({
       ...prev,
-      [jobId]: state
+      [jobId]: state,
     }));
   };
 
@@ -163,9 +172,7 @@ export default function AiJobsTable() {
         publishedDate
       );
       if (runExtrRes) {
-        toast.success(
-          `Started job extraction for ${jobId}`
-        );
+        toast.success(`Started job extraction for ${jobId}`);
       } else {
         throw new Error("Error running the AI job. Please try again.");
       }
@@ -184,12 +191,10 @@ export default function AiJobsTable() {
       toast.info("Starting job analysis...");
       const [runJobRes] = await Promise.all([
         get.runJobAnalysis(jobId),
-        runJobExtraction(jobId)
+        runJobExtraction(jobId),
       ]);
       if (runJobRes) {
-        toast.success(
-          `Started job analysis for ${jobId}`
-        );
+        toast.success(`Started job analysis for ${jobId}`);
       } else {
         throw new Error("Error running the AI job. Please try again.");
       }
@@ -201,6 +206,31 @@ export default function AiJobsTable() {
 
   const refresh = () => {
     fetchAiJobs(offset, LIMIT, searchTerm);
+  };
+
+  const getModelBadge = (model: string) => {
+    if (model.includes("ADVANCED")) {
+      return (
+        <Badge className="bg-violet-50 text-violet-600 border-violet-200 px-2.5 py-1 flex items-center gap-1.5">
+          <Zap className="h-3.5 w-3.5" />
+          Advanced
+        </Badge>
+      );
+    } else if (model.includes("MIXUP")) {
+      return (
+        <Badge className="bg-blue-50 text-blue-600 border-blue-200 px-2.5 py-1 flex items-center gap-1.5">
+          <Layers className="h-3.5 w-3.5" />
+          MixUp
+        </Badge>
+      );
+    } else {
+      return (
+        <Badge className="bg-gray-50 text-gray-600 border-gray-200 px-2.5 py-1 flex items-center gap-1.5">
+          <Cpu className="h-3.5 w-3.5" />
+          {model.split("_").pop()}
+        </Badge>
+      );
+    }
   };
 
   return (
@@ -240,7 +270,9 @@ export default function AiJobsTable() {
                       <TableCell colSpan={11} className="text-center py-8">
                         <div className="flex flex-col items-center justify-center space-y-2 h-[50vh]">
                           <LoadingSpinner size="md" />
-                          <span className="text-sm text-gray-500">Loading AI jobs...</span>
+                          <span className="text-sm text-gray-500">
+                            Loading AI jobs...
+                          </span>
                         </div>
                       </TableCell>
                     </TableRow>
@@ -265,20 +297,37 @@ export default function AiJobsTable() {
                           </Tooltip>
                         </TableCell>
                         <TableCell className="text-center">
-                          <div>{new Date(item.created_at).toLocaleString().split(',')[0]}</div>
-                          <div>{new Date(item.updated_at).toLocaleString().split(',')[1]}</div>
+                          <div className="flex flex-col">
+                            <span className="font-medium text-gray-900">
+                              {
+                                new Date(item.created_at)
+                                  .toLocaleString()
+                                  .split(",")[0]
+                              }
+                            </span>
+                            <span className="text-xs text-gray-500">
+                              {
+                                new Date(item.updated_at)
+                                  .toLocaleString()
+                                  .split(",")[1]
+                              }
+                            </span>
+                          </div>
                         </TableCell>
                         <TableCell className="text-center max-w-44 relative">
-                          <div className="overflow-x-auto whitespace-nowrap">
-                            {item.monitored_video}
+                          <div className="flex items-center gap-2">
+                            <div className="bg-violet-100 p-1 rounded">
+                              <Film className="h-4 w-4 text-violet-600" />
+                            </div>
+                            <span className="font-mono text-sm text-violet-600">
+                              {item.monitored_video}
+                            </span>
                           </div>
                         </TableCell>
                         <TableCell className="text-center max-w-44 relative">
                           <Tooltip>
                             <TooltipTrigger asChild>
-                              <div className="overflow-x-auto whitespace-nowrap">
-                                {item.model}
-                              </div>
+                              {getModelBadge(item.model)}
                             </TooltipTrigger>
                             <TooltipContent side="bottom" align="center">
                               FrameComparisonModel
@@ -286,31 +335,59 @@ export default function AiJobsTable() {
                           </Tooltip>
                         </TableCell>
                         <TableCell className="text-center">
-                          {item.use_gpu ? "YES" : "NO"}
+                          <Badge
+                            variant="outline"
+                            className="bg-gray-50 text-gray-600 border-gray-200 px-2.5 py-1 font-mono text-xs"
+                          >
+                            {item.use_gpu ? "YES" : "NO"}
+                          </Badge>
                         </TableCell>
                         <TableCell className="text-center min-w-[300px]">
                           <div className="space-y-2">
-                            <ExtractionProgress shortcode={item.monitored_video} state={jobStates[item.id]} jobId={item.id} />
-                            <AnalysisProgress id={item.id} state={jobStates[item.id]} setNewContent={setNewContent} />
+                            <ExtractionProgress
+                              shortcode={item.monitored_video}
+                              state={jobStates[item.id]}
+                              jobId={item.id}
+                            />
+                            <AnalysisProgress
+                              id={item.id}
+                              state={jobStates[item.id]}
+                              setNewContent={setNewContent}
+                            />
                           </div>
                         </TableCell>
                         <TableCell className="text-center">
                           <div className="space-y-2">
-                            <AnalysisState jobId={item.id} setJobIdState={handleJobStateUpdate} />
+                            <AnalysisState
+                              jobId={item.id}
+                              setJobIdState={handleJobStateUpdate}
+                            />
                             {item.state === "FINISHED" && (
                               <div className="text-xs text-gray-500">
                                 <div>
-                                  {new Date(item.end_dates[item.end_dates.length - 1]).toLocaleString().split(',')[0]}
+                                  {
+                                    new Date(
+                                      item.end_dates[item.end_dates.length - 1]
+                                    )
+                                      .toLocaleString()
+                                      .split(",")[0]
+                                  }
                                 </div>
                                 <div>
-                                  {new Date(item.end_dates[item.end_dates.length - 1]).toLocaleString().split(',')[1]}
+                                  {
+                                    new Date(
+                                      item.end_dates[item.end_dates.length - 1]
+                                    )
+                                      .toLocaleString()
+                                      .split(",")[1]
+                                  }
                                 </div>
                               </div>
                             )}
                           </div>
                         </TableCell>
                         <TableCell className="text-center space-y-2">
-                          <CurrentDuration 
+                          <JobDuration 
                             startDate={item.start_dates[0]} 
                             endDate={item.end_dates[item.end_dates.length - 1]} 
                           />
@@ -319,9 +396,13 @@ export default function AiJobsTable() {
                           <Matches jobId={item.id} />
                         </TableCell>
                         <TableCell className="text-center space-y-2">
-                          <div>
-                            {Math.max(newContent, 0).toLocaleString()}
+                          <div className="flex items-center gap-1.5">
+                            <BarChart2 className="h-4 w-4 text-gray-400" />
+                            <span className="font-mono text-sm">
+                              {Math.max(newContent, 0).toLocaleString()}
+                            </span>
                           </div>
+                          <div></div>
                         </TableCell>
                         <TableCell className="text-center">
                           <div className="flex justify-center">
@@ -335,7 +416,10 @@ export default function AiJobsTable() {
                                   <MoreHorizontal className="h-4 w-4" />
                                 </Button>
                               </DropdownMenuTrigger>
-                              <DropdownMenuContent align="end" className="w-32 p-1">
+                              <DropdownMenuContent
+                                align="end"
+                                className="w-32 p-1"
+                              >
                                 <DropdownMenuItem
                                   className="cursor-pointer flex items-center gap-2 py-2"
                                   onClick={() => runJobAnalysis(item.id)}

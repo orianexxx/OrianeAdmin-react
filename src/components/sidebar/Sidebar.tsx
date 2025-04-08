@@ -15,7 +15,7 @@ interface AppSidebarProps extends React.ComponentProps<typeof Sidebar> {
 
 export function AppSidebar({ collapsed, ...props }: AppSidebarProps) {
   return (
-    <Sidebar collapsible="icon" {...props} className="!z-[9999]">
+    <Sidebar collapsible="icon" {...props} className="!z-50">
       <SidebarHeader>
         {collapsed ? (
           <img

@@ -36,7 +36,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import useApi from "@/hooks/useApi";
-import { FrameViewerModal } from "@/components/content/FrameViewerModal";
+import { FrameViewerModal } from "@/components/ai-results/FrameViewerModal";
 
 interface TableRowProps {
   result: AIResult;
@@ -454,8 +454,9 @@ export function TableRow({
             setIsFrameViewerOpen(false);
             setSelectedFrame(null);
           }}
-          code={result.watched_video}
-          totalFrames={selectedFrame.watched_frame}
+          monitoredCode={result.monitored_video}
+          watchedCode={result.watched_video}
+          frameResult={selectedFrame}
         />
       )}
     </>
