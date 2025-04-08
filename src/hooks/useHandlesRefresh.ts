@@ -23,9 +23,7 @@ export const useHandlesRefresh = ({
   useEffect(() => {
     const interval = setInterval(async () => {
       try {
-        console.log("Checking progress...");
         const response = await get.handlesRefreshProgress();
-        console.log("Progress response:", response);
 
         if (response && typeof response.progress === "number") {
           setRefreshProgress(response.progress);
@@ -55,9 +53,7 @@ export const useHandlesRefresh = ({
 
   const handleRefreshAll = async () => {
     try {
-      console.log("Starting refresh...");
       const response = await get.refreshAllHandles();
-      console.log("Refresh response:", response);
 
       if (response && response.success) {
         setRefreshStatus("ongoing");

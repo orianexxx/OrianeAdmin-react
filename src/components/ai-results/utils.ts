@@ -48,8 +48,6 @@ export function calculatePagination(
 
 export function downloadResultAsCSV(result: AIResult) {
   try {
-    console.log("Starting download for result:", result.id);
-
     const headers = [
       "Job ID",
       "Monitored Video",
@@ -93,8 +91,6 @@ export function downloadResultAsCSV(result: AIResult) {
       new Date(result.created_at).toLocaleString(),
     ];
 
-    console.log("CSV content prepared:", { headers, row });
-
     const csvContent = [
       headers.join(","),
       row.map((cell) => `"${cell}"`).join(","),
@@ -113,8 +109,6 @@ export function downloadResultAsCSV(result: AIResult) {
     document.body.removeChild(link);
 
     URL.revokeObjectURL(url);
-
-    console.log("Download triggered for:", result.id);
   } catch (error) {
     console.error("Error downloading CSV:", error);
     toast.error("Error", {

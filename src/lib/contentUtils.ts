@@ -11,12 +11,6 @@ export const mapApiResponseToContent = (
   response: InstagramContent[]
 ): BaseContent[] => {
   return response.map((item) => {
-    console.log("Mapping content dates:", {
-      id: item.id,
-      created_at: item.created_at,
-      publish_date: item.publish_date,
-    });
-
     const baseContent: BaseContent = {
       id: item.id,
       code: item.media_id,

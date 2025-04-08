@@ -191,7 +191,7 @@ export const ContentTableRow = ({
     }
     return [];
   };
-  console.log(item);
+
   const formattedPublishDate = formatDate(item.publish_date);
   const formattedCreatedDate = formatDate(item.created_at);
   const formattedUpdatedDate = formatDate(item.updated_at);

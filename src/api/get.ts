@@ -34,7 +34,6 @@ const apiGet = (
     const url = `/api/handles/get/username?username=${encodeURIComponent(
       username
     )}`;
-    console.log(url);
     return await apiCall(apiClient, url, navigate);
   };
 

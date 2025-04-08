@@ -30,9 +30,6 @@ const apiPost = (
     const formData = new FormData();
     formData.append("file", file);
 
-    console.log("📤 Sending file:", file);
-    console.log("📤 FormData content:", formData.get("file"));
-
     return await apiClient.post("/api/handles/upload", formData, {
       headers: {
         "Content-Type": "multipart/form-data",
@@ -79,10 +76,13 @@ const apiPost = (
     url: string,
     username: string
   ): Promise<any> => {
-    const response = await apiClient.post(`/api/content/add-monitored-content`, {
-      url,
-      username,
-    });
+    const response = await apiClient.post(
+      `/api/content/add-monitored-content`,
+      {
+        url,
+        username,
+      }
+    );
     return response.data;
   };
 

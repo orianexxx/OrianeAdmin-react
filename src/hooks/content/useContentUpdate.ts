@@ -14,15 +14,12 @@ export const useContentUpdate = () => {
     const checkUpdateProgress = async () => {
       try {
         const progressResponse = await get.contentUpdateProgress();
-        console.log("Progress response:", progressResponse);
-
         const progressValue = progressResponse.progress;
         const progressWithPercent = progressValue.toFixed(2) + "%";
         setUpdateProgress(progressWithPercent);
         setIsUpdating(isAcquisitionRunning(progressValue));
 
         if (progressValue === 100) {
-          console.log("Clearing interval - reached 100%");
           clearInterval(interval);
           setIsUpdating(false);
         }
@@ -35,7 +32,6 @@ export const useContentUpdate = () => {
     checkUpdateProgress();
 
     return () => {
-      console.log("Cleaning up interval");
       if (interval) {
         clearInterval(interval);
       }

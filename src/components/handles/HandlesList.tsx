@@ -213,7 +213,6 @@ export default function HandlesList() {
   ): Promise<{ success: boolean; message: string }> => {
     try {
       const existingUser = await api.get.orianeUser(username);
-      console.log("Existing User:", existingUser);
 
       if (existingUser) {
         if (existingUser.is_creator && !existingUser.is_watched) {
@@ -295,12 +294,9 @@ export default function HandlesList() {
     environment: string;
   }) => {
     try {
-      console.log(newUser.username);
-
       let existingUser = null;
       try {
         existingUser = await api.get.orianeUser(newUser.username);
-        console.log("Existing User:", existingUser);
       } catch (err) {
         console.error("Error fetching existing user:", err);
       }
@@ -381,11 +377,7 @@ export default function HandlesList() {
     };
 
     try {
-      const response = await api.patch.patchOrianeUser(
-        selectedUser.username,
-        payload
-      );
-      console.log("Backend response:", response);
+      await api.patch.patchOrianeUser(selectedUser.username, payload);
 
       await fetchUsersData(activeTab, offset, LIMIT, searchTerm);
       toast.success("Success", {
@@ -569,7 +561,6 @@ export default function HandlesList() {
         const proxyUrl = `${baseProxyUrl}?url=${encodeURIComponent(
           profile.profile_pic || "/placeholder.svg"
         )}`;
-        console.log(proxyUrl);
         setSelectedProfile({ ...profile, profile_pic: proxyUrl });
       }
     } catch (err) {
