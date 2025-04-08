@@ -33,6 +33,7 @@ import { Matches } from "./Matches";
 import { useClipboard } from "@/hooks/useClipboard";
 import { formatDuration } from "@/lib/utils";
 import useApi from "@/hooks/useApi";
+import { CurrentDuration } from './CurrentDuration';
 
 export default function AiJobsTable() {
   const { get, post } = useApi();
@@ -48,6 +49,7 @@ export default function AiJobsTable() {
   const [jobStates, setJobStates] = useState<{ [key: string]: string }>({});
   const [newContent, setNewContent] = useState(0);
   const { copyToClipboard } = useClipboard();
+  const [duration, setDuration] = useState<string | null>(null);
 
   const handleJobStateUpdate = (jobId: string, state: string) => {
     setJobStates(prev => ({
@@ -308,18 +310,10 @@ export default function AiJobsTable() {
                           </div>
                         </TableCell>
                         <TableCell className="text-center space-y-2">
-                          <div className="text-sm text-gray-600">
-                            {formatDuration(
-                              new Date(item.start_dates[0]),
-                              new Date(item.end_dates[item.end_dates.length - 1])
-                            )}
-                          </div>
-                          <div className="text-xs text-gray-500">
-                            {formatDuration(
-                              new Date(item.start_dates[item.start_dates.length - 1]),
-                              new Date(item.end_dates[item.end_dates.length - 1])
-                            )}
-                          </div>
+                          <CurrentDuration 
+                            startDate={item.start_dates[0]} 
+                            endDate={item.end_dates[item.end_dates.length - 1]} 
+                          />
                         </TableCell>
                         <TableCell className="text-center space-y-2">
                           <Matches jobId={item.id} />
