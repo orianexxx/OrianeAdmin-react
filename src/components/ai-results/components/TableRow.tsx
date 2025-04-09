@@ -77,7 +77,7 @@ export function TableRow({
       return (
         <Badge
           variant="outline"
-          className="bg-red-50 text-red-500 border-red-200 px-3 py-1"
+          className="bg-gray-50 text-gray-500 border-gray-200 px-3 py-1"
         >
           No frames above threshold
         </Badge>
@@ -320,7 +320,7 @@ export function TableRow({
                 {result.monitored_monitored_by.map((user, index) => (
                   <Badge
                     key={index}
-                    className="bg-green-100 text-green-700 border-none px-3 py-1.5 shadow-sm hover:shadow transition-shadow"
+                    className="bg-gray-200 text-gray-700 border-none px-3 py-1.5 shadow-sm hover:shadow hover:bg-gray-100 transition-colors"
                   >
                     <Shield className="h-3.5 w-3.5 mr-1" />
                     {user}

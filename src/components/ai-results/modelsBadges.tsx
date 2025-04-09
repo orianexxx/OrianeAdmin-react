@@ -77,7 +77,7 @@ export const getModelBadge = (model: keyof typeof modelBadges | string) => {
   };
 
   return (
-    <Badge className={`${colorClasses[badge.color as keyof typeof colorClasses]} px-2.5 py-1 flex items-center gap-1.5`}>
+    <Badge className={`${colorClasses[badge.color as keyof typeof colorClasses]} px-2.5 py-1 flex items-center gap-1.5 hover:bg-gray-100 transition-colors`}>
       <Icon className="h-3.5 w-3.5" />
       <span className="font-mono text-xs">
         {model}

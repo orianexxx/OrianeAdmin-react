@@ -36,7 +36,7 @@ export const Matches: React.FC<MatchesProps> = ({ jobId }) => {
           numberOfMatches > 0
             ? "bg-violet-50 text-violet-600 border-violet-200"
             : "bg-gray-50 text-gray-600 border-gray-200"
-        } px-2.5 py-1 font-medium`}
+        } px-2.5 py-1 font-medium hover:bg-gray-100 transition-colors`}
       >
         {numberOfMatches}
       </Badge>
