@@ -288,7 +288,7 @@ export default function AiJobsTable() {
                           </div>
                         </TableCell>
                         <TableCell className="text-center max-w-44 relative">
-                          <div className="flex items-center gap-2">
+                          <div className="flex items-center gap-2 justify-center">
                             <div className="bg-violet-100 p-1 rounded">
                               <Film className="h-4 w-4 text-violet-600" />
                             </div>

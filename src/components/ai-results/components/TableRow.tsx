@@ -27,7 +27,6 @@ import {
 import { AIResult, FrameResult } from "../types";
 import {
   getSimilarityColor,
-  getSimilarityGradient,
   downloadResultAsCSV,
 } from "../utils";
 import { S3Image } from "@/components/common/S3Image";
