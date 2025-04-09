@@ -17,6 +17,9 @@ export function TableHeaderComponent() {
           Monitored by
         </TableHead>
         <TableHead className="text-center p-4 font-medium text-gray-500">
+          AI Model
+        </TableHead>
+        <TableHead className="text-center p-4 font-medium text-gray-500">
           Similarity
         </TableHead>
         <TableHead className="text-center p-4 font-medium text-gray-500">
@@ -24,9 +27,6 @@ export function TableHeaderComponent() {
         </TableHead>
         <TableHead className="text-center p-4 font-medium text-gray-500">
           Matching moments
-        </TableHead>
-        <TableHead className="text-center p-4 font-medium text-gray-500">
-          AI Model
         </TableHead>
         <TableHead className="text-center p-4 font-medium text-gray-500">
           Created date

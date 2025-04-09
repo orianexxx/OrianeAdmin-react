@@ -326,6 +326,11 @@ export function TableRow({
               </div>
             )}
         </TableCell>
+        <TableCell className="text-center">
+          <div className="flex items-center justify-center h-full">
+            {getModelBadge(result.model.toUpperCase())}
+          </div>
+        </TableCell>
         <TableCell className="text-center align-middle">
           <div className="flex items-center gap-2 justify-center">
             <Badge
@@ -407,11 +412,6 @@ export function TableRow({
         <TableCell className="text-center">
           <div className="flex items-center justify-center h-full">
             {renderMatchingMoments(result.frame_results)}
-          </div>
-        </TableCell>
-        <TableCell className="text-center">
-          <div className="flex items-center justify-center h-full">
-            {getModelBadge(result.model.toUpperCase())}
           </div>
         </TableCell>
         <TableCell className="text-center justify-center">
