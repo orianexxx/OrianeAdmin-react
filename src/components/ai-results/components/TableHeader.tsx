@@ -20,6 +20,9 @@ export function TableHeaderComponent() {
           Similarity
         </TableHead>
         <TableHead className="text-center p-4 font-medium text-gray-500">
+          Frames Similarity
+        </TableHead>
+        <TableHead className="text-center p-4 font-medium text-gray-500">
           Matching moments
         </TableHead>
         <TableHead className="text-center p-4 font-medium text-gray-500">

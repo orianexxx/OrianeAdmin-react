@@ -5,9 +5,10 @@ import { Clock } from 'lucide-react';
 interface JobDurationProps {
   startDate: Date;
   endDate?: Date;
+  jobState: string;
 }
 
-export function JobDuration({ startDate, endDate }: JobDurationProps) {
+export function JobDuration({ startDate, endDate, jobState }: JobDurationProps) {
   const [duration, setDuration] = useState<string>('');
 
   useEffect(() => {
@@ -21,7 +22,7 @@ export function JobDuration({ startDate, endDate }: JobDurationProps) {
       setDuration(formatDuration(new Date(startDate), new Date()));
     }, 1000);
     return () => clearInterval(interval);
-  }, [startDate, endDate]);
+  }, [startDate, endDate, jobState]);
 
   return (
     <div className="flex items-center gap-1 w-full justify-center">

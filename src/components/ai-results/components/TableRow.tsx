@@ -12,6 +12,8 @@ import {
   MoreHorizontal,
   CheckCircle2,
   Eye,
+  ArrowUp,
+  Activity,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -37,6 +39,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import useApi from "@/hooks/useApi";
 import { FrameViewerModal } from "@/components/ai-results/FrameViewerModal";
+import { getModelBadge } from "@/components/ai-results/modelsBadges";
 
 interface TableRowProps {
   result: AIResult;
@@ -60,6 +63,8 @@ export function TableRow({
   const getImageUrl = useCallback(async (id_code: string) => {
     return get.getImageUrl(id_code);
   }, []);
+
+  console.log({ result });
 
   const renderMatchingMoments = (moments: FrameResult[]) => {
     const filtered = moments.filter((frame) => {
@@ -324,14 +329,50 @@ export function TableRow({
               </div>
             )}
         </TableCell>
+        <TableCell className="text-center align-middle">
+          <div className="flex items-center gap-2">
+            <Badge
+              variant="outline"
+              className={`${getSimilarityColor(
+                result.similarity * 100
+              )} px-3 py-1.5 shadow-sm`}
+            >
+              <Zap className="h-3.5 w-3.5 mr-1.5" />
+              {(result.similarity * 100).toFixed(2)}%
+            </Badge>
+          </div>
+          <div className="w-full mt-4 bg-gray-200 rounded-full h-2 overflow-hidden">
+            <div
+              className={`h-2 rounded-full bg-gradient-to-r ${getSimilarityGradient(
+                result.similarity * 100
+              )}`}
+              style={{ width: `${result.similarity * 100}%` }}
+            ></div>
+          </div>
+        </TableCell>
         <TableCell className="text-center">
           <div className="flex flex-col items-center justify-center gap-3">
             <div className="flex items-center gap-2">
               <Badge
                 variant="outline"
-                className={`${getSimilarityColor(
-                  result.avg_similarity * 100
-                )} px-3 py-1.5 shadow-sm`}
+                className="px-2 w-28 py-1.5 shadow-sm bg-green-200"
+              >
+                <ArrowUp className="h-3.5 w-3.5 mr-1.5" />
+                Max: {(result.max_similarity * 100).toFixed(2)}%
+              </Badge>
+              <Tooltip>
+                <TooltipTrigger>
+                  <Info className="h-4 w-4 text-gray-400 cursor-help" />
+                </TooltipTrigger>
+                <TooltipContent side="top" className="bg-gray-900 text-white">
+                  <p className="text-sm">Maximum similarity across all frames</p>
+                </TooltipContent>
+              </Tooltip>
+            </div>
+            <div className="flex items-center gap-2">
+              <Badge
+                variant="outline"
+                className="px-2 w-28 py-1.5 shadow-sm bg-blue-200"
               >
                 <BarChart2 className="h-3.5 w-3.5 mr-1.5" />
                 Avg: {(result.avg_similarity * 100).toFixed(2)}%
@@ -350,29 +391,19 @@ export function TableRow({
             <div className="flex items-center gap-2">
               <Badge
                 variant="outline"
-                className={`${getSimilarityColor(
-                  result.max_similarity * 100
-                )} px-3 py-1.5 shadow-sm`}
+                className="px-2 w-28 py-1.5 shadow-sm bg-red-200"
               >
-                <Zap className="h-3.5 w-3.5 mr-1.5" />
-                Max: {(result.max_similarity * 100).toFixed(2)}%
+                <Activity className="h-3.5 w-3.5 mr-1.5" />
+                Std: {(result.std_similarity * 100).toFixed(2)}%
               </Badge>
               <Tooltip>
                 <TooltipTrigger>
                   <Info className="h-4 w-4 text-gray-400 cursor-help" />
                 </TooltipTrigger>
                 <TooltipContent side="top" className="bg-gray-900 text-white">
-                  <p className="text-sm">Maximum similarity detected</p>
+                  <p className="text-sm">Standard deviation similarity across all frames</p>
                 </TooltipContent>
               </Tooltip>
-            </div>
-            <div className="w-[90%] bg-gray-200 rounded-full h-2 overflow-hidden">
-              <div
-                className={`h-2 rounded-full bg-gradient-to-r ${getSimilarityGradient(
-                  result.max_similarity * 100
-                )}`}
-                style={{ width: `${result.max_similarity * 100}%` }}
-              ></div>
             </div>
           </div>
         </TableCell>
@@ -382,28 +413,8 @@ export function TableRow({
           </div>
         </TableCell>
         <TableCell className="text-center">
-          <div className="flex items-center gap-2 justify-center">
-            {result.model?.toLowerCase().includes("sscd") ? (
-              <>
-                <Badge className="bg-blue-100 text-blue-700 border-none px-3 py-1.5 shadow-sm">
-                  {result.model?.toUpperCase()}
-                </Badge>
-                <Tooltip>
-                  <TooltipTrigger>
-                    <Info className="h-4 w-4 text-gray-400 cursor-help" />
-                  </TooltipTrigger>
-                  <TooltipContent side="top" className="bg-gray-900 text-white">
-                    <p className="text-sm">Self-Supervised Copy Detection</p>
-                  </TooltipContent>
-                </Tooltip>
-              </>
-            ) : (
-              <>
-                <Badge className="bg-blue-100 text-blue-700 border-none px-3 py-1.5 shadow-sm">
-                  {result.model?.toUpperCase()}
-                </Badge>
-              </>
-            )}
+          <div className="flex items-center justify-center h-full">
+            {getModelBadge(result.model.toUpperCase())}
           </div>
         </TableCell>
         <TableCell className="text-center justify-center">

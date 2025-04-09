@@ -13,12 +13,8 @@ import {
   Copy,
   MoreHorizontal,
   AlertCircle,
-  Clock,
   BarChart2,
   Film,
-  Zap,
-  Layers,
-  Cpu,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
@@ -35,6 +31,9 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { LoadingSpinner } from "@/components/common/LoadingSpinner";
+import { getModelBadge } from "@/components/ai-results/modelsBadges";
+import { useClipboard } from "@/hooks/useClipboard";
+import useApi from "@/hooks/useApi";
 import { AiJobsHeader } from "./AiJobsHeader";
 import { AiJobsFooter } from "./AiJobsFooter";
 import { NewAiJobModal } from "./NewAiJobModal";
@@ -42,9 +41,7 @@ import { ExtractionProgress } from "./ExtractionProgress";
 import { AnalysisProgress } from "./AnalysisProgress";
 import { AnalysisState } from "./AnalysisState";
 import { Matches } from "./Matches";
-import { useClipboard } from "@/hooks/useClipboard";
-import { formatDuration } from "@/lib/utils";
-import useApi from "@/hooks/useApi";
+import { JobDuration } from "./JobDuration";
 
 export default function AiJobsTable() {
   const { get, post } = useApi();
@@ -209,31 +206,6 @@ export default function AiJobsTable() {
     fetchAiJobs(offset, LIMIT, searchTerm);
   };
 
-  const getModelBadge = (model: string) => {
-    if (model.includes("ADVANCED")) {
-      return (
-        <Badge className="bg-violet-50 text-violet-600 border-violet-200 px-2.5 py-1 flex items-center gap-1.5">
-          <Zap className="h-3.5 w-3.5" />
-          Advanced
-        </Badge>
-      );
-    } else if (model.includes("MIXUP")) {
-      return (
-        <Badge className="bg-blue-50 text-blue-600 border-blue-200 px-2.5 py-1 flex items-center gap-1.5">
-          <Layers className="h-3.5 w-3.5" />
-          MixUp
-        </Badge>
-      );
-    } else {
-      return (
-        <Badge className="bg-gray-50 text-gray-600 border-gray-200 px-2.5 py-1 flex items-center gap-1.5">
-          <Cpu className="h-3.5 w-3.5" />
-          {model.split("_").pop()}
-        </Badge>
-      );
-    }
-  };
-
   return (
     <>
       <div className="p-6 w-full">
@@ -325,15 +297,10 @@ export default function AiJobsTable() {
                             </span>
                           </div>
                         </TableCell>
-                        <TableCell className="text-center max-w-44 relative">
-                          <Tooltip>
-                            <TooltipTrigger asChild>
-                              {getModelBadge(item.model)}
-                            </TooltipTrigger>
-                            <TooltipContent side="bottom" align="center">
-                              FrameComparisonModel
-                            </TooltipContent>
-                          </Tooltip>
+                        <TableCell className="text-center">
+                          <div className="flex items-center justify-center h-full">
+                            {getModelBadge(item.model)}
+                          </div>
                         </TableCell>
                         <TableCell className="text-center">
                           <Badge
@@ -389,31 +356,11 @@ export default function AiJobsTable() {
                         </TableCell>
                         <TableCell className="text-center">
                           <div className="flex flex-col items-center gap-1">
-                            <div className="flex items-center gap-1.5">
-                              <Clock className="h-4 w-4 text-gray-400" />
-                              <div className="flex flex-col items-center">
-                                <span className="font-mono text-sm">
-                                  {formatDuration(
-                                    new Date(item.start_dates[0]),
-                                    new Date(
-                                      item.end_dates[item.end_dates.length - 1]
-                                    )
-                                  )}
-                                </span>
-                                <span className="text-xs text-gray-500">
-                                  {formatDuration(
-                                    new Date(
-                                      item.start_dates[
-                                        item.start_dates.length - 1
-                                      ]
-                                    ),
-                                    new Date(
-                                      item.end_dates[item.end_dates.length - 1]
-                                    )
-                                  )}
-                                </span>
-                              </div>
-                            </div>
+                            <JobDuration
+                              startDate={item.start_dates[0]}
+                              endDate={item.end_dates[item.end_dates.length - 1]}
+                              jobState={jobStates[item.id]}
+                            />
                           </div>
                         </TableCell>
                         <TableCell className="text-center space-y-2">

@@ -14,7 +14,7 @@ import { Maximize2, Eye, BarChart3 } from "lucide-react";
 import { S3Image } from "@/components/common/S3Image";
 import useApi from "@/hooks/useApi";
 import { FrameResult } from "./types";
-import { modalVariants } from "@/lib/animations";
+// import { modalVariants } from "@/lib/animations";
 
 interface FrameViewerModalProps {
   isOpen: boolean;
@@ -86,7 +86,7 @@ export const FrameViewerModal = ({
             initial="hidden"
             animate="visible"
             exit="exit"
-            variants={modalVariants}
+            // variants={modalVariants}
           >
             <DialogHeader>
               <DialogTitle className="text-xl font-bold flex items-center gap-2">
