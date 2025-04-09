@@ -64,8 +64,6 @@ export function TableRow({
     return get.getImageUrl(id_code);
   }, []);
 
-  console.log({ result });
-
   const renderMatchingMoments = (moments: FrameResult[]) => {
     const filtered = moments.filter((frame) => {
       if (frame.similarity == null) return false;
@@ -330,7 +328,7 @@ export function TableRow({
             )}
         </TableCell>
         <TableCell className="text-center align-middle">
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 justify-center">
             <Badge
               variant="outline"
               className={`${getSimilarityColor(
@@ -341,14 +339,14 @@ export function TableRow({
               {(result.similarity * 100).toFixed(2)}%
             </Badge>
           </div>
-          <div className="w-full mt-4 bg-gray-200 rounded-full h-2 overflow-hidden">
+          {/* <div className="w-full mt-4 bg-gray-200 rounded-full h-2 overflow-hidden">
             <div
               className={`h-2 rounded-full bg-gradient-to-r ${getSimilarityGradient(
                 result.similarity * 100
               )}`}
               style={{ width: `${result.similarity * 100}%` }}
             ></div>
-          </div>
+          </div> */}
         </TableCell>
         <TableCell className="text-center">
           <div className="flex flex-col items-center justify-center gap-3">
