@@ -7,13 +7,15 @@ const SECONDS_TO_UPDATE = 10;
 interface AnalysisProgressProps {
   id: string;
   state: string;
-  setNewContent: (content: number) => void;
+  setNewContents: (contents: Record<string, number>) => void;
+  newContents: Record<string, number>;
 }
 
 export const AnalysisProgress: React.FC<AnalysisProgressProps> = ({
   id,
   state,
-  setNewContent,
+  setNewContents,
+  newContents,
 }) => {
   const { get } = useApi();
   const [progress, setProgress] = useState(0);
@@ -29,8 +31,14 @@ export const AnalysisProgress: React.FC<AnalysisProgressProps> = ({
     const res = await get.getAnalysisProgress(id);
     if (res) {
       setAnalyzed(res.analyzed);
-      setProgress(res.progress);
-      setNewContent(res.total - totalRes.total);
+      const progress = Math.round((res.analyzed / totalRes.total) * 10000) / 100;
+      setProgress(progress);
+      if (!newContents[id]) {
+        setNewContents({
+          ...newContents,
+          [id]: res.total - totalRes.total,
+        });
+      }
     }
   };
 

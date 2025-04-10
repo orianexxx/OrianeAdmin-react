@@ -55,7 +55,7 @@ export default function AiJobsTable() {
   const [totalPages, setTotalPages] = useState(1);
   const [count, setCount] = useState(0);
   const [jobStates, setJobStates] = useState<{ [key: string]: string }>({});
-  const [newContent, setNewContent] = useState(0);
+  const [newContents, setNewContents] = useState<Record<string, number>>({});
   const { copyToClipboard } = useClipboard();
 
   const handleJobStateUpdate = (jobId: string, state: string) => {
@@ -206,6 +206,10 @@ export default function AiJobsTable() {
     fetchAiJobs(offset, LIMIT, searchTerm);
   };
 
+  const getInstagramUrl = (code: string) => {
+    return `https://www.instagram.com/reels/${code}/`;
+  };
+
   return (
     <>
       <div className="p-6 w-full">
@@ -288,14 +292,16 @@ export default function AiJobsTable() {
                           </div>
                         </TableCell>
                         <TableCell className="text-center max-w-44 relative">
-                          <div className="flex items-center gap-2 justify-center">
-                            <div className="bg-violet-100 p-1 rounded">
-                              <Film className="h-4 w-4 text-violet-600" />
+                          <a href={getInstagramUrl(item.monitored_video)} target="_blank">
+                            <div className="flex items-center gap-2 justify-center">
+                              <div className="bg-violet-100 p-1 rounded">
+                                <Film className="h-4 w-4 text-violet-600" />
+                              </div>
+                              <span className="font-mono text-sm text-violet-600">
+                                {item.monitored_video}
+                              </span>
                             </div>
-                            <span className="font-mono text-sm text-violet-600">
-                              {item.monitored_video}
-                            </span>
-                          </div>
+                          </a>
                         </TableCell>
                         <TableCell className="text-center">
                           <div className="flex items-center justify-center h-full">
@@ -320,7 +326,9 @@ export default function AiJobsTable() {
                             <AnalysisProgress
                               id={item.id}
                               state={jobStates[item.id]}
-                              setNewContent={setNewContent}
+                              setNewContents={setNewContents}
+                              newContents={newContents}
+
                             />
                           </div>
                         </TableCell>
@@ -370,7 +378,7 @@ export default function AiJobsTable() {
                           <div className="flex w-[90%] mx-auto justify-center text-center gap-1.5">
                             <BarChart2 className="h-4 w-4 text-gray-400" />
                             <span className="font-mono text-sm">
-                              {Math.max(newContent, 0).toLocaleString()}
+                              {newContents[item.id]?.toLocaleString()}
                             </span>
                           </div>
                         </TableCell>
