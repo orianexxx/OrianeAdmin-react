@@ -61,7 +61,7 @@ export const modelBadges = {
 };
 
 export const getModelBadge = (model: keyof typeof modelBadges | string) => {
-  const badge = modelBadges[model as keyof typeof modelBadges] || {
+  const badge = modelBadges[model.split(".")[0] as keyof typeof modelBadges] || {
     icon: Cpu,
     color: "gray",
     label: model

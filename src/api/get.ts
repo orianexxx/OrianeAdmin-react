@@ -541,6 +541,38 @@ const apiGet = (
     );
   };
 
+  const getExtractionState = async (
+    code: string
+  ): Promise<{
+    state: string;
+  }> => {
+    return await apiCall(
+      apiClient, `/api/video-frames/extraction/${code}/state`, undefined, "GET"
+    );
+  };
+
+  const getExtractionProgress = async (
+    code: string
+  ): Promise<{ total: number; extracted: number; progress: number }> => {
+    return await apiCall(
+      apiClient, `/api/video-frames/extraction/${code}/progress-in-memory`, undefined, "GET"
+    );
+  };
+
+  const getAnalysisState = async (
+    jobId: string
+  ): Promise<{
+    state: string;
+  }> => {
+    return await apiCall(apiClient, `/api/ai/jobs/${jobId}/state`, undefined, "GET");
+  };
+
+  const getAnalysisProgress = async (
+    jobId: string
+  ): Promise<{ total: number; analyzed: number; progress: number }> => {
+    return await apiCall(apiClient, `/api/ai/jobs/${jobId}/progress-in-memory`, undefined, "GET");
+  };
+
   return {
     handlesRefreshProgress,
     refreshAllHandles,
@@ -590,6 +622,10 @@ const apiGet = (
     aiJobState,
     getWatchedAndExtractedStats,
     getFramesImage,
+    getExtractionState,
+    getExtractionProgress,
+    getAnalysisState,
+    getAnalysisProgress,
   };
 };
 

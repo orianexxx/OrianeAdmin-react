@@ -22,16 +22,14 @@ export const AnalysisProgress: React.FC<AnalysisProgressProps> = ({
   const intervalRef = useRef<NodeJS.Timeout>();
 
   const fetchProgress = async () => {
-    const res = await get.getJobAnalysisProgress(id);
+    const totalRes = await get.getJobTotalProcessedVideos(id);
+    if (totalRes) {
+      setTotal(totalRes.total);
+    }
+    const res = await get.getAnalysisProgress(id);
     if (res) {
       setAnalyzed(res.analyzed);
-      const totalRes = await get.getJobTotalProcessedVideos(id);
-      const progress =
-        Math.round(
-          (Number(res.analyzed) / Number(totalRes.total)) * 100 * 100
-        ) / 100;
-      setProgress(progress);
-      setTotal(totalRes.total);
+      setProgress(res.progress);
       setNewContent(res.total - totalRes.total);
     }
   };

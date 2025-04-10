@@ -16,16 +16,16 @@ export const ExtractionProgress: React.FC<{
   const intervalRef = useRef<NodeJS.Timeout>();
 
   const fetchProgress = async () => {
-    const res = await get.getRunExtractFramesByCodeProgress(shortcode);
-    if (res) {
-      setExtracted(res.extracted);
-      const totalRes = await get.getJobTotalProcessedVideos(jobId);
-      const progress =
-        Math.round(
-          (Number(res.extracted) / Number(totalRes.total)) * 100 * 100
-        ) / 100;
-      setProgress(progress);
+    const totalRes = await get.getJobTotalProcessedVideos(jobId);
+    if (totalRes) {
       setTotal(totalRes.total);
+    }
+    const res = await get.getExtractionProgress(shortcode);
+    if (res) {
+      console.log({ res });
+      setExtracted(res.extracted);
+      setProgress(res.progress);
+
     }
   };
 
@@ -41,16 +41,16 @@ export const ExtractionProgress: React.FC<{
         clearInterval(intervalRef.current);
       }
     };
-  }, [state]);
+  }, [state, jobId, shortcode]);
 
   return (
     <div className="space-y-1">
       <div className="flex justify-between text-xs text-gray-500">
         <span className="text-blue-600 font-medium">
-          Extracted {progress.toFixed(2)}%
+          Extracted {progress?.toFixed(2)}%
         </span>
         <span>
-          {extracted.toLocaleString()} / {total.toLocaleString()}
+          {extracted?.toLocaleString()} / {total?.toLocaleString()}
         </span>
       </div>
       <Progress.Root

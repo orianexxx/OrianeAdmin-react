@@ -12,13 +12,15 @@ import { TableRow } from "./components/TableRow";
 import { PaginationComponent } from "./components/PaginationComponent";
 import { AIResult, TabType } from "./types";
 import { formatNumber, calculatePagination } from "./utils";
+import { TableSkeleton } from "./components/TableSkeleton";
+
+const LIMIT = 25;
 
 export default function AIResultsList() {
   const { get } = useApi();
   const [data, setData] = useState<AIResult[]>([]);
   const [searchTerm, setSearchTerm] = useState("");
   const [debouncedSearchTerm, setDebouncedSearchTerm] = useState("");
-  const LIMIT = 25;
   const [offset, setOffset] = useState(0);
   const [pageNumber, setPageNumber] = useState(1);
   const [nextPage, setNextPage] = useState(false);
@@ -30,6 +32,7 @@ export default function AIResultsList() {
     const storedTab = localStorage.getItem("activeTab");
     return storedTab === "all" || storedTab === "matches" ? storedTab : "all";
   });
+  const [loading, setLoading] = useState(false);
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -59,6 +62,7 @@ export default function AIResultsList() {
     limit = LIMIT,
     term?: string
   ) => {
+    setLoading(true);
     try {
       const response = await get.fetchAIResults(currentOffset, limit, term);
       if (!response || !response.data) {
@@ -79,6 +83,8 @@ export default function AIResultsList() {
       toast.error("Error", {
         description: "Error fetching AI results. Please try again.",
       });
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -87,6 +93,7 @@ export default function AIResultsList() {
     limit = LIMIT,
     term?: string
   ) => {
+    setLoading(true);
     try {
       const response = await get.fetchAIMatches(currentOffset, limit, term);
       if (!response || !response.data) {
@@ -107,6 +114,8 @@ export default function AIResultsList() {
       toast.error("Error", {
         description: "Error fetching AI results. Please try again.",
       });
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -210,16 +219,20 @@ export default function AIResultsList() {
               <Table>
                 <TableHeaderComponent />
                 <TableBody>
-                  {data.map((result) => (
-                    <TableRow
-                      key={result.id}
-                      result={result}
-                      copiedId={copiedId}
-                      onCopyId={copyToClipboard}
-                      onMouseEnter={() => {}}
-                      onMouseLeave={() => {}}
-                    />
-                  ))}
+                  {loading ? (
+                    <TableSkeleton limit={LIMIT} />
+                  ) : (
+                    data.map((result) => (
+                      <TableRow
+                        key={result.id}
+                        result={result}
+                        copiedId={copiedId}
+                        onCopyId={copyToClipboard}
+                        onMouseEnter={() => {}}
+                        onMouseLeave={() => {}}
+                      />
+                    ))
+                  )}
                 </TableBody>
               </Table>
             </div>
@@ -229,16 +242,20 @@ export default function AIResultsList() {
               <Table className="min-w-max w-full">
                 <TableHeaderComponent />
                 <TableBody>
-                  {data.map((result) => (
-                    <TableRow
-                      key={result.id}
-                      result={result}
-                      copiedId={copiedId}
-                      onCopyId={copyToClipboard}
-                      onMouseEnter={() => {}}
-                      onMouseLeave={() => {}}
-                    />
-                  ))}
+                  {loading ? (
+                    <TableSkeleton limit={LIMIT} />
+                  ) : (
+                    data.map((result) => (
+                      <TableRow
+                        key={result.id}
+                        result={result}
+                        copiedId={copiedId}
+                        onCopyId={copyToClipboard}
+                        onMouseEnter={() => {}}
+                        onMouseLeave={() => {}}
+                      />
+                    ))
+                  )}
                 </TableBody>
               </Table>
             </div>
