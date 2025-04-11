@@ -64,13 +64,13 @@ export function TableRow({
   }, []);
 
   const renderMatchingMoments = (moments: FrameResult[]) => {
-    const filtered = moments.filter((frame) => {
+    const filtered = moments?.filter((frame) => {
       if (frame.similarity == null) return false;
       const similarityNumber = Number(frame.similarity);
       return !isNaN(similarityNumber) && similarityNumber * 100 > 70;
     });
 
-    if (filtered.length === 0) {
+    if (filtered?.length === 0) {
       return (
         <Badge
           variant="outline"
@@ -81,13 +81,13 @@ export function TableRow({
       );
     }
 
-    const momentResults = filtered.map((frame) => ({
+    const momentResults = filtered?.map((frame) => ({
       display: `${frame.watched_frame} | ${frame.monitored_frame}`,
       similarity: (Number(frame.similarity) * 100).toFixed(2) + "%",
       frame,
     }));
 
-    const badgeElements = momentResults.map((result, idx) => (
+    const badgeElements = momentResults?.map((result, idx) => (
       <Tooltip key={idx}>
         <TooltipTrigger>
           <Badge
@@ -107,7 +107,7 @@ export function TableRow({
     ));
 
     let content;
-    if (momentResults.length <= 3) {
+    if (momentResults?.length <= 3) {
       content = (
         <div className="flex flex-wrap gap-1.5 justify-center">
           {badgeElements}
@@ -116,7 +116,7 @@ export function TableRow({
     } else {
       content = (
         <div className="flex flex-wrap gap-1.5 justify-center">
-          {badgeElements.slice(0, 3)}
+          {badgeElements?.slice(0, 3)}
           <Tooltip>
             <TooltipTrigger>
               <Badge className="bg-purple-100 text-purple-700 border-none px-2.5 py-1 cursor-pointer hover:bg-purple-200 transition-colors">
@@ -129,7 +129,7 @@ export function TableRow({
             >
               <p className="text-sm mb-1">All moments:</p>
               <ul className="list-disc pl-4">
-                {momentResults.map((r, i) => (
+                {momentResults?.map((r, i) => (
                   <li
                     key={i}
                     className="text-sm cursor-pointer hover:text-purple-300"
