@@ -19,7 +19,7 @@ export const TableSkeleton = ({ limit }: TableSkeletonProps) => {
           <td className="p-4 w-36">
             <div className="h-8 bg-gray-200 rounded-lg animate-pulse" />
           </td>
-          <td className="p-4 w-48">
+          <td className="p-4 w-96">
             <div className="h-8 bg-gray-200 rounded-lg animate-pulse" />
           </td>
           <td className="p-4 w-40">
