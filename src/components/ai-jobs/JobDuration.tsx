@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { formatDuration } from '@/lib/utils';
-import { Clock } from 'lucide-react';
+// import { Clock } from 'lucide-react';
 
 interface JobDurationProps {
   startDate: Date;
@@ -26,8 +26,8 @@ export function JobDuration({ startDate, endDate, jobState }: JobDurationProps) 
 
   return (
     <div className="flex items-center gap-1 w-full justify-center">
-      <Clock className="h-4 w-4 text-gray-400" />
-      <div className="text-sm text-gray-600">{duration}</div>
+      {/* <Clock className="h-4 w-4 text-gray-400" /> */}
+      <div className="text-sm text-gray-600">🕒 {duration}</div>
     </div>
   );
 }
