@@ -82,6 +82,32 @@ export default function AiJobsTable() {
       }
       setData(res.data);
       setCount(res.total);
+
+      // Fetch initial progress for all jobs
+      const progressPromises = res.data.map(async (job: AiJob) => {
+        const totalRes = await get.getJobTotalProcessedVideos(job.id);
+        const progressRes = await get.getAnalysisProgress(job.id);
+        
+        if (totalRes && progressRes) {
+          return {
+            id: job.id,
+            newContent: progressRes.total - totalRes.total
+          };
+        }
+        return null;
+      });
+
+      const progressResults = await Promise.all(progressPromises);
+      const newContentsObj = progressResults.reduce((acc, result) => {
+        if (result) {
+          acc[result.id] = result.newContent;
+        }
+        return acc;
+      }, {} as Record<string, number>);
+
+      setNewContents(newContentsObj);
+
+      // Set job states
       res.data.forEach((job: AiJob) => {
         if (!jobStates[job.id]) {
           setJobStates((prev) => ({
@@ -90,6 +116,7 @@ export default function AiJobsTable() {
           }));
         }
       });
+
       const calculatedTotalPages = Math.ceil(res.total / LIMIT) || 1;
       setTotalPages(calculatedTotalPages);
     } catch (err) {
