@@ -422,7 +422,8 @@ export default function AiJobsTable() {
                             <form
                               onSubmit={(e) => {
                                 e.preventDefault();
-                                const value = parseFloat((e.target as any).threshold.value);
+                                const form = e.target as HTMLFormElement;
+                                const value = parseFloat((form.elements.namedItem('threshold') as HTMLInputElement).value);
                                 if (!isNaN(value)) {
                                   handleThresholdEdit(item.id, value);
                                 }
