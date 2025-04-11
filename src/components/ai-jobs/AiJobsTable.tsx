@@ -419,7 +419,7 @@ export default function AiJobsTable() {
                                 <div className="flex flex-col items-center gap-1 justify-center">
                                   <span className="font-mono text-sm">Run {i + 1}</span>
                                   <div className="flex items-center gap-1 w-full justify-center text-[14px] text-gray-600">
-                                    <span className="font-medium">{item.end_videos[i]?.toLocaleString()}</span>/{e?.toLocaleString()} 
+                                    {item.end_videos[i]?.toLocaleString()}/{e?.toLocaleString()} 
                                     <span>
                                       {getProgress(item.end_videos[i], e)}%
                                     </span>
