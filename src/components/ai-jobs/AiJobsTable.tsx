@@ -412,22 +412,39 @@ export default function AiJobsTable() {
                             )}
                           </div>
                         </TableCell>
-                        <TableCell className="text-center">
-                          {item.start_videos?.map((e, i) => {
-                            return (
-                              <div className="flex flex-col items-center gap-1">
-                                <span className="font-mono text-sm">Run {i + 1}</span>
-                                <div className="flex flex-col items-center gap-1">
-                                  {item.end_videos[i]}/{e} <span>{getProgress(item.end_videos[i], e)}%</span>
+                        <TableCell className="text-center w-60">
+                          <div className="flex flex-col border rounded-lg p-2 justify-center space-y-2">
+                            {item.start_videos?.map((e, i) => {
+                              return (
+                                <div className="flex flex-col items-center gap-1 justify-center">
+                                  <span className="font-mono text-sm">Run {i + 1}</span>
+                                  <div className="flex items-center gap-1 w-full justify-center text-[14px] text-gray-600">
+                                    <span className="font-medium">{item.end_videos[i]?.toLocaleString()}</span>/{e?.toLocaleString()} 
+                                    <span>
+                                      {getProgress(item.end_videos[i], e)}%
+                                    </span>
+                                  </div>
+                                  <div className="flex items-center gap-1 w-full justify-center text-[14px] text-gray-700">
+                                    <span className="text-sm">
+                                      📅 {new Date(item.end_dates[i]).toLocaleString()}
+                                    </span>
+                                  </div>
+                                  <div className="flex flex-wrap items-center gap-1 w-full justify-center text-[14px] text-gray-700">
+                                    <span className="text-sm w-24">
+                                      💵 ${item.cost_estimations[i]?.toLocaleString()}
+                                    </span>
+                                    <span className="text-sm w-24">
+                                      <JobDuration
+                                        startDate={item.start_dates[i]}
+                                        endDate={item.end_dates[i]}
+                                        jobState={jobStates[item.id]}
+                                      />
+                                    </span>
+                                  </div>
                                 </div>
-                                <JobDuration
-                                  startDate={item.start_dates[i]}
-                                  endDate={item.end_dates[i]}
-                                  jobState={jobStates[item.id]}
-                                />
-                              </div>
-                            )
-                          })}
+                              )
+                            })}
+                          </div>
                         </TableCell>
                         <TableCell className="text-center">
                           {editingThreshold === item.id ? (
