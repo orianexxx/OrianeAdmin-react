@@ -33,6 +33,8 @@ export default function AIResultsList() {
     return storedTab === "all" || storedTab === "matches" ? storedTab : "all";
   });
   const [loading, setLoading] = useState(false);
+  const [order, setOrder] = useState<"asc" | "desc" | null>('desc');
+  const [sortBy, setSortBy] = useState<string>('created_at');
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -64,7 +66,7 @@ export default function AIResultsList() {
   ) => {
     setLoading(true);
     try {
-      const response = await get.fetchAIResults(currentOffset, limit, term);
+      const response = await get.fetchAIResults(currentOffset, limit, order, sortBy, term);
       if (!response || !response.data) {
         throw new Error("Invalid API response");
       }
@@ -95,7 +97,7 @@ export default function AIResultsList() {
   ) => {
     setLoading(true);
     try {
-      const response = await get.fetchAIMatches(currentOffset, limit, term);
+      const response = await get.fetchAIMatches(currentOffset, limit, order, sortBy, term);
       if (!response || !response.data) {
         throw new Error("Invalid API response");
       }
@@ -130,7 +132,7 @@ export default function AIResultsList() {
     } else if (activeTab === "matches") {
       fetchAIMatches(offset, LIMIT, debouncedSearchTerm);
     }
-  }, [activeTab, offset, debouncedSearchTerm]);
+  }, [activeTab, offset, debouncedSearchTerm, order, sortBy]);
 
   const goToNextPage = () => {
     const newPage = pageNumber + 1;
@@ -217,7 +219,12 @@ export default function AIResultsList() {
           <TabsContent value="all">
             <div className="border rounded-lg overflow-x-auto w-full">
               <Table>
-                <TableHeaderComponent />
+                <TableHeaderComponent 
+                  order={order} 
+                  setOrder={setOrder}
+                  sortBy={sortBy}
+                  setSortBy={setSortBy}
+                />
                 <TableBody>
                   {loading ? (
                     <TableSkeleton limit={LIMIT} />
@@ -240,7 +247,12 @@ export default function AIResultsList() {
           <TabsContent value="matches">
             <div className="border rounded-lg overflow-x-auto w-full">
               <Table className="min-w-max w-full">
-                <TableHeaderComponent />
+                <TableHeaderComponent 
+                  order={order} 
+                  setOrder={setOrder}
+                  sortBy={sortBy}
+                  setSortBy={setSortBy}
+                />
                 <TableBody>
                   {loading ? (
                     <TableSkeleton limit={LIMIT} />

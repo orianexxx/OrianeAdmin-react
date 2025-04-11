@@ -118,9 +118,14 @@ const apiGet = (
   const fetchAIResults = async (
     offset = 0,
     limit = 25,
+    order?: "asc" | "desc" | null,
+    sortBy?: string,
     searchTerm?: string
   ): Promise<{ data: any[]; total: number }> => {
     let url = `/api/ai/results/all?offset=${offset}&limit=${limit}`;
+    if (order) {
+      url += `&order=${order}&sort_by=${sortBy || "created_at"}`;
+    }
     if (searchTerm?.trim()) {
       url += `&search=${encodeURIComponent(searchTerm.trim())}`;
     }
@@ -130,9 +135,14 @@ const apiGet = (
   const fetchAIMatches = async (
     offset = 0,
     limit = 25,
+    order?: "asc" | "desc" | null,
+    sortBy?: string,
     searchTerm?: string
   ): Promise<{ data: any[]; total: number }> => {
     let url = `/api/ai/results/matches?offset=${offset}&limit=${limit}`;
+    if (order) {
+      url += `&order=${order}&sort_by=${sortBy || "created_at"}`;
+    }
     if (searchTerm?.trim()) {
       url += `&search=${encodeURIComponent(searchTerm.trim())}`;
     }
