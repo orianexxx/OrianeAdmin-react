@@ -43,13 +43,14 @@ import { AnalysisState } from "./AnalysisState";
 import { Matches } from "./Matches";
 import { JobDuration } from "./JobDuration";
 
+const LIMIT = 25;
+
 export default function AiJobsTable() {
   const { get, post } = useApi();
   const [searchTerm, setSearchTerm] = useState<string>("");
   const [data, setData] = useState<AiJob[]>([]);
   const [loading, setLoading] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const LIMIT = 25;
   const [offset, setOffset] = useState(0);
   const [pageNumber, setPageNumber] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
