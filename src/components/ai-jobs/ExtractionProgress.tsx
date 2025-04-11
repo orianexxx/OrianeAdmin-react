@@ -22,7 +22,7 @@ export const ExtractionProgress: React.FC<{
     }
     const res = await get.getExtractionProgress(shortcode);
     if (res) {
-      setExtracted(res.extracted);
+      setExtracted(res.extracted > totalRes.total ? totalRes.total : res.extracted);
       setProgress(Math.round((res.extracted / totalRes.total) * 10000) / 100);
 
     }
