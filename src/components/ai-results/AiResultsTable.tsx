@@ -35,6 +35,7 @@ export default function AIResultsList() {
   const [loading, setLoading] = useState(false);
   const [order, setOrder] = useState<"asc" | "desc" | null>('desc');
   const [sortBy, setSortBy] = useState<string>('created_at');
+  const [thresholds, setThresholds] = useState<Record<string, number>>({});
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -42,9 +43,16 @@ export default function AIResultsList() {
         setDebouncedSearchTerm(searchTerm);
       }
     }, 500);
-
     return () => clearTimeout(timer);
   }, [searchTerm]);
+
+  useEffect(() => {
+    const fetchThresholds = async () => {
+      const response = await get.getAiJobThresholds();
+      setThresholds(response);
+    };
+    fetchThresholds();
+  }, []);
 
   const copyToClipboard = (id: string) => {
     navigator.clipboard.writeText(id);
@@ -237,6 +245,7 @@ export default function AIResultsList() {
                         onCopyId={copyToClipboard}
                         onMouseEnter={() => {}}
                         onMouseLeave={() => {}}
+                        threshold={thresholds[result.job_id]}
                       />
                     ))
                   )}
@@ -265,6 +274,7 @@ export default function AIResultsList() {
                         onCopyId={copyToClipboard}
                         onMouseEnter={() => {}}
                         onMouseLeave={() => {}}
+                        threshold={thresholds[result.job_id]}
                       />
                     ))
                   )}

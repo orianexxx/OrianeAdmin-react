@@ -3,7 +3,6 @@ import { motion } from "framer-motion";
 import {
   Copy,
   Download,
-  Info,
   BarChart2,
   Zap,
   Shield,
@@ -13,7 +12,6 @@ import {
   CheckCircle2,
   Eye,
   ArrowUp,
-  Activity,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -46,6 +44,7 @@ interface TableRowProps {
   onCopyId: (id: string) => void;
   onMouseEnter: (id: string) => void;
   onMouseLeave: () => void;
+  threshold: number;
 }
 
 export function TableRow({
@@ -54,6 +53,7 @@ export function TableRow({
   onCopyId,
   onMouseEnter,
   onMouseLeave,
+  threshold,
 }: TableRowProps) {
   const { get } = useApi();
   const [isFrameViewerOpen, setIsFrameViewerOpen] = useState(false);
@@ -63,11 +63,11 @@ export function TableRow({
     return get.getImageUrl(id_code);
   }, []);
 
-  const renderMatchingMoments = (moments: FrameResult[]) => {
-    const filtered = moments?.filter((frame) => {
+  const renderMatchingFrames = (frames: FrameResult[]) => {
+    const filtered = frames?.filter((frame) => {
       if (frame.similarity == null) return false;
       const similarityNumber = Number(frame.similarity);
-      return !isNaN(similarityNumber) && similarityNumber * 100 > 70;
+      return !isNaN(similarityNumber) && similarityNumber >= threshold;
     });
 
     if (filtered?.length === 0) {
@@ -127,7 +127,7 @@ export function TableRow({
               side="top"
               className="p-2 bg-purple-900 text-white max-h-64 overflow-y-auto"
             >
-              <p className="text-sm mb-1">All moments:</p>
+              <p className="text-sm mb-1">All frames:</p>
               <ul className="list-disc pl-4">
                 {momentResults?.map((r, i) => (
                   <li
@@ -352,66 +352,51 @@ export function TableRow({
             ></div>
           </div> */}
         </TableCell>
-        <TableCell className="text-center">
-          <div className="flex flex-col items-center justify-center gap-3">
-            <div className="flex items-center gap-2">
-              <Badge
-                variant="outline"
-                className="px-2 w-28 py-1.5 shadow-sm bg-green-200"
-              >
-                <ArrowUp className="h-3.5 w-3.5 mr-1.5" />
-                Max: {(result.max_similarity * 100).toFixed(2)}%
-              </Badge>
-              <Tooltip>
-                <TooltipTrigger>
-                  <Info className="h-4 w-4 text-gray-400 cursor-help" />
-                </TooltipTrigger>
-                <TooltipContent side="top" className="bg-gray-900 text-white">
-                  <p className="text-sm">Maximum similarity across all frames</p>
-                </TooltipContent>
-              </Tooltip>
-            </div>
-            <div className="flex items-center gap-2">
-              <Badge
-                variant="outline"
-                className="px-2 w-28 py-1.5 shadow-sm bg-blue-200"
-              >
-                <BarChart2 className="h-3.5 w-3.5 mr-1.5" />
-                Avg: {(result.avg_similarity * 100).toFixed(2)}%
-              </Badge>
-              <Tooltip>
-                <TooltipTrigger>
-                  <Info className="h-4 w-4 text-gray-400 cursor-help" />
-                </TooltipTrigger>
-                <TooltipContent side="top" className="bg-gray-900 text-white">
-                  <p className="text-sm">
-                    Average similarity across all frames
-                  </p>
-                </TooltipContent>
-              </Tooltip>
-            </div>
-            <div className="flex items-center gap-2">
-              <Badge
-                variant="outline"
-                className="px-2 w-28 py-1.5 shadow-sm bg-red-200"
-              >
-                <Activity className="h-3.5 w-3.5 mr-1.5" />
-                Std: {(result.std_similarity * 100).toFixed(2)}%
-              </Badge>
-              <Tooltip>
-                <TooltipTrigger>
-                  <Info className="h-4 w-4 text-gray-400 cursor-help" />
-                </TooltipTrigger>
-                <TooltipContent side="top" className="bg-gray-900 text-white">
-                  <p className="text-sm">Standard deviation similarity across all frames</p>
-                </TooltipContent>
-              </Tooltip>
-            </div>
+        <TableCell className="text-center align-middle">
+          <div className="flex items-center gap-2 justify-center">
+            <Badge
+              variant="outline"
+              className={`${getSimilarityColor(
+                result.max_similarity * 100
+              )} px-3 py-1.5 shadow-sm`}
+            >
+              <ArrowUp className="h-3.5 w-3.5 mr-1.5" />
+              {(result.max_similarity * 100).toFixed(2)}%
+            </Badge>
           </div>
+          {/* <div className="w-full mt-4 bg-gray-200 rounded-full h-2 overflow-hidden">
+            <div
+              className={`h-2 rounded-full bg-gradient-to-r ${getSimilarityGradient(
+                result.similarity * 100
+              )}`}
+              style={{ width: `${result.similarity * 100}%` }}
+            ></div>
+          </div> */}
+        </TableCell>
+        <TableCell className="text-center align-middle">
+          <div className="flex items-center gap-2 justify-center">
+            <Badge
+              variant="outline"
+              className={`${getSimilarityColor(
+                result.avg_similarity * 100
+              )} px-3 py-1.5 shadow-sm`}
+            >
+              <BarChart2 className="h-3.5 w-3.5 mr-1.5" />
+              {(result.avg_similarity * 100).toFixed(2)}%
+            </Badge>
+          </div>
+          {/* <div className="w-full mt-4 bg-gray-200 rounded-full h-2 overflow-hidden">
+            <div
+              className={`h-2 rounded-full bg-gradient-to-r ${getSimilarityGradient(
+                result.similarity * 100
+              )}`}
+              style={{ width: `${result.similarity * 100}%` }}
+            ></div>
+          </div> */}
         </TableCell>
         <TableCell className="text-center">
           <div className="flex items-center justify-center h-full">
-            {renderMatchingMoments(result.frame_results)}
+            {renderMatchingFrames(result.frame_results)}
           </div>
         </TableCell>
         <TableCell className="text-center justify-center">

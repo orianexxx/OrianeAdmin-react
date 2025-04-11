@@ -584,6 +584,14 @@ const apiGet = (
     return await apiCall(apiClient, `/api/ai/jobs/${jobId}/progress-in-memory`, undefined, "GET");
   };
 
+  const getAiJobThresholds = async (): Promise<Record<string, number>> => {
+    return await apiCall(apiClient, `/api/ai/jobs/all-thresholds`, undefined, "GET");
+  };
+
+  const getAiJobThreshold = async (jobId: string): Promise<number> => {
+    return await apiCall(apiClient, `/api/ai/jobs/${jobId}/threshold`, undefined, "GET");
+  };
+
   return {
     handlesRefreshProgress,
     refreshAllHandles,
@@ -637,6 +645,8 @@ const apiGet = (
     getExtractionProgress,
     getAnalysisState,
     getAnalysisProgress,
+    getAiJobThresholds,
+    getAiJobThreshold,
   };
 };
 

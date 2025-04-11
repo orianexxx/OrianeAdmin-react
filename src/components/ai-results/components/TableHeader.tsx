@@ -38,7 +38,7 @@ export function TableHeaderComponent({ order, setOrder, sortBy, setSortBy }: Tab
           onClick={() => handleSortClick('similarity')}
         >
           <div className="flex items-center justify-center gap-1">
-            Similarity
+            Model Similarity
             <ArrowDown 
               className={`h-4 w-4 text-gray-500 ${
                 order === 'asc' && sortBy === 'similarity' ? 'text-violet-600 rotate-180 mb-1' : 
@@ -52,7 +52,7 @@ export function TableHeaderComponent({ order, setOrder, sortBy, setSortBy }: Tab
           onClick={() => handleSortClick('max_similarity')}
         >
           <div className="flex items-center justify-center gap-1">
-            Frames Similarity
+            Max Frames Similarity
             <ArrowDown 
               className={`h-4 w-4 text-gray-500 ${
                 order === 'asc' && sortBy === 'max_similarity' ? 'text-violet-600 rotate-180 mb-1' : 
@@ -61,8 +61,22 @@ export function TableHeaderComponent({ order, setOrder, sortBy, setSortBy }: Tab
             />
           </div>
         </TableHead>
+        <TableHead 
+          className="text-center p-4 font-medium text-gray-500 cursor-pointer hover:bg-gray-100"
+          onClick={() => handleSortClick('avg_similarity')}
+        >
+          <div className="flex items-center justify-center gap-1">
+            Avg Frames Similarity
+            <ArrowDown 
+              className={`h-4 w-4 text-gray-500 ${
+                order === 'asc' && sortBy === 'avg_similarity' ? 'text-violet-600 rotate-180 mb-1' : 
+                order === 'desc' && sortBy === 'avg_similarity' ? 'text-violet-600' : ''
+              }`} 
+            />
+          </div>
+        </TableHead>
         <TableHead className="text-center p-4 font-medium text-gray-500">
-          Matching moments
+          Matching Frames
         </TableHead>
         <TableHead 
           className="text-center p-4 font-medium text-gray-500 cursor-pointer hover:bg-gray-100"

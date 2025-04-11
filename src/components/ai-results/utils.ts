@@ -4,8 +4,8 @@ import { toast } from "sonner";
 export function getSimilarityColor(similarity: number): string {
   if (similarity >= 90) return "bg-red-100 text-red-700 border-red-200";
   if (similarity >= 80) return "bg-orange-100 text-orange-700 border-orange-200";
-  if (similarity >= 70) return "bg-yellow-100 text-yellow-700 border-yellow-200";
-  if (similarity >= 60) return "bg-blue-100 text-blue-700 border-blue-200";
+  if (similarity >= 70) return "bg-amber-100 text-amber-700 border-amber-200";
+  if (similarity >= 60) return "bg-yellow-100 text-yellow-700 border-yellow-200";
   return "bg-gray-100 text-gray-700 border-gray-200";
 }
 
