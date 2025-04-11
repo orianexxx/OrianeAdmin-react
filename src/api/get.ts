@@ -140,9 +140,10 @@ const apiGet = (
   };
 
   const getNumberOfMatches = async (
-    jobId: string
+    jobId: string,
+    threshold: number
   ): Promise<{ matches: number }> => {
-    const url = `/api/ai/results/matches/number/${jobId}`;
+    const url = `/api/ai/results/matches/number/${jobId}?threshold=${threshold}`;
     return await apiCall(apiClient, url, navigate);
   };
 

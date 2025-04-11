@@ -19,6 +19,7 @@ interface AiJob extends isAuditable{
   use_gpu: boolean;
   monitored_video: string;
   published_date: Date;
+  threshold: number;
   processed_videos: number[];
   start_dates: Date[];
   end_dates: Date[];

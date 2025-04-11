@@ -4,16 +4,17 @@ import useApi from "@/hooks/useApi";
 
 interface MatchesProps {
   jobId: string;
+  threshold: number;
 }
 
 const SECONDS_TO_UPDATE = 10;
 
-export const Matches: React.FC<MatchesProps> = ({ jobId }) => {
+export const Matches: React.FC<MatchesProps> = ({ jobId, threshold }) => {
   const [numberOfMatches, setNumberOfMatches] = useState<number>(0);
   const { get } = useApi();
 
   const fetchNumberOfMatches = async () => {
-    const res = await get.getNumberOfMatches(jobId);
+    const res = await get.getNumberOfMatches(jobId, threshold);
     if (res) {
       setNumberOfMatches(res.matches);
     }

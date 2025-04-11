@@ -46,7 +46,7 @@ import { JobDuration } from "./JobDuration";
 const LIMIT = 25;
 
 export default function AiJobsTable() {
-  const { get, post } = useApi();
+  const { get, post, put } = useApi();
   const [searchTerm, setSearchTerm] = useState<string>("");
   const [data, setData] = useState<AiJob[]>([]);
   const [loading, setLoading] = useState(false);
@@ -58,6 +58,7 @@ export default function AiJobsTable() {
   const [jobStates, setJobStates] = useState<{ [key: string]: string }>({});
   const [newContents, setNewContents] = useState<Record<string, number>>({});
   const { copyToClipboard } = useClipboard();
+  const [editingThreshold, setEditingThreshold] = useState<string | null>(null);
 
   const handleJobStateUpdate = (jobId: string, state: string) => {
     setJobStates((prev) => ({
@@ -238,6 +239,22 @@ export default function AiJobsTable() {
     return `https://www.instagram.com/reels/${code}/`;
   };
 
+  const handleThresholdEdit = async (jobId: string, newThreshold: number) => {
+    try {
+      const success = await put.updateAiJobThreshold(jobId, newThreshold);
+      if (success) {
+        toast.success('Threshold updated successfully');
+        setEditingThreshold(null);
+        refresh(); // Refresh the table data
+      } else {
+        throw new Error('Failed to update threshold');
+      }
+    } catch (error) {
+      console.error('Error updating threshold:', error);
+      toast.error('Failed to update threshold');
+    }
+  };
+
   return (
     <>
       <div className="p-6 w-full">
@@ -264,6 +281,7 @@ export default function AiJobsTable() {
                     <TableHead className="text-center">Progress</TableHead>
                     <TableHead className="text-center">State</TableHead>
                     <TableHead className="text-center">Duration</TableHead>
+                    <TableHead className="text-center">Threshold</TableHead>
                     <TableHead className="text-center">Matches</TableHead>
                     <TableHead className="text-center">New Content</TableHead>
                     <TableHead className="text-center">Actions</TableHead>
@@ -399,8 +417,46 @@ export default function AiJobsTable() {
                             />
                           </div>
                         </TableCell>
+                        <TableCell className="text-center">
+                          {editingThreshold === item.id ? (
+                            <form
+                              onSubmit={(e) => {
+                                e.preventDefault();
+                                const value = parseFloat((e.target as any).threshold.value);
+                                if (!isNaN(value)) {
+                                  handleThresholdEdit(item.id, value);
+                                }
+                              }}
+                              className="flex items-center justify-center"
+                            >
+                              <input
+                                name="threshold"
+                                type="number"
+                                step="0.01"
+                                defaultValue={item.threshold}
+                                className="w-20 text-center border rounded p-1 font-mono text-sm"
+                                autoFocus
+                                onBlur={(e) => {
+                                  const value = parseFloat(e.target.value);
+                                  if (!isNaN(value)) {
+                                    handleThresholdEdit(item.id, value);
+                                  } else {
+                                    setEditingThreshold(null);
+                                  }
+                                }}
+                              />
+                            </form>
+                          ) : (
+                            <span 
+                              className="font-mono text-sm cursor-pointer hover:bg-gray-100 px-2 py-1 rounded"
+                              onClick={() => setEditingThreshold(item.id)}
+                            >
+                              {item.threshold}
+                            </span>
+                          )}
+                        </TableCell>
                         <TableCell className="text-center space-y-2">
-                          <Matches jobId={item.id} />
+                          <Matches jobId={item.id} threshold={item.threshold} />
                         </TableCell>
                         <TableCell className="items-center justify-center space-y-2">
                           <div className="flex w-[90%] mx-auto justify-center text-center gap-1.5">
