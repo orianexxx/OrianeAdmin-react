@@ -20,9 +20,11 @@ interface AiJob extends isAuditable{
   monitored_video: string;
   published_date: Date;
   threshold: number;
-  processed_videos: number[];
+  start_videos: number[];
+  end_videos: number[];
   start_dates: Date[];
   end_dates: Date[];
+  cost_estimations: number[];
 }
 
 type AiJobs = AiJob[];
