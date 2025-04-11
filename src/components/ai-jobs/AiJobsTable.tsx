@@ -255,6 +255,10 @@ export default function AiJobsTable() {
     }
   };
 
+  const getProgress = (progress: number, total: number) => {
+    return Math.round((progress / total) * 10000) / 100;
+  };
+
   return (
     <>
       <div className="p-6 w-full">
@@ -280,7 +284,7 @@ export default function AiJobsTable() {
                     <TableHead className="text-center">GPU</TableHead>
                     <TableHead className="text-center">Progress</TableHead>
                     <TableHead className="text-center">State</TableHead>
-                    <TableHead className="text-center">Duration</TableHead>
+                    <TableHead className="text-center">Runs</TableHead>
                     <TableHead className="text-center">Threshold</TableHead>
                     <TableHead className="text-center">Matches</TableHead>
                     <TableHead className="text-center">New Content</TableHead>
@@ -409,13 +413,21 @@ export default function AiJobsTable() {
                           </div>
                         </TableCell>
                         <TableCell className="text-center">
-                          <div className="flex flex-col items-center gap-1">
-                            <JobDuration
-                              startDate={item.start_dates[0]}
-                              endDate={item.end_dates[item.end_dates.length - 1]}
-                              jobState={jobStates[item.id]}
-                            />
-                          </div>
+                          {item.start_videos?.map((e, i) => {
+                            return (
+                              <div className="flex flex-col items-center gap-1">
+                                <span className="font-mono text-sm">Run {i + 1}</span>
+                                <div className="flex flex-col items-center gap-1">
+                                  {item.end_videos[i]}/{e} <span>{getProgress(item.end_videos[i], e)}%</span>
+                                </div>
+                                <JobDuration
+                                  startDate={item.start_dates[i]}
+                                  endDate={item.end_dates[i]}
+                                  jobState={jobStates[item.id]}
+                                />
+                              </div>
+                            )
+                          })}
                         </TableCell>
                         <TableCell className="text-center">
                           {editingThreshold === item.id ? (

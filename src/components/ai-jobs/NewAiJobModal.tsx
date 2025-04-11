@@ -59,9 +59,12 @@ export const NewAiJobModal: React.FC<NewJobModalProps> = ({ isModalOpen, onClose
       use_gpu: gpu,
       monitored_video: monitoredVideo,
       published_date: publishedDate,
-      processed_videos: [],
+      start_videos: [],
+      end_videos: [],
       start_dates: [],
       end_dates: [],
+      cost_estimations: [],
+      threshold: 0.5,
     };
     try {
       const jobId = await postAiJob(jobBody);
