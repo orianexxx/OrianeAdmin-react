@@ -93,6 +93,12 @@ const apiPost = (
     return await apiCall(apiClient, "/api/ai/jobs", navigate, "POST", body);
   };
 
+  const markAsMistakenMatch = async (id: string) => {
+    return await apiCall(apiClient, `/api/ai/results/matches/mistaken/${id}`, 
+      navigate, "POST"
+    );
+  };
+
   return {
     login,
     signUp,
@@ -104,6 +110,7 @@ const apiPost = (
     uploadCSV,
     addWatchedHandle,
     aiJobs,
+    markAsMistakenMatch,
   };
 };
 

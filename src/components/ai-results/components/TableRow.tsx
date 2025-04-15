@@ -12,7 +12,9 @@ import {
   CheckCircle2,
   Eye,
   ArrowUp,
+  AlertTriangle,
 } from "lucide-react";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { TableCell } from "@/components/ui/table";
@@ -45,6 +47,7 @@ interface TableRowProps {
   onMouseEnter: (id: string) => void;
   onMouseLeave: () => void;
   threshold: number;
+  showMistakenMatchBtn?: boolean;
 }
 
 export function TableRow({
@@ -54,14 +57,20 @@ export function TableRow({
   onMouseEnter,
   onMouseLeave,
   threshold,
+  showMistakenMatchBtn = false,
 }: TableRowProps) {
-  const { get } = useApi();
+  const { get, post } = useApi();
   const [isFrameViewerOpen, setIsFrameViewerOpen] = useState(false);
   const [selectedFrame, setSelectedFrame] = useState<FrameResult | null>(null);
 
   const getImageUrl = useCallback(async (id_code: string) => {
     return get.getImageUrl(id_code);
   }, []);
+
+  const markAsMistakenMatch = async (id: string) => {
+    await post.markAsMistakenMatch(id);
+    toast.success("Marked as a mistaken match");
+  };
 
   const renderMatchingFrames = (frames: FrameResult[]) => {
     const filtered = frames?.filter((frame) => {
@@ -434,6 +443,15 @@ export function TableRow({
                   <Download className="h-4 w-4" />
                   Export report
                 </DropdownMenuItem>
+                {showMistakenMatchBtn && (
+                  <DropdownMenuItem
+                    className="cursor-pointer flex items-center gap-2 py-2"
+                    onClick={() => markAsMistakenMatch(result.id)}
+                  >
+                    <AlertTriangle className="h-4 w-4" />
+                    Mark as a mistaken match
+                  </DropdownMenuItem>
+                )}
               </DropdownMenuContent>
             </DropdownMenu>
           </div>

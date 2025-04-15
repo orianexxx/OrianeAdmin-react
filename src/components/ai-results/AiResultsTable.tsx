@@ -1,8 +1,8 @@
 import { useState, useEffect } from "react";
-import { Input } from "@/components/ui/input";
-import useApi from "@/hooks/useApi";
 import { toast } from "sonner";
-import { Sparkles } from "lucide-react";
+import { Sparkles, RefreshCwIcon } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
 import { Table, TableBody } from "@/components/ui/table";
@@ -10,9 +10,10 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { TableHeaderComponent } from "./components/TableHeader";
 import { TableRow } from "./components/TableRow";
 import { PaginationComponent } from "./components/PaginationComponent";
+import { TableSkeleton } from "./components/TableSkeleton";
 import { AIResult, TabType } from "./types";
 import { formatNumber, calculatePagination } from "./utils";
-import { TableSkeleton } from "./components/TableSkeleton";
+import useApi from "@/hooks/useApi";
 
 const LIMIT = 25;
 
@@ -172,6 +173,14 @@ export default function AIResultsList() {
     setOffset(newOffset);
   };
 
+  const refresh = () => {
+    if (activeTab === "all") {
+      fetchAIResults(offset, LIMIT, debouncedSearchTerm);
+    } else if (activeTab === "matches") {
+      fetchAIMatches(offset, LIMIT, debouncedSearchTerm);
+    }
+  };
+
   return (
     <div className="p-6 w-full">
       <div className="flex items-center gap-3 mb-3">
@@ -182,7 +191,6 @@ export default function AIResultsList() {
           AI Results
         </h2>
       </div>
-
       <Tabs
         value={activeTab}
         onValueChange={(value) => {
@@ -205,7 +213,6 @@ export default function AIResultsList() {
             Matches
           </TabsTrigger>
         </TabsList>
-
         <div className="flex flex-wrap justify-between items-center mb-4 gap-4">
           <Input
             placeholder="Search results..."
@@ -220,9 +227,16 @@ export default function AIResultsList() {
             >
               {formatNumber(count)} records
             </Badge>
+            <Button
+              variant="outline"
+              size="icon"
+              onClick={refresh}
+              className="border-gray-200 bg-white hover:bg-gray-50 shadow-sm h-7 w-7"
+            >
+              <RefreshCwIcon className="h-4 w-4" />
+            </Button>
           </div>
         </div>
-
         <TooltipProvider>
           <TabsContent value="all">
             <div className="border rounded-lg overflow-x-auto w-full">
@@ -275,6 +289,7 @@ export default function AIResultsList() {
                         onMouseEnter={() => {}}
                         onMouseLeave={() => {}}
                         threshold={thresholds[result.job_id]}
+                        showMistakenMatchBtn={activeTab === "matches"}
                       />
                     ))
                   )}
