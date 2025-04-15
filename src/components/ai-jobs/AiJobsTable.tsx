@@ -241,11 +241,13 @@ export default function AiJobsTable() {
 
   const handleThresholdEdit = async (jobId: string, newThreshold: number) => {
     try {
-      const success = await put.updateAiJobThreshold(jobId, newThreshold);
+      // Convert percentage input back to decimal (60 -> 0.6)
+      const decimalThreshold = newThreshold / 100;
+      const success = await put.updateAiJobThreshold(jobId, decimalThreshold);
       if (success) {
         toast.success('Threshold updated successfully');
         setEditingThreshold(null);
-        refresh(); // Refresh the table data
+        refresh();
       } else {
         throw new Error('Failed to update threshold');
       }
@@ -476,8 +478,10 @@ export default function AiJobsTable() {
                               <input
                                 name="threshold"
                                 type="number"
-                                step="0.01"
-                                defaultValue={item.threshold}
+                                step="1"
+                                min="0"
+                                max="100"
+                                defaultValue={Math.round(item.threshold * 100)}
                                 className="w-20 text-center border rounded p-1 font-mono text-sm"
                                 autoFocus
                                 onBlur={(e) => {
@@ -495,7 +499,7 @@ export default function AiJobsTable() {
                               className="font-mono text-sm cursor-pointer hover:bg-gray-100 px-2 py-1 rounded"
                               onClick={() => setEditingThreshold(item.id)}
                             >
-                              {item.threshold}
+                              {Math.round(item.threshold * 100)}%
                             </span>
                           )}
                         </TableCell>
