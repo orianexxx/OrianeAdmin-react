@@ -1,7 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { useState } from "react";
 import {
   Dialog,
   DialogContent,
@@ -9,307 +8,174 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { Maximize2, Eye, BarChart3 } from "lucide-react";
 import { S3Image } from "@/components/common/S3Image";
 import useApi from "@/hooks/useApi";
 import { FrameResult } from "./types";
-// import { modalVariants } from "@/lib/animations";
+import { Badge } from "@/components/ui/badge";
+import { ChevronLeft, ChevronRight, Eye, BarChart2 } from "lucide-react";
+import { motion } from "framer-motion";
 
 interface FrameViewerModalProps {
   isOpen: boolean;
   onClose: () => void;
+  allFrames: FrameResult[][] | null;
   monitoredCode: string;
   watchedCode: string;
-  frameResult: FrameResult;
 }
 
 export const FrameViewerModal = ({
   isOpen,
   onClose,
+  allFrames,
   monitoredCode,
   watchedCode,
-  frameResult,
 }: FrameViewerModalProps) => {
-  const { get } = useApi();
-  const [monitoredFrameUrl, setMonitoredFrameUrl] = useState<string>("");
-  const [watchedFrameUrl, setWatchedFrameUrl] = useState<string>("");
-  const [loading, setLoading] = useState(false);
-  const [fullscreenImage, setFullscreenImage] = useState<string | null>(null);
+  const api = useApi();
+  const [currentFrameIndex, setCurrentFrameIndex] = useState(0);
 
-  const getMonitoredFrameUrl = async (id_code: string) => {
-    return get.getFramesImage(id_code, frameResult.monitored_frame);
-  };
+  const currentFrameGroup = allFrames?.[0] || [];
+  const currentFrame = currentFrameGroup[currentFrameIndex];
+  const totalFrames = currentFrameGroup.length || 0;
 
-  const getWatchedFrameUrl = async (id_code: string) => {
-    return get.getFramesImage(id_code, frameResult.watched_frame);
-  };
-
-  useEffect(() => {
-    if (isOpen) {
-      loadFrames();
-    }
-  }, [isOpen]);
-
-  const loadFrames = async () => {
-    try {
-      setLoading(true);
-      const monitoredUrl = await get.getFramesImage(
-        monitoredCode,
-        frameResult.monitored_frame
-      );
-      setMonitoredFrameUrl(monitoredUrl);
-      const watchedUrl = await get.getFramesImage(
-        watchedCode,
-        frameResult.watched_frame
-      );
-      setWatchedFrameUrl(watchedUrl);
-    } catch (error) {
-      console.error("Error loading frames:", error);
-    } finally {
-      setLoading(false);
+  const handlePreviousFrame = () => {
+    if (currentFrameIndex > 0) {
+      setCurrentFrameIndex(currentFrameIndex - 1);
     }
   };
 
-  const getSimilarityColor = (percentage: number): string => {
-    if (percentage >= 90) return "bg-emerald-500";
-    if (percentage >= 75) return "bg-green-500";
-    if (percentage >= 60) return "bg-yellow-500";
-    return "bg-red-500";
+  const handleNextFrame = () => {
+    if (currentFrameIndex < currentFrameGroup.length - 1) {
+      setCurrentFrameIndex(currentFrameIndex + 1);
+    }
+  };
+
+  const renderFrame = (frame: FrameResult, type: "monitored" | "watched") => {
+    const frameNumber =
+      type === "monitored" ? frame.monitored_frame : frame.watched_frame;
+    const videoCode = type === "monitored" ? monitoredCode : watchedCode;
+    const similarity = (Number(frame.similarity) * 100).toFixed(2);
+
+    return (
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.3 }}
+        className="relative w-full max-w-[360px] mx-auto"
+      >
+        <div className="relative bg-black rounded-[40px] p-3 border-[14px] border-[#363841] shadow-xl">
+          <div className="absolute top-0 left-1/2 transform -translate-x-1/2 w-[120px] h-[30px] bg-[#363841] rounded-b-[20px] z-10"></div>
+          <div className="relative rounded-[22px] overflow-hidden bg-black">
+            <div className="pt-[12px] px-4 pb-3 bg-gradient-to-b from-gray-900 to-black">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <div className="w-6 h-6 rounded-full bg-gradient-to-br from-violet-500 to-fuchsia-600 flex items-center justify-center">
+                    <Eye className="h-4 w-4 text-white" />
+                  </div>
+                  <span className="text-white text-sm font-medium">
+                    Frame #{frameNumber}
+                  </span>
+                </div>
+                <Badge className="bg-gradient-to-r from-violet-600 to-fuchsia-600 text-white border-none shadow-sm">
+                  <BarChart2 className="h-3.5 w-3.5 mr-1.5" />
+                  {similarity}% Match
+                </Badge>
+              </div>
+            </div>
+            <div className="relative pb-[177.77%]">
+              <div className="absolute inset-0">
+                <div className="w-full h-full overflow-hidden">
+                  <S3Image
+                    id_code={videoCode}
+                    getImageUrl={(code) =>
+                      api.get.getFramesImage(code, frameNumber)
+                    }
+                    alt={`${type} Frame ${frameNumber}`}
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </motion.div>
+    );
   };
 
   return (
-    <>
-      <Dialog open={isOpen} onOpenChange={onClose}>
-        <DialogContent className="max-w-5xl max-h-[90vh] overflow-y-auto p-4">
-          <motion.div
-            initial="hidden"
-            animate="visible"
-            exit="exit"
-            // variants={modalVariants}
-          >
-            <DialogHeader>
-              <DialogTitle className="text-xl font-bold flex items-center gap-2">
-                <BarChart3 className="h-5 w-5 text-violet-500" />
+    <Dialog open={isOpen} onOpenChange={onClose}>
+      <DialogContent className="max-w-5xl bg-white/80 backdrop-blur-sm border-0 shadow-2xl">
+        <DialogHeader className="border-b border-gray-100 pb-4">
+          <DialogTitle className="flex items-center gap-3">
+            <div className="bg-gradient-to-br from-violet-500 to-fuchsia-600 p-2.5 rounded-xl shadow-md">
+              <Eye className="h-5 w-5 text-white" />
+            </div>
+            <div className="flex items-center justify-between w-full">
+              <h2 className="text-2xl font-semibold bg-gradient-to-r from-violet-600 via-fuchsia-600 to-violet-600 bg-clip-text text-transparent">
                 Frame Comparison
-              </DialogTitle>
-            </DialogHeader>
-
-            {loading ? (
-              <motion.div
-                className="flex items-center justify-center h-48"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ duration: 0.3 }}
+              </h2>
+              <Badge
+                variant="outline"
+                className="bg-violet-50 text-violet-600 border-violet-200 px-3 py-1.5"
               >
-                <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-violet-600" />
-              </motion.div>
-            ) : (
-              <motion.div
-                className="space-y-4"
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.4 }}
-              >
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  {/* Monitored Frame */}
-                  <motion.div
-                    className="space-y-2"
-                    initial={{ x: -20, opacity: 0 }}
-                    animate={{ x: 0, opacity: 1 }}
-                    transition={{ delay: 0.2 }}
-                  >
-                    <div className="flex items-center justify-between">
-                      <Badge
-                        variant="outline"
-                        className="bg-violet-50 text-violet-600 border-violet-200 px-3 py-1"
-                      >
-                        <Eye className="h-3.5 w-3.5 mr-1.5" />
-                        Monitored Frame {frameResult.monitored_frame}
-                      </Badge>
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        className="h-8 w-8 p-0"
-                        onClick={() => setFullscreenImage(monitoredFrameUrl)}
-                      >
-                        <Maximize2 className="h-4 w-4" />
-                      </Button>
-                    </div>
-                    <motion.div
-                      className="relative group overflow-hidden rounded-lg border border-gray-200 shadow-md h-[200px]"
-                      whileHover={{ scale: 1.02 }}
-                      transition={{
-                        type: "spring",
-                        stiffness: 400,
-                        damping: 25,
-                      }}
-                    >
-                      <S3Image
-                        id_code={monitoredCode}
-                        getImageUrl={getMonitoredFrameUrl}
-                        alt={`Monitored Frame ${frameResult.monitored_frame}`}
-                      />
-                      <div className="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition-colors duration-300"></div>
-                    </motion.div>
-                  </motion.div>
+                <BarChart2 className="h-3.5 w-3.5 mr-1.5" />
+                Match {currentFrameIndex + 1} of {totalFrames}
+              </Badge>
+            </div>
+          </DialogTitle>
+        </DialogHeader>
 
-                  {/* Watched Frame */}
-                  <motion.div
-                    className="space-y-2"
-                    initial={{ x: 20, opacity: 0 }}
-                    animate={{ x: 0, opacity: 1 }}
-                    transition={{ delay: 0.3 }}
-                  >
-                    <div className="flex items-center justify-between">
-                      <Badge
-                        variant="outline"
-                        className="bg-blue-50 text-blue-600 border-blue-200 px-3 py-1"
-                      >
-                        <Eye className="h-3.5 w-3.5 mr-1.5" />
-                        Watched Frame {frameResult.watched_frame}
-                      </Badge>
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        className="h-8 w-8 p-0"
-                        onClick={() => setFullscreenImage(watchedFrameUrl)}
-                      >
-                        <Maximize2 className="h-4 w-4" />
-                      </Button>
-                    </div>
-                    <motion.div
-                      className="relative group overflow-hidden rounded-lg border border-gray-200 shadow-md h-[200px]"
-                      whileHover={{ scale: 1.02 }}
-                      transition={{
-                        type: "spring",
-                        stiffness: 400,
-                        damping: 25,
-                      }}
-                    >
-                      <S3Image
-                        id_code={watchedCode}
-                        getImageUrl={getWatchedFrameUrl}
-                        alt={`Watched Frame ${frameResult.watched_frame}`}
-                      />
-                      <div className="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition-colors duration-300"></div>
-                    </motion.div>
-                  </motion.div>
-                </div>
+        <div className="grid grid-cols-2 gap-8 py-6">
+          {currentFrame && (
+            <>
+              <div>
+                <h3 className="text-sm font-medium text-gray-500 mb-4 flex items-center gap-2">
+                  <Badge className="bg-gradient-to-r from-blue-500 to-blue-600 text-white border-none">
+                    Monitored Frame
+                  </Badge>
+                </h3>
+                {renderFrame(currentFrame, "monitored")}
+              </div>
+              <div>
+                <h3 className="text-sm font-medium text-gray-500 mb-4 flex items-center gap-2">
+                  <Badge className="bg-gradient-to-r from-purple-500 to-purple-600 text-white border-none">
+                    Watched Frame
+                  </Badge>
+                </h3>
+                {renderFrame(currentFrame, "watched")}
+              </div>
+            </>
+          )}
+        </div>
 
-                <motion.div
-                  className="flex flex-col items-center justify-center p-3 bg-gray-50 rounded-lg border border-gray-100"
-                  initial={{ y: 20, opacity: 0 }}
-                  animate={{ y: 0, opacity: 1 }}
-                  transition={{ delay: 0.4 }}
-                >
-                  <div className="flex items-center gap-3 mb-1">
-                    <div className="text-sm text-gray-500">Similarity</div>
-                    <div className="flex items-center gap-1.5">
-                      <motion.div
-                        className={`h-2.5 w-2.5 rounded-full ${getSimilarityColor(
-                          frameResult.similarity * 100
-                        )}`}
-                        initial={{ scale: 0 }}
-                        animate={{ scale: 1 }}
-                        transition={{
-                          type: "spring",
-                          stiffness: 400,
-                          damping: 10,
-                        }}
-                      ></motion.div>
-                      <motion.span
-                        className="font-bold text-lg"
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: 1 }}
-                        transition={{ delay: 0.5 }}
-                      >
-                        {(frameResult.similarity * 100).toFixed(2)}%
-                      </motion.span>
-                    </div>
-                  </div>
-                  <motion.div
-                    className="w-full bg-gray-200 rounded-full h-2 mb-1"
-                    initial={{ scaleX: 0 }}
-                    animate={{ scaleX: 1 }}
-                    transition={{ delay: 0.6, duration: 0.5 }}
-                  >
-                    <motion.div
-                      className={`h-2 rounded-full ${getSimilarityColor(
-                        frameResult.similarity * 100
-                      )}`}
-                      initial={{ width: 0 }}
-                      animate={{ width: `${frameResult.similarity * 100}%` }}
-                      transition={{
-                        delay: 0.7,
-                        duration: 0.8,
-                        ease: "easeOut",
-                      }}
-                    ></motion.div>
-                  </motion.div>
-                  <motion.p
-                    className="text-xs text-gray-500 text-center"
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    transition={{ delay: 0.8 }}
-                  >
-                    {frameResult.similarity * 100 >= 90
-                      ? "Excellent match. Frames are nearly identical."
-                      : frameResult.similarity * 100 >= 75
-                      ? "Good match. Most key elements are similar."
-                      : frameResult.similarity * 100 >= 60
-                      ? "Moderate similarity. Some elements match."
-                      : "Low similarity. Significant differences detected."}
-                  </motion.p>
-                </motion.div>
-              </motion.div>
-            )}
-          </motion.div>
-        </DialogContent>
-      </Dialog>
-
-      <AnimatePresence>
-        {fullscreenImage && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[100] bg-black/90 flex items-center justify-center"
-            onClick={(e) => {
-              e.stopPropagation();
-              setFullscreenImage(null);
-            }}
+        <div className="flex justify-between items-center mt-4 pt-4 border-t border-gray-100">
+          <Button
+            onClick={handlePreviousFrame}
+            disabled={currentFrameIndex === 0}
+            variant="outline"
+            className="flex items-center gap-2 border-gray-200 bg-white hover:bg-gray-50 shadow-sm disabled:opacity-50"
           >
-            <motion.div
-              className="relative max-w-[90vw] max-h-[90vh]"
-              initial={{ scale: 0.9, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.9, opacity: 0 }}
-              transition={{ type: "spring", stiffness: 300, damping: 25 }}
-              onClick={(e) => e.stopPropagation()}
-            >
-              <img
-                src={fullscreenImage}
-                alt="Fullscreen view"
-                className="max-w-full max-h-[90vh] object-contain"
-                onClick={(e) => e.stopPropagation()}
-              />
-              <Button
-                variant="secondary"
-                size="sm"
-                className="absolute top-4 right-4 bg-black/50 hover:bg-black/70 text-white border-0 transition-colors duration-200"
-                onClick={(e) => {
-                  e.preventDefault();
-                  e.stopPropagation();
-                  setFullscreenImage(null);
-                }}
-              >
-                Close
-              </Button>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </>
+            <ChevronLeft className="h-4 w-4" />
+            Previous
+          </Button>
+
+          <div className="flex items-center gap-2">
+            <Badge className="bg-gray-100 text-gray-700 border-none px-2.5 py-1.5">
+              {currentFrameIndex + 1} of {totalFrames} matches
+            </Badge>
+          </div>
+
+          <Button
+            onClick={handleNextFrame}
+            disabled={currentFrameIndex === currentFrameGroup.length - 1}
+            variant="outline"
+            className="flex items-center gap-2 border-gray-200 bg-white hover:bg-gray-50 shadow-sm disabled:opacity-50"
+          >
+            Next
+            <ChevronRight className="h-4 w-4" />
+          </Button>
+        </div>
+      </DialogContent>
+    </Dialog>
   );
 };
+
+export default FrameViewerModal;

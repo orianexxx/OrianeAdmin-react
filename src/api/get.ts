@@ -181,28 +181,6 @@ const apiGet = (
     );
   };
 
-  const contentRefresh = async (): Promise<{
-    success: boolean;
-    message: string;
-  }> => {
-    return await apiCall(
-      apiClient,
-      `/api/content/refresh-content/all`,
-      undefined,
-      "GET"
-    );
-  };
-
-  const contentRefreshProgress = async (): Promise<{
-    progress: number;
-  }> => {
-    return await apiCall(
-      apiClient,
-      `/api/content/refresh-content/all/progress`,
-      undefined,
-      "GET"
-    );
-  };
   const contentUpdate = async (): Promise<{
     success: boolean;
     message: string;
@@ -558,7 +536,10 @@ const apiGet = (
     state: string;
   }> => {
     return await apiCall(
-      apiClient, `/api/video-frames/extraction/${code}/state`, undefined, "GET"
+      apiClient,
+      `/api/video-frames/extraction/${code}/state`,
+      undefined,
+      "GET"
     );
   };
 
@@ -566,7 +547,10 @@ const apiGet = (
     code: string
   ): Promise<{ total: number; extracted: number; progress: number }> => {
     return await apiCall(
-      apiClient, `/api/video-frames/extraction/${code}/progress-in-memory`, undefined, "GET"
+      apiClient,
+      `/api/video-frames/extraction/${code}/progress-in-memory`,
+      undefined,
+      "GET"
     );
   };
 
@@ -575,21 +559,41 @@ const apiGet = (
   ): Promise<{
     state: string;
   }> => {
-    return await apiCall(apiClient, `/api/ai/jobs/${jobId}/state`, undefined, "GET");
+    return await apiCall(
+      apiClient,
+      `/api/ai/jobs/${jobId}/state`,
+      undefined,
+      "GET"
+    );
   };
 
   const getAnalysisProgress = async (
     jobId: string
   ): Promise<{ total: number; analyzed: number; progress: number }> => {
-    return await apiCall(apiClient, `/api/ai/jobs/${jobId}/progress-in-memory`, undefined, "GET");
+    return await apiCall(
+      apiClient,
+      `/api/ai/jobs/${jobId}/progress-in-memory`,
+      undefined,
+      "GET"
+    );
   };
 
   const getAiJobThresholds = async (): Promise<Record<string, number>> => {
-    return await apiCall(apiClient, `/api/ai/jobs/all-thresholds`, undefined, "GET");
+    return await apiCall(
+      apiClient,
+      `/api/ai/jobs/all-thresholds`,
+      undefined,
+      "GET"
+    );
   };
 
   const getAiJobThreshold = async (jobId: string): Promise<number> => {
-    return await apiCall(apiClient, `/api/ai/jobs/${jobId}/threshold`, undefined, "GET");
+    return await apiCall(
+      apiClient,
+      `/api/ai/jobs/${jobId}/threshold`,
+      undefined,
+      "GET"
+    );
   };
 
   return {
@@ -617,8 +621,6 @@ const apiGet = (
     monitoredVideosByUsernames,
     allVideoCodes,
     aiJobs,
-    contentRefresh,
-    contentRefreshProgress,
     contentUpdate,
     contentUpdateProgress,
     watchedVideosStatsByShortcode,

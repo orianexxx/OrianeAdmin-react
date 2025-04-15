@@ -22,7 +22,6 @@ interface ContentTableProps {
 export const ContentTable = ({
   type,
   data,
-  onStatusToggle,
   onUserClick,
   onRefresh,
   refreshingContentCode,
@@ -53,7 +52,6 @@ export const ContentTable = ({
                 <ContentTableRow
                   key={item.id}
                   item={item}
-                  onStatusToggle={onStatusToggle}
                   onUserClick={onUserClick}
                   type={type}
                   onRefresh={onRefresh}

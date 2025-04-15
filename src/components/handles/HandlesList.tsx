@@ -84,6 +84,9 @@ export default function HandlesList() {
     useState<InstagramProfile | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [loadingScraping, setLoadingScraping] = useState<string | null>(null);
+  const [contentRefreshStates, setContentRefreshStates] = useState<{
+    [key: string]: boolean;
+  }>({});
   const [_isLoading, setIsLoading] = useState(true);
   const [_error, setError] = useState<string | null>(null);
   const [profileError, setProfileError] = useState(false);
@@ -526,13 +529,14 @@ export default function HandlesList() {
   };
 
   const startContentScraping = async (username: string) => {
-    setLoadingScraping(username);
-
     try {
+      // Set loading state for this specific user's content refresh
+      setContentRefreshStates((prev) => ({ ...prev, [username]: true }));
+
       const result = await api.get.refreshWatchedContentByUser(username);
 
       if (result.success) {
-        toast.success("Success", {
+        toast.info("Success", {
           description: result.message,
         });
       } else {
@@ -542,10 +546,11 @@ export default function HandlesList() {
       }
     } catch (err: any) {
       toast.error("Error", {
-        description: "An unexpected error occurred during scraping.",
+        description: "An unexpected error occurred during content refresh.",
       });
     } finally {
-      setLoadingScraping(null);
+      // Clear loading state for this specific user
+      setContentRefreshStates((prev) => ({ ...prev, [username]: false }));
     }
   };
 
@@ -1176,22 +1181,27 @@ export default function HandlesList() {
                                   )}
                                   <span>Refresh Profile</span>
                                 </DropdownMenuItem>
-                                {activeTab === "watched" && (
-                                  <DropdownMenuItem
-                                    onClick={() =>
-                                      startContentScraping(user.username)
-                                    }
-                                    disabled={loadingScraping === user.username}
-                                    className="flex items-center gap-2"
-                                  >
-                                    {loadingScraping === user.username ? (
-                                      <Loader2 className="h-4 w-4 animate-spin text-violet-600" />
-                                    ) : (
-                                      <BarChart3 className="h-4 w-4 text-violet-600" />
-                                    )}
-                                    <span>Refresh Content</span>
-                                  </DropdownMenuItem>
-                                )}
+                                <DropdownMenuItem
+                                  onClick={() =>
+                                    startContentScraping(user.username)
+                                  }
+                                  disabled={
+                                    contentRefreshStates[user.username] ||
+                                    loadingScraping === user.username
+                                  }
+                                  className="flex items-center gap-2"
+                                >
+                                  {contentRefreshStates[user.username] ? (
+                                    <Loader2 className="h-4 w-4 animate-spin text-violet-600" />
+                                  ) : (
+                                    <BarChart3 className="h-4 w-4 text-violet-600" />
+                                  )}
+                                  <span>
+                                    {contentRefreshStates[user.username]
+                                      ? "Refreshing..."
+                                      : "Refresh Content"}
+                                  </span>
+                                </DropdownMenuItem>
                                 <DropdownMenuItem
                                   onClick={() =>
                                     openProfileModal(user.username)
