@@ -388,57 +388,35 @@ export default function AiJobsTable() {
                               jobId={item.id}
                               setJobIdState={handleJobStateUpdate}
                             />
-                            {item.state === "FINISHED" && (
-                              <div className="text-xs text-gray-500">
-                                <div>
-                                  {
-                                    new Date(
-                                      item.end_dates[item.end_dates.length - 1]
-                                    )
-                                      .toLocaleString()
-                                      .split(",")[0]
-                                  }
-                                </div>
-                                <div>
-                                  {
-                                    new Date(
-                                      item.end_dates[item.end_dates.length - 1]
-                                    )
-                                      .toLocaleString()
-                                      .split(",")[1]
-                                  }
-                                </div>
-                              </div>
-                            )}
                           </div>
                         </TableCell>
                         <TableCell className="text-center w-60">
-                          <div className="flex flex-col border rounded-lg p-2 justify-center space-y-2">
+                          <div className="flex flex-col border border-gray-200 rounded-lg p-2 pl-3 justify-start space-y-2">
                             {item.start_videos?.map((e, i) => {
                               return (
-                                <div className="flex flex-col items-center gap-1 justify-center">
-                                  <span className="font-mono text-sm">Run {i + 1}</span>
-                                  <div className="flex items-center gap-1 w-full justify-center text-[14px] text-gray-600">
-                                    {item.end_videos[i]?.toLocaleString()}/{e?.toLocaleString()} 
+                                <div className="flex flex-col items-center gap-1 justify-start">
+                                  <span className="font-mono text-sm text-start w-full">Run {i + 1}</span>
+                                  <div className="flex items-center gap-1 w-full justify-start text-[14px] text-gray-600">
+                                    ⛏️ {item.end_videos[i]?.toLocaleString()}/{e?.toLocaleString()} 
                                     <span>
                                       {getProgress(item.end_videos[i], e)}%
                                     </span>
                                   </div>
-                                  <div className="flex items-center gap-1 w-full justify-center text-[14px] text-gray-700">
+                                  <div className="flex items-center gap-1 w-full justify-start text-[14px] text-gray-700">
                                     <span className="text-sm">
                                       📅 {new Date(item.end_dates[i]).toLocaleString()}
                                     </span>
                                   </div>
-                                  <div className="flex flex-wrap items-center gap-1 w-full justify-center text-[14px] text-gray-700">
-                                    <span className="text-sm w-24">
-                                      💵 ${item.cost_estimations[i]?.toLocaleString()}
-                                    </span>
-                                    <span className="text-sm w-24">
+                                  <div className="flex flex-wrap text-start gap-1 w-full justify-start text-[14px] text-gray-700">
+                                    <span className="text-sm text-start">
                                       <JobDuration
                                         startDate={item.start_dates[i]}
                                         endDate={item.end_dates[i]}
                                         jobState={jobStates[item.id]}
                                       />
+                                    </span>
+                                    <span className="text-sm ml-4">
+                                      💵 ${item.cost_estimations[i]?.toLocaleString()}
                                     </span>
                                   </div>
                                 </div>
