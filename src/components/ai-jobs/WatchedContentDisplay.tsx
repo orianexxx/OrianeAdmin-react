@@ -114,7 +114,7 @@ export const WatchedContentDisplay: React.FC<WatchedContentDisplayProps> = ({
             <div className="ml-6 text-gray-500">
               <span>{watchedContentInfo.extracted.toLocaleString()} videos with extracted frames</span>
             </div>
-            <div className="ml-6 text-gray-500">
+            <div className="ml-6 text-gray-500 pt-1">
               ⚗️ <span>Extraction estimated cost: ${getExtractionExpCost(watchedContentInfo.watched_videos - watchedContentInfo.extracted)}</span>
             </div>
             <div className="ml-6 text-gray-500">
