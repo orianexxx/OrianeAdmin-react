@@ -60,6 +60,12 @@ const useApi = () => {
     put,
     patch,
     del,
+    contentUpdate: () =>
+      apiClient.get<{ success: boolean; message: string }>(
+        "/api/content/update"
+      ),
+    contentUpdateProgress: () =>
+      apiClient.get<{ progress: number }>("/api/content/update/progress"),
   };
 };
 

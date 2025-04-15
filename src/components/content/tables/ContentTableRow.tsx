@@ -3,8 +3,6 @@ import { useCallback } from "react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import {
-  Power,
-  PowerOff,
   BarChart3,
   MessageSquare,
   Share2,
@@ -36,7 +34,6 @@ import { LoadingSpinner } from "@/components/common/LoadingSpinner";
 
 interface ContentTableRowProps {
   item: BaseContent;
-  onStatusToggle: (content: BaseContent) => void;
   onUserClick: (username: string) => void;
   type: "monitored" | "watched";
   index?: number;
@@ -46,7 +43,6 @@ interface ContentTableRowProps {
 
 export const ContentTableRow = ({
   item,
-  onStatusToggle,
   onUserClick,
   onRefresh,
   refreshingContentCode,
@@ -307,26 +303,6 @@ export const ContentTableRow = ({
             </div>
           )}
         </Badge>
-      </TableCell>
-      <TableCell className="text-center align-middle">
-        <div className="flex items-center justify-center">
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={() => onStatusToggle(item)}
-            className={`${
-              item.status.toLowerCase() === "active"
-                ? "text-green-500 hover:text-green-600 hover:bg-green-50"
-                : "text-red-500 hover:text-red-600 hover:bg-red-50"
-            }`}
-          >
-            {item.status.toLowerCase() === "active" ? (
-              <PowerOff className="w-5 h-5" />
-            ) : (
-              <Power className="w-5 h-5" />
-            )}
-          </Button>
-        </div>
       </TableCell>
       <TableCell className="text-center align-middle">
         <div className="flex items-center justify-center">

@@ -25,10 +25,7 @@ import {
   TooltipProvider,
 } from "@/components/ui/tooltip";
 import { AIResult, FrameResult } from "../types";
-import {
-  getSimilarityColor,
-  downloadResultAsCSV,
-} from "../utils";
+import { getSimilarityColor, downloadResultAsCSV } from "../utils";
 import { S3Image } from "@/components/common/S3Image";
 import {
   DropdownMenu,
@@ -97,77 +94,28 @@ export function TableRow({
       );
     }
 
-    const momentResults = filtered?.map((frame) => ({
-      display: `${frame.watched_frame} | ${frame.monitored_frame}`,
-      similarity: (Number(frame.similarity) * 100).toFixed(2) + "%",
-      frame,
-    }));
-
-    const badgeElements = momentResults?.map((result, idx) => (
-      <Tooltip key={idx}>
-        <TooltipTrigger>
-          <Badge
-            className="bg-purple-100 text-purple-700 border-none px-2.5 py-1 cursor-pointer hover:bg-purple-200 transition-colors"
-            onClick={() => {
-              setSelectedFrame(result.frame);
-              setIsFrameViewerOpen(true);
-            }}
-          >
-            {result.display}
-          </Badge>
-        </TooltipTrigger>
-        <TooltipContent side="top" className="p-2 bg-purple-900 text-white">
-          <p className="text-sm">Similarity: {result.similarity}</p>
-        </TooltipContent>
-      </Tooltip>
-    ));
-
-    let content;
-    if (momentResults?.length <= 3) {
-      content = (
-        <div className="flex flex-wrap gap-1.5 justify-center">
-          {badgeElements}
-        </div>
-      );
-    } else {
-      content = (
-        <div className="flex flex-wrap gap-1.5 justify-center">
-          {badgeElements?.slice(0, 3)}
-          <Tooltip>
-            <TooltipTrigger>
-              <Badge className="bg-purple-100 text-purple-700 border-none px-2.5 py-1 cursor-pointer hover:bg-purple-200 transition-colors">
-                +
-              </Badge>
-            </TooltipTrigger>
-            <TooltipContent
-              side="top"
-              className="p-2 bg-purple-900 text-white max-h-64 overflow-y-auto"
-            >
-              <p className="text-sm mb-1">All frames:</p>
-              <ul className="list-disc pl-4">
-                {momentResults?.map((r, i) => (
-                  <li
-                    key={i}
-                    className="text-sm cursor-pointer hover:text-purple-300"
-                    onClick={() => {
-                      setSelectedFrame(r.frame);
-                      setIsFrameViewerOpen(true);
-                    }}
-                  >
-                    {r.display} – Similarity: {r.similarity}
-                  </li>
-                ))}
-              </ul>
-            </TooltipContent>
-          </Tooltip>
-        </div>
-      );
-    }
+    // Sort frames by similarity in descending order
+    const sortedFrames = [...filtered].sort(
+      (a, b) => (Number(b.similarity) || 0) - (Number(a.similarity) || 0)
+    );
 
     return (
-      <div className="flex flex-col items-center">
-        <div>{content}</div>
-      </div>
+      <Button
+        variant="outline"
+        className="bg-white hover:bg-gray-50 border border-gray-200 shadow-sm"
+        onClick={() => {
+          setSelectedFrame(sortedFrames[0]); // Set first frame as selected
+          setIsFrameViewerOpen(true);
+        }}
+      >
+        <div className="flex items-center gap-2">
+          <Eye className="h-4 w-4 text-violet-600" />
+          <span className="font-medium">View Matches</span>
+          <Badge className="bg-violet-100 text-violet-600 ml-2">
+            {sortedFrames.length}
+          </Badge>
+        </div>
+      </Button>
     );
   };
 
@@ -472,9 +420,22 @@ export function TableRow({
             setIsFrameViewerOpen(false);
             setSelectedFrame(null);
           }}
+          allFrames={[
+            result.frame_results
+              ?.filter((frame) => {
+                if (frame.similarity == null) return false;
+                const similarityNumber = Number(frame.similarity);
+                return (
+                  !isNaN(similarityNumber) && similarityNumber >= threshold
+                );
+              })
+              .sort(
+                (a, b) =>
+                  (Number(b.similarity) || 0) - (Number(a.similarity) || 0)
+              ),
+          ]}
           monitoredCode={result.monitored_video}
           watchedCode={result.watched_video}
-          frameResult={selectedFrame}
         />
       )}
     </>

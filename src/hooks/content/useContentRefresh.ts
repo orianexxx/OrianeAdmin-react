@@ -10,7 +10,7 @@ export const useContentRefresh = (onRefreshComplete: () => void) => {
   const handleContentRefresh = async () => {
     try {
       setIsRefreshing(true);
-      const response = await get.contentRefresh();
+      const response = await get.contentUpdate();
 
       if (response.success) {
         toast.success("Content refresh started", {
@@ -19,7 +19,7 @@ export const useContentRefresh = (onRefreshComplete: () => void) => {
 
         const progressInterval = setInterval(async () => {
           try {
-            const progressResponse = await get.contentRefreshProgress();
+            const progressResponse = await get.contentUpdateProgress();
             if (progressResponse) {
               const progressValue = progressResponse.progress;
               const progressWithPercent = progressValue.toFixed(2) + "%";
