@@ -287,7 +287,6 @@ export default function AiJobsTable() {
                     <TableHead className="text-center">Runs</TableHead>
                     <TableHead className="text-center">Threshold</TableHead>
                     <TableHead className="text-center">Matches</TableHead>
-                    <TableHead className="text-center">New Content</TableHead>
                     <TableHead className="text-center">Actions</TableHead>
                   </TableRow>
                 </TableHeader>
@@ -367,19 +366,29 @@ export default function AiJobsTable() {
                           </Badge>
                         </TableCell>
                         <TableCell className="text-center min-w-[300px]">
-                          <div className="space-y-2">
-                            <ExtractionProgress
-                              shortcode={item.monitored_video}
-                              state={jobStates[item.id]}
-                              jobId={item.id}
-                            />
-                            <AnalysisProgress
-                              id={item.id}
-                              state={jobStates[item.id]}
-                              setNewContents={setNewContents}
-                              newContents={newContents}
+                          <div className="pt2">
+                            <div className="space-y-2">
+                              <ExtractionProgress
+                                shortcode={item.monitored_video}
+                                state={jobStates[item.id]}
+                                jobId={item.id}
+                              />
+                              <AnalysisProgress
+                                id={item.id}
+                                state={jobStates[item.id]}
+                                setNewContents={setNewContents}
+                                newContents={newContents}
 
-                            />
+                              />
+                            </div>
+                            <div className="pt-4">
+                              <span className="text-sm text-gray-500">
+                                Total estimated cost:
+                              </span>
+                              <span className="text-sm ml-4 text-gray-800">
+                                💵 ${item.cost_estimations.reduce((acc, curr) => acc + curr, 0).toLocaleString()}
+                              </span>
+                            </div>
                           </div>
                         </TableCell>
                         <TableCell className="text-center">
@@ -391,7 +400,7 @@ export default function AiJobsTable() {
                           </div>
                         </TableCell>
                         <TableCell className="text-center w-60">
-                          <div className="flex flex-col border border-gray-200 rounded-lg p-2 pl-3 justify-start space-y-2">
+                          <div className="flex flex-col border-l my-1 p-1 pl-3 justify-start space-y-2">
                             {item.start_videos?.map((e, i) => {
                               return (
                                 <div className="flex flex-col items-center gap-1 justify-start">
@@ -422,6 +431,12 @@ export default function AiJobsTable() {
                                 </div>
                               )
                             })}
+                          </div>
+                          <div className="flex w-[90%] mx-auto justify-start text-center pl-0.5 mt-2">
+                            <BarChart2 className="h-4 w-4 text-gray-400" />
+                            <span className="font-mono text-sm pl-1.5">
+                              {newContents[item.id]?.toLocaleString()} new contents
+                            </span>
                           </div>
                         </TableCell>
                         <TableCell className="text-center">
@@ -465,14 +480,6 @@ export default function AiJobsTable() {
                         </TableCell>
                         <TableCell className="text-center space-y-2">
                           <Matches jobId={item.id} threshold={item.threshold} />
-                        </TableCell>
-                        <TableCell className="items-center justify-center space-y-2">
-                          <div className="flex w-[90%] mx-auto justify-center text-center gap-1.5">
-                            <BarChart2 className="h-4 w-4 text-gray-400" />
-                            <span className="font-mono text-sm">
-                              {newContents[item.id]?.toLocaleString()}
-                            </span>
-                          </div>
                         </TableCell>
                         <TableCell className="text-center">
                           <div className="flex justify-center">
