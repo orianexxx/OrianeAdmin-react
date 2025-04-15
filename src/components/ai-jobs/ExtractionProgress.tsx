@@ -46,7 +46,7 @@ export const ExtractionProgress: React.FC<{
     <div className="space-y-1">
       <div className="flex justify-between text-xs text-gray-500">
         <span className="text-blue-600 font-medium">
-          Extracted {progress?.toFixed(2)}%
+          Extracted {Math.min(progress, 100)?.toFixed(2)}%
         </span>
         <span>
           {extracted?.toLocaleString()} / {total?.toLocaleString()}
