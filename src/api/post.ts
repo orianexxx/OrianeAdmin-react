@@ -93,8 +93,8 @@ const apiPost = (
     return await apiCall(apiClient, "/api/ai/jobs", navigate, "POST", body);
   };
 
-  const markAsMistakenMatch = async (id: string) => {
-    return await apiCall(apiClient, `/api/ai/results/matches/mistaken/${id}`, 
+  const markAsMistakenMatch = async (id: string): Promise<{ message: string, success: boolean }> => {
+    return await apiCall(apiClient, `/api/ai/results/matches/mistake/${id}`, 
       navigate, "POST"
     );
   };

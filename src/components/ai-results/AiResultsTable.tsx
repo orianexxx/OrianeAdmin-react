@@ -288,6 +288,7 @@ export default function AIResultsList() {
                         onCopyId={copyToClipboard}
                         onMouseEnter={() => {}}
                         onMouseLeave={() => {}}
+                        fetchAIMatches={async () => await fetchAIMatches(offset, LIMIT, debouncedSearchTerm)}
                         threshold={thresholds[result.job_id]}
                         showMistakenMatchBtn={activeTab === "matches"}
                       />

@@ -20,9 +20,13 @@ interface NewJobModalProps {
   isModalOpen: boolean;
   onClose: () => void;
   postAiJob: (job: AiJobPost) => Promise<string | null>;
+  getExtractionExpCost: (num_of_videos: number) => string;
+  getAnalysisExpCost: (num_of_videos: number) => string;
 }
 
-export const NewAiJobModal: React.FC<NewJobModalProps> = ({ isModalOpen, onClose, postAiJob }) => {
+export const NewAiJobModal: React.FC<NewJobModalProps> = ({
+  isModalOpen, onClose, postAiJob, getExtractionExpCost, getAnalysisExpCost
+}) => {
   const { get } = useApi();
   const [model, setModel] = useState('');
   const [monitoredVideo, setMonitoredVideo] = useState('');
@@ -179,6 +183,8 @@ export const NewAiJobModal: React.FC<NewJobModalProps> = ({ isModalOpen, onClose
                 setIsLoading={setIsLoading}
                 setPublishedDate={setPublishedDate}
                 onStatsUpdate={setWatchedStats}
+                getExtractionExpCost={getExtractionExpCost}
+                getAnalysisExpCost={getAnalysisExpCost}
               />
             </div>
           </div>

@@ -259,6 +259,24 @@ export default function AiJobsTable() {
     return Math.round((progress / total) * 10000) / 100;
   };
 
+  const getExtractionExpCost = (num_of_videos: number) => {
+    const num_of_vid_per_lambda = 1000;
+    const avg_duration_per_lambda = 8.79;
+    const num_of_gb_per_sec = 0.512;
+    const cost_gb_per_sec = 0.0000166667;
+    return ((num_of_videos / num_of_vid_per_lambda) * avg_duration_per_lambda
+      * num_of_gb_per_sec * cost_gb_per_sec).toFixed(2);
+  }
+
+  const getAnalysisExpCost = (num_of_videos: number) => {
+    const num_of_vid_per_lambda = 10;
+    const avg_duration_per_lambda = 103.99;
+    const num_of_gb_per_sec = 3;
+    const cost_gb_per_sec = 0.0000166667;
+    return ((num_of_videos / num_of_vid_per_lambda) * avg_duration_per_lambda
+      * num_of_gb_per_sec * cost_gb_per_sec).toFixed(2);
+  }
+
   return (
     <>
       <div className="p-6 w-full">
@@ -386,7 +404,9 @@ export default function AiJobsTable() {
                                 Total estimated cost:
                               </span>
                               <span className="text-sm ml-4 text-gray-800">
-                                💵 ${item.cost_estimations.reduce((acc, curr) => acc + curr, 0).toLocaleString()}
+                                💵 ${item.cost_estimations.reduce((acc, curr) => acc + curr, 0)
+                                  || (Number(getExtractionExpCost(item.end_videos.reduce((acc, curr) => acc + curr, 0)))
+                                  + Number(getAnalysisExpCost(item.end_videos.reduce((acc, curr) => acc + curr, 0)))).toLocaleString()}
                               </span>
                             </div>
                           </div>
@@ -425,7 +445,8 @@ export default function AiJobsTable() {
                                       />
                                     </span>
                                     <span className="text-sm ml-4">
-                                      💵 ${item.cost_estimations[i]?.toLocaleString()}
+                                      💵 ${item.cost_estimations[i]?.toLocaleString() 
+                                        || (Number(getExtractionExpCost(item.end_videos[i])) + Number(getAnalysisExpCost(item.end_videos[i]))).toLocaleString()}
                                     </span>
                                   </div>
                                 </div>
@@ -546,6 +567,8 @@ export default function AiJobsTable() {
         isModalOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
         postAiJob={postAiJob}
+        getExtractionExpCost={getExtractionExpCost}
+        getAnalysisExpCost={getAnalysisExpCost}
       />
     </>
   );

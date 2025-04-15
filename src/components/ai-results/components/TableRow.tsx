@@ -48,6 +48,7 @@ interface TableRowProps {
   onMouseLeave: () => void;
   threshold: number;
   showMistakenMatchBtn?: boolean;
+  fetchAIMatches?: () => Promise<void>;
 }
 
 export function TableRow({
@@ -56,6 +57,7 @@ export function TableRow({
   onCopyId,
   onMouseEnter,
   onMouseLeave,
+  fetchAIMatches,
   threshold,
   showMistakenMatchBtn = false,
 }: TableRowProps) {
@@ -68,8 +70,13 @@ export function TableRow({
   }, []);
 
   const markAsMistakenMatch = async (id: string) => {
-    await post.markAsMistakenMatch(id);
-    toast.success("Marked as a mistaken match");
+    const res = await post.markAsMistakenMatch(id);
+    if (res.success && fetchAIMatches) {
+      toast.success("Marked as a mistaken match successfully.");
+      await fetchAIMatches();
+      return;
+    }
+    toast.error(`Error: ${res.message}`);
   };
 
   const renderMatchingFrames = (frames: FrameResult[]) => {

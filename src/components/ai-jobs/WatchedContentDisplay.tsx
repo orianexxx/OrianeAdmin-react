@@ -14,6 +14,8 @@ interface WatchedContentDisplayProps {
   setIsLoading: (isLoading: boolean) => void;
   setPublishedDate: (publishedDate: Date) => void;
   onStatsUpdate?: (stats: { watched_videos: number; fetched: number; extracted: number }) => void;
+  getExtractionExpCost: (num_of_videos: number) => string;
+  getAnalysisExpCost: (num_of_videos: number) => string;
 }
 
 export const WatchedContentDisplay: React.FC<WatchedContentDisplayProps> = ({
@@ -21,7 +23,9 @@ export const WatchedContentDisplay: React.FC<WatchedContentDisplayProps> = ({
   isLoading,
   setIsLoading,
   setPublishedDate,
-  onStatsUpdate
+  onStatsUpdate,
+  getExtractionExpCost,
+  getAnalysisExpCost
 }) => {
   const { get } = useApi();
   const [watchedContentInfo, setWatchedContentInfo] = useState<WatchedContentInfo | null>(null);
@@ -57,24 +61,6 @@ export const WatchedContentDisplay: React.FC<WatchedContentDisplayProps> = ({
   useEffect(() => {
     fetchWatchedContent();
   }, [monitoredVideo, onStatsUpdate]);
-
-  const getExtractionExpCost = (num_of_videos: number) => {
-    const num_of_vid_per_lambda = 1000;
-    const avg_duration_per_lambda = 8.79;
-    const num_of_gb_per_sec = 0.512;
-    const cost_gb_per_sec = 0.0000166667;
-    return ((num_of_videos / num_of_vid_per_lambda) * avg_duration_per_lambda
-      * num_of_gb_per_sec * cost_gb_per_sec).toFixed(2);
-  }
-
-  const getAnalysisExpCost = (num_of_videos: number) => {
-    const num_of_vid_per_lambda = 10;
-    const avg_duration_per_lambda = 103.99;
-    const num_of_gb_per_sec = 3;
-    const cost_gb_per_sec = 0.0000166667;
-    return ((num_of_videos / num_of_vid_per_lambda) * avg_duration_per_lambda
-      * num_of_gb_per_sec * cost_gb_per_sec).toFixed(2);
-  }
 
   return (
     <div className="space-y-2">
