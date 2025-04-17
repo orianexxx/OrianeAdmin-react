@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import {
   Dialog,
   DialogContent,
@@ -8,7 +8,6 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { S3Image } from "@/components/common/S3Image";
 import useApi from "@/hooks/useApi";
 import { FrameResult } from "./types";
 import { Badge } from "@/components/ui/badge";
@@ -31,29 +30,59 @@ export const FrameViewerModal = ({
   watchedCode,
 }: FrameViewerModalProps) => {
   const api = useApi();
+  const [currentGroupIndex, setCurrentGroupIndex] = useState(0);
   const [currentFrameIndex, setCurrentFrameIndex] = useState(0);
+  const [monitoredFrameUrl, setMonitoredFrameUrl] = useState<string>("");
+  const [watchedFrameUrl, setWatchedFrameUrl] = useState<string>("");
 
-  const currentFrameGroup = allFrames?.[0] || [];
+  const currentFrameGroup = allFrames?.[currentGroupIndex] || [];
   const currentFrame = currentFrameGroup[currentFrameIndex];
   const totalFrames = currentFrameGroup.length || 0;
+  const totalGroups = allFrames?.length || 0;
+
+  useEffect(() => {
+    const loadFrameUrls = async () => {
+      if (currentFrame) {
+        const monitoredUrl = await api.get.getFramesImage(
+          monitoredCode,
+          currentFrame.monitored_frame
+        );
+        const watchedUrl = await api.get.getFramesImage(
+          watchedCode,
+          currentFrame.watched_frame
+        );
+        setMonitoredFrameUrl(monitoredUrl);
+        setWatchedFrameUrl(watchedUrl);
+      }
+    };
+    loadFrameUrls();
+  }, [currentFrame, monitoredCode, watchedCode]);
 
   const handlePreviousFrame = () => {
     if (currentFrameIndex > 0) {
       setCurrentFrameIndex(currentFrameIndex - 1);
+    } else if (currentGroupIndex > 0) {
+      setCurrentGroupIndex(currentGroupIndex - 1);
+      setCurrentFrameIndex(
+        (allFrames?.[currentGroupIndex - 1]?.length || 1) - 1
+      );
     }
   };
 
   const handleNextFrame = () => {
     if (currentFrameIndex < currentFrameGroup.length - 1) {
       setCurrentFrameIndex(currentFrameIndex + 1);
+    } else if (currentGroupIndex < totalGroups - 1) {
+      setCurrentGroupIndex(currentGroupIndex + 1);
+      setCurrentFrameIndex(0);
     }
   };
 
   const renderFrame = (frame: FrameResult, type: "monitored" | "watched") => {
     const frameNumber =
       type === "monitored" ? frame.monitored_frame : frame.watched_frame;
-    const videoCode = type === "monitored" ? monitoredCode : watchedCode;
     const similarity = (Number(frame.similarity) * 100).toFixed(2);
+    const imageUrl = type === "monitored" ? monitoredFrameUrl : watchedFrameUrl;
 
     return (
       <motion.div
@@ -84,12 +113,10 @@ export const FrameViewerModal = ({
             <div className="relative pb-[177.77%]">
               <div className="absolute inset-0">
                 <div className="w-full h-full overflow-hidden">
-                  <S3Image
-                    id_code={videoCode}
-                    getImageUrl={(code) =>
-                      api.get.getFramesImage(code, frameNumber)
-                    }
+                  <img
+                    src={imageUrl}
                     alt={`${type} Frame ${frameNumber}`}
+                    className="w-full h-full object-cover"
                   />
                 </div>
               </div>
