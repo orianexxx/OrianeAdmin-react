@@ -42,11 +42,12 @@ import { AnalysisProgress } from "./AnalysisProgress";
 import { AnalysisState } from "./AnalysisState";
 import { Matches } from "./Matches";
 import { JobDuration } from "./JobDuration";
+import { RerunJobModal } from "./RerunJobModal";
 
 const LIMIT = 25;
 
 export default function AiJobsTable() {
-  const { get, post, put } = useApi();
+  const { get, put } = useApi();
   const [searchTerm, setSearchTerm] = useState<string>("");
   const [data, setData] = useState<AiJob[]>([]);
   const [loading, setLoading] = useState(false);
@@ -59,6 +60,8 @@ export default function AiJobsTable() {
   const [newContents, setNewContents] = useState<Record<string, number>>({});
   const { copyToClipboard } = useClipboard();
   const [editingThreshold, setEditingThreshold] = useState<string | null>(null);
+  const [rerunModalOpen, setRerunModalOpen] = useState(false);
+  const [selectedJobId, setSelectedJobId] = useState<string>("");
 
   const handleJobStateUpdate = (jobId: string, state: string) => {
     setJobStates((prev) => ({
@@ -83,8 +86,6 @@ export default function AiJobsTable() {
       }
       setData(res.data);
       setCount(res.total);
-
-      // Fetch initial progress for all jobs
       const progressPromises = res.data.map(async (job: AiJob) => {
         const totalRes = await get.getJobTotalProcessedVideos(job.id);
         const progressRes = await get.getAnalysisProgress(job.id);
@@ -97,7 +98,6 @@ export default function AiJobsTable() {
         }
         return null;
       });
-
       const progressResults = await Promise.all(progressPromises);
       const newContentsObj = progressResults.reduce((acc, result) => {
         if (result) {
@@ -105,10 +105,7 @@ export default function AiJobsTable() {
         }
         return acc;
       }, {} as Record<string, number>);
-
       setNewContents(newContentsObj);
-
-      // Set job states
       res.data.forEach((job: AiJob) => {
         if (!jobStates[job.id]) {
           setJobStates((prev) => ({
@@ -117,7 +114,6 @@ export default function AiJobsTable() {
           }));
         }
       });
-
       const calculatedTotalPages = Math.ceil(res.total / LIMIT) || 1;
       setTotalPages(calculatedTotalPages);
     } catch (err) {
@@ -166,68 +162,15 @@ export default function AiJobsTable() {
     fetchAiJobs(newOffset, LIMIT, searchTerm);
   };
 
-  const postAiJob = async (job: AiJobPost): Promise<string | null> => {
+  const runAiJob = async (monitored_video_code: string, model: string) => {
     try {
-      const res = await post.aiJobs(job);
-      setIsModalOpen(false);
-      fetchAiJobs(offset, LIMIT, searchTerm);
-      return res.id;
-    } catch (error) {
-      console.error("Error submitting AI job:", error);
-      return null;
-    }
-  };
-
-  const runJobExtraction = async (jobId: string) => {
-    if (!jobId) {
-      toast.error("No job ID provided in run extraction");
-      return;
-    }
-    try {
-      toast.info("Starting job extraction...");
-      const res = await get.aiJob(jobId);
-      if (!res) {
-        toast.error("No job found in run extraction");
-        return;
-      }
-      const publishedDate = res.published_date;
-      if (!publishedDate) {
-        toast.error("No published date found in run extraction");
-        return;
-      }
-      const runExtrRes = await get.runExtractFramesByPublishedDate(
-        publishedDate
-      );
-      if (runExtrRes) {
-        toast.success(`Started job extraction for ${jobId}`);
-      } else {
-        throw new Error("Error running the AI job. Please try again.");
+      const res = await get.runAiJob(monitored_video_code, model);
+      if (res) {
+        toast.success(`Started AI job for ${monitored_video_code}`);
       }
     } catch (error) {
       console.error(error);
-      toast.error(`Error extracting frames for ${jobId}. Please try again.`);
-    }
-  };
-
-  const runJobAnalysis = async (jobId: string) => {
-    if (!jobId) {
-      toast.error("No job ID provided in run analysis");
-      return;
-    }
-    try {
-      toast.info("Starting job analysis...");
-      const [runJobRes] = await Promise.all([
-        get.runJobAnalysis(jobId),
-        runJobExtraction(jobId),
-      ]);
-      if (runJobRes) {
-        toast.success(`Started job analysis for ${jobId}`);
-      } else {
-        throw new Error("Error running the AI job. Please try again.");
-      }
-    } catch (error) {
-      console.error(error);
-      toast.error(`Error analyzing job ${jobId}. Please try again.`);
+      toast.error(`Error running AI job for ${monitored_video_code}. Please try again.`);
     }
   };
 
@@ -261,23 +204,19 @@ export default function AiJobsTable() {
     return Math.round((progress / total) * 10000) / 100;
   };
 
-  const getExtractionExpCost = (num_of_videos: number) => {
-    const num_of_vid_per_lambda = 1000;
-    const avg_duration_per_lambda = 8.79;
-    const num_of_gb_per_sec = 0.512;
-    const cost_gb_per_sec = 0.0000166667;
-    return ((num_of_videos / num_of_vid_per_lambda) * avg_duration_per_lambda
-      * num_of_gb_per_sec * cost_gb_per_sec).toFixed(2);
-  }
-
   const getAnalysisExpCost = (num_of_videos: number) => {
     const num_of_vid_per_lambda = 10;
-    const avg_duration_per_lambda = 103.99;
+    const avg_duration_per_lambda = 53.20;
     const num_of_gb_per_sec = 3;
     const cost_gb_per_sec = 0.0000166667;
     return ((num_of_videos / num_of_vid_per_lambda) * avg_duration_per_lambda
       * num_of_gb_per_sec * cost_gb_per_sec).toFixed(2);
   }
+
+  const handleRerunClick = (jobId: string) => {
+    setSelectedJobId(jobId);
+    setRerunModalOpen(true);
+  };
 
   return (
     <>
@@ -407,8 +346,7 @@ export default function AiJobsTable() {
                               </span>
                               <span className="text-sm ml-4 text-gray-800">
                                 💵 ${item.cost_estimations.reduce((acc, curr) => acc + curr, 0)
-                                  || (Number(getExtractionExpCost(item.end_videos.reduce((acc, curr) => acc + curr, 0)))
-                                  + Number(getAnalysisExpCost(item.end_videos.reduce((acc, curr) => acc + curr, 0)))).toLocaleString()}
+                                  || (Number(getAnalysisExpCost(item.end_videos.reduce((acc, curr) => acc + curr, 0)))).toLocaleString()}
                               </span>
                             </div>
                           </div>
@@ -448,7 +386,7 @@ export default function AiJobsTable() {
                                     </span>
                                     <span className="text-sm ml-4">
                                       💵 ${item.cost_estimations[i]?.toLocaleString() 
-                                        || (Number(getExtractionExpCost(item.end_videos[i])) + Number(getAnalysisExpCost(item.end_videos[i]))).toLocaleString()}
+                                        || (Number(getAnalysisExpCost(item.end_videos[i]))).toLocaleString()}
                                     </span>
                                   </div>
                                 </div>
@@ -524,7 +462,7 @@ export default function AiJobsTable() {
                               >
                                 <DropdownMenuItem
                                   className="cursor-pointer flex items-center gap-2 py-2"
-                                  onClick={() => runJobAnalysis(item.id)}
+                                  onClick={() => handleRerunClick(item.id)}
                                 >
                                   <Play className="h-4 w-4" />
                                   Rerun job
@@ -570,9 +508,14 @@ export default function AiJobsTable() {
       <NewAiJobModal
         isModalOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
-        postAiJob={postAiJob}
-        getExtractionExpCost={getExtractionExpCost}
+        runAiJob={runAiJob}
         getAnalysisExpCost={getAnalysisExpCost}
+      />
+      <RerunJobModal
+        isOpen={rerunModalOpen}
+        onClose={() => setRerunModalOpen(false)}
+        jobId={selectedJobId}
+        runAiJob={runAiJob}
       />
     </>
   );

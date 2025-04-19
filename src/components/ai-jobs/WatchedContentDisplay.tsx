@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Loader2, CheckCircle2, RefreshCcw } from 'lucide-react';
+import { Label } from '@/components/ui/label';
 import useApi from '@/hooks/useApi';
 
 interface WatchedContentInfo {
@@ -12,9 +13,7 @@ interface WatchedContentDisplayProps {
   monitoredVideo: string;
   isLoading: boolean;
   setIsLoading: (isLoading: boolean) => void;
-  setPublishedDate: (publishedDate: Date) => void;
   onStatsUpdate?: (stats: { watched_videos: number; fetched: number; extracted: number }) => void;
-  getExtractionExpCost: (num_of_videos: number) => string;
   getAnalysisExpCost: (num_of_videos: number) => string;
 }
 
@@ -22,9 +21,7 @@ export const WatchedContentDisplay: React.FC<WatchedContentDisplayProps> = ({
   monitoredVideo,
   isLoading,
   setIsLoading,
-  setPublishedDate,
   onStatsUpdate,
-  getExtractionExpCost,
   getAnalysisExpCost
 }) => {
   const { get } = useApi();
@@ -46,9 +43,6 @@ export const WatchedContentDisplay: React.FC<WatchedContentDisplayProps> = ({
         fetched: info.fetched,
         extracted: info.extracted
       });
-      if (watchedContentInfo) {
-        setPublishedDate(watchedContentInfo.published_at);
-      }
     } catch (error) {
       console.error("Error fetching watched content:", error);
       setError("Failed to fetch watched content. Please try again.");
@@ -83,11 +77,18 @@ export const WatchedContentDisplay: React.FC<WatchedContentDisplayProps> = ({
           </div>
         ) : watchedContentInfo ? (
           <div className="space-y-1">
+            <div className="text-gray-500">
+              Published at {new Date(watchedContentInfo.published_at).toLocaleString()}
+            </div>
+            <div className="pt-2">
+              <Label className="text-sm font-medium text-gray-700">
+                Watched Videos
+              </Label>
+            </div>
             <div className="flex items-center gap-2">
               <CheckCircle2 className="w-4 h-4 text-green-500" />
               <span>
-                {watchedContentInfo.watched_videos.toLocaleString()} videos after{' '}
-                {new Date(watchedContentInfo.published_at).toLocaleString()}
+                {watchedContentInfo.extracted.toLocaleString()} newer videos ready to be compared.
               </span>
               <button
                 onClick={() => fetchWatchedContent()}
@@ -96,12 +97,6 @@ export const WatchedContentDisplay: React.FC<WatchedContentDisplayProps> = ({
               >
                 <RefreshCcw className="w-4 h-4 text-gray-500" />
               </button>
-            </div>
-            <div className="ml-6 text-gray-500">
-              <span>{watchedContentInfo.extracted.toLocaleString()} videos with extracted frames</span>
-            </div>
-            <div className="ml-6 text-gray-500 pt-1">
-              ⚗️ <span>Extraction estimated cost: ${getExtractionExpCost(watchedContentInfo.watched_videos - watchedContentInfo.extracted)}</span>
             </div>
             <div className="ml-6 text-gray-500">
               🔎 <span>Analysis estimated cost: ${getAnalysisExpCost(watchedContentInfo.watched_videos)}</span>

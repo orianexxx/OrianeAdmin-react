@@ -596,6 +596,10 @@ const apiGet = (
     );
   };
 
+  const runAiJob = async (monitored_video_code: string, model: string): Promise<{ message: string }> => {
+    return await apiCall(apiClient, `/api/ai/jobs/${monitored_video_code}/${model}/run-job`, undefined, "GET");
+  };
+
   return {
     handlesRefreshProgress,
     refreshAllHandles,
@@ -649,6 +653,7 @@ const apiGet = (
     getAnalysisProgress,
     getAiJobThresholds,
     getAiJobThreshold,
+    runAiJob,
   };
 };
 

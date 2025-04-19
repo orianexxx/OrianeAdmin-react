@@ -60,10 +60,10 @@ export const AnalysisProgress: React.FC<AnalysisProgressProps> = ({
     <div className="space-y-1">
       <div className="flex justify-between text-xs text-gray-500">
         <span className="text-green-600 font-medium">
-          Analyzed {progress.toFixed(2)}%
+          Analyzed {Math.min(progress, 100).toFixed(2)}%
         </span>
         <span>
-          {analyzed.toLocaleString()} / {total.toLocaleString()}
+          {Math.min(analyzed, total).toLocaleString()} / {total.toLocaleString()}
         </span>
       </div>
       <Progress.Root
