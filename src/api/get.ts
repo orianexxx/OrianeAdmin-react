@@ -182,6 +182,8 @@ const apiGet = (
   };
 
   const contentUpdate = async (): Promise<{
+    total: number;
+    dispatched: number;
     success: boolean;
     message: string;
   }> => {
@@ -600,6 +602,10 @@ const apiGet = (
     return await apiCall(apiClient, `/api/ai/jobs/${monitored_video_code}/${model}/run-job`, undefined, "GET");
   };
 
+  const lastAcquisitionTimestamp = async (): Promise<string> => {
+    return await apiCall(apiClient, `/api/content/last-acquisition-timestamp`, undefined, "GET");
+  };
+
   return {
     handlesRefreshProgress,
     refreshAllHandles,
@@ -654,6 +660,7 @@ const apiGet = (
     getAiJobThresholds,
     getAiJobThreshold,
     runAiJob,
+    lastAcquisitionTimestamp
   };
 };
 

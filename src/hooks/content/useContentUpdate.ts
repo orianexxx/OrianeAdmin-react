@@ -46,6 +46,7 @@ export const useContentUpdate = () => {
 
       if (response) {
         toast.info("Content update started", {});
+        return response;
       } else {
         toast.error("Error", {
           description: "Failed to start content update",
