@@ -1,9 +1,9 @@
 import React from "react";
-import { RefreshCwIcon } from "lucide-react";
+import { RefreshCwIcon, BrainCircuit } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { BrainCircuit } from "lucide-react";
+import { ExtractionButton } from "./ExtractionButton";
 
 interface AiJobsHeaderProps {
   searchTerm: string;
@@ -35,6 +35,13 @@ export const AiJobsHeader: React.FC<AiJobsHeaderProps> = ({
             AI Jobs
           </h2>
         </div>
+        <div>
+          <ExtractionButton
+            progress="0"
+            isProcessRunning={false}
+            onLaunch={() => Promise.resolve({ success: true })}
+            processType="Extraction"
+          />
         <Button
           className="bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:from-violet-700 hover:to-fuchsia-700 
             text-white shadow-md"
@@ -42,6 +49,7 @@ export const AiJobsHeader: React.FC<AiJobsHeaderProps> = ({
         >
           Start a job
         </Button>
+        </div>
       </div>
       <div className="flex justify-between items-center mb-4">
         <Input

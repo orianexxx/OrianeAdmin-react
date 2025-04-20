@@ -37,7 +37,6 @@ import useApi from "@/hooks/useApi";
 import { AiJobsHeader } from "./AiJobsHeader";
 import { AiJobsFooter } from "./AiJobsFooter";
 import { NewAiJobModal } from "./NewAiJobModal";
-import { ExtractionProgress } from "./ExtractionProgress";
 import { AnalysisProgress } from "./AnalysisProgress";
 import { AnalysisState } from "./AnalysisState";
 import { Matches } from "./Matches";
@@ -242,7 +241,6 @@ export default function AiJobsTable() {
                     <TableHead className="text-center">Model</TableHead>
                     <TableHead className="text-center">GPU</TableHead>
                     <TableHead className="text-center">Progress</TableHead>
-                    <TableHead className="text-center">State</TableHead>
                     <TableHead className="text-center">Runs</TableHead>
                     <TableHead className="text-center">Threshold</TableHead>
                     <TableHead className="text-center">Matches</TableHead>
@@ -327,11 +325,11 @@ export default function AiJobsTable() {
                         <TableCell className="text-center min-w-[300px]">
                           <div className="pt2">
                             <div className="space-y-2">
-                              <ExtractionProgress
+                              {/* <ExtractionProgress
                                 shortcode={item.monitored_video}
                                 state={jobStates[item.id]}
                                 jobId={item.id}
-                              />
+                              /> */}
                               <AnalysisProgress
                                 id={item.id}
                                 state={jobStates[item.id]}

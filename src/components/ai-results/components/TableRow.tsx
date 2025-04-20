@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { useCallback, useState, useMemo } from "react";
 import { motion } from "framer-motion";
 import {
   Copy,
@@ -62,28 +62,32 @@ export function TableRow({
   const [isFrameViewerOpen, setIsFrameViewerOpen] = useState(false);
   const [selectedFrame, setSelectedFrame] = useState<FrameResult | null>(null);
 
+  // Helper to fetch signed URLs for images
   const getImageUrl = useCallback(async (id_code: string) => {
     return get.getImageUrl(id_code);
-  }, []);
+  }, [get]);
 
-  const markAsMistakenMatch = async (id: string) => {
-    const res = await post.markAsMistakenMatch(id);
-    if (res.success && fetchAIMatches) {
-      toast.success("Marked as a mistaken match successfully.");
-      await fetchAIMatches();
-      return;
-    }
-    toast.error(`Error: ${res.message}`);
-  };
+  // Helper: filter by threshold and sort descending
+  const getValidFrames = useCallback(
+    (frames?: FrameResult[] | null): FrameResult[] => {
+      const safe = frames ?? [];
+      const filtered = safe.filter((f) => {
+        if (f.similarity == null) return false;
+        const num = Number(f.similarity);
+        return !isNaN(num) && num >= threshold;
+      });
+      return [...filtered].sort(
+        (a, b) => (Number(b.similarity) || 0) - (Number(a.similarity) || 0)
+      );
+    },
+    [threshold]
+  );
 
-  const renderMatchingFrames = (frames: FrameResult[]) => {
-    const filtered = frames?.filter((frame) => {
-      if (frame.similarity == null) return false;
-      const similarityNumber = Number(frame.similarity);
-      return !isNaN(similarityNumber) && similarityNumber >= threshold;
-    });
+  // Render button or badge based on frame count
+  const renderMatchingFrames = (frames?: FrameResult[] | null) => {
+    const sorted = getValidFrames(frames);
 
-    if (filtered?.length === 0) {
+    if (sorted.length === 0) {
       return (
         <Badge
           variant="outline"
@@ -94,17 +98,12 @@ export function TableRow({
       );
     }
 
-    // Sort frames by similarity in descending order
-    const sortedFrames = [...filtered].sort(
-      (a, b) => (Number(b.similarity) || 0) - (Number(a.similarity) || 0)
-    );
-
     return (
       <Button
         variant="outline"
         className="bg-white hover:bg-gray-50 border border-gray-200 shadow-sm"
         onClick={() => {
-          setSelectedFrame(sortedFrames[0]); // Set first frame as selected
+          setSelectedFrame(sorted[0]);
           setIsFrameViewerOpen(true);
         }}
       >
@@ -112,11 +111,27 @@ export function TableRow({
           <Eye className="h-4 w-4 text-violet-600" />
           <span className="font-medium">View Matches</span>
           <Badge className="bg-violet-100 text-violet-600 ml-2">
-            {sortedFrames.length}
+            {sorted.length}
           </Badge>
         </div>
       </Button>
     );
+  };
+
+  // Precompute sorted frames for the modal
+  const sortedModalFrames = useMemo(
+    () => getValidFrames(result.frame_results),
+    [result.frame_results, getValidFrames]
+  );
+
+  const markAsMistakenMatch = async (id: string) => {
+    const res = await post.markAsMistakenMatch(id);
+    if (res.success && fetchAIMatches) {
+      toast.success("Marked as a mistaken match successfully.");
+      await fetchAIMatches();
+    } else {
+      toast.error(`Error: ${res.message}`);
+    }
   };
 
   return (
@@ -130,6 +145,7 @@ export function TableRow({
         onMouseLeave={onMouseLeave}
         className="group border-b border-gray-100 hover:bg-gray-50"
       >
+        {/* Job ID & Copy */}
         <TableCell className="text-center align-middle">
           <div className="flex items-center justify-center gap-2">
             <span className="text-sm font-mono text-gray-600 max-w-[70px] truncate">
@@ -154,6 +170,8 @@ export function TableRow({
             </Tooltip>
           </div>
         </TableCell>
+
+        {/* Monitored Video */}
         <TableCell className="text-center align-middle px-4">
           <motion.div
             className="flex flex-col items-center justify-center space-y-4 max-w-[70px] mx-auto"
@@ -174,7 +192,7 @@ export function TableRow({
                 getImageUrl={getImageUrl}
                 alt={result.monitored_caption || ""}
               />
-              <div className="absolute top-[-5px] left-1/2 transform -translate-x-1/2 bg-gray-700 rounded-full w-2 h-2 z-10"></div>
+              <div className="absolute top-[-5px] left-1/2 transform -translate-x-1/2 bg-gray-700 rounded-full w-2 h-2 z-10" />
               <div className="absolute inset-0 flex items-center justify-center">
                 <div className="bg-white rounded-full p-1">
                   <svg
@@ -214,6 +232,8 @@ export function TableRow({
             </div>
           </motion.div>
         </TableCell>
+
+        {/* Watched Video */}
         <TableCell className="text-center align-middle px-4">
           <motion.div
             className="flex flex-col items-center justify-center space-y-4 max-w-[70px] mx-auto"
@@ -234,7 +254,7 @@ export function TableRow({
                 getImageUrl={getImageUrl}
                 alt={result.watched_caption || ""}
               />
-              <div className="absolute top-[-5px] left-1/2 transform -translate-x-1/2 bg-gray-700 rounded-full w-2 h-2 z-10"></div>
+              <div className="absolute top-[-5px] left-1/2 transform -translate-x-1/2 bg-gray-700 rounded-full w-2 h-2 z-10" />
               <div className="absolute inset-0 flex items-center justify-center">
                 <div className="bg-white rounded-full p-1">
                   <svg
@@ -274,13 +294,15 @@ export function TableRow({
             </div>
           </motion.div>
         </TableCell>
+
+        {/* Monitored By */}
         <TableCell className="text-center align-middle">
           {Array.isArray(result.monitored_monitored_by) &&
             result.monitored_monitored_by.length > 0 && (
               <div className="mt-1 inline-flex flex-col gap-1">
-                {result.monitored_monitored_by.map((user, index) => (
+                {result.monitored_monitored_by.map((user, idx) => (
                   <Badge
-                    key={index}
+                    key={idx}
                     className="bg-gray-200 text-gray-700 border-none px-3 py-1.5 shadow-sm hover:shadow hover:bg-gray-100 transition-colors"
                   >
                     <Shield className="h-3.5 w-3.5 mr-1" />
@@ -290,79 +312,51 @@ export function TableRow({
               </div>
             )}
         </TableCell>
+
+        {/* Model Badge */}
         <TableCell className="text-center">
           <div className="flex items-center justify-center h-full">
             {getModelBadge(result.model.toUpperCase())}
           </div>
         </TableCell>
+
+        {/* Similarity */}
         <TableCell className="text-center align-middle">
-          <div className="flex items-center gap-2 justify-center">
-            <Badge
-              variant="outline"
-              className={`${getSimilarityColor(
-                result.similarity * 100
-              )} px-3 py-1.5 shadow-sm`}
-            >
-              <Zap className="h-3.5 w-3.5 mr-1.5" />
-              {(result.similarity * 100).toFixed(2)}%
-            </Badge>
-          </div>
-          {/* <div className="w-full mt-4 bg-gray-200 rounded-full h-2 overflow-hidden">
-            <div
-              className={`h-2 rounded-full bg-gradient-to-r ${getSimilarityGradient(
-                result.similarity * 100
-              )}`}
-              style={{ width: `${result.similarity * 100}%` }}
-            ></div>
-          </div> */}
+          <Badge
+            variant="outline"
+            className={`${getSimilarityColor(result.similarity * 100)} px-3 py-1.5 shadow-sm`}
+          >
+            <Zap className="h-3.5 w-3.5 mr-1.5" />
+            {(result.similarity * 100).toFixed(2)}%
+          </Badge>
         </TableCell>
+
+        {/* Max Similarity */}
         <TableCell className="text-center align-middle">
-          <div className="flex items-center gap-2 justify-center">
-            <Badge
-              variant="outline"
-              className={`${getSimilarityColor(
-                result.max_similarity * 100
-              )} px-3 py-1.5 shadow-sm`}
-            >
-              <ArrowUp className="h-3.5 w-3.5 mr-1.5" />
-              {(result.max_similarity * 100).toFixed(2)}%
-            </Badge>
-          </div>
-          {/* <div className="w-full mt-4 bg-gray-200 rounded-full h-2 overflow-hidden">
-            <div
-              className={`h-2 rounded-full bg-gradient-to-r ${getSimilarityGradient(
-                result.similarity * 100
-              )}`}
-              style={{ width: `${result.similarity * 100}%` }}
-            ></div>
-          </div> */}
+          <Badge
+            variant="outline"
+            className={`${getSimilarityColor(result.max_similarity * 100)} px-3 py-1.5 shadow-sm`}
+          >
+            <ArrowUp className="h-3.5 w-3.5 mr-1.5" />
+            {(result.max_similarity * 100).toFixed(2)}%
+          </Badge>
         </TableCell>
+
+        {/* Avg Similarity */}
         <TableCell className="text-center align-middle">
-          <div className="flex items-center gap-2 justify-center">
-            <Badge
-              variant="outline"
-              className={`${getSimilarityColor(
-                result.avg_similarity * 100
-              )} px-3 py-1.5 shadow-sm`}
-            >
-              <BarChart2 className="h-3.5 w-3.5 mr-1.5" />
-              {(result.avg_similarity * 100).toFixed(2)}%
-            </Badge>
-          </div>
-          {/* <div className="w-full mt-4 bg-gray-200 rounded-full h-2 overflow-hidden">
-            <div
-              className={`h-2 rounded-full bg-gradient-to-r ${getSimilarityGradient(
-                result.similarity * 100
-              )}`}
-              style={{ width: `${result.similarity * 100}%` }}
-            ></div>
-          </div> */}
+          <Badge
+            variant="outline"
+            className={`${getSimilarityColor(result.avg_similarity * 100)} px-3 py-1.5 shadow-sm`}
+          >
+            <BarChart2 className="h-3.5 w-3.5 mr-1.5" />
+            {(result.avg_similarity * 100).toFixed(2)}%
+          </Badge>
         </TableCell>
-        <TableCell className="text-center">
-          <div className="flex items-center justify-center h-full">
-            {renderMatchingFrames(result.frame_results)}
-          </div>
-        </TableCell>
+
+        {/* Matching Frames */}
+        <TableCell className="text-center">{renderMatchingFrames(result.frame_results)}</TableCell>
+
+        {/* Created At */}
         <TableCell className="text-center justify-center">
           <div className="space-y-1 text-center w-[90%] mx-auto">
             <div className="w-[90%] mx-auto flex items-center text-sm text-gray-700">
@@ -378,41 +372,38 @@ export function TableRow({
             </div>
           </div>
         </TableCell>
+
+        {/* Actions */}
         <TableCell className="text-center">
-          <div className="flex justify-center">
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="h-8 w-8 rounded-full hover:bg-gray-100"
-                >
-                  <MoreHorizontal className="h-4 w-4" />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-56 p-1">
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full hover:bg-gray-100">
+                <MoreHorizontal className="h-4 w-4" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-56 p-1">
+              <DropdownMenuItem
+                className="cursor-pointer flex items-center gap-2 py-2"
+                onClick={() => downloadResultAsCSV(result)}
+              >
+                <Download className="h-4 w-4" />
+                Export report
+              </DropdownMenuItem>
+              {showMistakenMatchBtn && (
                 <DropdownMenuItem
                   className="cursor-pointer flex items-center gap-2 py-2"
-                  onClick={() => downloadResultAsCSV(result)}
+                  onClick={() => markAsMistakenMatch(result.id)}
                 >
-                  <Download className="h-4 w-4" />
-                  Export report
+                  <AlertTriangle className="h-4 w-4" />
+                  Mark as a mistaken match
                 </DropdownMenuItem>
-                {showMistakenMatchBtn && (
-                  <DropdownMenuItem
-                    className="cursor-pointer flex items-center gap-2 py-2"
-                    onClick={() => markAsMistakenMatch(result.id)}
-                  >
-                    <AlertTriangle className="h-4 w-4" />
-                    Mark as a mistaken match
-                  </DropdownMenuItem>
-                )}
-              </DropdownMenuContent>
-            </DropdownMenu>
-          </div>
+              )}
+            </DropdownMenuContent>
+          </DropdownMenu>
         </TableCell>
       </motion.tr>
 
+      {/* Frame Viewer Modal */}
       {selectedFrame && (
         <FrameViewerModal
           isOpen={isFrameViewerOpen}
@@ -420,20 +411,7 @@ export function TableRow({
             setIsFrameViewerOpen(false);
             setSelectedFrame(null);
           }}
-          allFrames={[
-            result.frame_results
-              ?.filter((frame) => {
-                if (frame.similarity == null) return false;
-                const similarityNumber = Number(frame.similarity);
-                return (
-                  !isNaN(similarityNumber) && similarityNumber >= threshold
-                );
-              })
-              .sort(
-                (a, b) =>
-                  (Number(b.similarity) || 0) - (Number(a.similarity) || 0)
-              ),
-          ]}
+          allFrames={[sortedModalFrames]}
           monitoredCode={result.monitored_video}
           watchedCode={result.watched_video}
         />
