@@ -69,7 +69,6 @@ export function ContentHeader({
   isAcquisitionRunning = false,
 }: ContentHeaderProps) {
   const acquisitionProgress = parseFloat(updateProgress);
-  console.log(acquisitionProgress, Math.round(acquisitionProgress));
   const [localStatus, setLocalStatus] = useState<
     "ongoing" | "completed" | "ready"
   >("ready");

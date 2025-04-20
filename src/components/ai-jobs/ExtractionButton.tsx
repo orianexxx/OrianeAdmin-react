@@ -2,36 +2,14 @@ import { Button } from "@/components/ui/button";
 import { Power } from "lucide-react";
 import { useEffect, useState, useRef } from "react";
 import { toast } from "sonner";
-import { ContentStatusDisplay } from "@/components/content/ui/ContentStatusDisplay";
+import * as Progress from "@radix-ui/react-progress";
+import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover";
+import useApi from "@/hooks/useApi";
 
 interface ExtractionButtonProps {
-  /**
-   * Current progress of the process (e.g. "45.2%")
-   */
-  progress: string;
-  /**
-   * Whether the process is currently running
-   */
-  isProcessRunning?: boolean;
-  /**
-   * Function to call when starting the process
-   */
-  onLaunch: () => Promise<{ success: boolean; dispatched?: number; total?: number } | undefined>;
-  /**
-   * Process type label (e.g. "Acquisition", "Video Extraction")
-   */
-  processType: string;
-  /**
-   * Optional timestamp of the last successful process
-   */
+  processType: string;  
   lastProcessTimestamp?: Date | null;
-  /**
-   * Whether to allow multiple processes per day
-   */
   allowMultiplePerDay?: boolean;
-  /**
-   * Custom button text for each state
-   */
   buttonText?: {
     ready?: string;
     launching?: string;
@@ -41,17 +19,18 @@ interface ExtractionButtonProps {
   };
 }
 
+const UPDATE_EVERY = 10; // seconds
+
 export function ExtractionButton({
-  progress,
-  isProcessRunning = false,
-  onLaunch,
   processType = "Process",
   lastProcessTimestamp = null,
   allowMultiplePerDay = false,
   buttonText,
 }: ExtractionButtonProps) {
-  const progressValue = parseFloat(progress);
-  const [localStatus, setLocalStatus] = useState<
+  const { get } = useApi();
+  const [lastExtractionTimestamp, setLastExtractionTimestamp] = useState<string | null>(null);
+  const [currentProgress, setCurrentProgress] = useState<number>(0);
+  const [extractionStatus, setExtractionStatus] = useState<
     "ongoing" | "completed" | "ready"
   >("ready");
   const [isLaunching, setIsLaunching] = useState(false);
@@ -81,9 +60,34 @@ export function ExtractionButton({
     }
   }, [lastProcessTimestamp]);
 
-  // Override the isProcessRunning prop if process is not from today and multiple per day are not allowed
-  const effectiveProcessRunning = (!allowMultiplePerDay && isToday) ? isProcessRunning : false;
+  const effectiveProcessRunning = extractionStatus === "ongoing";
   
+  // Fetch progress updates regularly
+  useEffect(() => {
+    // Only fetch progress if process is running
+    // if (!effectiveProcessRunning) return;
+    
+    const fetchProgress = async () => {
+      try {
+        const progressData = await get.getRunExtractVideosAllProgress();
+        if (progressData) {
+          setCurrentProgress(progressData.progress);
+        }
+      } catch (error) {
+        console.error("Error fetching extraction progress:", error);
+      }
+    };
+    
+    // Fetch immediately
+    fetchProgress();
+    
+    // Set up interval for regular updates
+    const intervalId = setInterval(fetchProgress, UPDATE_EVERY * 1000);
+    
+    // Clean up interval on unmount or when process stops
+    return () => clearInterval(intervalId);
+  }, [effectiveProcessRunning]);
+
   // Manage process status
   useEffect(() => {
     // If this is the initial mount of the component, don't show any toast
@@ -91,56 +95,57 @@ export function ExtractionButton({
     if (isInitialMountRef.current) {
       isInitialMountRef.current = false;
       
-      if (Math.round(progressValue) >= 100 && (!allowMultiplePerDay && isToday)) {
-        setLocalStatus("completed");
+      if (currentProgress >= 100 && (!allowMultiplePerDay && isToday)) {
+        setExtractionStatus("completed");
         
         // Set up timer to reset to ready
         const timer = setTimeout(() => {
-          setLocalStatus("ready");
+          setExtractionStatus("ready");
         }, 5000);
         return () => clearTimeout(timer);
       } else if (effectiveProcessRunning) {
-        setLocalStatus("ongoing");
+        setExtractionStatus("ongoing");
       } else {
-        setLocalStatus("ready");
+        setExtractionStatus("ready");
       }
       return; // Skip the rest of the effect on initial mount
     }
     
     // For subsequent renders, handle state transitions normally
-    if (Math.round(progressValue) >= 100) {
+      if (currentProgress >= 100) {
       if (!allowMultiplePerDay && isToday) {
         // Only show completion toast if we're transitioning from ongoing to completed
         // and we haven't shown it yet
-        if (localStatus === "ongoing" && !hasShownCompletionToastRef.current) {
+        if (extractionStatus === "ongoing" && !hasShownCompletionToastRef.current) {
           toast.success(`${processType} Completed`, {
             description: `${processType} has been successfully completed.`,
           });
           hasShownCompletionToastRef.current = true;
         }
         
-        setLocalStatus("completed");
+        setExtractionStatus("completed");
         
         // Reset to ready state after 5 seconds
         const timer = setTimeout(() => {
-          setLocalStatus("ready");
+          setExtractionStatus("ready");
         }, 5000);
         return () => clearTimeout(timer);
       } else {
-        setLocalStatus("ready");
+        setExtractionStatus("ready");
       }
     } else if (effectiveProcessRunning) {
       hasShownCompletionToastRef.current = false;
-      setLocalStatus("ongoing");
-      setIsLaunching(false);
-    } else if (localStatus === "ongoing" && !effectiveProcessRunning) {
-      hasShownCompletionToastRef.current = false;
-      setLocalStatus("ready");
-      setIsLaunching(false);
+      if (effectiveProcessRunning) {
+        setExtractionStatus("ongoing");
+        setIsLaunching(false);
+      } else if (extractionStatus === "ongoing") {
+        hasShownCompletionToastRef.current = false;
+        setExtractionStatus("ready");
+        setIsLaunching(false);
+      }
     }
-  }, [effectiveProcessRunning, progressValue, localStatus, isToday, allowMultiplePerDay, processType]);
+  }, [effectiveProcessRunning, currentProgress, extractionStatus, isToday, allowMultiplePerDay, processType]);
 
-  const processStatus = localStatus;
   
   // Format the last process date for display
   const formattedLastProcessDate = lastProcessTimestamp 
@@ -169,8 +174,8 @@ export function ExtractionButton({
       // Small delay to ensure loading toast appears
       await new Promise(resolve => setTimeout(resolve, 100));
       
-      // Call the onLaunch function
-      const response = await onLaunch();
+      // Call the API directly
+      const response = await get.runExtractVideosAll();
       
       // Dismiss the loading toast immediately
       toast.dismiss(loadingToastId);
@@ -178,22 +183,21 @@ export function ExtractionButton({
       // Short delay before showing success toast
       await new Promise(resolve => setTimeout(resolve, 50));
       
-      // Check if we have a response with success status
-      if (response && response.success) {
+      // Check if we have a valid response with the expected properties
+      if (response && response.dispatched !== undefined && response.total !== undefined) {
         // Show success toast with the API response details
         const successMessage = `${processType} Launched Successfully`;
-        let descriptionMessage = `Started ${processType.toLowerCase()} process.`;
-        
-        if (response.dispatched !== undefined && response.total !== undefined) {
-          descriptionMessage = `Dispatched ${response.dispatched.toLocaleString()} items with ${response.total - response.dispatched} errors.`;
-        }
+        const descriptionMessage = `Dispatched ${response.dispatched.toLocaleString()} items with ${response.total - response.dispatched} errors.`;
         
         toast.success(successMessage, {
           description: descriptionMessage,
         });
         
         // Update local state immediately to show processing state
-        setLocalStatus("ongoing");
+        setExtractionStatus("ongoing");
+        
+        // Set up polling for progress updates
+        // (This is already handled by our useEffect)
       } else {
         // Show error toast
         toast.error(`${processType} Launch Failed`, {
@@ -237,11 +241,97 @@ export function ExtractionButton({
     ...buttonText
   };
 
+  // Fetch the last extraction timestamp
+  useEffect(() => {
+    const fetchLastExtractionTimestamp = async () => {
+      try {
+        const timestamp = await get.lastExtractionTimestamp();
+        if (timestamp) {
+          setLastExtractionTimestamp(timestamp);
+        }
+      } catch (error) {
+        console.error("Error fetching last extraction timestamp:", error);
+      }
+    };
+    
+    fetchLastExtractionTimestamp();
+  }, [get]);
+
   return (
     <div className="flex flex-col items-end gap-2">
       <div className="flex items-center gap-3">
-        <ContentStatusDisplay progress={progress} />
-
+        <div className="flex flex-col items-end gap-2">
+          <div className="flex items-center gap-3">
+            <div className="relative">
+              <Popover>
+                <PopoverTrigger asChild>
+                  <Button
+                    variant="outline"
+                    className={`
+                      relative overflow-hidden border-2 px-4 py-2 flex items-center gap-2
+                      ${
+                        extractionStatus === "ongoing"
+                          ? "border-yellow-500 text-yellow-600"
+                          : extractionStatus === "completed"
+                          ? "border-blue-500 text-blue-600"
+                          : "border-gray-300 text-gray-600"
+                      }
+                    `}
+                  >
+                    <div
+                      className={`w-2.5 h-2.5 rounded-full ${
+                        extractionStatus === "ongoing"
+                          ? "bg-yellow-500 animate-pulse"
+                          : extractionStatus === "completed"
+                          ? "bg-blue-500"
+                          : "bg-gray-400"
+                      }`}
+                    ></div>
+                    <span className="font-medium">
+                        {extractionStatus === "ongoing"
+                        ? "Running"
+                        : extractionStatus === "completed"
+                        ? "Completed"
+                        : "Standing by"}
+                    </span>
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent className="w-80">
+                  <div className="space-y-4">
+                    <h4 className="font-medium">Extraction Status</h4>
+                    <div className="space-y-2">
+                      <div className="flex justify-between text-sm">
+                        <span>Progress</span>
+                        <span className="font-medium">
+                          {currentProgress.toFixed(2)}%
+                        </span>
+                      </div>
+                      <Progress.Root
+                        value={Math.min(currentProgress, 100)}
+                        className="h-2 w-full bg-gray-300 overflow-hidden rounded"
+                      >
+                        <Progress.Indicator
+                          className="bg-blue-500 h-full"
+                          style={{
+                            width: `${Math.min(currentProgress, 100)}%`,
+                            transition: "width 0.3s ease",
+                          }}
+                        />
+                      </Progress.Root>
+                      <p className="text-xs text-gray-500 mt-2">
+                        {extractionStatus === "ongoing"
+                          ? "Extraction is currently in progress. Please wait until it completes."
+                          : extractionStatus === "completed"
+                          ? "Extraction has been completed successfully."
+                          : "System is ready to start a new content extraction."}
+                      </p>
+                    </div>
+                  </div>
+                </PopoverContent>
+              </Popover>
+            </div>
+          </div>
+        </div>
         <Button
           onClick={handleLaunchProcess}
           disabled={isButtonDisabled}
@@ -250,10 +340,10 @@ export function ExtractionButton({
             ${
               isLaunching
                 ? "bg-blue-400 text-white"
-                : processStatus === "ongoing"
+                : extractionStatus === "ongoing"
                 ? "bg-yellow-500 hover:bg-yellow-600 text-white"
-                : processStatus === "completed"
-                ? "bg-green-500 hover:bg-green-600 text-white"
+                : extractionStatus === "completed"
+                ? "bg-blue-500 hover:bg-blue-600 text-white"
                 : (!allowMultiplePerDay && isToday)
                 ? "bg-gray-400 text-white cursor-not-allowed"
                 : "bg-blue-500 hover:bg-blue-600 text-white"
@@ -266,9 +356,9 @@ export function ExtractionButton({
               className={`
               absolute inset-0 opacity-20 
               ${
-                isLaunching || processStatus === "ongoing"
+                isLaunching || extractionStatus === "ongoing"
                   ? "animate-pulse-fast"
-                  : processStatus === "ready"
+                  : extractionStatus === "ready"
                   ? "animate-glow"
                   : ""
               }
@@ -282,9 +372,9 @@ export function ExtractionButton({
           <span className="relative flex items-center gap-2">
             <Power
               className={`h-4 w-4 ${
-                isLaunching || processStatus === "ongoing"
+                isLaunching || extractionStatus === "ongoing"
                   ? "animate-spin-slow"
-                  : processStatus === "ready"
+                  : extractionStatus === "ready"
                   ? "animate-pulse"
                   : ""
               }`}
@@ -292,9 +382,9 @@ export function ExtractionButton({
             <span>
               {isLaunching
                 ? finalButtonText.launching
-                : processStatus === "ongoing"
+                : extractionStatus === "ongoing"
                 ? finalButtonText.inProgress
-                : (!allowMultiplePerDay && isToday) && processStatus === "completed"
+                : (!allowMultiplePerDay && isToday) && extractionStatus === "completed"
                 ? finalButtonText.completed
                 : (!allowMultiplePerDay && isToday)
                 ? finalButtonText.alreadyRun
@@ -302,12 +392,22 @@ export function ExtractionButton({
             </span>
           </span>
         </Button>
-      </div>
+      </div>      
       
       {/* Last process date display */}
       {lastProcessTimestamp && (
         <div className="text-sm text-gray-500">
           Last {processType.toLowerCase()}: {formattedLastProcessDate}
+        </div>
+      )}
+      
+      {/* Last extraction timestamp from API */}
+      {lastExtractionTimestamp && (
+        <div className="text-sm text-gray-500">
+          Last extraction: {new Intl.DateTimeFormat('en-US', {
+            dateStyle: 'full',
+            timeStyle: 'short'
+          }).format(new Date(lastExtractionTimestamp))}
         </div>
       )}
     </div>

@@ -68,7 +68,7 @@ export function TableRow({
   }, [get]);
 
   // Helper: filter by threshold and sort descending
-  const getValidFrames = useCallback(
+  const getValidVideos = useCallback(
     (frames?: FrameResult[] | null): FrameResult[] => {
       const safe = frames ?? [];
       const filtered = safe.filter((f) => {
@@ -84,8 +84,8 @@ export function TableRow({
   );
 
   // Render button or badge based on frame count
-  const renderMatchingFrames = (frames?: FrameResult[] | null) => {
-    const sorted = getValidFrames(frames);
+  const renderMatchingVideos = (frames?: FrameResult[] | null) => {
+    const sorted = getValidVideos(frames);
 
     if (sorted.length === 0) {
       return (
@@ -119,9 +119,9 @@ export function TableRow({
   };
 
   // Precompute sorted frames for the modal
-  const sortedModalFrames = useMemo(
-    () => getValidFrames(result.frame_results),
-    [result.frame_results, getValidFrames]
+  const sortedModalVideos = useMemo(
+    () => getValidVideos(result.frame_results),
+    [result.frame_results, getValidVideos]
   );
 
   const markAsMistakenMatch = async (id: string) => {
@@ -353,8 +353,8 @@ export function TableRow({
           </Badge>
         </TableCell>
 
-        {/* Matching Frames */}
-        <TableCell className="text-center">{renderMatchingFrames(result.frame_results)}</TableCell>
+        {/* Matching Videos */}
+        <TableCell className="text-center">{renderMatchingVideos(result.frame_results)}</TableCell>
 
         {/* Created At */}
         <TableCell className="text-center justify-center">
@@ -411,7 +411,7 @@ export function TableRow({
             setIsFrameViewerOpen(false);
             setSelectedFrame(null);
           }}
-          allFrames={[sortedModalFrames]}
+          allVideos={[sortedModalVideos]}
           monitoredCode={result.monitored_video}
           watchedCode={result.watched_video}
         />

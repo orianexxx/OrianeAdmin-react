@@ -338,30 +338,33 @@ export default function AiJobsTable() {
 
                               />
                             </div>
-                            <div className="pt-4">
-                              <span className="text-sm text-gray-500">
-                                Total estimated cost:
-                              </span>
-                              <span className="text-sm ml-4 text-gray-800">
-                                💵 ${item.cost_estimations.reduce((acc, curr) => acc + curr, 0)
-                                  || (Number(getAnalysisExpCost(item.end_videos.reduce((acc, curr) => acc + curr, 0)))).toLocaleString()}
-                              </span>
+                            <div className="flex justify-between">
+                              <div className="pt-5">
+                                <span className="text-sm text-gray-800">
+                                  Total estimated cost:
+                                </span>
+                                <span className="text-sm ml-4 text-gray-800">
+                                  💵 ${item.cost_estimations.reduce((acc, curr) => acc + curr, 0)
+                                    || (Number(getAnalysisExpCost(item.end_videos.reduce((acc, curr) => acc + curr, 0)))).toLocaleString()}
+                                </span>
+                              </div>
+                              <div className="flex space-y-2 pt-4">
+                                <AnalysisState
+                                  jobId={item.id}
+                                  setJobIdState={handleJobStateUpdate}
+                                />
+                              </div>
                             </div>
                           </div>
                         </TableCell>
                         <TableCell className="text-center">
-                          <div className="space-y-2">
-                            <AnalysisState
-                              jobId={item.id}
-                              setJobIdState={handleJobStateUpdate}
-                            />
-                          </div>
+                          
                         </TableCell>
                         <TableCell className="text-center w-60">
                           <div className="flex flex-col border-l my-1 p-1 pl-3 justify-start space-y-2">
                             {item.start_videos?.map((e, i) => {
                               return (
-                                <div className="flex flex-col items-center gap-1 justify-start">
+                                <div key={i} className="flex flex-col items-center gap-1 justify-start">
                                   <span className="font-mono text-sm text-start w-full">Run {i + 1}</span>
                                   <div className="flex items-center gap-1 w-full justify-start text-[14px] text-gray-600">
                                     ⛏️ {item.end_videos[i]?.toLocaleString()}/{e?.toLocaleString()} 
