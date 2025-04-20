@@ -162,7 +162,7 @@ export default function ContentList() {
               variant="outline"
               className="bg-blue-50 text-blue-600 border-blue-200 px-2.5 py-1"
             >
-              {formatNumber(count)} records
+              {formatNumber(count)} monitored contents
             </Badge>
           </div>
           <ContentTable
@@ -185,7 +185,7 @@ export default function ContentList() {
               variant="outline"
               className="bg-blue-50 text-blue-600 border-blue-200 px-2.5 py-1"
             >
-              {formatNumber(count)} records
+              {formatNumber(count)} watched contents
             </Badge>
           </div>
           <ContentTable
