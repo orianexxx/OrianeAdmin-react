@@ -460,7 +460,7 @@ export function ContentHeader({
                       </Button>
                     </PopoverTrigger>
                     <PopoverContent className="w-[340px]">
-                      <div className="space-y-1.5 p-1">
+                      <div className="space-y-1.5">
                         <h4 className="font-medium">Acquisition Status</h4>
                         <p className="text-[13px] text-gray-600">
                           {acquisitionStatus === "ongoing"
