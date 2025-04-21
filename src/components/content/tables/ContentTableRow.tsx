@@ -221,7 +221,7 @@ export const ContentTableRow = ({
       </TableCell>
       <TableCell className="text-left align-middle">
         <div className="mx-auto w-fit">
-          <Badge className="bg-blue-700 text-white border-none px-3 py-1 hover:bg-blue-600 transition-all">
+          <Badge className="px-3 py-1 bg-gray-700 text-white border-none hover:bg-gray-600 transition-all">
             <a
               href={`https://www.instagram.com/${item.username}`}
               target="_blank"
@@ -238,7 +238,7 @@ export const ContentTableRow = ({
             {getMonitoredByArray().map((username: string, index: number) => (
               <Badge
                 key={index}
-                className="px-2 py-1 rounded-full bg-primary text-white border-1 border-black hover:bg-primary/80 cursor-pointer"
+                className="px-3 py-1 rounded-full bg-primary text-white border-1 border-black hover:bg-primary/80 cursor-pointer"
                 onClick={() => onUserClick(username)}
               >
                 @{username}
@@ -249,15 +249,15 @@ export const ContentTableRow = ({
       )}
       <TableCell className="text-center align-middle">
         {item.is_watched && item.is_monitored ? (
-          <Badge className="px-3 py-1 rounded-full text-gray-100 bg-purple-700 border-purple-500 opacity-80 hover:bg-purple-800 transition-colors">
+          <Badge className="px-3 py-1 rounded-full text-gray-900 bg-purple-400 border-purple-500 opacity-80 hover:bg-purple-300 transition-colors">
             Both
           </Badge>
         ) : item.is_watched ? (
-          <Badge className="px-3 py-1 rounded-full text-gray-100 bg-yellow-700 border-yellow-500 opacity-80 hover:bg-yellow-800 transition-colors">
+          <Badge className="px-3 py-1 rounded-full text-gray-900 bg-yellow-400 border-yellow-500 opacity-80 hover:bg-yellow-300 transition-colors">
             Watched
           </Badge>
         ) : (
-          <Badge className="px-3 py-1 rounded-full text-gray-100 bg-blue-700 border-blue-500 opacity-80 hover:bg-blue-800 transition-colors">
+          <Badge className="px-3 py-1 rounded-full text-gray-900 bg-blue-400 border-blue-500 opacity-80 hover:bg-blue-300 transition-colors">
             Monitored
           </Badge>
         )}
@@ -265,7 +265,7 @@ export const ContentTableRow = ({
       <TableCell className="text-center align-middle">
         <Badge
           variant={!item.nbAlerts ? "default" : "outline"}
-          className="px-2 py-1"
+          className="px-2 py-1 bg-red-400 text-white border-red-500 hover:bg-red-500 transition-colors"
         >
           {item.nbAlerts || 0}
         </Badge>
@@ -286,7 +286,7 @@ export const ContentTableRow = ({
       </TableCell>
       <TableCell className="text-center align-middle">
         <Badge
-          className={`px-2 py-1 ${
+          className={`px-3 py-1 ${
             item.status.toLowerCase() === "active"
               ? "bg-green-100 text-green-700 hover:bg-green-200"
               : "bg-red-100 text-red-700 hover:bg-red-200"
