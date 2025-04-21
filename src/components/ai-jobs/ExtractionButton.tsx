@@ -221,9 +221,9 @@ export function ExtractionButton({
 
   // Default button texts
   const defaultButtonText = {
-    ready: `Launch extraction`,
-    launching: "Launching extraction...",
-    inProgress: "Processing extraction...",
+    ready: `Launch Extraction`,
+    launching: "Launching Extraction...",
+    inProgress: "Processing Extraction...",
     completed: "Completed",
     alreadyRun: `Already Run Today`
   };
