@@ -1,4 +1,6 @@
 import { useState, useEffect } from "react";
+import { RefreshCwIcon, Loader2 } from "lucide-react";
+import { toast } from "sonner";
 import { Tabs, TabsContent } from "@/components/ui/tabs";
 import {
   AlertDialog,
@@ -11,8 +13,6 @@ import {
   AlertDialogDescription,
 } from "@/components/ui/alert-dialog";
 import { Badge } from "@/components/ui/badge";
-import { formatNumber } from "@/utils/content/formatters";
-import { toast } from "sonner";
 import {
   Pagination,
   PaginationContent,
@@ -29,7 +29,8 @@ import { AddContentModal } from "./modals/AddContentModal";
 import { useContentData } from "@/hooks/content/useContentData";
 import { usePagination } from "@/hooks/content/usePagination";
 import { useContentUpdate } from "@/hooks/content/useContentUpdate";
-import { Loader2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { formatNumber } from "@/utils/content/formatters";
 
 const LIMIT = 25;
 
@@ -142,6 +143,11 @@ export default function ContentList() {
     onPageChange: handleContentFetch,
   });
 
+  const refreshWatchedContent = async () => {
+    setLoading(true);
+    await fetchContent(0);
+  };
+
   return (
     <div className="p-6 w-full overflow-x-hidden">
       <ContentHeader
@@ -164,19 +170,34 @@ export default function ContentList() {
               searchTerm={searchTerm}
               onSearchChange={setSearchTerm}
             />
-            <Badge
-              variant="outline"
-              className="bg-blue-50 text-blue-600 border-blue-200 px-2.5 py-1"
-            >
-              {loading ? (
-                <span className="inline-flex items-center">
-                  <Loader2 className="h-3 w-3 mr-1 animate-spin" />
-                  <span>Loading contents...</span>
-                </span>
-              ) : (
-                `${formatNumber(count)} monitored videos`
-              )}
-            </Badge>
+            <div className="flex items-center gap-2">
+              <Badge
+                variant="outline"
+                className="bg-blue-50 text-blue-600 border-blue-200 px-2.5 py-1"
+              >
+                {loading ? (
+                  <span className="inline-flex items-center">
+                    <Loader2 className="h-3 w-3 mr-1 animate-spin" />
+                    <span>Loading contents...</span>
+                  </span>
+                ) : (
+                  `${formatNumber(count)} monitored videos`
+                )}
+              </Badge>
+              <Button
+                variant="outline"
+                size="icon"
+                onClick={refreshWatchedContent}
+                className="border-gray-200 bg-white hover:bg-gray-50 shadow-sm h-7 w-7"
+                disabled={loading}
+              >
+                {loading ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <RefreshCwIcon className="h-4 w-4" />
+                )}
+              </Button>
+            </div>
           </div>
           <div className="rounded-lg w-full">
             <ContentTable
@@ -196,19 +217,34 @@ export default function ContentList() {
               searchTerm={searchTerm}
               onSearchChange={setSearchTerm}
             />
-            <Badge
-              variant="outline"
-              className="bg-blue-50 text-blue-600 border-blue-200 px-2.5 py-1"
-            >
-              {loading ? (
-                <span className="inline-flex items-center">
-                  <Loader2 className="h-3 w-3 mr-1 animate-spin" />
-                  <span>Loading contents...</span>
-                </span>
-              ) : (
-                `${formatNumber(count)} watched videos`
-              )}
-            </Badge>
+            <div className="flex items-center gap-2">
+              <Badge
+                variant="outline"
+                className="bg-blue-50 text-blue-600 border-blue-200 px-2.5 py-1"
+              >
+                {loading ? (
+                  <span className="inline-flex items-center">
+                    <Loader2 className="h-3 w-3 mr-1 animate-spin" />
+                    <span>Loading contents...</span>
+                  </span>
+                ) : (
+                  `${formatNumber(count)} watched videos`
+                )}
+              </Badge>
+              <Button
+                variant="outline"
+                size="icon"
+                onClick={refreshWatchedContent}
+                className="border-gray-200 bg-white hover:bg-gray-50 shadow-sm h-7 w-7"
+                disabled={loading}
+              >
+                {loading ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <RefreshCwIcon className="h-4 w-4" />
+                )}
+              </Button>
+            </div>
           </div>
           <div className="rounded-lg overflow-x-auto w-full">
             <ContentTable

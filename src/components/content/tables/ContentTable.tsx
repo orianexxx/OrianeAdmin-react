@@ -37,14 +37,14 @@ export function ContentTable({
             <TableRow className="border-b">
               <TableHead className="text-center">Reel</TableHead>
               <TableHead className="text-center">IG Engagement</TableHead>
-              <TableHead className="text-center">IG Created date</TableHead>
+              <TableHead className="text-center">IG Published Date</TableHead>
               <TableHead className="text-center">IG User</TableHead>
               {type === "monitored" && (
                 <TableHead className="text-center">Oriane User</TableHead>
               )}
               <TableHead className="text-center">Type</TableHead>
               <TableHead className="text-center">Nb Alerts</TableHead>
-              <TableHead className="text-center">Created Date</TableHead>
+              <TableHead className="text-center">Added Date</TableHead>
               <TableHead className="text-center">Status</TableHead>
               <TableHead className="text-center">Actions</TableHead>
             </TableRow>
