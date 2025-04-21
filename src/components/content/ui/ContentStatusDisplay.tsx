@@ -7,10 +7,14 @@ import {
 
 interface ContentStatusDisplayProps {
   progress: string;
+  total: number;
+  fetched: number;
 }
 
 export const ContentStatusDisplay = ({
   progress,
+  total,
+  fetched,
 }: ContentStatusDisplayProps) => {
   const is0Percent = Math.round(Number(progress.split("%")[0])) === 0;
 
@@ -71,6 +75,14 @@ export const ContentStatusDisplay = ({
                     style={{ width: progress }}
                   ></div>
                 </div>
+              </div>
+              <div className="flex justify-between text-xs">
+                <span>Total</span>
+                <span>{total}</span>
+              </div>
+              <div className="flex justify-between text-xs">
+                <span>Fetched</span>
+                <span>{fetched}</span>
               </div>
               <p className="text-xs text-gray-500">
                 {is0Percent

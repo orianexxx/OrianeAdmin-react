@@ -1,9 +1,9 @@
-import { Button } from "@/components/ui/button";
-import { Power } from "lucide-react";
 import { useEffect, useState, useRef } from "react";
+import { Layers } from "lucide-react";
 import { toast } from "sonner";
 import * as Progress from "@radix-ui/react-progress";
 import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover";
+import { Button } from "@/components/ui/button";
 import useApi from "@/hooks/useApi";
 
 interface ExtractionButtonProps {
@@ -368,7 +368,7 @@ export function ExtractionButton({
 
           {/* Button content */}
           <span className="relative flex items-center gap-2">
-            <Power
+            <Layers
               className={`h-4 w-4 ${
                 isLaunching || extractionStatus === "ongoing"
                   ? "animate-spin-slow"

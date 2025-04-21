@@ -197,6 +197,8 @@ const apiGet = (
 
   const contentUpdateProgress = async (): Promise<{
     progress: number;
+    fetched: number;
+    total: number;
   }> => {
     return await apiCall(
       apiClient,
