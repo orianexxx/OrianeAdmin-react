@@ -13,7 +13,10 @@ import { toast } from "sonner";
 interface ContentHeaderProps {
   type: "monitored" | "watched";
   refreshingContentCode: string | null;
-  updateProgress: string;
+  progress: string;
+  total: number;
+  usersTotal: number;
+  usersUpdated: number;
   onUpdate: () => Promise<{ success: boolean; dispatched: number; total: number } | undefined>;
   onAddContent: () => void;
   isAcquisitionRunning?: boolean;
@@ -63,12 +66,15 @@ const animationStyles = {
 
 export function ContentHeader({
   type,
-  updateProgress,
+  progress,
+  total,
+  usersTotal,
+  usersUpdated,
   onUpdate,
   onAddContent,
   isAcquisitionRunning = false,
 }: ContentHeaderProps) {
-  const acquisitionProgress = parseFloat(updateProgress);
+  const acquisitionProgress = parseFloat(progress);
   const [localStatus, setLocalStatus] = useState<
     "ongoing" | "completed" | "ready"
   >("ready");
@@ -199,7 +205,6 @@ export function ContentHeader({
     // Create a unique ID for the loading toast
     const loadingToastId = "acquisition-loading";
     
-    
     // Immediately show loading toast and set launching state - do this synchronously
     setIsLaunching(true);
     toast.loading("Launching Acquisition", {
@@ -273,10 +278,10 @@ export function ContentHeader({
           Content List
         </h2>
       </div>
-
+    
       <div className="flex items-center gap-3">
         {type === "watched" && (
-          <div className="mt-4 flex flex-col items-end gap-2">
+          <div className="flex flex-col items-end gap-2">
             <div className="flex items-center gap-3">
               <div className="relative">
                 <Popover>
@@ -313,9 +318,16 @@ export function ContentHeader({
                     </Button>
                   </PopoverTrigger>
                   <PopoverContent className="w-80">
-                    <div className="space-y-4">
+                    <div className="space-y-1.5">
                       <h4 className="font-medium">Acquisition Status</h4>
-                      <div className="space-y-2">
+                      <p className="text-xs text-gray-500">
+                        {acquisitionStatus === "ongoing"
+                          ? "Acquisition is currently in progress. Please wait until it completes."
+                          : acquisitionStatus === "completed"
+                          ? "Acquisition has been completed successfully."
+                          : "System is ready to start a new content acquisition."}
+                      </p>
+                      <div className="space-y-1 pt-1">
                         <div className="flex justify-between text-sm">
                           <span>Progress</span>
                           <span className="font-medium">
@@ -330,13 +342,24 @@ export function ContentHeader({
                               : "bg-gray-300"
                           }`}
                         />
-                        <p className="text-xs text-gray-500 mt-2">
-                          {acquisitionStatus === "ongoing"
-                            ? "Acquisition is currently in progress. Please wait until it completes."
-                            : acquisitionStatus === "completed"
-                            ? "Acquisition has been completed successfully."
-                            : "System is ready to start a new content acquisition."}
-                        </p>
+                        <div className="flex justify-between text-xs pt-1">
+                          <span>Total watched content acquired:</span>
+                          <span className="font-medium">{total.toLocaleString()}
+                            <span className="font-normal"> videos</span>
+                          </span>
+                        </div>
+                        <div className="flex justify-between text-xs pt-1">
+                          <span>Watched users updated:</span>
+                          <span className="font-medium">{usersUpdated.toLocaleString()}
+                            <span className="font-normal"> users</span>
+                          </span>
+                        </div>
+                        <div className="flex justify-between text-xs pt-1">
+                          <span>Watched users not updated:</span>
+                          <span className="font-medium">{(usersTotal - usersUpdated).toLocaleString()}
+                            <span className="font-normal"> users</span>
+                          </span>
+                        </div>
                       </div>
                     </div>
                   </PopoverContent>
@@ -413,13 +436,16 @@ export function ContentHeader({
         )}
 
         {type === "monitored" && (
-          <Button
-            onClick={onAddContent}
-            className="mt-4 bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:from-violet-700 hover:to-fuchsia-700 text-white shadow-md"
-          >
-            <Plus className="h-4 w-4 mr-2" />
-            Add Content
-          </Button>
+          <>
+            <Button
+              onClick={onAddContent}
+              className="bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:from-violet-700 hover:to-fuchsia-700 text-white shadow-md"
+            >
+              <Plus className="h-4 w-4 mr-2" />
+              Add Content
+            </Button>
+            <div className="h-16" />
+          </>
         )}
       </div>
     </div>

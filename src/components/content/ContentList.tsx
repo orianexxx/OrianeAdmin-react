@@ -46,7 +46,7 @@ export default function ContentList() {
   const [refreshingContentCode, setRefreshingContentCode] = useState<
     string | null
   >(null);
-  const { isUpdating, updateProgress, handleContentUpdate } =
+  const { isUpdating, updateProgress, handleContentUpdate, total, fetched } =
     useContentUpdate();
 
   const {
@@ -123,7 +123,10 @@ export default function ContentList() {
       <ContentHeader
         type={activeTab}
         refreshingContentCode={refreshingContentCode}
-        updateProgress={updateProgress}
+        progress={updateProgress}
+        total={count}
+        usersTotal={total}
+        usersUpdated={fetched}
         onUpdate={handleContentUpdate}
         onAddContent={() => setIsModalOpen(true)}
         isAcquisitionRunning={isUpdating}

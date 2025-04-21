@@ -36,12 +36,7 @@ export const AiJobsHeader: React.FC<AiJobsHeaderProps> = ({
           </h2>
         </div>
         <div className="flex flex-col justify-end gap-3">
-          <ExtractionButton
-            progress="0"
-            isProcessRunning={false}
-            onLaunch={() => Promise.resolve({ success: true })}
-            processType="Extraction"
-          />
+          <ExtractionButton />
           <div className="flex items-center gap-2 justify-end mt-2">
             <Button
               className="bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:from-violet-700 hover:to-fuchsia-700 
