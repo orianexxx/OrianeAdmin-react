@@ -60,7 +60,7 @@ export const NewAiJobModal: React.FC<NewJobModalProps> = ({
           <IconX className="w-5 h-5" />
         </button>
         <h2 className="text-lg font-semibold text-center mt-4 mb-6">
-          Monitor a new video
+          Start a new AI job
         </h2>
         <p className="text-sm text-gray-500 text-start mb-1">
           Select a video to monitor and a model to use.
