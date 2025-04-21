@@ -137,6 +137,24 @@ export function ContentHeader({
   const [isToday, setIsToday] = useState(false);
   const timestampFetchedRef = useRef(false);
   
+  // Persist and restore isLaunching state
+  useEffect(() => {
+    // Check if there's a stored launching state on mount
+    const storedLaunchingState = localStorage.getItem('isAcquisitionLaunching');
+    if (storedLaunchingState === 'true') {
+      setIsLaunching(true);
+    }
+    
+    // Update localStorage when isLaunching changes
+    return () => {
+      if (isLaunching) {
+        localStorage.setItem('isAcquisitionLaunching', 'true');
+      } else {
+        localStorage.removeItem('isAcquisitionLaunching');
+      }
+    };
+  }, [isLaunching]);
+  
   // Fetch the last acquisition timestamp only once
   useEffect(() => {
     const fetchLastTimestamp = async () => {
@@ -186,6 +204,9 @@ export function ContentHeader({
         return () => clearTimeout(timer);
       } else if (effectiveAcquisitionRunning) {
         setLocalStatus("ongoing");
+        // If acquisition is running, make sure to clear launching state
+        setIsLaunching(false);
+        localStorage.removeItem('isAcquisitionLaunching');
       } else {
         setLocalStatus("ready");
       }
@@ -218,10 +239,12 @@ export function ContentHeader({
       hasShownCompletionToastRef.current = false;
       setLocalStatus("ongoing");
       setIsLaunching(false);
+      localStorage.removeItem('isAcquisitionLaunching');
     } else if (localStatus === "ongoing" && !effectiveAcquisitionRunning) {
       hasShownCompletionToastRef.current = false;
       setLocalStatus("ready");
       setIsLaunching(false);
+      localStorage.removeItem('isAcquisitionLaunching');
     }
   }, [effectiveAcquisitionRunning, acquisitionProgress, localStatus, isToday]);
 
@@ -254,6 +277,8 @@ export function ContentHeader({
     
     // Immediately show loading toast and set launching state - do this synchronously
     setIsLaunching(true);
+    localStorage.setItem('isAcquisitionLaunching', 'true');
+    
     toast.loading("Launching Acquisition", {
       id: loadingToastId,
       description: "Preparing to start content acquisition...",
@@ -281,6 +306,8 @@ export function ContentHeader({
         
         // Update local state immediately to show processing state
         setLocalStatus("ongoing");
+        setIsLaunching(false);
+        localStorage.removeItem('isAcquisitionLaunching');
         
         // Update lastAcquisitionDate to today and set isToday to true
         const today = new Date();
@@ -294,6 +321,7 @@ export function ContentHeader({
         
         // Reset launching state
         setIsLaunching(false);
+        localStorage.removeItem('isAcquisitionLaunching');
       }
     } catch (error) {
       console.error("Failed to launch acquisition:", error);
@@ -311,6 +339,7 @@ export function ContentHeader({
       
       // Reset launching state
       setIsLaunching(false);
+      localStorage.removeItem('isAcquisitionLaunching');
     }
   };
 
@@ -430,7 +459,7 @@ export function ContentHeader({
                         </span>
                       </Button>
                     </PopoverTrigger>
-                    <PopoverContent className="w-80">
+                    <PopoverContent className="w-[340px]">
                       <div className="space-y-1.5">
                         <h4 className="font-medium">Acquisition Status</h4>
                         <p className="text-[13px] text-gray-600">
