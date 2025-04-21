@@ -276,7 +276,7 @@ export function ContentHeader({
 
       <div className="flex items-center gap-3">
         {type === "watched" && (
-          <div className="flex flex-col items-end gap-2">
+          <div className="mt-4 flex flex-col items-end gap-2">
             <div className="flex items-center gap-3">
               <div className="relative">
                 <Popover>
@@ -415,7 +415,7 @@ export function ContentHeader({
         {type === "monitored" && (
           <Button
             onClick={onAddContent}
-            className="bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:from-violet-700 hover:to-fuchsia-700 text-white shadow-md"
+            className="mt-4 bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:from-violet-700 hover:to-fuchsia-700 text-white shadow-md"
           >
             <Plus className="h-4 w-4 mr-2" />
             Add Content

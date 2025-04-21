@@ -7,7 +7,6 @@ import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover
 import useApi from "@/hooks/useApi";
 
 interface ExtractionButtonProps {
-  processType: string;  
   lastProcessTimestamp?: Date | null;
   allowMultiplePerDay?: boolean;
   buttonText?: {
@@ -22,7 +21,6 @@ interface ExtractionButtonProps {
 const UPDATE_EVERY = 10; // seconds
 
 export function ExtractionButton({
-  processType = "Process",
   lastProcessTimestamp = null,
   allowMultiplePerDay = false,
   buttonText,
@@ -95,7 +93,7 @@ export function ExtractionButton({
     if (isInitialMountRef.current) {
       isInitialMountRef.current = false;
       
-      if (currentProgress >= 100 && (!allowMultiplePerDay && isToday)) {
+      if (Math.round(currentProgress) >= 100 && (!allowMultiplePerDay && isToday)) {
         setExtractionStatus("completed");
         
         // Set up timer to reset to ready
@@ -112,13 +110,13 @@ export function ExtractionButton({
     }
     
     // For subsequent renders, handle state transitions normally
-      if (currentProgress >= 100) {
+      if (Math.round(currentProgress) >= 100) {
       if (!allowMultiplePerDay && isToday) {
         // Only show completion toast if we're transitioning from ongoing to completed
         // and we haven't shown it yet
         if (extractionStatus === "ongoing" && !hasShownCompletionToastRef.current) {
-          toast.success(`${processType} Completed`, {
-            description: `${processType} has been successfully completed.`,
+          toast.success(`extraction Completed`, {
+            description: `extraction has been successfully completed.`,
           });
           hasShownCompletionToastRef.current = true;
         }
@@ -144,7 +142,7 @@ export function ExtractionButton({
         setIsLaunching(false);
       }
     }
-  }, [effectiveProcessRunning, currentProgress, extractionStatus, isToday, allowMultiplePerDay, processType]);
+  }, [effectiveProcessRunning, currentProgress, extractionStatus, isToday, allowMultiplePerDay]);
 
   
   // Format the last process date for display
@@ -153,7 +151,7 @@ export function ExtractionButton({
         dateStyle: 'full',
         timeStyle: 'short'
       }).format(lastProcessTimestamp)
-    : `No previous ${processType.toLowerCase()}`;
+    : `No previous extraction`;
   
   // Determine if button should be disabled
   const isButtonDisabled = isLaunching || ((!allowMultiplePerDay) && isToday);
@@ -161,13 +159,13 @@ export function ExtractionButton({
   // Handler for launching process with loading state
   const handleLaunchProcess = async () => {
     // Create a unique ID for the loading toast
-    const loadingToastId = `${processType.toLowerCase()}-loading`;
+    const loadingToastId = `extraction-loading`;
     
     // Immediately show loading toast and set launching state
     setIsLaunching(true);
-    toast.loading(`Launching ${processType}`, {
+    toast.loading(`Launching extraction`, {
       id: loadingToastId,
-      description: `Preparing to start ${processType.toLowerCase()}...`,
+      description: `Preparing to start extraction...`,
     });
     
     try {
@@ -186,7 +184,7 @@ export function ExtractionButton({
       // Check if we have a valid response with the expected properties
       if (response && response.dispatched !== undefined && response.total !== undefined) {
         // Show success toast with the API response details
-        const successMessage = `${processType} Launched Successfully`;
+        const successMessage = `Extraction launched successfully`;
         const descriptionMessage = `Dispatched ${response.dispatched.toLocaleString()} items with ${response.total - response.dispatched} errors.`;
         
         toast.success(successMessage, {
@@ -200,15 +198,15 @@ export function ExtractionButton({
         // (This is already handled by our useEffect)
       } else {
         // Show error toast
-        toast.error(`${processType} Launch Failed`, {
-          description: `Failed to start ${processType.toLowerCase()}. Please try again.`,
+        toast.error(`extraction Launch Failed`, {
+          description: `Failed to start extraction. Please try again.`,
         });
         
         // Reset launching state
         setIsLaunching(false);
       }
     } catch (error) {
-      console.error(`Failed to launch ${processType.toLowerCase()}:`, error);
+      console.error(`Failed to launch extraction:`, error);
       
       // Dismiss the loading toast
       toast.dismiss(loadingToastId);
@@ -217,8 +215,8 @@ export function ExtractionButton({
       await new Promise(resolve => setTimeout(resolve, 50));
       
       // Show error toast
-      toast.error(`${processType} Failed`, {
-        description: `Failed to start ${processType.toLowerCase()}. Please try again.`,
+      toast.error(`extraction Failed`, {
+        description: `Failed to start extraction. Please try again.`,
       });
       
       // Reset launching state
@@ -228,9 +226,9 @@ export function ExtractionButton({
 
   // Default button texts
   const defaultButtonText = {
-    ready: `Launch ${processType}`,
-    launching: "Launching...",
-    inProgress: "Processing...",
+    ready: `Launch extraction`,
+    launching: "Launching extraction...",
+    inProgress: "Processing extraction...",
     completed: "Completed",
     alreadyRun: `Already Run Today`
   };
@@ -397,7 +395,7 @@ export function ExtractionButton({
       {/* Last process date display */}
       {lastProcessTimestamp && (
         <div className="text-sm text-gray-500">
-          Last {processType.toLowerCase()}: {formattedLastProcessDate}
+          Last extraction: {formattedLastProcessDate}
         </div>
       )}
       
