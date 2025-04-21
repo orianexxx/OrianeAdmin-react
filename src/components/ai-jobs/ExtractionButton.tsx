@@ -28,6 +28,8 @@ export function ExtractionButton({
   const { get } = useApi();
   const [lastExtractionTimestamp, setLastExtractionTimestamp] = useState<string | null>(null);
   const [currentProgress, setCurrentProgress] = useState<number>(0);
+  const [total, setTotal] = useState<number>(0);
+  const [extracted, setExtracted] = useState<number>(0);
   const [extractionStatus, setExtractionStatus] = useState<
     "ongoing" | "completed" | "ready"
   >("ready");
@@ -70,6 +72,8 @@ export function ExtractionButton({
         const progressData = await get.getRunExtractVideosAllProgress();
         if (progressData) {
           setCurrentProgress(progressData.progress);
+          setTotal(progressData.total);
+          setExtracted(progressData.extracted);
         }
       } catch (error) {
         console.error("Error fetching extraction progress:", error);
@@ -295,9 +299,16 @@ export function ExtractionButton({
                   </Button>
                 </PopoverTrigger>
                 <PopoverContent className="w-80">
-                  <div className="space-y-4">
+                  <div className="space-y-2">
                     <h4 className="font-medium">Extraction Status</h4>
-                    <div className="space-y-2">
+                    <p className="text-xs text-gray-500">
+                      {extractionStatus === "ongoing"
+                        ? "Extraction is currently in progress. Please wait until it completes."
+                        : extractionStatus === "completed"
+                        ? "Extraction has been completed successfully."
+                        : "System is ready to start embeddings extraction."}
+                    </p>
+                    <div className="space-y-1.5 pt-2">
                       <div className="flex justify-between text-sm">
                         <span>Progress</span>
                         <span className="font-medium">
@@ -316,13 +327,24 @@ export function ExtractionButton({
                           }}
                         />
                       </Progress.Root>
-                      <p className="text-xs text-gray-500 mt-2">
-                        {extractionStatus === "ongoing"
-                          ? "Extraction is currently in progress. Please wait until it completes."
-                          : extractionStatus === "completed"
-                          ? "Extraction has been completed successfully."
-                          : "System is ready to start a new content extraction."}
-                      </p>
+                      <div className="flex justify-between text-xs pt-1">
+                        <span>Total videos acquired:</span>
+                        <span className="font-medium">{total.toLocaleString()}
+                          <span className="font-normal"> videos</span>
+                        </span>
+                      </div>
+                      <div className="flex justify-between text-xs pt-1">
+                        <span>Videos extracted:</span>
+                        <span className="font-medium">{extracted.toLocaleString()}
+                          <span className="font-normal"> videos</span>
+                        </span>
+                      </div>
+                      <div className="flex justify-between text-xs pt-1">
+                        <span>Videos not extracted:</span>
+                        <span className="font-medium">{(total - extracted).toLocaleString()}
+                          <span className="font-normal"> videos</span>
+                        </span>
+                      </div>
                     </div>
                   </div>
                 </PopoverContent>
