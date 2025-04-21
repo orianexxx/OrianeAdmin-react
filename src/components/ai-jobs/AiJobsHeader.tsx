@@ -26,29 +26,29 @@ export const AiJobsHeader: React.FC<AiJobsHeaderProps> = ({
 }) => {
   return (
     <>
-      <div className="flex justify-between items-center mb-4">
-        <div className="flex items-center gap-3 mb-3">
+      <div className="flex justify-start mb-4">
+        <div className="flex gap-3 mb-3 h-10">
           <div className="bg-gradient-to-br from-violet-500 to-fuchsia-600 p-2.5 rounded-xl shadow-md">
             <BrainCircuit className="h-5 w-5 text-white" />
           </div>
-          <h2 className="text-2xl font-semibold bg-gradient-to-r from-violet-600 via-fuchsia-600 to-violet-600 bg-clip-text text-transparent">
+          <h2 className="pt-1 text-2xl font-bold bg-gradient-to-r from-violet-600 via-fuchsia-600 to-violet-600 bg-clip-text text-transparent">
             AI Jobs
           </h2>
         </div>
-        <div className="flex flex-col justify-end gap-3">
-          <ExtractionButton />
-          <div className="flex items-center gap-2 justify-end mt-2">
+      </div>
+        <div className="flex items-center gap-2 justify-between w-full mb-4 -mt-4">
             <Button
               className="bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:from-violet-700 hover:to-fuchsia-700 
                 text-white shadow-md w-fit"
               onClick={() => setIsModalOpen(true)}
             >
               <Rocket className="h-4 w-4" />
-              Monitor a new video
+              Launch a new job
             </Button>
-          </div>
+            <div className="flex flex-col justify-end gap-3">
+          <ExtractionButton />
         </div>
-      </div>
+          </div>
       <div className="flex justify-between items-center mb-4">
         <Input
           placeholder="Search for jobs..."

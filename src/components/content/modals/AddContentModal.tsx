@@ -1,9 +1,9 @@
+import { useState } from "react";
+import { IconBrandInstagram } from "@tabler/icons-react";
+import { Loader2, XIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@radix-ui/react-label";
-import { IconBrandInstagram } from "@tabler/icons-react";
-import { useState } from "react";
-import { Loader2 } from "lucide-react";
 
 interface AddContentModalProps {
   isOpen: boolean;
@@ -50,9 +50,9 @@ export const AddContentModal = ({
         <div className="text-right">
           <button
             onClick={onClose}
-            className="text-gray-500 hover:text-gray-700"
+            className="text-gray-500 hover:text-gray-700 h-6 w-6 hover:bg-gray-100 rounded-full p-1"
           >
-            &times;
+            <XIcon className="h-4 w-4" />
           </button>
         </div>
         <h2 className="text-lg font-semibold text-center mb-2">

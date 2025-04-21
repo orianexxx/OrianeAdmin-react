@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
+import { useState, useEffect } from "react";
+import { Tabs, TabsContent } from "@/components/ui/tabs";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -20,7 +20,6 @@ import {
   PaginationNext,
   PaginationPrevious,
 } from "@/components/ui/pagination";
-
 import useApi from "@/hooks/useApi";
 import { BaseContent } from "@/types/content.types";
 import { ContentHeader } from "./ui/ContentHeader";
@@ -30,13 +29,17 @@ import { AddContentModal } from "./modals/AddContentModal";
 import { useContentData } from "@/hooks/content/useContentData";
 import { usePagination } from "@/hooks/content/usePagination";
 import { useContentUpdate } from "@/hooks/content/useContentUpdate";
+import { Loader2 } from "lucide-react";
 
 const LIMIT = 25;
 
 export default function ContentList() {
   const { get } = useApi();
   const [activeTab, setActiveTab] = useState<"monitored" | "watched">(
-    "monitored"
+    () => {
+      const storedTab = localStorage.getItem("activeTab");
+      return storedTab === "monitored" || storedTab === "watched" ? storedTab as "monitored" | "watched" : "monitored";
+    }
   );
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
@@ -46,6 +49,7 @@ export default function ContentList() {
   const [refreshingContentCode, setRefreshingContentCode] = useState<
     string | null
   >(null);
+  const [loading, setLoading] = useState(true);
   const { isUpdating, updateProgress, handleContentUpdate, total, fetched } =
     useContentUpdate();
 
@@ -63,22 +67,28 @@ export default function ContentList() {
     onPaginationUpdate: (total) => {
       updatePaginationState(total);
     },
+    onFetchStart: () => setLoading(true),
+    onFetchComplete: () => setLoading(false),
   });
 
-  const {
-    pageNumber,
-    totalPages,
-    nextPage,
-    prevPage,
-    goToNextPage,
-    goToPrevPage,
-    handlePageInputChange,
-    handlePageSubmit,
-    updatePaginationState,
-  } = usePagination({
-    limit: LIMIT,
-    onPageChange: fetchContent,
-  });
+  useEffect(() => {
+    const loadContent = async () => {
+      setLoading(true);
+      try {
+        await fetchContent(0);
+      } finally {
+        setLoading(false);
+      }
+    };
+    
+    loadContent();
+  }, [activeTab]);
+
+  const handleContentFetch = async (page: number) => {
+    setLoading(true);
+    await fetchContent(page);
+    setLoading(false);
+  };
 
   const refreshContent = async (content: BaseContent) => {
     setRefreshingContentCode(content.code);
@@ -104,11 +114,6 @@ export default function ContentList() {
     }
   };
 
-  const handleOpenDialog = (content: BaseContent) => {
-    setSelectedContent(content);
-    setIsDialogOpen(true);
-  };
-
   const handleCloseDialog = () => {
     setIsDialogOpen(false);
     setSelectedContent(null);
@@ -117,6 +122,25 @@ export default function ContentList() {
   const handleUserClick = (username: string) => {
     setSearchTerm(username);
   };
+
+  const handleTabChange = (value: "monitored" | "watched") => {
+    setActiveTab(value);
+  };
+
+  const {
+    pageNumber,
+    totalPages,
+    nextPage,
+    prevPage,
+    goToNextPage,
+    goToPrevPage,
+    handlePageInputChange,
+    handlePageSubmit,
+    updatePaginationState,
+  } = usePagination({
+    limit: LIMIT,
+    onPageChange: handleContentFetch,
+  });
 
   return (
     <div className="p-6 w-full">
@@ -130,33 +154,12 @@ export default function ContentList() {
         onUpdate={handleContentUpdate}
         onAddContent={() => setIsModalOpen(true)}
         isAcquisitionRunning={isUpdating}
+        onTabChange={handleTabChange}
       />
 
-      <Tabs
-        value={activeTab}
-        onValueChange={(value) => {
-          setActiveTab(value as "monitored" | "watched");
-          localStorage.setItem("activeTab", value);
-        }}
-        className="w-full"
-      >
-        <TabsList className="flex gap-2 my-6 w-fit bg-white/80 backdrop-blur-sm p-1 shadow-sm border border-gray-100 rounded-lg">
-          <TabsTrigger
-            value="monitored"
-            className="rounded-md px-3 py-1.5 text-sm font-medium transition-all data-[state=active]:bg-gradient-to-r data-[state=active]:from-violet-500 data-[state=active]:to-fuchsia-500 data-[state=active]:text-white data-[state=active]:shadow-sm hover:text-violet-600 data-[state=active]:hover:text-white"
-          >
-            Monitored
-          </TabsTrigger>
-          <TabsTrigger
-            value="watched"
-            className="rounded-md px-3 py-1.5 text-sm font-medium transition-all data-[state=active]:bg-gradient-to-r data-[state=active]:from-violet-500 data-[state=active]:to-fuchsia-500 data-[state=active]:text-white data-[state=active]:shadow-sm hover:text-violet-600 data-[state=active]:hover:text-white"
-          >
-            Watched
-          </TabsTrigger>
-        </TabsList>
-
+      <Tabs value={activeTab} className="w-full">
         <TabsContent value="monitored">
-          <div className="flex justify-between items-center mb-6">
+          <div className="flex justify-between items-center mb-4">
             <ContentSearch
               searchTerm={searchTerm}
               onSearchChange={setSearchTerm}
@@ -165,21 +168,30 @@ export default function ContentList() {
               variant="outline"
               className="bg-blue-50 text-blue-600 border-blue-200 px-2.5 py-1"
             >
-              {formatNumber(count)} monitored contents
+              {loading ? (
+                <span className="inline-flex items-center">
+                  <Loader2 className="h-3 w-3 mr-1 animate-spin" />
+                  <span>Loading contents...</span>
+                </span>
+              ) : (
+                `${formatNumber(count)} monitored videos`
+              )}
             </Badge>
           </div>
-          <ContentTable
-            type="monitored"
-            data={data}
-            onStatusToggle={handleOpenDialog}
-            onUserClick={handleUserClick}
-            onRefresh={refreshContent}
-            refreshingContentCode={refreshingContentCode}
-          />
+          <div className="rounded-lg overflow-x-auto w-full">
+            <ContentTable
+              type="monitored"
+              data={data}
+              onUserClick={handleUserClick}
+              onRefresh={refreshContent}
+              refreshingContentCode={refreshingContentCode}
+              loading={loading}
+            />
+          </div>
         </TabsContent>
 
         <TabsContent value="watched">
-          <div className="flex justify-between items-center mb-6">
+          <div className="flex justify-between items-center mb-4">
             <ContentSearch
               searchTerm={searchTerm}
               onSearchChange={setSearchTerm}
@@ -188,17 +200,26 @@ export default function ContentList() {
               variant="outline"
               className="bg-blue-50 text-blue-600 border-blue-200 px-2.5 py-1"
             >
-              {formatNumber(count)} watched contents
+              {loading ? (
+                <span className="inline-flex items-center">
+                  <Loader2 className="h-3 w-3 mr-1 animate-spin" />
+                  <span>Loading contents...</span>
+                </span>
+              ) : (
+                `${formatNumber(count)} watched videos`
+              )}
             </Badge>
           </div>
-          <ContentTable
-            type="watched"
-            data={data}
-            onStatusToggle={handleOpenDialog}
-            onUserClick={handleUserClick}
-            onRefresh={refreshContent}
-            refreshingContentCode={refreshingContentCode}
-          />
+          <div className="rounded-lg overflow-x-auto w-full">
+            <ContentTable
+              type="watched"
+              data={data}
+              onUserClick={handleUserClick}
+              onRefresh={refreshContent}
+              refreshingContentCode={refreshingContentCode}
+              loading={loading}
+            />
+          </div>
         </TabsContent>
       </Tabs>
 

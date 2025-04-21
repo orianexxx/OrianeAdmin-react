@@ -7,12 +7,16 @@ interface UseContentDataProps {
   type: "monitored" | "watched";
   limit: number;
   onPaginationUpdate?: (total: number) => void;
+  onFetchStart?: () => void;
+  onFetchComplete?: () => void;
 }
 
 export const useContentData = ({
   type,
   limit,
   onPaginationUpdate,
+  onFetchStart,
+  onFetchComplete,
 }: UseContentDataProps) => {
   const { get, post, put } = useApi();
   const [loading, setLoading] = useState(false);
@@ -22,6 +26,7 @@ export const useContentData = ({
   const [searchTerm, setSearchTerm] = useState("");
 
   const fetchContent = async (offset = 0) => {
+    if (onFetchStart) onFetchStart();
     setLoading(true);
 
     try {
@@ -45,6 +50,7 @@ export const useContentData = ({
       return 0;
     } finally {
       setLoading(false);
+      if (onFetchComplete) onFetchComplete();
     }
   };
 

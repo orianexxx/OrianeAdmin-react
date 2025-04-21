@@ -47,6 +47,7 @@ const LIMIT = 25;
 
 export default function AiJobsTable() {
   const { get, put } = useApi();
+  const { copyToClipboard } = useClipboard();
   const [searchTerm, setSearchTerm] = useState<string>("");
   const [data, setData] = useState<AiJob[]>([]);
   const [loading, setLoading] = useState(false);
@@ -57,7 +58,6 @@ export default function AiJobsTable() {
   const [count, setCount] = useState(0);
   const [jobStates, setJobStates] = useState<{ [key: string]: string }>({});
   const [newContents, setNewContents] = useState<Record<string, number>>({});
-  const { copyToClipboard } = useClipboard();
   const [editingThreshold, setEditingThreshold] = useState<string | null>(null);
   const [rerunModalOpen, setRerunModalOpen] = useState(false);
   const [selectedJobId, setSelectedJobId] = useState<string>("");
@@ -199,17 +199,17 @@ export default function AiJobsTable() {
     }
   };
 
-  const getProgress = (progress: number, total: number) => {
+  const getProgress = (progress: number, total: number): number => {
     return Math.round((progress / total) * 10000) / 100;
   };
 
-  const getAnalysisExpCost = (num_of_videos: number) => {
+  const getAnalysisExpCost = (num_of_videos: number): string => {
     const num_of_vid_per_lambda = 10;
     const avg_duration_per_lambda = 53.20;
     const num_of_gb_per_sec = 3;
     const cost_gb_per_sec = 0.0000166667;
-    return ((num_of_videos / num_of_vid_per_lambda) * avg_duration_per_lambda
-      * num_of_gb_per_sec * cost_gb_per_sec).toFixed(2);
+    return String((num_of_videos / num_of_vid_per_lambda) * avg_duration_per_lambda
+      * num_of_gb_per_sec * cost_gb_per_sec);
   }
 
   const handleRerunClick = (jobId: string) => {
@@ -344,8 +344,8 @@ export default function AiJobsTable() {
                                   Total estimated cost:
                                 </span>
                                 <span className="text-sm ml-4 text-gray-800">
-                                  💵 ${item.cost_estimations.reduce((acc, curr) => acc + curr, 0)
-                                    || (Number(getAnalysisExpCost(item.end_videos.reduce((acc, curr) => acc + curr, 0)))).toLocaleString()}
+                                  💵 ${Math.round(item.cost_estimations.reduce((acc, curr) => acc + curr, 0)*100)/100
+                                    || Math.round(Number(getAnalysisExpCost(item.end_videos.reduce((acc, curr) => acc + curr, 0)))*100)/100}
                                 </span>
                               </div>
                               <div className="flex space-y-2 pt-4">

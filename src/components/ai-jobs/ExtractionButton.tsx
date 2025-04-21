@@ -416,14 +416,14 @@ export function ExtractionButton({
       
       {/* Last process date display */}
       {lastProcessTimestamp && (
-        <div className="text-sm text-gray-500">
+        <div className="text-xs text-gray-500">
           Last extraction: {formattedLastProcessDate}
         </div>
       )}
       
       {/* Last extraction timestamp from API */}
       {lastExtractionTimestamp && (
-        <div className="text-sm text-gray-500">
+        <div className="text-[13px] text-gray-500">
           Last extraction: {new Intl.DateTimeFormat('en-US', {
             dateStyle: 'full',
             timeStyle: 'short'

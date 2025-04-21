@@ -200,7 +200,7 @@ export const ContentTableRow = ({
       transition={{ duration: 0.3, delay: index * 0.05 }}
       className="group border-b border-gray-100 hover:bg-gray-50/50"
     >
-      <TableCell className="py-4 text-left align-middle">
+      <TableCell className="py-4 text-left align-middle w-44">
         <div className="mx-auto w-fit">{renderVideoThumbnail(item)}</div>
       </TableCell>
       <TableCell className="text-left align-middle">

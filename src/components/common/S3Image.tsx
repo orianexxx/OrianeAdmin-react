@@ -59,11 +59,13 @@ export const S3Image = ({
 
   return (
     <div className="relative h-full w-full flex items-center justify-center">
-      {loading && (
-        <div className="absolute">
-          <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-gray-900" />
-        </div>
-      )}
+      <div 
+        className={`absolute w-full h-full flex items-center justify-center bg-black transition-opacity duration-500 z-10 ${
+          loading ? "opacity-100" : "opacity-0 pointer-events-none"
+        }`}
+      >
+        <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-white" />
+      </div>
       {!error && imageUrl && (
         <img
           src={imageUrl}
