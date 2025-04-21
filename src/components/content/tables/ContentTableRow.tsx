@@ -249,15 +249,15 @@ export const ContentTableRow = ({
       )}
       <TableCell className="text-center align-middle">
         {item.is_watched && item.is_monitored ? (
-          <Badge className="px-2 py-1 rounded-full bg-purple-100 text-purple-700">
+          <Badge className="px-3 py-1 rounded-full text-gray-100 bg-purple-700 border-purple-500 opacity-80 hover:bg-purple-800 transition-colors">
             Both
           </Badge>
         ) : item.is_watched ? (
-          <Badge className="px-2 py-1 rounded-full bg-green-100 text-green-700">
+          <Badge className="px-3 py-1 rounded-full text-gray-100 bg-yellow-700 border-yellow-500 opacity-80 hover:bg-yellow-800 transition-colors">
             Watched
           </Badge>
         ) : (
-          <Badge className="px-2 py-1 rounded-full bg-blue-100 text-blue-700">
+          <Badge className="px-3 py-1 rounded-full text-gray-100 bg-blue-700 border-blue-500 opacity-80 hover:bg-blue-800 transition-colors">
             Monitored
           </Badge>
         )}
