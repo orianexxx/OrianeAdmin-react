@@ -221,7 +221,7 @@ export const ContentTableRow = ({
       </TableCell>
       <TableCell className="text-left align-middle">
         <div className="mx-auto w-fit">
-          <Badge className="bg-[#405de6] text-white border-none px-3 py-1 hover:opacity-90 transition-opacity">
+          <Badge className="bg-blue-700 text-white border-none px-3 py-1 hover:bg-blue-600 transition-all">
             <a
               href={`https://www.instagram.com/${item.username}`}
               target="_blank"
@@ -238,7 +238,7 @@ export const ContentTableRow = ({
             {getMonitoredByArray().map((username: string, index: number) => (
               <Badge
                 key={index}
-                className="px-2 py-1 rounded-full bg-primary text-white border-1 border-black hover:bg-purple-300 cursor-pointer"
+                className="px-2 py-1 rounded-full bg-primary text-white border-1 border-black hover:bg-primary/80 cursor-pointer"
                 onClick={() => onUserClick(username)}
               >
                 @{username}
