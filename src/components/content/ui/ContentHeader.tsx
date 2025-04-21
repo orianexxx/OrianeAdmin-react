@@ -198,7 +198,7 @@ export function ContentHeader({
         // Only show completion toast if we're transitioning from ongoing to completed
         // and we haven't shown it yet
         if (localStatus === "ongoing" && !hasShownCompletionToastRef.current) {
-          toast.success("Acquisition Completed", {
+          toast.success("Acquisition completed", {
             description: "Content acquisition has been successfully completed.",
           });
           hasShownCompletionToastRef.current = true;
@@ -275,7 +275,7 @@ export function ContentHeader({
       // Check if we have a response with success status
       if (response && response.success) {
         // Show success toast with the API response details
-        toast.success("Acquisition Launched Successfully", {
+        toast.success("Acquisition launched successfully", {
           description: `Dispatched ${response.dispatched.toLocaleString()} watched users with ${response.total - response.dispatched} errors.`,
         });
         
@@ -288,7 +288,7 @@ export function ContentHeader({
         setIsToday(true);
       } else {
         // Show error toast
-        toast.error("Acquisition Launch Failed", {
+        toast.error("Acquisition launch failed", {
           description: "Failed to start content acquisition. Please try again.",
         });
         
@@ -534,8 +534,8 @@ export function ContentHeader({
                         : isToday && acquisitionStatus === "completed"
                         ? "Completed"
                         : isToday
-                        ? "Already Acquired Today"
-                        : "Launch Acquisition"}
+                        ? "Already acquired today"
+                        : "Launch acquisition"}
                     </span>
                   </span>
                 </Button>

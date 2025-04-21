@@ -119,8 +119,8 @@ export function ExtractionButton({
         // Only show completion toast if we're transitioning from running to completed
         // and we haven't shown it yet
         if (extractionStatus === "running" && !hasShownCompletionToastRef.current) {
-          toast.success(`extraction Completed`, {
-            description: `extraction has been successfully completed.`,
+          toast.success(`Extraction completed`, {
+            description: `Extraction has been successfully completed.`,
           });
           hasShownCompletionToastRef.current = true;
         }
@@ -193,7 +193,7 @@ export function ExtractionButton({
         // (This is already handled by our useEffect)
       } else {
         // Show error toast
-        toast.error(`extraction Launch Failed`, {
+        toast.error(`Extraction launch failed`, {
           description: `Failed to start extraction. Please try again.`,
         });
         
@@ -210,7 +210,7 @@ export function ExtractionButton({
       await new Promise(resolve => setTimeout(resolve, 50));
       
       // Show error toast
-      toast.error(`extraction Failed`, {
+      toast.error(`Extraction launch failed`, {
         description: `Failed to start extraction. Please try again.`,
       });
       
@@ -221,9 +221,9 @@ export function ExtractionButton({
 
   // Default button texts
   const defaultButtonText = {
-    ready: `Launch Extraction`,
-    launching: "Launching Extraction...",
-    inProgress: "Processing Extraction...",
+    ready: `Launch extraction`,
+    launching: "Launching extraction...",
+    inProgress: "Processing extraction...",
     completed: "Completed",
     alreadyRun: `Already Run Today`
   };
