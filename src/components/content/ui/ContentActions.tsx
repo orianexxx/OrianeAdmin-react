@@ -6,7 +6,6 @@ import {
   TooltipTrigger,
   TooltipContent,
 } from "@/components/ui/tooltip";
-import { ContentStatusDisplay } from "./ContentStatusDisplay";
 import useApi from "@/hooks/useApi";
 import { useEffect, useState } from "react";
 
@@ -87,7 +86,6 @@ export const ContentActions = ({
       )}
       {activeTab === "watched" && (
         <div className="flex items-center gap-3">
-          <ContentStatusDisplay progress={updateProgress} />
           <Button
             onClick={handleContentUpdate}
             disabled={buttonState !== 'ready'}

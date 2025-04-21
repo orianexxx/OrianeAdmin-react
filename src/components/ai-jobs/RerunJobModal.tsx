@@ -1,6 +1,6 @@
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { ContentStatusDisplay } from "@/components/content/ui/ContentStatusDisplay";
+// import { ContentStatusDisplay } from "@/components/content/ui/ContentStatusDisplay";
 import { useState, useEffect } from "react";
 import { LoadingSpinner } from "@/components/common/LoadingSpinner";
 import useApi from "@/hooks/useApi";
@@ -64,7 +64,7 @@ export function RerunJobModal({ isOpen, onClose, jobId,runAiJob }: RerunJobModal
                 <span className="text-sm text-gray-600">New contents detected:</span>
                 <div className="text-2xl font-semibold">{newContentsCount.toLocaleString()}</div>
               </div>
-              <ContentStatusDisplay progress="0%" />
+              {/* <ContentStatusDisplay progress="0%" /> */}
               <div className="text-sm text-gray-500">
                 Starting a new analysis will process all new content since the last run.
               </div>
