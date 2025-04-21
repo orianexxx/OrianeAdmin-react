@@ -1,9 +1,9 @@
 import React from "react";
-import { RefreshCwIcon } from "lucide-react";
+import { RefreshCwIcon, BrainCircuit, Rocket } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { BrainCircuit } from "lucide-react";
+import { ExtractionButton } from "./ExtractionButton";
 
 interface AiJobsHeaderProps {
   searchTerm: string;
@@ -35,13 +35,24 @@ export const AiJobsHeader: React.FC<AiJobsHeaderProps> = ({
             AI Jobs
           </h2>
         </div>
-        <Button
-          className="bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:from-violet-700 hover:to-fuchsia-700 
-            text-white shadow-md"
-          onClick={() => setIsModalOpen(true)}
-        >
-          Start a job
-        </Button>
+        <div className="flex flex-col justify-end gap-3">
+          <ExtractionButton
+            progress="0"
+            isProcessRunning={false}
+            onLaunch={() => Promise.resolve({ success: true })}
+            processType="Extraction"
+          />
+          <div className="flex items-center gap-2 justify-end mt-2">
+            <Button
+              className="bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:from-violet-700 hover:to-fuchsia-700 
+                text-white shadow-md w-fit"
+              onClick={() => setIsModalOpen(true)}
+            >
+              <Rocket className="h-4 w-4" />
+              Monitor a new video
+            </Button>
+          </div>
+        </div>
       </div>
       <div className="flex justify-between items-center mb-4">
         <Input
@@ -57,7 +68,7 @@ export const AiJobsHeader: React.FC<AiJobsHeaderProps> = ({
               variant="outline"
               className="bg-violet-50 text-violet-600 border-violet-200 px-2.5 py-1"
             >
-              {formatNumber(count || 0)} records
+              {formatNumber(count || 0)} jobs
             </Badge>
             <Button
               variant="outline"

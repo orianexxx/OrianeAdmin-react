@@ -82,7 +82,7 @@ export const useContentData = ({
           description: response.message,
         });
       } else {
-        toast.success("Successful", {
+        toast.success("Successfully added new content", {
           description: response.message,
         });
         fetchContent(0);

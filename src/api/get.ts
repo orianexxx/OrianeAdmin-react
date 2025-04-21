@@ -182,6 +182,8 @@ const apiGet = (
   };
 
   const contentUpdate = async (): Promise<{
+    total: number;
+    dispatched: number;
     success: boolean;
     message: string;
   }> => {
@@ -287,22 +289,22 @@ const apiGet = (
   ): Promise<boolean> => {
     return await apiCall(
       apiClient,
-      `/api/video-frames/verify-extraction/${shortcode}`,
+      `/api/video-extraction/verify-extraction/${shortcode}`,
       undefined,
       "GET"
     );
   };
 
-  const runExtractFramesByCode = async (shortcode: string): Promise<void> => {
+  const runExtractVideosByCode = async (shortcode: string): Promise<void> => {
     return await apiCall(
       apiClient,
-      `/api/video-frames/run-extract-frames/code/${shortcode}`,
+      `/api/video-extraction/run-extraction/code/${shortcode}`,
       undefined,
       "GET"
     );
   };
 
-  const getRunExtractFramesByCodeProgress = async (
+  const getRunExtractVideosByCodeProgress = async (
     shortcode: string
   ): Promise<{
     progress: number;
@@ -311,26 +313,26 @@ const apiGet = (
   }> => {
     return await apiCall(
       apiClient,
-      `/api/video-frames/run-extract-frames/code/${shortcode}/progress`,
+      `/api/video-extraction/run-extraction/code/${shortcode}/progress`,
       undefined,
       "GET"
     );
   };
 
-  const getRunExtractFramesByCodeState = async (
+  const getRunExtractVideosByCodeState = async (
     shortcode: string
   ): Promise<{
     state: string;
   }> => {
     return await apiCall(
       apiClient,
-      `/api/video-frames/run-extract-frames/code/${shortcode}/state`,
+      `/api/video-extraction/run-extraction/code/${shortcode}/state`,
       undefined,
       "GET"
     );
   };
 
-  const runExtractFramesByPublishedDate = async (
+  const runExtractVideosByPublishedDate = async (
     date: Date
   ): Promise<{
     total: number;
@@ -338,36 +340,44 @@ const apiGet = (
   }> => {
     return await apiCall(
       apiClient,
-      `/api/video-frames/run-extract-frames/date/${date}`,
+      `/api/video-extraction/run-extraction/date/${date}`,
       undefined,
       "GET"
     );
   };
 
-  const getRunExtractFramesByPublishedDateProgress = async (
+  const getRunExtractVideosByPublishedDateProgress = async (
     date: Date
   ): Promise<{ progress: number; extracted: number; total: number }> => {
     return await apiCall(
       apiClient,
-      `/api/video-frames/run-extract-frames/date/${date}/progress`,
+      `/api/video-extraction/run-extraction/date/${date}/progress`,
       undefined,
       "GET"
     );
   };
 
-  const runExtractFramesAll = async (): Promise<void> => {
+  const runExtractVideosAll = async (): Promise<{
+    message: string;
+    total: number;
+    dispatched: number;
+  }> => {
     return await apiCall(
       apiClient,
-      `/api/video-frames/run-extract-frames/all`,
+      `/api/video-extraction/run-extraction/all`,
       undefined,
       "GET"
     );
   };
 
-  const getRunExtractFramesAllProgress = async (): Promise<void> => {
+  const getRunExtractVideosAllProgress = async (): Promise<{
+    total: number;
+    extracted: number;
+    progress: number;
+  }> => {
     return await apiCall(
       apiClient,
-      `/api/video-frames/run-extract-frames/all/progress`,
+      `/api/video-extraction/run-extraction/all/progress`,
       undefined,
       "GET"
     );
@@ -518,7 +528,7 @@ const apiGet = (
     );
   };
 
-  const getFramesImage = async (
+  const getVideosImage = async (
     code: string,
     frameNumber: number
   ): Promise<string> => {
@@ -537,7 +547,7 @@ const apiGet = (
   }> => {
     return await apiCall(
       apiClient,
-      `/api/video-frames/extraction/${code}/state`,
+      `/api/video-extraction/extraction/${code}/state`,
       undefined,
       "GET"
     );
@@ -548,7 +558,7 @@ const apiGet = (
   ): Promise<{ total: number; extracted: number; progress: number }> => {
     return await apiCall(
       apiClient,
-      `/api/video-frames/extraction/${code}/progress-in-memory`,
+      `/api/video-extraction/extraction/${code}/progress-in-memory`,
       undefined,
       "GET"
     );
@@ -596,6 +606,18 @@ const apiGet = (
     );
   };
 
+  const runAiJob = async (monitored_video_code: string, model: string): Promise<{ message: string }> => {
+    return await apiCall(apiClient, `/api/ai/jobs/${monitored_video_code}/${model}/run-job`, undefined, "GET");
+  };
+
+  const lastAcquisitionTimestamp = async (): Promise<string> => {
+    return await apiCall(apiClient, `/api/content/last-acquisition-timestamp`, undefined, "GET");
+  };
+
+  const lastExtractionTimestamp = async (): Promise<string> => {
+    return await apiCall(apiClient, `/api/video-extraction/last-extraction-timestamp`, undefined, "GET");
+  };
+
   return {
     handlesRefreshProgress,
     refreshAllHandles,
@@ -625,13 +647,13 @@ const apiGet = (
     contentUpdateProgress,
     watchedVideosStatsByShortcode,
     verifyExtractionByCode,
-    runExtractFramesByCode,
-    getRunExtractFramesByCodeProgress,
-    getRunExtractFramesByCodeState,
-    runExtractFramesByPublishedDate,
-    getRunExtractFramesByPublishedDateProgress,
-    runExtractFramesAll,
-    getRunExtractFramesAllProgress,
+    runExtractVideosByCode,
+    getRunExtractVideosByCodeProgress,
+    getRunExtractVideosByCodeState,
+    runExtractVideosByPublishedDate,
+    getRunExtractVideosByPublishedDateProgress,
+    runExtractVideosAll,
+    getRunExtractVideosAllProgress,
     getImageUrl,
     getPublishedDate,
     getJobAnalysisProgress,
@@ -642,13 +664,16 @@ const apiGet = (
     aiJobByCode,
     aiJobState,
     getWatchedAndExtractedStats,
-    getFramesImage,
+    getVideosImage,
     getExtractionState,
     getExtractionProgress,
     getAnalysisState,
     getAnalysisProgress,
     getAiJobThresholds,
     getAiJobThreshold,
+    runAiJob,
+    lastAcquisitionTimestamp,
+    lastExtractionTimestamp
   };
 };
 

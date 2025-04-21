@@ -17,7 +17,7 @@ import { motion } from "framer-motion";
 interface FrameViewerModalProps {
   isOpen: boolean;
   onClose: () => void;
-  allFrames: FrameResult[][] | null;
+  allVideos: FrameResult[][] | null;
   monitoredCode: string;
   watchedCode: string;
 }
@@ -25,7 +25,7 @@ interface FrameViewerModalProps {
 export const FrameViewerModal = ({
   isOpen,
   onClose,
-  allFrames,
+  allVideos,
   monitoredCode,
   watchedCode,
 }: FrameViewerModalProps) => {
@@ -35,19 +35,19 @@ export const FrameViewerModal = ({
   const [monitoredFrameUrl, setMonitoredFrameUrl] = useState<string>("");
   const [watchedFrameUrl, setWatchedFrameUrl] = useState<string>("");
 
-  const currentFrameGroup = allFrames?.[currentGroupIndex] || [];
+  const currentFrameGroup = allVideos?.[currentGroupIndex] || [];
   const currentFrame = currentFrameGroup[currentFrameIndex];
-  const totalFrames = currentFrameGroup.length || 0;
-  const totalGroups = allFrames?.length || 0;
+  const totalVideos = currentFrameGroup.length || 0;
+  const totalGroups = allVideos?.length || 0;
 
   useEffect(() => {
     const loadFrameUrls = async () => {
       if (currentFrame) {
-        const monitoredUrl = await api.get.getFramesImage(
+        const monitoredUrl = await api.get.getVideosImage(
           monitoredCode,
           currentFrame.monitored_frame
         );
-        const watchedUrl = await api.get.getFramesImage(
+        const watchedUrl = await api.get.getVideosImage(
           watchedCode,
           currentFrame.watched_frame
         );
@@ -64,7 +64,7 @@ export const FrameViewerModal = ({
     } else if (currentGroupIndex > 0) {
       setCurrentGroupIndex(currentGroupIndex - 1);
       setCurrentFrameIndex(
-        (allFrames?.[currentGroupIndex - 1]?.length || 1) - 1
+        (allVideos?.[currentGroupIndex - 1]?.length || 1) - 1
       );
     }
   };
@@ -144,7 +144,7 @@ export const FrameViewerModal = ({
                 className="bg-violet-50 text-violet-600 border-violet-200 px-3 py-1.5"
               >
                 <BarChart2 className="h-3.5 w-3.5 mr-1.5" />
-                Match {currentFrameIndex + 1} of {totalFrames}
+                Match {currentFrameIndex + 1} of {totalVideos}
               </Badge>
             </div>
           </DialogTitle>
@@ -186,7 +186,7 @@ export const FrameViewerModal = ({
 
           <div className="flex items-center gap-2">
             <Badge className="bg-gray-100 text-gray-700 border-none px-2.5 py-1.5">
-              {currentFrameIndex + 1} of {totalFrames} matches
+              {currentFrameIndex + 1} of {totalVideos} matches
             </Badge>
           </div>
 

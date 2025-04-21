@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
 import { IconX } from '@tabler/icons-react';
-import { toast } from 'sonner';
 import {
   Select,
   SelectTrigger,
@@ -13,21 +12,18 @@ import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { SelectVideoModal } from './SelectVideoModal';
 import { WatchedContentDisplay } from './WatchedContentDisplay';
-import useApi from '@/hooks/useApi';
 import models from '@/models/models.json';
 
 interface NewJobModalProps {
   isModalOpen: boolean;
   onClose: () => void;
-  postAiJob: (job: AiJobPost) => Promise<string | null>;
-  getExtractionExpCost: (num_of_videos: number) => string;
+  runAiJob: (monitored_video_code: string, model: string) => Promise<void>;
   getAnalysisExpCost: (num_of_videos: number) => string;
 }
 
 export const NewAiJobModal: React.FC<NewJobModalProps> = ({
-  isModalOpen, onClose, postAiJob, getExtractionExpCost, getAnalysisExpCost
+  isModalOpen, onClose, runAiJob, getAnalysisExpCost
 }) => {
-  const { get } = useApi();
   const [model, setModel] = useState('');
   const [monitoredVideo, setMonitoredVideo] = useState('');
   const [isLoading, setIsLoading] = useState(false);
@@ -36,7 +32,6 @@ export const NewAiJobModal: React.FC<NewJobModalProps> = ({
   const [watchedStats, setWatchedStats] = useState<{ 
     watched_videos: number; fetched: number; extracted: number 
   } | null>(null);
-  const [publishedDate, setPublishedDate] = useState<Date>();
 
   useEffect(() => {
     if (!isModalOpen) {
@@ -49,64 +44,8 @@ export const NewAiJobModal: React.FC<NewJobModalProps> = ({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!monitoredVideo || !watchedStats || !publishedDate) {
-      console.error('Missing required fields:', {
-        hasMonitoredVideo: !!monitoredVideo,
-        hasWatchedStats: !!watchedStats,
-        hasPublishedDate: !!publishedDate
-      });
-      return;
-    }
-    const jobBody: AiJobPost = {
-      state: 'STARTING',
-      model,
-      use_gpu: gpu,
-      monitored_video: monitoredVideo,
-      published_date: publishedDate,
-      start_videos: [],
-      end_videos: [],
-      start_dates: [],
-      end_dates: [],
-      cost_estimations: [],
-      threshold: 0.5,
-    };
-    try {
-      const jobId = await postAiJob(jobBody);
-      onClose();
-      if (jobId) {
-        if (publishedDate) {
-          const res = await get.runExtractFramesByPublishedDate(publishedDate);
-          if (res) {
-            toast.success(`Started job extraction for ${monitoredVideo}: ${res.dispatched}/${res.total}`);
-          } else {
-            throw new Error('Error running the AI job. Please try again.');
-          }
-        }
-        const runJobRes = await get.runJobAnalysis(jobId);
-        if (runJobRes) {
-          toast.success(`Started job analysis for ${monitoredVideo}`);
-        } else {
-          throw new Error('Error running the AI job. Please try again.');
-        }
-      } else {
-        throw new Error('Error posting the AI job. Please try again.');
-      }
-    } catch (error) {
-      console.error(error);
-      toast.error('Error submitting AI job. Please try again.');
-    }
-  };
-
-  const handleMonitoredVideoSelect = async (videoCode: string) => {
-    setMonitoredVideo(videoCode);
-    try {
-      const publishDate = await get.getPublishedDateByShortcode(videoCode);
-      if (publishDate) {
-        setPublishedDate(publishDate);
-      }
-    } catch (error) {
-      console.error('Error fetching video published date:', error);
-    }
+    await runAiJob(monitoredVideo, model);
+    onClose();
   };
 
   if (!isModalOpen) return null;
@@ -174,16 +113,11 @@ export const NewAiJobModal: React.FC<NewJobModalProps> = ({
             </div>
 
             <div className="space-y-2">
-              <Label className="text-sm font-medium text-gray-700">
-                Watched Videos
-              </Label>
               <WatchedContentDisplay 
                 monitoredVideo={monitoredVideo}
                 isLoading={isLoading}
                 setIsLoading={setIsLoading}
-                setPublishedDate={setPublishedDate}
                 onStatsUpdate={setWatchedStats}
-                getExtractionExpCost={getExtractionExpCost}
                 getAnalysisExpCost={getAnalysisExpCost}
               />
             </div>
@@ -197,8 +131,7 @@ export const NewAiJobModal: React.FC<NewJobModalProps> = ({
                 font-semibold py-2 px-4 rounded-md hover:from-purple-600 hover:to-pink-600 disabled:opacity-50"
             >
               {watchedStats?.watched_videos
-                ? `Extract ${(watchedStats?.watched_videos - watchedStats?.extracted)?.toLocaleString()} 
-                  and analyze ${watchedStats?.watched_videos?.toLocaleString()} videos`
+                ? `Analyze ${watchedStats?.extracted?.toLocaleString()} videos.`
                 : 'Fill in all fields'
               }
             </Button>
@@ -209,7 +142,7 @@ export const NewAiJobModal: React.FC<NewJobModalProps> = ({
         model={model}
         isModalOpen={isSelectMonitoredModalOpen}
         initialSelectedVideoCode={monitoredVideo}
-        onSelect={handleMonitoredVideoSelect}
+        onSelect={setMonitoredVideo}
         onClose={() => setIsSelectMonitoredModalOpen(false)}
       />
     </div>
