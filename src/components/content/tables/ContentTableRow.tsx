@@ -249,15 +249,15 @@ export const ContentTableRow = ({
       )}
       <TableCell className="text-center align-middle">
         {item.is_watched && item.is_monitored ? (
-          <Badge className="px-3 py-1 rounded-full text-gray-900 bg-purple-400 border-purple-500 opacity-80 hover:bg-purple-300 transition-colors">
+          <Badge className="px-3 py-1 rounded-full text-white bg-purple-400 border-purple-500 shadow-gray-500/50 shadow-lg hover:shadow-purple-300 hover:bg-purple-500 transition-all">
             Both
           </Badge>
         ) : item.is_watched ? (
-          <Badge className="px-3 py-1 rounded-full text-gray-900 bg-yellow-400 border-yellow-500 opacity-80 hover:bg-yellow-300 transition-colors">
+          <Badge className="px-3 py-1 rounded-full text-white bg-orange-400 border-orange-500 shadow-gray-500/50 shadow-lg hover:shadow-orange-300 hover:bg-orange-500 transition-all">
             Watched
           </Badge>
         ) : (
-          <Badge className="px-3 py-1 rounded-full text-gray-900 bg-blue-400 border-blue-500 opacity-80 hover:bg-blue-300 transition-colors">
+          <Badge className="px-3 py-1 rounded-full text-white bg-blue-400 border-blue-500 shadow-gray-500/50 shadow-lg hover:shadow-blue-300 hover:bg-blue-500 transition-all">
             Monitored
           </Badge>
         )}
@@ -265,7 +265,7 @@ export const ContentTableRow = ({
       <TableCell className="text-center align-middle">
         <Badge
           variant={!item.nbAlerts ? "default" : "outline"}
-          className="px-2 py-1 bg-red-400 text-white border-red-500 hover:bg-red-500 transition-colors"
+          className="px-2 py-1 bg-gray-400 text-white shadow-gray-500 shadow-md hover:bg-gray-400 transition-colors"
         >
           {item.nbAlerts || 0}
         </Badge>
