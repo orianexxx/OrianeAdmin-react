@@ -221,7 +221,7 @@ export const ContentTableRow = ({
       </TableCell>
       <TableCell className="text-left align-middle">
         <div className="mx-auto w-fit">
-          <Badge className="px-3 py-1 bg-gray-700 text-white border-none hover:bg-gray-600 transition-all">
+          <Badge className="px-3 py-1 bg-primary text-white border-none hover:bg-primary transition-all hover:scale-110">
             <a
               href={`https://www.instagram.com/${item.username}`}
               target="_blank"
