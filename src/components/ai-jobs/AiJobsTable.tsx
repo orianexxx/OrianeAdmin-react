@@ -226,6 +226,7 @@ export default function AiJobsTable() {
           count={count}
           setIsModalOpen={setIsModalOpen}
           refresh={refresh}
+          loading={loading}
         />
         <div className="border rounded-lg overflow-x-auto w-full">
           <div className="flex-1">

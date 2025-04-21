@@ -59,7 +59,7 @@ export const NewAiJobModal: React.FC<NewJobModalProps> = ({
         >
           <IconX className="w-5 h-5" />
         </button>
-        <h2 className="text-lg font-semibold text-center mt-4 mb-3">
+        <h2 className="text-lg font-semibold text-center mt-4 mb-6">
           Monitor a new video
         </h2>
         <p className="text-sm text-gray-500 text-start mb-1">
@@ -68,7 +68,7 @@ export const NewAiJobModal: React.FC<NewJobModalProps> = ({
         <p className="text-sm text-gray-500 text-start mb-1">
           We currently support {models.length} models.
         </p>
-        <p className="text-sm text-gray-500 text-start mb-3">
+        <p className="text-sm text-gray-500 text-start mb-6">
           The cost of a single comparison is {getAnalysisExpCost(1)} USD.
         </p>
         <form onSubmit={handleSubmit}>

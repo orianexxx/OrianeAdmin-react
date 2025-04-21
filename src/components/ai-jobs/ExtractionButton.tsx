@@ -31,7 +31,7 @@ export function ExtractionButton({
   const [total, setTotal] = useState<number>(0);
   const [extracted, setExtracted] = useState<number>(0);
   const [extractionStatus, setExtractionStatus] = useState<
-    "ongoing" | "completed" | "ready"
+    "running" | "completed" | "ready"
   >("ready");
   const [isLaunching, setIsLaunching] = useState(false);
   
@@ -60,7 +60,7 @@ export function ExtractionButton({
     }
   }, [lastProcessTimestamp]);
 
-  const effectiveProcessRunning = extractionStatus === "ongoing";
+  const effectiveProcessRunning = extractionStatus === "running";
   
   // Fetch progress updates regularly
   useEffect(() => {
@@ -106,7 +106,7 @@ export function ExtractionButton({
         }, 5000);
         return () => clearTimeout(timer);
       } else if (effectiveProcessRunning) {
-        setExtractionStatus("ongoing");
+        setExtractionStatus("running");
       } else {
         setExtractionStatus("ready");
       }
@@ -116,9 +116,9 @@ export function ExtractionButton({
     // For subsequent renders, handle state transitions normally
       if (Math.round(currentProgress) >= 100) {
       if (!allowMultiplePerDay && isToday) {
-        // Only show completion toast if we're transitioning from ongoing to completed
+        // Only show completion toast if we're transitioning from running to completed
         // and we haven't shown it yet
-        if (extractionStatus === "ongoing" && !hasShownCompletionToastRef.current) {
+        if (extractionStatus === "running" && !hasShownCompletionToastRef.current) {
           toast.success(`extraction Completed`, {
             description: `extraction has been successfully completed.`,
           });
@@ -138,9 +138,9 @@ export function ExtractionButton({
     } else if (effectiveProcessRunning) {
       hasShownCompletionToastRef.current = false;
       if (effectiveProcessRunning) {
-        setExtractionStatus("ongoing");
+        setExtractionStatus("running");
         setIsLaunching(false);
-      } else if (extractionStatus === "ongoing") {
+      } else if (extractionStatus === "running") {
         hasShownCompletionToastRef.current = false;
         setExtractionStatus("ready");
         setIsLaunching(false);
@@ -148,15 +148,6 @@ export function ExtractionButton({
     }
   }, [effectiveProcessRunning, currentProgress, extractionStatus, isToday, allowMultiplePerDay]);
 
-  
-  // Format the last process date for display
-  const formattedLastProcessDate = lastProcessTimestamp 
-    ? new Intl.DateTimeFormat('en-US', {
-        dateStyle: 'full',
-        timeStyle: 'short'
-      }).format(lastProcessTimestamp)
-    : `No previous extraction`;
-  
   // Determine if button should be disabled
   const isButtonDisabled = isLaunching || ((!allowMultiplePerDay) && isToday);
 
@@ -196,7 +187,7 @@ export function ExtractionButton({
         });
         
         // Update local state immediately to show processing state
-        setExtractionStatus("ongoing");
+        setExtractionStatus("running");
         
         // Set up polling for progress updates
         // (This is already handled by our useEffect)
@@ -272,7 +263,7 @@ export function ExtractionButton({
                     className={`
                       relative overflow-hidden border-2 px-4 py-2 flex items-center gap-2
                       ${
-                        extractionStatus === "ongoing"
+                        extractionStatus === "running"
                           ? "border-yellow-500 text-yellow-600"
                           : extractionStatus === "completed"
                           ? "border-blue-500 text-blue-600"
@@ -282,7 +273,7 @@ export function ExtractionButton({
                   >
                     <div
                       className={`w-2.5 h-2.5 rounded-full ${
-                        extractionStatus === "ongoing"
+                        extractionStatus === "running"
                           ? "bg-yellow-500 animate-pulse"
                           : extractionStatus === "completed"
                           ? "bg-blue-500"
@@ -290,7 +281,7 @@ export function ExtractionButton({
                       }`}
                     ></div>
                     <span className="font-medium">
-                        {extractionStatus === "ongoing"
+                        {extractionStatus === "running"
                         ? "Running"
                         : extractionStatus === "completed"
                         ? "Completed"
@@ -301,8 +292,8 @@ export function ExtractionButton({
                 <PopoverContent className="w-80">
                   <div className="space-y-2">
                     <h4 className="font-medium">Extraction Status</h4>
-                    <p className="text-xs text-gray-500">
-                      {extractionStatus === "ongoing"
+                    <p className="text-[13px] text-gray-500">
+                      {extractionStatus === "running"
                         ? "Extraction is currently in progress. Please wait until it completes."
                         : extractionStatus === "completed"
                         ? "Extraction has been completed successfully."
@@ -345,6 +336,19 @@ export function ExtractionButton({
                           <span className="font-normal"> videos</span>
                         </span>
                       </div>
+                      <div className="flex text-[12px] text-gray-600 w-full text-start pt-2">
+                        {lastExtractionTimestamp ? (
+                          <>
+                            Last extraction on{" "}
+                            {new Intl.DateTimeFormat('en-US', {
+                              dateStyle: 'full',
+                              timeStyle: 'short'
+                            }).format(new Date(lastExtractionTimestamp))}
+                          </>
+                        ) : (
+                          "No extraction data available"
+                        )}
+                      </div>
                     </div>
                   </div>
                 </PopoverContent>
@@ -360,7 +364,7 @@ export function ExtractionButton({
             ${
               isLaunching
                 ? "bg-blue-400 text-white"
-                : extractionStatus === "ongoing"
+                : extractionStatus === "running"
                 ? "bg-yellow-500 hover:bg-yellow-600 text-white"
                 : extractionStatus === "completed"
                 ? "bg-blue-500 hover:bg-blue-600 text-white"
@@ -376,7 +380,7 @@ export function ExtractionButton({
               className={`
               absolute inset-0 opacity-20 
               ${
-                isLaunching || extractionStatus === "ongoing"
+                isLaunching || extractionStatus === "running"
                   ? "animate-pulse-fast"
                   : extractionStatus === "ready"
                   ? "animate-glow"
@@ -392,7 +396,7 @@ export function ExtractionButton({
           <span className="relative flex items-center gap-2">
             <Layers
               className={`h-4 w-4 ${
-                isLaunching || extractionStatus === "ongoing"
+                isLaunching || extractionStatus === "running"
                   ? "animate-spin-slow"
                   : extractionStatus === "ready"
                   ? "animate-pulse"
@@ -402,7 +406,7 @@ export function ExtractionButton({
             <span>
               {isLaunching
                 ? finalButtonText.launching
-                : extractionStatus === "ongoing"
+                : extractionStatus === "running"
                 ? finalButtonText.inProgress
                 : (!allowMultiplePerDay && isToday) && extractionStatus === "completed"
                 ? finalButtonText.completed
@@ -414,14 +418,14 @@ export function ExtractionButton({
         </Button>
       </div>      
       
-      {/* Last process date display */}
+      {/* Last process date display
       {lastProcessTimestamp && (
         <div className="text-xs text-gray-500">
           Last extraction: {formattedLastProcessDate}
         </div>
       )}
       
-      {/* Last extraction timestamp from API */}
+      {/* Last extraction timestamp from API
       {lastExtractionTimestamp && (
         <div className="text-[13px] text-gray-500">
           Last extraction: {new Intl.DateTimeFormat('en-US', {
@@ -429,7 +433,7 @@ export function ExtractionButton({
             timeStyle: 'short'
           }).format(new Date(lastExtractionTimestamp))}
         </div>
-      )}
+      )} */}
     </div>
   );
 }
