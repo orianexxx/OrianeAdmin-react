@@ -88,14 +88,14 @@ export const ContentTableRow = ({
 
   const renderVideoThumbnail = (item: BaseContent) => {
     return (
-      <>
+      <div className="relative">
         <motion.div
           className="flex flex-col items-center justify-center space-y-4 max-w-[70px] mx-auto"
           whileHover={{ scale: 1.1 }}
           transition={{ type: "spring", stiffness: 400, damping: 10 }}
         >
           <div
-            className="relative w-full max-w-[70px] h-[120px] aspect-square rounded-lg overflow-hidden items-center justify-center bg-gray-50 border-gray-600 border-2"
+            className="cursor-pointer relative w-full max-w-[70px] h-[120px] aspect-square rounded-lg overflow-hidden items-center justify-center bg-gray-50 border-gray-600 border-2"
             onClick={() =>
               window.open(
                 `https://www.instagram.com/reel/${item.code}`,
@@ -121,26 +121,27 @@ export const ContentTableRow = ({
                 </svg>
               </div>
             </div>
+            
+            <TooltipProvider>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <div className="absolute bottom-1 right-1 bg-black/50 rounded-full p-1 cursor-pointer hover:bg-black/70 transition-colors">
+                    <Eye className="h-3 w-3 text-white" />
+                  </div>
+                </TooltipTrigger>
+                <TooltipContent
+                  side="right"
+                  className="max-w-[250px] bg-gray-800 text-white p-3"
+                >
+                  <p className="text-sm">
+                    {item.caption || "No caption available"}
+                  </p>
+                </TooltipContent>
+              </Tooltip>
+            </TooltipProvider>
           </div>
         </motion.div>
-        <TooltipProvider>
-          <Tooltip>
-            <TooltipTrigger>
-              <div className="absolute bottom-1 right-1 bg-black/50 rounded-full p-1 cursor-pointer hover:bg-black/70 transition-colors">
-                <Eye className="h-3 w-3 text-white" />
-              </div>
-            </TooltipTrigger>
-            <TooltipContent
-              side="right"
-              className="max-w-[250px] bg-gray-800 text-white p-3"
-            >
-              <p className="text-sm">
-                {item.caption || "No caption available"}
-              </p>
-            </TooltipContent>
-          </Tooltip>
-        </TooltipProvider>
-      </>
+      </div>
     );
   };
 

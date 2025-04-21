@@ -143,7 +143,7 @@ export default function ContentList() {
   });
 
   return (
-    <div className="p-6 w-full">
+    <div className="p-6 w-full overflow-x-hidden">
       <ContentHeader
         type={activeTab}
         refreshingContentCode={refreshingContentCode}
@@ -178,7 +178,7 @@ export default function ContentList() {
               )}
             </Badge>
           </div>
-          <div className="rounded-lg overflow-x-auto w-full">
+          <div className="rounded-lg w-full">
             <ContentTable
               type="monitored"
               data={data}
