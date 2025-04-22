@@ -221,7 +221,7 @@ export const ContentTableRow = ({
       </TableCell>
       <TableCell className="text-left align-middle">
         <div className="mx-auto w-fit">
-          <Badge className="px-3 py-1 bg-primary text-white border-none hover:bg-primary transition-all hover:scale-110">
+          <Badge className="px-3 py-1 bg-primary text-white border-none hover:bg-primary transition-all hover:scale-105 shadow-gray-500/50 shadow-lg hover:shadow-primary/70">
             <a
               href={`https://www.instagram.com/${item.username}`}
               target="_blank"
@@ -238,7 +238,7 @@ export const ContentTableRow = ({
             {getMonitoredByArray().map((username: string, index: number) => (
               <Badge
                 key={index}
-                className="px-3 py-1 rounded-full bg-primary text-white border-1 border-black hover:bg-primary/80 cursor-pointer"
+                className="px-3 py-1 rounded-full bg-primary text-white border-1 border-black hover:bg-primary cursor-pointer shadow-gray-500/50 shadow-lg hover:shadow-primary/70 transition-all"
                 onClick={() => onUserClick(username)}
               >
                 @{username}
@@ -249,15 +249,15 @@ export const ContentTableRow = ({
       )}
       <TableCell className="text-center align-middle">
         {item.is_watched && item.is_monitored ? (
-          <Badge className="px-3 py-1 rounded-full text-white bg-purple-400 border-purple-500 shadow-gray-500/50 shadow-lg hover:shadow-purple-300 hover:bg-purple-500 transition-all">
+          <Badge className="px-3 py-1 rounded-full text-white bg-purple-500 border-purple-500 shadow-gray-500/50 shadow-lg hover:shadow-purple-300 hover:bg-purple-500 transition-all">
             Both
           </Badge>
         ) : item.is_watched ? (
-          <Badge className="px-3 py-1 rounded-full text-white bg-orange-400 border-orange-500 shadow-gray-500/50 shadow-lg hover:shadow-orange-300 hover:bg-orange-500 transition-all">
+          <Badge className="px-3 py-1 rounded-full text-white bg-orange-500 border-orange-500 shadow-gray-500/50 shadow-lg hover:shadow-orange-300 hover:bg-orange-500 transition-all">
             Watched
           </Badge>
         ) : (
-          <Badge className="px-3 py-1 rounded-full text-white bg-blue-400 border-blue-500 shadow-gray-500/50 shadow-lg hover:shadow-blue-300 hover:bg-blue-500 transition-all">
+          <Badge className="px-3 py-1 rounded-full text-white bg-blue-500 border-blue-500 shadow-gray-500/50 shadow-lg hover:shadow-blue-300 hover:bg-blue-500 transition-all">
             Monitored
           </Badge>
         )}

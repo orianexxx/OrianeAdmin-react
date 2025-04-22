@@ -268,7 +268,7 @@ export function ContentHeader({
     : 'No previous acquisition';
   
   // Revised logic - make sure the button is enabled if not acquired today
-  const isButtonDisabled = isLaunching || isToday;
+  const isButtonDisabled = isLaunching || (isToday && acquisitionStatus !== "ready");
 
   // Handler for launching acquisition with loading state
   const handleLaunchAcquisition = async () => {
@@ -304,15 +304,14 @@ export function ContentHeader({
           description: `Dispatched ${response.dispatched.toLocaleString()} watched users with ${response.total - response.dispatched} errors.`,
         });
         
-        // Update local state immediately to show processing state
+        // Force UI update with useState to trigger immediate re-render
         setLocalStatus("ongoing");
         setIsLaunching(false);
-        localStorage.removeItem('isAcquisitionLaunching');
-        
-        // Update lastAcquisitionDate to today and set isToday to true
-        const today = new Date();
-        setLastAcquisitionDate(today);
         setIsToday(true);
+        setLastAcquisitionDate(new Date());
+        
+        // Clear the launching state from localStorage
+        localStorage.removeItem('isAcquisitionLaunching');
       } else {
         // Show error toast
         toast.error("Acquisition launch failed", {
