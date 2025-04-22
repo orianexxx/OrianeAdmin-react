@@ -227,7 +227,7 @@ const apiGet = (
     );
   };
 
-  const monitoredVideosByUsernames = async (
+  const monitoredVideosByUsernamesOrCodes = async (
     offset = 0,
     limit = 500,
     searchTerm?: string
@@ -240,7 +240,7 @@ const apiGet = (
       limit: String(limit),
       ...(searchTerm && { search: searchTerm }),
     });
-    const url = `/api/ai/jobs/monitored-videos-by-usernames?${String(
+    const url = `/api/ai/jobs/monitored-videos-by-usernames-or-codes?${String(
       queryParams
     )}`;
     return await apiCall(apiClient, url, navigate, "GET");
@@ -618,7 +618,7 @@ const apiGet = (
     getUserClips,
     orianeUser,
     runScheduleHandles,
-    monitoredVideosByUsernames,
+    monitoredVideosByUsernamesOrCodes,
     allVideoCodes,
     aiJobs,
     contentUpdate,
