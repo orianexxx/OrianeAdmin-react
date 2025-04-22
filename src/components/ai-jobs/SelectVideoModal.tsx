@@ -1,23 +1,23 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { 
-  IconX, 
-  IconArrowUp, 
-  IconArrowDown, 
-  IconDownload, 
-  IconLoader, 
+import React, { useState, useEffect, useRef } from "react";
+import {
+  IconX,
+  IconArrowUp,
+  IconArrowDown,
+  IconDownload,
+  IconLoader,
   IconCheck,
   IconBrain,
-} from '@tabler/icons-react';
+} from "@tabler/icons-react";
 import {
   Tooltip,
   TooltipContent,
   TooltipProvider,
-  TooltipTrigger
-} from '@/components/ui/tooltip';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import useApi from '@/hooks/useApi';
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import useApi from "@/hooks/useApi";
 
 interface SelectVideoProps {
   model: string;
@@ -38,21 +38,27 @@ export const SelectVideoModal: React.FC<SelectVideoProps> = ({
   isModalOpen,
   onClose,
   onSelect,
-  initialSelectedVideoCode
+  initialSelectedVideoCode,
 }) => {
   const { get } = useApi();
-  const [searchTerm, setSearchTerm] = useState('');
-  const [searchShortcode, setSearchShortcode] = useState('');
+  const [searchTerm, setSearchTerm] = useState("");
+  const [searchShortcode, setSearchShortcode] = useState("");
   const [usersVideos, setUsersVideos] = useState<UsersVideos>([]);
   const [offset, setOffset] = useState(0);
   const [totalUsernames, setTotalUsernames] = useState(0);
-  const [totalUsernamesLoaded, setTotalUsernamesLoaded] = useState(0)
+  const [totalUsernamesLoaded, setTotalUsernamesLoaded] = useState(0);
   const [loading, setLoading] = useState(false);
-  const [selectedVideoCode, setSelectedVideoCode] = useState<string | undefined>(initialSelectedVideoCode);
-  const [extractionStatus, setExtractionStatus] = useState<{ [code: string]: 'idle' | 'running' | 'done' }>({});  
+  const [selectedVideoCode, setSelectedVideoCode] = useState<
+    string | undefined
+  >(initialSelectedVideoCode);
+  const [extractionStatus, setExtractionStatus] = useState<{
+    [code: string]: "idle" | "running" | "done";
+  }>({});
   const extractionIntervalsRef = useRef<{ [code: string]: NodeJS.Timeout }>({});
-  const [existingJobs, setExistingJobs] = useState<{ [code: string]: boolean }>({});
-  
+  const [existingJobs, setExistingJobs] = useState<{ [code: string]: boolean }>(
+    {}
+  );
+
   const containerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -69,8 +75,10 @@ export const SelectVideoModal: React.FC<SelectVideoProps> = ({
 
   useEffect(() => {
     if (searchShortcode.trim()) {
-      const foundShortcode = usersVideos.some(userVideos => 
-        userVideos.video_codes.some(video => video.code === searchShortcode.trim())
+      const foundShortcode = usersVideos.some((userVideos) =>
+        userVideos.video_codes.some(
+          (video) => video.code === searchShortcode.trim()
+        )
       );
       if (foundShortcode) {
         setSelectedVideoCode(searchShortcode.trim());
@@ -80,13 +88,17 @@ export const SelectVideoModal: React.FC<SelectVideoProps> = ({
 
   const fetchUsers = async (newOffset: number) => {
     setLoading(true);
-    const res = await get.monitoredVideosByUsernames(newOffset, LIMIT, searchTerm);
+    const res = await get.monitoredVideosByUsernamesOrCodes(
+      newOffset,
+      LIMIT,
+      searchTerm
+    );
     if (res?.data) {
       const newData = res.data as unknown as UsersVideos;
-      
+
       const jobChecks = await Promise.all(
-        newData.flatMap(user => 
-          user.video_codes.map(async video => {
+        newData.flatMap((user) =>
+          user.video_codes.map(async (video) => {
             const job = await get.aiJobByCode(video.code);
             return { code: video.code, hasJob: job && job.model === model };
           })
@@ -98,7 +110,7 @@ export const SelectVideoModal: React.FC<SelectVideoProps> = ({
         return acc;
       }, {} as { [code: string]: boolean });
 
-      setExistingJobs(prev => ({ ...prev, ...jobsMap }));
+      setExistingJobs((prev) => ({ ...prev, ...jobsMap }));
 
       if (newOffset === 0) {
         setUsersVideos(newData);
@@ -112,9 +124,12 @@ export const SelectVideoModal: React.FC<SelectVideoProps> = ({
           for (const user of newData) {
             if (mergedMap.has(user.username)) {
               const existing = mergedMap.get(user.username)!;
-              const combinedCodes = [...existing.video_codes, ...user.video_codes];  
+              const combinedCodes = [
+                ...existing.video_codes,
+                ...user.video_codes,
+              ];
               const seen = new Set<string>();
-              const uniqueCodes = combinedCodes.filter(vc => {
+              const uniqueCodes = combinedCodes.filter((vc) => {
                 if (seen.has(vc.code)) return false;
                 seen.add(vc.code);
                 return true;
@@ -136,13 +151,17 @@ export const SelectVideoModal: React.FC<SelectVideoProps> = ({
       setOffset(newOffset + res.data.length);
     }
     setLoading(false);
-  };  
+  };
 
   const handleScroll = () => {
     if (containerRef.current) {
       const { scrollTop, clientHeight, scrollHeight } = containerRef.current;
       if (scrollHeight <= clientHeight) return;
-      if (scrollTop + clientHeight >= scrollHeight - 10 && !loading && offset < totalUsernames) {
+      if (
+        scrollTop + clientHeight >= scrollHeight - 10 &&
+        !loading &&
+        offset < totalUsernames
+      ) {
         fetchUsers(offset);
       }
     }
@@ -151,53 +170,60 @@ export const SelectVideoModal: React.FC<SelectVideoProps> = ({
   const runExtraction = async (videoCode: string) => {
     try {
       await get.runExtractVideosByCode(videoCode);
-      setExtractionStatus(prev => ({ ...prev, [videoCode]: 'running' }));      
+      setExtractionStatus((prev) => ({ ...prev, [videoCode]: "running" }));
       const intervalId = setInterval(async () => {
         try {
           const verifiedRes = await get.verifyExtractionByCode(videoCode);
           if (verifiedRes === true) {
             clearInterval(extractionIntervalsRef.current[videoCode]);
             delete extractionIntervalsRef.current[videoCode];
-            setExtractionStatus(prev => ({ ...prev, [videoCode]: 'done' }));
-            setUsersVideos(prevUsersVideos =>
-              prevUsersVideos.map(userVideos => ({
+            setExtractionStatus((prev) => ({ ...prev, [videoCode]: "done" }));
+            setUsersVideos((prevUsersVideos) =>
+              prevUsersVideos.map((userVideos) => ({
                 ...userVideos,
-                video_codes: userVideos.video_codes.map(video =>
-                  video.code === videoCode ? { ...video, is_extracted: true } : video
-                )
+                video_codes: userVideos.video_codes.map((video) =>
+                  video.code === videoCode
+                    ? { ...video, is_extracted: true }
+                    : video
+                ),
               }))
             );
           }
         } catch (error) {
-          console.error('Error verifying extraction for', videoCode, error);
+          console.error("Error verifying extraction for", videoCode, error);
         }
       }, 10000);
-      
+
       extractionIntervalsRef.current[videoCode] = intervalId;
-      
     } catch (error) {
-      console.error('Error running extraction for', videoCode, error);
+      console.error("Error running extraction for", videoCode, error);
     }
   };
 
   const handleVideoClick = (video: VideoCode) => {
-    if (video.is_extracted || extractionStatus[video.code] === 'done') {
+    if (video.is_extracted || extractionStatus[video.code] === "done") {
       setSelectedVideoCode(video.code);
       setSearchShortcode(video.code);
-    } else if (!video.is_extracted && extractionStatus[video.code] !== 'running') {
+    } else if (
+      !video.is_extracted &&
+      extractionStatus[video.code] !== "running"
+    ) {
       runExtraction(video.code);
     }
   };
 
   const scrollToTop = () => {
     if (containerRef.current) {
-      containerRef.current.scrollTo({ top: 0, behavior: 'smooth' });
+      containerRef.current.scrollTo({ top: 0, behavior: "smooth" });
     }
   };
 
   const scrollToBottom = () => {
     if (containerRef.current) {
-      containerRef.current.scrollTo({ top: containerRef.current.scrollHeight, behavior: 'smooth' });
+      containerRef.current.scrollTo({
+        top: containerRef.current.scrollHeight,
+        behavior: "smooth",
+      });
     }
   };
 
@@ -206,9 +232,11 @@ export const SelectVideoModal: React.FC<SelectVideoProps> = ({
     e.stopPropagation();
     if (
       selectedVideoCode &&
-      usersVideos.some(userVideos =>
-        userVideos.video_codes.some(video =>
-          video.code === selectedVideoCode && (video.is_extracted || extractionStatus[video.code] === 'done')
+      usersVideos.some((userVideos) =>
+        userVideos.video_codes.some(
+          (video) =>
+            video.code === selectedVideoCode &&
+            (video.is_extracted || extractionStatus[video.code] === "done")
         )
       )
     ) {
@@ -228,20 +256,26 @@ export const SelectVideoModal: React.FC<SelectVideoProps> = ({
         >
           <IconX className="w-5 h-5" />
         </button>
-        <h2 className="text-lg font-semibold text-center mb-4">Select a video</h2>
+        <h2 className="text-lg font-semibold text-center mb-4">
+          Select a video
+        </h2>
         <form onSubmit={handleSubmit}>
           <div className="w-full flex justify-between items-end mb-4">
             <div className="w-2/3 space-y-1">
               <Input
                 type="text"
-                placeholder="Search by username..."
+                placeholder="Search by username or code..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
               />
             </div>
             <div className="w-1/3 flex flex-col items-end">
-              <span className="text-sm text-gray-700">{totalUsernames} usernames</span>
-              <span className="text-sm text-gray-700">{totalUsernamesLoaded} loaded</span>
+              <span className="text-sm text-gray-700">
+                {totalUsernames} usernames
+              </span>
+              <span className="text-sm text-gray-700">
+                {totalUsernamesLoaded} loaded
+              </span>
             </div>
           </div>
           <div className="relative">
@@ -256,48 +290,82 @@ export const SelectVideoModal: React.FC<SelectVideoProps> = ({
                   <div className="flex flex-wrap gap-2 mt-2">
                     {userVideos.video_codes.map((video) => {
                       const isSelected = selectedVideoCode === video.code;
-                      const matchesSearch = searchShortcode && video.code.includes(searchShortcode);
+                      const matchesSearch =
+                        searchShortcode && video.code.includes(searchShortcode);
                       const hasExistingJob = existingJobs[video.code];
-                      
+
                       return (
                         <TooltipProvider key={video.code} delayDuration={100}>
                           <Tooltip>
                             <TooltipTrigger asChild>
                               <span
-                                onClick={() => !hasExistingJob && handleVideoClick(video)}
-                                className={`px-3 pr-2 py-1 ${hasExistingJob ? 'cursor-not-allowed opacity-50' : 'cursor-pointer'} 
+                                onClick={() =>
+                                  !hasExistingJob && handleVideoClick(video)
+                                }
+                                className={`px-3 pr-2 py-1 ${
+                                  hasExistingJob
+                                    ? "cursor-not-allowed opacity-50"
+                                    : "cursor-pointer"
+                                } 
                                   text-sm rounded-lg border flex items-center gap-1 ${
-                                  isSelected 
-                                    ? 'bg-primary text-white' 
-                                    : matchesSearch 
-                                      ? 'bg-yellow-100 border-yellow-400' 
-                                      : 'bg-gray-200 hover:bg-gray-300'
+                                    isSelected
+                                      ? "bg-primary text-white"
+                                      : matchesSearch
+                                      ? "bg-yellow-100 border-yellow-400"
+                                      : "bg-gray-200 hover:bg-gray-300"
                                   } ${
-                                    video.is_extracted ? 'border border-green-500' : ''
-                                  } ${hasExistingJob ? 'border !border-blue-500' : ''}`}
+                                  video.is_extracted
+                                    ? "border border-green-500"
+                                    : ""
+                                } ${
+                                  hasExistingJob
+                                    ? "border !border-blue-500"
+                                    : ""
+                                }`}
                               >
                                 {video.code}
                                 {/* Show icons based on extraction status */}
-                                {(!video.is_extracted && !extractionStatus[video.code] && !hasExistingJob) && (
-                                  <IconDownload className="w-4 h-4 ml-1" title="Click to extract frames" />
-                                )}
-                                {(extractionStatus[video.code] === 'running' && !hasExistingJob) && (
-                                  <IconLoader className="w-4 h-4 ml-1 animate-spin" title="Extraction in progress" />
-                                )}
-                                {((video.is_extracted || extractionStatus[video.code] === 'done') && !hasExistingJob) && (
-                                  <IconCheck className="w-4 h-4 ml-1 text-green-500" title="Extraction completed" />
-                                )}
+                                {!video.is_extracted &&
+                                  !extractionStatus[video.code] &&
+                                  !hasExistingJob && (
+                                    <IconDownload
+                                      className="w-4 h-4 ml-1"
+                                      title="Click to extract frames"
+                                    />
+                                  )}
+                                {extractionStatus[video.code] === "running" &&
+                                  !hasExistingJob && (
+                                    <IconLoader
+                                      className="w-4 h-4 ml-1 animate-spin"
+                                      title="Extraction in progress"
+                                    />
+                                  )}
+                                {(video.is_extracted ||
+                                  extractionStatus[video.code] === "done") &&
+                                  !hasExistingJob && (
+                                    <IconCheck
+                                      className="w-4 h-4 ml-1 text-green-500"
+                                      title="Extraction completed"
+                                    />
+                                  )}
                                 {hasExistingJob && (
-                                  <IconBrain className="w-4 h-4 ml-1 text-blue-500" title="Video already analyzed" />
+                                  <IconBrain
+                                    className="w-4 h-4 ml-1 text-blue-500"
+                                    title="Video already analyzed"
+                                  />
                                 )}
                               </span>
                             </TooltipTrigger>
-                            <TooltipContent side="bottom" align="center" className="bg-gray-200 text-gray-800">
-                              {hasExistingJob 
+                            <TooltipContent
+                              side="bottom"
+                              align="center"
+                              className="bg-gray-200 text-gray-800"
+                            >
+                              {hasExistingJob
                                 ? `This video code is already analyzed with model: ${model}`
-                                : video.is_extracted 
-                                  ? "Video frames extracted"
-                                  : "Click to extract frames"}
+                                : video.is_extracted
+                                ? "Video frames extracted"
+                                : "Click to extract frames"}
                             </TooltipContent>
                           </Tooltip>
                         </TooltipProvider>
@@ -307,20 +375,34 @@ export const SelectVideoModal: React.FC<SelectVideoProps> = ({
                 </div>
               ))}
               {loading && (
-                <div className="text-center py-4 text-primary font-bold">Loading...</div>
+                <div className="text-center py-4 text-primary font-bold">
+                  Loading...
+                </div>
               )}
             </div>
             <div className="absolute bottom-2 right-2 flex flex-col space-y-1">
-              <Button type="button" variant="outline" onClick={scrollToTop} className="p-1">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={scrollToTop}
+                className="p-1"
+              >
                 <IconArrowUp className="w-4 h-4" />
               </Button>
-              <Button type="button" variant="outline" onClick={scrollToBottom} className="p-1">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={scrollToBottom}
+                className="p-1"
+              >
                 <IconArrowDown className="w-4 h-4" />
               </Button>
             </div>
           </div>
           <div className="w-2/3 space-y-1 my-2 mt-4">
-            <Label className="text-sm font-medium text-gray-700">Selected shortcode:</Label>
+            <Label className="text-sm font-medium text-gray-700">
+              Selected shortcode:
+            </Label>
             <Input
               type="text"
               value={searchShortcode}
@@ -331,10 +413,12 @@ export const SelectVideoModal: React.FC<SelectVideoProps> = ({
             type="submit"
             disabled={
               !selectedVideoCode ||
-              !usersVideos.some(userVideos =>
-                userVideos.video_codes.some(video =>
-                  video.code === selectedVideoCode &&
-                  (video.is_extracted || extractionStatus[video.code] === 'done')
+              !usersVideos.some((userVideos) =>
+                userVideos.video_codes.some(
+                  (video) =>
+                    video.code === selectedVideoCode &&
+                    (video.is_extracted ||
+                      extractionStatus[video.code] === "done")
                 )
               )
             }

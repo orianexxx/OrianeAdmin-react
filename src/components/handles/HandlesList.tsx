@@ -1187,7 +1187,8 @@ export default function HandlesList() {
                                   }
                                   disabled={
                                     contentRefreshStates[user.username] ||
-                                    loadingScraping === user.username
+                                    loadingScraping === user.username ||
+                                    user.account_status !== "Checked"
                                   }
                                   className="flex items-center gap-2"
                                 >
