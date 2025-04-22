@@ -37,16 +37,17 @@ import useApi from "@/hooks/useApi";
 import { AiJobsHeader } from "./AiJobsHeader";
 import { AiJobsFooter } from "./AiJobsFooter";
 import { NewAiJobModal } from "./NewAiJobModal";
-import { ExtractionProgress } from "./ExtractionProgress";
 import { AnalysisProgress } from "./AnalysisProgress";
 import { AnalysisState } from "./AnalysisState";
 import { Matches } from "./Matches";
 import { JobDuration } from "./JobDuration";
+import { RerunJobModal } from "./RerunJobModal";
 
 const LIMIT = 25;
 
 export default function AiJobsTable() {
-  const { get, post, put } = useApi();
+  const { get, put } = useApi();
+  const { copyToClipboard } = useClipboard();
   const [searchTerm, setSearchTerm] = useState<string>("");
   const [data, setData] = useState<AiJob[]>([]);
   const [loading, setLoading] = useState(false);
@@ -57,8 +58,9 @@ export default function AiJobsTable() {
   const [count, setCount] = useState(0);
   const [jobStates, setJobStates] = useState<{ [key: string]: string }>({});
   const [newContents, setNewContents] = useState<Record<string, number>>({});
-  const { copyToClipboard } = useClipboard();
   const [editingThreshold, setEditingThreshold] = useState<string | null>(null);
+  const [rerunModalOpen, setRerunModalOpen] = useState(false);
+  const [selectedJobId, setSelectedJobId] = useState<string>("");
 
   const handleJobStateUpdate = (jobId: string, state: string) => {
     setJobStates((prev) => ({
@@ -83,8 +85,6 @@ export default function AiJobsTable() {
       }
       setData(res.data);
       setCount(res.total);
-
-      // Fetch initial progress for all jobs
       const progressPromises = res.data.map(async (job: AiJob) => {
         const totalRes = await get.getJobTotalProcessedVideos(job.id);
         const progressRes = await get.getAnalysisProgress(job.id);
@@ -97,7 +97,6 @@ export default function AiJobsTable() {
         }
         return null;
       });
-
       const progressResults = await Promise.all(progressPromises);
       const newContentsObj = progressResults.reduce((acc, result) => {
         if (result) {
@@ -105,10 +104,7 @@ export default function AiJobsTable() {
         }
         return acc;
       }, {} as Record<string, number>);
-
       setNewContents(newContentsObj);
-
-      // Set job states
       res.data.forEach((job: AiJob) => {
         if (!jobStates[job.id]) {
           setJobStates((prev) => ({
@@ -117,7 +113,6 @@ export default function AiJobsTable() {
           }));
         }
       });
-
       const calculatedTotalPages = Math.ceil(res.total / LIMIT) || 1;
       setTotalPages(calculatedTotalPages);
     } catch (err) {
@@ -166,68 +161,15 @@ export default function AiJobsTable() {
     fetchAiJobs(newOffset, LIMIT, searchTerm);
   };
 
-  const postAiJob = async (job: AiJobPost): Promise<string | null> => {
+  const runAiJob = async (monitored_video_code: string, model: string) => {
     try {
-      const res = await post.aiJobs(job);
-      setIsModalOpen(false);
-      fetchAiJobs(offset, LIMIT, searchTerm);
-      return res.id;
-    } catch (error) {
-      console.error("Error submitting AI job:", error);
-      return null;
-    }
-  };
-
-  const runJobExtraction = async (jobId: string) => {
-    if (!jobId) {
-      toast.error("No job ID provided in run extraction");
-      return;
-    }
-    try {
-      toast.info("Starting job extraction...");
-      const res = await get.aiJob(jobId);
-      if (!res) {
-        toast.error("No job found in run extraction");
-        return;
-      }
-      const publishedDate = res.published_date;
-      if (!publishedDate) {
-        toast.error("No published date found in run extraction");
-        return;
-      }
-      const runExtrRes = await get.runExtractFramesByPublishedDate(
-        publishedDate
-      );
-      if (runExtrRes) {
-        toast.success(`Started job extraction for ${jobId}`);
-      } else {
-        throw new Error("Error running the AI job. Please try again.");
+      const res = await get.runAiJob(monitored_video_code, model);
+      if (res) {
+        toast.success(`Started AI job for ${monitored_video_code}`);
       }
     } catch (error) {
       console.error(error);
-      toast.error(`Error extracting frames for ${jobId}. Please try again.`);
-    }
-  };
-
-  const runJobAnalysis = async (jobId: string) => {
-    if (!jobId) {
-      toast.error("No job ID provided in run analysis");
-      return;
-    }
-    try {
-      toast.info("Starting job analysis...");
-      const [runJobRes] = await Promise.all([
-        get.runJobAnalysis(jobId),
-        runJobExtraction(jobId),
-      ]);
-      if (runJobRes) {
-        toast.success(`Started job analysis for ${jobId}`);
-      } else {
-        throw new Error("Error running the AI job. Please try again.");
-      }
-    } catch (error) {
-      console.error(error);
-      toast.error(`Error analyzing job ${jobId}. Please try again.`);
+      toast.error(`Error running AI job for ${monitored_video_code}. Please try again.`);
     }
   };
 
@@ -241,11 +183,13 @@ export default function AiJobsTable() {
 
   const handleThresholdEdit = async (jobId: string, newThreshold: number) => {
     try {
-      const success = await put.updateAiJobThreshold(jobId, newThreshold);
+      // Convert percentage input back to decimal (60 -> 0.6)
+      const decimalThreshold = newThreshold / 100;
+      const success = await put.updateAiJobThreshold(jobId, decimalThreshold);
       if (success) {
         toast.success('Threshold updated successfully');
         setEditingThreshold(null);
-        refresh(); // Refresh the table data
+        refresh();
       } else {
         throw new Error('Failed to update threshold');
       }
@@ -255,27 +199,23 @@ export default function AiJobsTable() {
     }
   };
 
-  const getProgress = (progress: number, total: number) => {
+  const getProgress = (progress: number, total: number): number => {
     return Math.round((progress / total) * 10000) / 100;
   };
 
-  const getExtractionExpCost = (num_of_videos: number) => {
-    const num_of_vid_per_lambda = 1000;
-    const avg_duration_per_lambda = 8.79;
-    const num_of_gb_per_sec = 0.512;
-    const cost_gb_per_sec = 0.0000166667;
-    return ((num_of_videos / num_of_vid_per_lambda) * avg_duration_per_lambda
-      * num_of_gb_per_sec * cost_gb_per_sec).toFixed(2);
-  }
-
-  const getAnalysisExpCost = (num_of_videos: number) => {
+  const getAnalysisExpCost = (num_of_videos: number): string => {
     const num_of_vid_per_lambda = 10;
-    const avg_duration_per_lambda = 103.99;
+    const avg_duration_per_lambda = 53.20;
     const num_of_gb_per_sec = 3;
     const cost_gb_per_sec = 0.0000166667;
-    return ((num_of_videos / num_of_vid_per_lambda) * avg_duration_per_lambda
-      * num_of_gb_per_sec * cost_gb_per_sec).toFixed(2);
+    return String((num_of_videos / num_of_vid_per_lambda) * avg_duration_per_lambda
+      * num_of_gb_per_sec * cost_gb_per_sec);
   }
+
+  const handleRerunClick = (jobId: string) => {
+    setSelectedJobId(jobId);
+    setRerunModalOpen(true);
+  };
 
   return (
     <>
@@ -286,6 +226,7 @@ export default function AiJobsTable() {
           count={count}
           setIsModalOpen={setIsModalOpen}
           refresh={refresh}
+          loading={loading}
         />
         <div className="border rounded-lg overflow-x-auto w-full">
           <div className="flex-1">
@@ -301,7 +242,6 @@ export default function AiJobsTable() {
                     <TableHead className="text-center">Model</TableHead>
                     <TableHead className="text-center">GPU</TableHead>
                     <TableHead className="text-center">Progress</TableHead>
-                    <TableHead className="text-center">State</TableHead>
                     <TableHead className="text-center">Runs</TableHead>
                     <TableHead className="text-center">Threshold</TableHead>
                     <TableHead className="text-center">Matches</TableHead>
@@ -386,11 +326,11 @@ export default function AiJobsTable() {
                         <TableCell className="text-center min-w-[300px]">
                           <div className="pt2">
                             <div className="space-y-2">
-                              <ExtractionProgress
+                              {/* <ExtractionProgress
                                 shortcode={item.monitored_video}
                                 state={jobStates[item.id]}
                                 jobId={item.id}
-                              />
+                              /> */}
                               <AnalysisProgress
                                 id={item.id}
                                 state={jobStates[item.id]}
@@ -399,31 +339,33 @@ export default function AiJobsTable() {
 
                               />
                             </div>
-                            <div className="pt-4">
-                              <span className="text-sm text-gray-500">
-                                Total estimated cost:
-                              </span>
-                              <span className="text-sm ml-4 text-gray-800">
-                                💵 ${item.cost_estimations.reduce((acc, curr) => acc + curr, 0)
-                                  || (Number(getExtractionExpCost(item.end_videos.reduce((acc, curr) => acc + curr, 0)))
-                                  + Number(getAnalysisExpCost(item.end_videos.reduce((acc, curr) => acc + curr, 0)))).toLocaleString()}
-                              </span>
+                            <div className="flex justify-between">
+                              <div className="pt-5">
+                                <span className="text-sm text-gray-800">
+                                  Total estimated cost:
+                                </span>
+                                <span className="text-sm ml-4 text-gray-800">
+                                  💵 ${Math.round(item.cost_estimations.reduce((acc, curr) => acc + curr, 0)*100)/100
+                                    || Math.round(Number(getAnalysisExpCost(item.end_videos.reduce((acc, curr) => acc + curr, 0)))*100)/100}
+                                </span>
+                              </div>
+                              <div className="flex space-y-2 pt-4">
+                                <AnalysisState
+                                  jobId={item.id}
+                                  setJobIdState={handleJobStateUpdate}
+                                />
+                              </div>
                             </div>
                           </div>
                         </TableCell>
                         <TableCell className="text-center">
-                          <div className="space-y-2">
-                            <AnalysisState
-                              jobId={item.id}
-                              setJobIdState={handleJobStateUpdate}
-                            />
-                          </div>
+                          
                         </TableCell>
                         <TableCell className="text-center w-60">
                           <div className="flex flex-col border-l my-1 p-1 pl-3 justify-start space-y-2">
                             {item.start_videos?.map((e, i) => {
                               return (
-                                <div className="flex flex-col items-center gap-1 justify-start">
+                                <div key={i} className="flex flex-col items-center gap-1 justify-start">
                                   <span className="font-mono text-sm text-start w-full">Run {i + 1}</span>
                                   <div className="flex items-center gap-1 w-full justify-start text-[14px] text-gray-600">
                                     ⛏️ {item.end_videos[i]?.toLocaleString()}/{e?.toLocaleString()} 
@@ -446,7 +388,7 @@ export default function AiJobsTable() {
                                     </span>
                                     <span className="text-sm ml-4">
                                       💵 ${item.cost_estimations[i]?.toLocaleString() 
-                                        || (Number(getExtractionExpCost(item.end_videos[i])) + Number(getAnalysisExpCost(item.end_videos[i]))).toLocaleString()}
+                                        || (Number(getAnalysisExpCost(item.end_videos[i]))).toLocaleString()}
                                     </span>
                                   </div>
                                 </div>
@@ -476,8 +418,10 @@ export default function AiJobsTable() {
                               <input
                                 name="threshold"
                                 type="number"
-                                step="0.01"
-                                defaultValue={item.threshold}
+                                step="1"
+                                min="0"
+                                max="100"
+                                defaultValue={Math.round(item.threshold * 100)}
                                 className="w-20 text-center border rounded p-1 font-mono text-sm"
                                 autoFocus
                                 onBlur={(e) => {
@@ -495,7 +439,7 @@ export default function AiJobsTable() {
                               className="font-mono text-sm cursor-pointer hover:bg-gray-100 px-2 py-1 rounded"
                               onClick={() => setEditingThreshold(item.id)}
                             >
-                              {item.threshold}
+                              {Math.round(item.threshold * 100)}%
                             </span>
                           )}
                         </TableCell>
@@ -520,7 +464,7 @@ export default function AiJobsTable() {
                               >
                                 <DropdownMenuItem
                                   className="cursor-pointer flex items-center gap-2 py-2"
-                                  onClick={() => runJobAnalysis(item.id)}
+                                  onClick={() => handleRerunClick(item.id)}
                                 >
                                   <Play className="h-4 w-4" />
                                   Rerun job
@@ -566,9 +510,14 @@ export default function AiJobsTable() {
       <NewAiJobModal
         isModalOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
-        postAiJob={postAiJob}
-        getExtractionExpCost={getExtractionExpCost}
+        runAiJob={runAiJob}
         getAnalysisExpCost={getAnalysisExpCost}
+      />
+      <RerunJobModal
+        isOpen={rerunModalOpen}
+        onClose={() => setRerunModalOpen(false)}
+        jobId={selectedJobId}
+        runAiJob={runAiJob}
       />
     </>
   );

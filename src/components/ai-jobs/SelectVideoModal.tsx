@@ -169,7 +169,7 @@ export const SelectVideoModal: React.FC<SelectVideoProps> = ({
 
   const runExtraction = async (videoCode: string) => {
     try {
-      await get.runExtractFramesByCode(videoCode);
+      await get.runExtractVideosByCode(videoCode);
       setExtractionStatus((prev) => ({ ...prev, [videoCode]: "running" }));
       const intervalId = setInterval(async () => {
         try {

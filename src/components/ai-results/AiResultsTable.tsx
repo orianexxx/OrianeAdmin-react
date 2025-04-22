@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { toast } from "sonner";
-import { Sparkles, RefreshCwIcon } from "lucide-react";
+import { Sparkles, RefreshCwIcon, Loader2 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
@@ -232,8 +232,13 @@ export default function AIResultsList() {
               size="icon"
               onClick={refresh}
               className="border-gray-200 bg-white hover:bg-gray-50 shadow-sm h-7 w-7"
+              disabled={loading}
             >
-              <RefreshCwIcon className="h-4 w-4" />
+              {loading ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <RefreshCwIcon className="h-4 w-4" />
+              )}
             </Button>
           </div>
         </div>

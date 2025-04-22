@@ -1,13 +1,14 @@
+import { useState } from "react";
+import { IconBrandInstagram } from "@tabler/icons-react";
+import { Loader2, XIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@radix-ui/react-label";
-import { IconBrandInstagram } from "@tabler/icons-react";
-import { useState } from "react";
 
 interface AddContentModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onSubmit: (url: string, username: string) => void;
+  onSubmit: (url: string, username: string) => Promise<void>;
 }
 
 export const AddContentModal = ({
@@ -17,12 +18,22 @@ export const AddContentModal = ({
 }: AddContentModalProps) => {
   const [url, setUrl] = useState("");
   const [username, setUsername] = useState("");
+  const [loading, setLoading] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    onSubmit(url, username);
-    setUrl("");
-    setUsername("");
+    setLoading(true);
+    try {
+      await onSubmit(url, username);
+      setUrl("");
+      setUsername("");
+      onClose();
+    } catch (error) {
+      console.error("Error adding content:", error);
+      onClose();
+    } finally {
+      setLoading(false);
+    }
   };
 
   if (!isOpen) return null;
@@ -39,14 +50,17 @@ export const AddContentModal = ({
         <div className="text-right">
           <button
             onClick={onClose}
-            className="text-gray-500 hover:text-gray-700"
+            className="text-gray-500 hover:text-gray-700 h-6 w-6 hover:bg-gray-100 rounded-full p-1"
           >
-            &times;
+            <XIcon className="h-4 w-4" />
           </button>
         </div>
-        <h2 className="text-lg font-semibold text-center mb-4">
+        <h2 className="text-lg font-semibold text-center mb-2">
           Add Instagram Content
         </h2>
+        <p className="text-center text-sm text-gray-500 mb-3">
+            Paste the URL of the Instagram post you want to add
+          </p>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-2">
             <Label
@@ -88,12 +102,17 @@ export const AddContentModal = ({
           <Button
             type="submit"
             className="w-full bg-gradient-to-r from-purple-500 to-pink-500 text-white font-semibold py-2 px-4 rounded-md hover:from-purple-600 hover:to-pink-600 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:ring-opacity-50 transition-all duration-300"
+            disabled={loading}
           >
-            Add Content
+            {loading ? (
+              <>
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                Adding...
+              </>
+            ) : (
+              "Add Content"
+            )}
           </Button>
-          <p className="text-center text-sm text-gray-500">
-            Paste the URL of the Instagram post you want to add
-          </p>
         </form>
       </div>
     </div>

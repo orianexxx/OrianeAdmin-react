@@ -6,7 +6,8 @@ import {
   TooltipTrigger,
   TooltipContent,
 } from "@/components/ui/tooltip";
-import { ContentStatusDisplay } from "./ContentStatusDisplay";
+import useApi from "@/hooks/useApi";
+import { useEffect, useState } from "react";
 
 interface ContentActionsProps {
   activeTab: "monitored" | "watched";
@@ -23,6 +24,56 @@ export const ContentActions = ({
   handleContentUpdate,
   onModalOpen,
 }: ContentActionsProps) => {
+  const { get } = useApi();
+  const { lastAcquisitionTimestamp } = get;
+  const [lastAcquisitionDate, setLastAcquisitionDate] = useState<Date | null>(null);
+  
+  // Fetch the last acquisition timestamp
+  useEffect(() => {
+    const fetchLastTimestamp = async () => {
+      try {
+        const timestamp = await lastAcquisitionTimestamp();
+        if (timestamp) {
+          setLastAcquisitionDate(new Date(timestamp));
+        }
+      } catch (error) {
+        console.error("Failed to fetch last acquisition timestamp:", error);
+      }
+    };
+
+    fetchLastTimestamp();
+  }, [lastAcquisitionTimestamp]);
+
+  // Check if the last acquisition was today
+  const isLastAcquisitionToday = () => {
+    if (!lastAcquisitionDate) return false;
+    
+    const today = new Date();
+    
+    return (
+      lastAcquisitionDate.getDate() === today.getDate() &&
+      lastAcquisitionDate.getMonth() === today.getMonth() &&
+      lastAcquisitionDate.getFullYear() === today.getFullYear()
+    );
+  };
+  
+  // IMPORTANT: We only consider progress values if the acquisition is from today
+  // This prevents old progress values from affecting the button state
+  const progressValue = isLastAcquisitionToday() ? parseFloat(updateProgress) : 0;
+  
+  // Button states
+  const isActivelyRefreshing = isRefreshing;
+  const isTodayAndComplete = isLastAcquisitionToday() && progressValue >= 100;
+  const isTodayAndProcessing = isLastAcquisitionToday() && progressValue > 0 && progressValue < 100;
+  
+  // Determine button state and text
+  let buttonState: 'ready' | 'processing' | 'completed' = 'ready';
+  if (isActivelyRefreshing || isTodayAndProcessing) {
+    buttonState = 'processing';
+  } else if (isTodayAndComplete) {
+    buttonState = 'completed';
+  }
+
   return (
     <div className="flex items-center gap-4">
       {activeTab === "monitored" && (
@@ -35,21 +86,22 @@ export const ContentActions = ({
       )}
       {activeTab === "watched" && (
         <div className="flex items-center gap-3">
-          <ContentStatusDisplay progress={updateProgress} />
           <Button
             onClick={handleContentUpdate}
-            disabled={
-              parseFloat(updateProgress) > 0 &&
-              parseFloat(updateProgress) <= 100
-            }
-            className={`bg-blue-500 hover:bg-blue-600 text-white ${
-              parseFloat(updateProgress) > 0 &&
-              parseFloat(updateProgress) <= 100
-                ? "opacity-75 cursor-not-allowed"
-                : ""
+            disabled={buttonState !== 'ready'}
+            className={`${
+              buttonState === 'processing'
+                ? "bg-yellow-500 text-white"
+                : buttonState === 'completed'
+                ? "bg-gray-400 text-white cursor-not-allowed"
+                : "bg-blue-500 hover:bg-blue-600 text-white"
             }`}
           >
-            Launch acquisition
+            {buttonState === 'processing' 
+              ? "Processing..." 
+              : buttonState === 'completed'
+                ? "Already Acquired Today" 
+                : "Launch Acquisition"}
           </Button>
         </div>
       )}

@@ -58,17 +58,17 @@ export const AnalysisProgress: React.FC<AnalysisProgressProps> = ({
 
   return (
     <div className="space-y-1">
-      <div className="flex justify-between text-xs text-gray-500">
+      <div className="flex justify-between text-sm text-gray-500">
         <span className="text-green-600 font-medium">
-          Analyzed {progress.toFixed(2)}%
+          {Math.min(progress, 100).toFixed(2)}% analyzed
         </span>
-        <span>
-          {analyzed.toLocaleString()} / {total.toLocaleString()}
+        <span className="text-gray-800">
+          {Math.min(analyzed, total).toLocaleString()} <span className="text-gray-500"> / </span> <span className="font-medium">{total.toLocaleString()}</span>
         </span>
       </div>
       <Progress.Root
         value={Math.min(progress, 100)}
-        className="h-1 w-full bg-gray-300 overflow-hidden rounded"
+        className="h-2 w-full bg-gray-300 overflow-hidden rounded"
       >
         <Progress.Indicator
           className="bg-green-500 h-full"

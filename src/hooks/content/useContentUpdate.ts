@@ -6,6 +6,8 @@ export const useContentUpdate = () => {
   const { get } = useApi();
   const [isUpdating, setIsUpdating] = useState(false);
   const [updateProgress, setUpdateProgress] = useState<string>("0%");
+  const [total, setTotal] = useState<number>(0);
+  const [fetched, setFetched] = useState<number>(0);
 
   const isAcquisitionRunning = (progressValue: number): boolean =>
     progressValue > 0 && progressValue < 100;
@@ -17,6 +19,8 @@ export const useContentUpdate = () => {
         const progressValue = progressResponse.progress;
         const progressWithPercent = progressValue.toFixed(2) + "%";
         setUpdateProgress(progressWithPercent);
+        setTotal(progressResponse.total);
+        setFetched(progressResponse.fetched);
         setIsUpdating(isAcquisitionRunning(progressValue));
 
         if (progressValue === 100) {
@@ -46,6 +50,7 @@ export const useContentUpdate = () => {
 
       if (response) {
         toast.info("Content update started", {});
+        return response;
       } else {
         toast.error("Error", {
           description: "Failed to start content update",
@@ -63,6 +68,8 @@ export const useContentUpdate = () => {
   return {
     isUpdating,
     updateProgress,
+    total,
+    fetched,
     handleContentUpdate,
   };
 };

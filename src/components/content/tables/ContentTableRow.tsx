@@ -88,14 +88,14 @@ export const ContentTableRow = ({
 
   const renderVideoThumbnail = (item: BaseContent) => {
     return (
-      <>
+      <div className="relative">
         <motion.div
           className="flex flex-col items-center justify-center space-y-4 max-w-[70px] mx-auto"
           whileHover={{ scale: 1.1 }}
           transition={{ type: "spring", stiffness: 400, damping: 10 }}
         >
           <div
-            className="relative w-full max-w-[70px] h-[120px] aspect-square rounded-lg overflow-hidden items-center justify-center bg-gray-50 border-gray-600 border-2"
+            className="cursor-pointer relative w-full max-w-[70px] h-[120px] aspect-square rounded-lg overflow-hidden items-center justify-center bg-gray-50 border-gray-600 border-2"
             onClick={() =>
               window.open(
                 `https://www.instagram.com/reel/${item.code}`,
@@ -121,26 +121,27 @@ export const ContentTableRow = ({
                 </svg>
               </div>
             </div>
+            
+            <TooltipProvider>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <div className="absolute bottom-1 right-1 bg-black/50 rounded-full p-1 cursor-pointer hover:bg-black/70 transition-colors">
+                    <Eye className="h-3 w-3 text-white" />
+                  </div>
+                </TooltipTrigger>
+                <TooltipContent
+                  side="right"
+                  className="max-w-[250px] bg-gray-800 text-white p-3"
+                >
+                  <p className="text-sm">
+                    {item.caption || "No caption available"}
+                  </p>
+                </TooltipContent>
+              </Tooltip>
+            </TooltipProvider>
           </div>
         </motion.div>
-        <TooltipProvider>
-          <Tooltip>
-            <TooltipTrigger>
-              <div className="absolute bottom-1 right-1 bg-black/50 rounded-full p-1 cursor-pointer hover:bg-black/70 transition-colors">
-                <Eye className="h-3 w-3 text-white" />
-              </div>
-            </TooltipTrigger>
-            <TooltipContent
-              side="right"
-              className="max-w-[250px] bg-gray-800 text-white p-3"
-            >
-              <p className="text-sm">
-                {item.caption || "No caption available"}
-              </p>
-            </TooltipContent>
-          </Tooltip>
-        </TooltipProvider>
-      </>
+      </div>
     );
   };
 
@@ -200,7 +201,7 @@ export const ContentTableRow = ({
       transition={{ duration: 0.3, delay: index * 0.05 }}
       className="group border-b border-gray-100 hover:bg-gray-50/50"
     >
-      <TableCell className="py-4 text-left align-middle">
+      <TableCell className="py-4 text-left align-middle w-44">
         <div className="mx-auto w-fit">{renderVideoThumbnail(item)}</div>
       </TableCell>
       <TableCell className="text-left align-middle">
@@ -220,7 +221,7 @@ export const ContentTableRow = ({
       </TableCell>
       <TableCell className="text-left align-middle">
         <div className="mx-auto w-fit">
-          <Badge className="bg-[#405de6] text-white border-none px-3 py-1 hover:opacity-90 transition-opacity">
+          <Badge className="px-3 py-1 bg-primary text-white border-none hover:bg-primary transition-all hover:scale-105 shadow-gray-500/50 shadow-lg hover:shadow-primary/70">
             <a
               href={`https://www.instagram.com/${item.username}`}
               target="_blank"
@@ -237,7 +238,7 @@ export const ContentTableRow = ({
             {getMonitoredByArray().map((username: string, index: number) => (
               <Badge
                 key={index}
-                className="px-2 py-1 rounded-full bg-primary text-white border-1 border-black hover:bg-purple-300 cursor-pointer"
+                className="px-3 py-1 rounded-full bg-primary text-white border-1 border-black hover:bg-primary cursor-pointer shadow-gray-500/50 shadow-lg hover:shadow-primary/70 transition-all"
                 onClick={() => onUserClick(username)}
               >
                 @{username}
@@ -248,15 +249,15 @@ export const ContentTableRow = ({
       )}
       <TableCell className="text-center align-middle">
         {item.is_watched && item.is_monitored ? (
-          <Badge className="px-2 py-1 rounded-full bg-purple-100 text-purple-700">
+          <Badge className="px-3 py-1 rounded-full text-white bg-purple-500 border-purple-500 shadow-gray-500/50 shadow-lg hover:shadow-purple-300 hover:bg-purple-500 transition-all">
             Both
           </Badge>
         ) : item.is_watched ? (
-          <Badge className="px-2 py-1 rounded-full bg-green-100 text-green-700">
+          <Badge className="px-3 py-1 rounded-full text-white bg-orange-500 border-orange-500 shadow-gray-500/50 shadow-lg hover:shadow-orange-300 hover:bg-orange-500 transition-all">
             Watched
           </Badge>
         ) : (
-          <Badge className="px-2 py-1 rounded-full bg-blue-100 text-blue-700">
+          <Badge className="px-3 py-1 rounded-full text-white bg-blue-500 border-blue-500 shadow-gray-500/50 shadow-lg hover:shadow-blue-300 hover:bg-blue-500 transition-all">
             Monitored
           </Badge>
         )}
@@ -264,7 +265,7 @@ export const ContentTableRow = ({
       <TableCell className="text-center align-middle">
         <Badge
           variant={!item.nbAlerts ? "default" : "outline"}
-          className="px-2 py-1"
+          className="px-2 py-1 bg-gray-400 text-white shadow-gray-500 shadow-md hover:bg-gray-400 transition-colors"
         >
           {item.nbAlerts || 0}
         </Badge>
@@ -285,7 +286,7 @@ export const ContentTableRow = ({
       </TableCell>
       <TableCell className="text-center align-middle">
         <Badge
-          className={`px-2 py-1 ${
+          className={`px-3 py-1 ${
             item.status.toLowerCase() === "active"
               ? "bg-green-100 text-green-700 hover:bg-green-200"
               : "bg-red-100 text-red-700 hover:bg-red-200"

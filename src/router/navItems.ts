@@ -25,8 +25,8 @@ export const navItems = [
     component: HandlesPage,
   },
   {
-    title: "Content",
-    url: "/content",
+    title: "Contents",
+    url: "/contents",
     icon: ClipboardList,
     component: ContentPage,
   },

@@ -14,7 +14,7 @@ export const ExtractionState: React.FC<ExtractionStateProps> = ({ code, setExtra
   const { get } = useApi();
 
   const fetchJobState = async () => {
-    const res = await get.getRunExtractFramesByCodeState(code);
+    const res = await get.getRunExtractVideosByCodeState(code);
     if (res.state !== state) {
       setState(res.state);
       setExtractionState(code, res.state);

@@ -9,45 +9,52 @@ import {
 } from "@/components/ui/table";
 import { ContentTableRow } from "./ContentTableRow";
 import { BaseContent } from "@/types/content.types";
+import { ContentTableSkeleton } from "./ContentTableSkeleton";
+import { ContentTableSkeleton2 } from "./ContentTableSkeleton2";
 
 interface ContentTableProps {
   type: "monitored" | "watched";
   data: BaseContent[];
-  onStatusToggle: (content: BaseContent) => void;
   onUserClick: (username: string) => void;
   onRefresh: (content: BaseContent) => void;
   refreshingContentCode: string | null;
+  loading?: boolean;
 }
 
-export const ContentTable = ({
+export function ContentTable({
   type,
   data,
   onUserClick,
   onRefresh,
   refreshingContentCode,
-}: ContentTableProps) => {
+  loading = false,
+}: ContentTableProps) {
   return (
     <div className="border rounded-lg overflow-x-auto w-full">
       <div className="flex-1">
         <Table className="min-w-max w-full">
           <TableHeader className="bg-gray-50/80">
             <TableRow className="border-b">
-              <TableHead className="text-center">Thumbnail</TableHead>
+              <TableHead className="text-center">Reel</TableHead>
               <TableHead className="text-center">IG Engagement</TableHead>
-              <TableHead className="text-center">IG Created date</TableHead>
+              <TableHead className="text-center">IG Published Date</TableHead>
               <TableHead className="text-center">IG User</TableHead>
               {type === "monitored" && (
                 <TableHead className="text-center">Oriane User</TableHead>
               )}
               <TableHead className="text-center">Type</TableHead>
               <TableHead className="text-center">Nb Alerts</TableHead>
-              <TableHead className="text-center">Created Date</TableHead>
+              <TableHead className="text-center">Added Date</TableHead>
               <TableHead className="text-center">Status</TableHead>
               <TableHead className="text-center">Actions</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
-            {data.length > 0 ? (
+            {loading && type === "monitored" ? (
+              <ContentTableSkeleton limit={25} />
+            ) : loading && type === "watched" ? (
+              <ContentTableSkeleton2 limit={25} />
+            ) : data.length > 0 ? (
               data.map((item) => (
                 <ContentTableRow
                   key={item.id}
@@ -79,4 +86,4 @@ export const ContentTable = ({
       </div>
     </div>
   );
-};
+}
