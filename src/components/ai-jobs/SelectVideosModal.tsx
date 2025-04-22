@@ -1,14 +1,14 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { IconX, IconArrowUp, IconArrowDown } from '@tabler/icons-react';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import useApi from '@/hooks/useApi';
+import React, { useState, useEffect, useRef } from "react";
+import { IconX, IconArrowUp, IconArrowDown } from "@tabler/icons-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import useApi from "@/hooks/useApi";
 
 interface SelectVideosProps {
   isModalOpen: boolean;
   onClose: () => void;
-  type: 'users' | 'watched';
+  type: "users" | "watched";
   onSelect: (videoCodes: string[]) => void;
   initialSelectedVideoCodes?: string[];
 }
@@ -23,20 +23,26 @@ export const SelectVideosModal: React.FC<SelectVideosProps> = ({
   onClose,
   type,
   onSelect,
-  initialSelectedVideoCodes = []
+  initialSelectedVideoCodes = [],
 }) => {
   const { get } = useApi();
-  const [searchTerm, setSearchTerm] = useState('');
+  const [searchTerm, setSearchTerm] = useState("");
   const [users, setUsers] = useState<Users>([]);
   const [offset, setOffset] = useState(0);
   const [totalVideos, setTotalVideos] = useState(0);
   const [loading, setLoading] = useState(false);
-  const [selectedVideoCodes, setSelectedVideoCodes] = useState<string[]>(initialSelectedVideoCodes);
+  const [selectedVideoCodes, setSelectedVideoCodes] = useState<string[]>(
+    initialSelectedVideoCodes
+  );
   const containerRef = useRef<HTMLDivElement>(null);
 
   const fetchUsers = async (newOffset: number) => {
     setLoading(true);
-    const res = await get.monitoredVideosByUsernames(newOffset, LIMIT, searchTerm);
+    const res = await get.monitoredVideosByUsernamesOrCodes(
+      newOffset,
+      LIMIT,
+      searchTerm
+    );
     if (res?.data) {
       if (newOffset === 0) {
         setUsers(res.data as unknown as Users);
@@ -62,7 +68,11 @@ export const SelectVideosModal: React.FC<SelectVideosProps> = ({
   const handleScroll = () => {
     if (containerRef.current) {
       const { scrollTop, clientHeight, scrollHeight } = containerRef.current;
-      if (scrollTop + clientHeight >= scrollHeight - 10 && !loading && offset < totalVideos) {
+      if (
+        scrollTop + clientHeight >= scrollHeight - 10 &&
+        !loading &&
+        offset < totalVideos
+      ) {
         fetchUsers(offset);
       }
     }
@@ -77,9 +87,13 @@ export const SelectVideosModal: React.FC<SelectVideosProps> = ({
   };
 
   const toggleUserSelection = (user: User) => {
-    const allSelected = user.video_codes.every((code) => selectedVideoCodes.includes(code));
+    const allSelected = user.video_codes.every((code) =>
+      selectedVideoCodes.includes(code)
+    );
     if (allSelected) {
-      setSelectedVideoCodes((prev) => prev.filter((code) => !user.video_codes.includes(code)));
+      setSelectedVideoCodes((prev) =>
+        prev.filter((code) => !user.video_codes.includes(code))
+      );
     } else {
       setSelectedVideoCodes((prev) => {
         const newSelection = [...prev];
@@ -110,13 +124,16 @@ export const SelectVideosModal: React.FC<SelectVideosProps> = ({
 
   const scrollToTop = () => {
     if (containerRef.current) {
-      containerRef.current.scrollTo({ top: 0, behavior: 'smooth' });
+      containerRef.current.scrollTo({ top: 0, behavior: "smooth" });
     }
   };
 
   const scrollToBottom = () => {
     if (containerRef.current) {
-      containerRef.current.scrollTo({ top: containerRef.current.scrollHeight, behavior: 'smooth' });
+      containerRef.current.scrollTo({
+        top: containerRef.current.scrollHeight,
+        behavior: "smooth",
+      });
     }
   };
 
@@ -127,7 +144,10 @@ export const SelectVideosModal: React.FC<SelectVideosProps> = ({
     onClose();
   };
 
-  const totalVideoLoaded = users.reduce((acc, user) => acc + user.video_codes.length, 0);
+  const totalVideoLoaded = users.reduce(
+    (acc, user) => acc + user.video_codes.length,
+    0
+  );
 
   if (!isModalOpen) return null;
 
@@ -140,11 +160,15 @@ export const SelectVideosModal: React.FC<SelectVideosProps> = ({
         >
           <IconX className="w-5 h-5" />
         </button>
-        <h2 className="text-lg font-semibold text-center mb-4">Add {type} videos</h2>
+        <h2 className="text-lg font-semibold text-center mb-4">
+          Add {type} videos
+        </h2>
         <form onSubmit={handleSubmit}>
           <div className="w-full flex justify-between items-end mb-4">
             <div className="w-2/3 space-y-1">
-              <Label className="text-sm font-medium text-gray-700">Search username</Label>
+              <Label className="text-sm font-medium text-gray-700">
+                Search username
+              </Label>
               <Input
                 type="text"
                 placeholder="Search users..."
@@ -153,13 +177,23 @@ export const SelectVideosModal: React.FC<SelectVideosProps> = ({
               />
             </div>
             <div className="w-1/3 flex flex-col items-end">
-              <span className="text-sm text-gray-700">{totalVideos} videos</span>
-              <span className="text-sm text-gray-700">{totalVideoLoaded} loaded</span>
-              <span className="text-sm text-gray-700">{selectedVideoCodes.length} selected</span>
+              <span className="text-sm text-gray-700">
+                {totalVideos} videos
+              </span>
+              <span className="text-sm text-gray-700">
+                {totalVideoLoaded} loaded
+              </span>
+              <span className="text-sm text-gray-700">
+                {selectedVideoCodes.length} selected
+              </span>
             </div>
           </div>
           <div className="flex items-center justify-between mb-2">
-            <Button type="button" variant="outline" onClick={selectLoadedVideos}>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={selectLoadedVideos}
+            >
               Select Loaded
             </Button>
             <Button type="button" variant="outline" onClick={selectAllVideos}>
@@ -191,7 +225,7 @@ export const SelectVideosModal: React.FC<SelectVideosProps> = ({
                           key={code}
                           onClick={() => toggleVideoSelection(code)}
                           className={`px-3 py-1 cursor-pointer text-sm rounded-lg border ${
-                            isSelected ? 'bg-primary text-white' : 'bg-gray-200'
+                            isSelected ? "bg-primary text-white" : "bg-gray-200"
                           }`}
                         >
                           {code}
@@ -202,14 +236,26 @@ export const SelectVideosModal: React.FC<SelectVideosProps> = ({
                 </div>
               ))}
               {loading && (
-                <div className="text-center py-4 text-primary font-bold">Loading...</div>
+                <div className="text-center py-4 text-primary font-bold">
+                  Loading...
+                </div>
               )}
             </div>
             <div className="absolute bottom-2 right-2 flex flex-col space-y-1">
-              <Button type="button" variant="outline" onClick={scrollToTop} className="p-1">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={scrollToTop}
+                className="p-1"
+              >
                 <IconArrowUp className="w-4 h-4" />
               </Button>
-              <Button type="button" variant="outline" onClick={scrollToBottom} className="p-1">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={scrollToBottom}
+                className="p-1"
+              >
                 <IconArrowDown className="w-4 h-4" />
               </Button>
             </div>
