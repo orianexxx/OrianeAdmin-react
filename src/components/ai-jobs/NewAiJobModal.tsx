@@ -106,7 +106,6 @@ export const NewAiJobModal: React.FC<NewJobModalProps> = ({
                 </div>
               </div>
             </div>
-
             <div className="space-y-1">
               <Label className="text-sm font-medium text-gray-700">
                 Monitored Video
@@ -120,7 +119,6 @@ export const NewAiJobModal: React.FC<NewJobModalProps> = ({
                 {monitoredVideo ? `Selected: ${monitoredVideo}` : "Select Video"}
               </Button>
             </div>
-
             <div className="space-y-2">
               <WatchedContentDisplay 
                 monitoredVideo={monitoredVideo}
@@ -131,7 +129,6 @@ export const NewAiJobModal: React.FC<NewJobModalProps> = ({
               />
             </div>
           </div>
-
           <div className="flex">
             <Button
               type="submit"

@@ -33,13 +33,13 @@ export const Matches: React.FC<MatchesProps> = ({ jobId, threshold }) => {
   return (
     <div>
       <Badge
-        className={`${
+        className={`px-2.5 py-1.5 hover:bg-green-50 font-medium shadow-md shadow-gray-200 ${
           numberOfMatches > 0
-            ? "bg-violet-50 text-violet-600 border-violet-200"
+            ? "bg-green-50 text-black border-green-500 hover:shadow-md hover:shadow-green-100"
             : "bg-gray-50 text-gray-600 border-gray-200"
-        } px-2.5 py-1 font-medium hover:bg-gray-100 transition-colors`}
+        }`}
       >
-        {numberOfMatches}
+        <span className="font-bold mr-1">{numberOfMatches.toLocaleString()}</span> potential matches
       </Badge>
     </div>
   );

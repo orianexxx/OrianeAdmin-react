@@ -1,6 +1,6 @@
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { AddContentModalProps } from "@/types/content.types";
+import type { AddContentModalProps } from "@/types/content.types";
 
 export default function AddContentModal({
   isOpen,

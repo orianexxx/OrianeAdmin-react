@@ -7,38 +7,49 @@ export const TableSkeleton = ({ limit }: TableSkeletonProps) => {
     <>
       {Array.from({ length: limit }).map((_, index) => (
         <tr key={index} className="border-b">
-          <td className="p-4 w-40">
-            <div className="h-8 bg-gray-200 rounded-lg animate-pulse" />
+          {/* Job ID */}
+          <td className="p-4 text-center">
+            <div className="h-8 w-[80px] mx-auto bg-gray-200 rounded-lg animate-pulse" />
           </td>
-          <td className="p-4 w-32">
-            <div className="h-40 bg-gray-200 rounded-lg animate-pulse" />
+          {/* Monitored */}
+          <td className="p-4 text-center">
+            <div className="mx-auto h-[120px] w-[72px] bg-gray-200 rounded-lg animate-pulse" />
           </td>
-          <td className="p-4 w-32">
-            <div className="h-40 bg-gray-200 rounded-lg animate-pulse" />
+          {/* Watched */}
+          <td className="p-4 text-center">
+            <div className="mx-auto h-[120px] w-[72px] bg-gray-200 rounded-lg animate-pulse" />
           </td>
-          <td className="p-4 w-36">
-            <div className="h-8 bg-gray-200 rounded-lg animate-pulse" />
+          {/* Monitored by */}
+          <td className="p-4 text-center">
+            <div className="h-8 w-[100px] mx-auto bg-gray-200 rounded-lg animate-pulse" />
           </td>
-          <td className="p-4 w-96">
-            <div className="h-8 bg-gray-200 rounded-lg animate-pulse" />
+          {/* AI Model */}
+          <td className="p-4 text-center">
+            <div className="h-8 w-[180px] mx-auto bg-gray-200 rounded-lg animate-pulse" />
           </td>
-          <td className="p-4 w-40">
-            <div className="h-8 bg-gray-200 rounded-lg animate-pulse" />
+          {/* Model Similarity */}
+          <td className="p-4 text-center">
+            <div className="h-8 w-[90px] mx-auto bg-gray-200 rounded-lg animate-pulse" />
           </td>
-          <td className="p-4 w-40">
-            <div className="h-8 bg-gray-200 rounded-lg animate-pulse" />
+          {/* Max Videos Similarity */}
+          <td className="p-4 text-center">
+            <div className="h-8 w-[90px] mx-auto bg-gray-200 rounded-lg animate-pulse" />
           </td>
-          <td className="p-4 w-40">
-            <div className="h-8 bg-gray-200 rounded-lg animate-pulse" />
+          {/* Avg Videos Similarity */}
+          <td className="p-4 text-center">
+            <div className="h-8 w-[90px] mx-auto bg-gray-200 rounded-lg animate-pulse" />
           </td>
-          <td className="p-4 w-56">
-            <div className="h-8 bg-gray-200 rounded-lg animate-pulse" />
+          {/* Matching Videos */}
+          <td className="p-4 text-center">
+            <div className="h-8 w-[120px] mx-auto bg-gray-200 rounded-lg animate-pulse" />
           </td>
-          <td className="p-4 w-36">
-            <div className="h-8 bg-gray-200 rounded-lg animate-pulse" />
+          {/* Created At */}
+          <td className="p-4 text-center">
+            <div className="h-8 w-[110px] mx-auto bg-gray-200 rounded-lg animate-pulse" />
           </td>
-          <td className="p-4 w-20">
-            <div className="h-8 bg-gray-200 rounded-lg animate-pulse" />
+          {/* Actions */}
+          <td className="p-4 text-center">
+            <div className="h-8 w-[80px] mx-auto bg-gray-200 rounded-lg animate-pulse" />
           </td>
         </tr>
       ))}

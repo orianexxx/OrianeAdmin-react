@@ -7,37 +7,42 @@ export const ContentTableSkeleton2 = ({ limit }: ContentTableSkeletonProps) => {
     <>
       {Array.from({ length: limit }).map((_, index) => (
         <tr key={index} className="border-b">
-          <td className="py-5 w-44">
-            <div className="ml-[55px] h-[120px] w-[72px] bg-gray-200 rounded-lg animate-pulse" />
+          {/* Reel */}
+          <td className="p-4 text-center">
+            <div className="mx-auto h-[120px] w-[72px] bg-gray-200 rounded-lg animate-pulse" />
           </td>
-          <td className="ml-4 p-3 px-12 w-56">
-            <div className="h-6 m-1 bg-gray-200 rounded-md animate-pulse" />
-            <div className="h-6 m-1 bg-gray-200 rounded-md animate-pulse" />
-            <div className="h-6 m-1 bg-gray-200 rounded-md animate-pulse" />
-            <div className="h-6 m-1 bg-gray-200 rounded-md animate-pulse" />
+          {/* IG Engagement */}
+          <td className="p-3 text-center">
+            <div className="h-6 m-1 w-[120px] mx-auto bg-gray-200 rounded-md animate-pulse" />
+            <div className="h-6 m-1 w-[120px] mx-auto bg-gray-200 rounded-md animate-pulse" />
           </td>
-          <td className="p-3 px-12 w-52">
-            <div className="h-6 m-1 bg-gray-200 rounded-lg animate-pulse" />
-            <div className="h-6 m-1 bg-gray-200 rounded-lg animate-pulse" />
+          {/* IG Published Date */}
+          <td className="p-3 text-center">
+            <div className="h-6 m-1 w-[110px] mx-auto bg-gray-200 rounded-lg animate-pulse" />
           </td>
-          <td className="p-3 px-20 w-72">
-            <div className="h-7 bg-gray-200 rounded-lg animate-pulse" />
+          {/* IG User */}
+          <td className="p-3 text-center">
+            <div className="h-7 w-[100px] mx-auto bg-gray-200 rounded-lg animate-pulse" />
           </td>
-          <td className="p-3 px-20 w-60">
-            <div className="h-7 bg-gray-200 rounded-lg animate-pulse" />
+          {/* Type */}
+          <td className="p-3 text-center">
+            <div className="h-7 w-[80px] mx-auto bg-gray-200 rounded-lg animate-pulse" />
           </td>
-          <td className="p-3 px-14 w-36">
-            <div className="h-7 bg-gray-200 rounded-lg animate-pulse" />
+          {/* Nb Alerts */}
+          <td className="p-3 text-center">
+            <div className="h-7 w-[60px] mx-auto bg-gray-200 rounded-lg animate-pulse" />
           </td>
-          <td className="p-3 px-12 w-52">
-            <div className="h-6 m-1 bg-gray-200 rounded-lg animate-pulse" />
-            <div className="h-6 m-1 bg-gray-200 rounded-lg animate-pulse" />
+          {/* Added Date */}
+          <td className="p-3 text-center">
+            <div className="h-6 m-1 w-[110px] mx-auto bg-gray-200 rounded-lg animate-pulse" />
           </td>
-          <td className="p-3 px-12 w-44">
-            <div className="h-6 bg-gray-200 rounded-lg animate-pulse" />
+          {/* Status */}
+          <td className="p-3 text-center">
+            <div className="h-6 w-[80px] mx-auto bg-gray-200 rounded-lg animate-pulse" />
           </td>
-          <td className="p-3 px-8 w-24">
-            <div className="h-8 bg-gray-200 rounded-lg animate-pulse" />
+          {/* Actions */}
+          <td className="p-3 text-center">
+            <div className="h-8 w-[80px] mx-auto bg-gray-200 rounded-lg animate-pulse" />
           </td>
         </tr>
       ))}

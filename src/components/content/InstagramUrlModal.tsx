@@ -48,7 +48,7 @@ function InstagramUrlForm({ onSubmit }: InstagramUrlFormProps) {
         Add Post
       </Button>
       <p className="text-center text-sm text-gray-500">
-        Paste the URL of the Instagram post you want to add
+        Paste the URL of the Instagram post you want to add.
       </p>
     </form>
   );

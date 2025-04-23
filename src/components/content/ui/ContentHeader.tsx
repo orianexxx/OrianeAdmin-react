@@ -458,7 +458,7 @@ export function ContentHeader({
                         </span>
                       </Button>
                     </PopoverTrigger>
-                    <PopoverContent className="w-[340px]">
+                    <PopoverContent className="w-96">
                       <div className="space-y-1.5">
                         <h4 className="font-medium">Acquisition Status</h4>
                         <p className="text-[13px] text-gray-600">

@@ -1,18 +1,22 @@
-"use client";
-
 import { useState, useEffect } from "react";
+import { 
+  ChevronLeft,
+  ChevronRight,
+  Layers,
+  BarChart2
+} from "lucide-react";
 import {
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
-import useApi from "@/hooks/useApi";
-import { FrameResult } from "./types";
 import { Badge } from "@/components/ui/badge";
-import { ChevronLeft, ChevronRight, Eye, BarChart2 } from "lucide-react";
-import { motion } from "framer-motion";
+import useApi from "@/hooks/useApi";
+import type { FrameResult } from "./types";
+
 
 interface FrameViewerModalProps {
   isOpen: boolean;
@@ -34,6 +38,8 @@ export const FrameViewerModal = ({
   const [currentFrameIndex, setCurrentFrameIndex] = useState(0);
   const [monitoredFrameUrl, setMonitoredFrameUrl] = useState<string>("");
   const [watchedFrameUrl, setWatchedFrameUrl] = useState<string>("");
+  const [direction, setDirection] = useState<"next" | "prev">("next");
+  const [pageIndex, setPageIndex] = useState(0);
 
   const currentFrameGroup = allVideos?.[currentGroupIndex] || [];
   const currentFrame = currentFrameGroup[currentFrameIndex];
@@ -59,6 +65,8 @@ export const FrameViewerModal = ({
   }, [currentFrame, monitoredCode, watchedCode]);
 
   const handlePreviousFrame = () => {
+    setDirection("prev");
+    setPageIndex(prev => prev - 1);
     if (currentFrameIndex > 0) {
       setCurrentFrameIndex(currentFrameIndex - 1);
     } else if (currentGroupIndex > 0) {
@@ -70,6 +78,8 @@ export const FrameViewerModal = ({
   };
 
   const handleNextFrame = () => {
+    setDirection("next");
+    setPageIndex(prev => prev + 1);
     if (currentFrameIndex < currentFrameGroup.length - 1) {
       setCurrentFrameIndex(currentFrameIndex + 1);
     } else if (currentGroupIndex < totalGroups - 1) {
@@ -85,20 +95,14 @@ export const FrameViewerModal = ({
     const imageUrl = type === "monitored" ? monitoredFrameUrl : watchedFrameUrl;
 
     return (
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.3 }}
-        className="relative w-full max-w-[360px] mx-auto"
-      >
-        <div className="relative bg-black rounded-[40px] p-3 border-[14px] border-[#363841] shadow-xl">
-          <div className="absolute top-0 left-1/2 transform -translate-x-1/2 w-[120px] h-[30px] bg-[#363841] rounded-b-[20px] z-10"></div>
+      <div className="relative w-full max-w-[360px] mx-auto">
+        <div className="relative bg-black rounded-[40px] p-3 border border-[#363841] shadow-xl">
           <div className="relative rounded-[22px] overflow-hidden bg-black">
             <div className="pt-[12px] px-4 pb-3 bg-gradient-to-b from-gray-900 to-black">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <div className="w-6 h-6 rounded-full bg-gradient-to-br from-violet-500 to-fuchsia-600 flex items-center justify-center">
-                    <Eye className="h-4 w-4 text-white" />
+                    <Layers className="h-4 w-4 text-white" />
                   </div>
                   <span className="text-white text-sm font-medium">
                     Frame #{frameNumber}
@@ -123,78 +127,105 @@ export const FrameViewerModal = ({
             </div>
           </div>
         </div>
-      </motion.div>
+      </div>
     );
+  };
+
+  const variants = {
+    enter: (direction: "next" | "prev") => ({
+      x: direction === "next" ? 800 : -800,
+    }),
+    center: {
+      x: 0,
+    },
+    exit: (direction: "next" | "prev") => ({
+      x: direction === "next" ? -800 : 800,
+    }),
   };
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-5xl bg-white/80 backdrop-blur-sm border-0 shadow-2xl">
-        <DialogHeader className="border-b border-gray-100 pb-4">
-          <DialogTitle className="flex items-center gap-3">
+      <DialogContent className="max-w-5xl bg-white/80 backdrop-blur-sm border-0 shadow-2xl rounded-3xl overflow-hidden">
+        <DialogHeader className="border-b border-gray-100 pb-4 -mt-4 pt-4">
+          <DialogTitle className="flex items-center gap-3 -mt-2">
             <div className="bg-gradient-to-br from-violet-500 to-fuchsia-600 p-2.5 rounded-xl shadow-md">
-              <Eye className="h-5 w-5 text-white" />
+              <Layers className="h-5 w-5 text-white" />
             </div>
             <div className="flex items-center justify-between w-full">
               <h2 className="text-2xl font-semibold bg-gradient-to-r from-violet-600 via-fuchsia-600 to-violet-600 bg-clip-text text-transparent">
                 Frame Comparison
               </h2>
-              <Badge
-                variant="outline"
-                className="bg-violet-50 text-violet-600 border-violet-200 px-3 py-1.5"
-              >
-                <BarChart2 className="h-3.5 w-3.5 mr-1.5" />
-                Match {currentFrameIndex + 1} of {totalVideos}
-              </Badge>
             </div>
           </DialogTitle>
         </DialogHeader>
-
-        <div className="grid grid-cols-2 gap-8 py-6">
-          {currentFrame && (
-            <>
-              <div>
-                <h3 className="text-sm font-medium text-gray-500 mb-4 flex items-center gap-2">
-                  <Badge className="bg-gradient-to-r from-blue-500 to-blue-600 text-white border-none">
-                    Monitored Frame
-                  </Badge>
-                </h3>
-                {renderFrame(currentFrame, "monitored")}
-              </div>
-              <div>
-                <h3 className="text-sm font-medium text-gray-500 mb-4 flex items-center gap-2">
-                  <Badge className="bg-gradient-to-r from-purple-500 to-purple-600 text-white border-none">
-                    Watched Frame
-                  </Badge>
-                </h3>
-                {renderFrame(currentFrame, "watched")}
-              </div>
-            </>
-          )}
+        <div className="">
+          <div className="flex items-center justify-center">
+            <Badge
+              variant="outline"
+              className="bg-violet-50 text-violet-600 border-violet-200 px-3 py-1.5"
+            >
+            <BarChart2 className="h-3.5 w-3.5 mr-1.5" />
+              Match {currentFrameIndex + 1} of {totalVideos}
+            </Badge>
+          </div>
+          <AnimatePresence custom={direction} initial={false} mode="wait">
+            {currentFrame && (
+              <motion.div
+                key={pageIndex}
+                custom={direction}
+                variants={variants}
+                initial="enter"
+                animate="center"
+                exit="exit"
+                transition={{ 
+                  duration: 0.4, 
+                  ease: "easeInOut"
+                }}
+                className="grid grid-cols-2 gap-8"
+              >
+                <div>
+                  <h3 className="text-center text-sm font-medium text-gray-500 mb-2">
+                    <Badge className="bg-gradient-to-r from-blue-500 to-blue-600 text-white border-none">
+                      Monitored Frame
+                    </Badge>
+                  </h3>
+                  {renderFrame(currentFrame, "monitored")}
+                </div>
+                <div>
+                  <h3 className="text-center text-sm font-medium text-gray-500 mb-2">
+                    <Badge className="bg-gradient-to-r from-purple-500 to-purple-600 text-white border-none">
+                      Watched Frame
+                    </Badge>
+                  </h3>
+                  {renderFrame(currentFrame, "watched")}
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
         </div>
-
         <div className="flex justify-between items-center mt-4 pt-4 border-t border-gray-100">
           <Button
             onClick={handlePreviousFrame}
-            disabled={currentFrameIndex === 0}
+            disabled={currentFrameIndex === 0 && currentGroupIndex === 0}
             variant="outline"
-            className="flex items-center gap-2 border-gray-200 bg-white hover:bg-gray-50 shadow-sm disabled:opacity-50"
+            className="flex items-center border-none bg-primary text-gray-100 hover:bg-white hover:text-primary shadow-sm disabled:opacity-50 transition-all duration-300"
           >
             <ChevronLeft className="h-4 w-4" />
             Previous
           </Button>
-
           <div className="flex items-center gap-2">
             <Badge className="bg-gray-100 text-gray-700 border-none px-2.5 py-1.5">
               {currentFrameIndex + 1} of {totalVideos} matches
             </Badge>
           </div>
-
           <Button
             onClick={handleNextFrame}
-            disabled={currentFrameIndex === currentFrameGroup.length - 1}
+            disabled={
+              currentFrameIndex === currentFrameGroup.length - 1 &&
+              currentGroupIndex === totalGroups - 1
+            }
             variant="outline"
-            className="flex items-center gap-2 border-gray-200 bg-white hover:bg-gray-50 shadow-sm disabled:opacity-50"
+            className="flex items-center border-none bg-primary text-white hover:bg-gray-100 hover:text-primary shadow-sm disabled:opacity-50 transition-all duration-300"
           >
             Next
             <ChevronRight className="h-4 w-4" />

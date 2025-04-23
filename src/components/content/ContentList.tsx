@@ -20,22 +20,22 @@ import {
   PaginationNext,
   PaginationPrevious,
 } from "@/components/ui/pagination";
+import { Button } from "@/components/ui/button";
+import { useContentData } from "@/hooks/content/useContentData";
+import { usePagination } from "@/hooks/content/usePagination";
+import { useContentUpdate } from "@/hooks/content/useContentUpdate";
+import { formatNumber } from "@/utils/content/formatters";
+import type { BaseContent } from "@/types/content.types";
 import useApi from "@/hooks/useApi";
-import { BaseContent } from "@/types/content.types";
 import { ContentHeader } from "./ui/ContentHeader";
 import { ContentSearch } from "./ui/ContentSearch";
 import { ContentTable } from "./tables/ContentTable";
 import { AddContentModal } from "./modals/AddContentModal";
-import { useContentData } from "@/hooks/content/useContentData";
-import { usePagination } from "@/hooks/content/usePagination";
-import { useContentUpdate } from "@/hooks/content/useContentUpdate";
-import { Button } from "@/components/ui/button";
-import { formatNumber } from "@/utils/content/formatters";
 
 const LIMIT = 25;
 
 export default function ContentList() {
-  const { get } = useApi();
+  const { get, del } = useApi();
   const [activeTab, setActiveTab] = useState<"monitored" | "watched">(
     () => {
       const storedTab = localStorage.getItem("activeTab");
@@ -143,9 +143,15 @@ export default function ContentList() {
     onPageChange: handleContentFetch,
   });
 
-  const refreshWatchedContent = async () => {
+  const refreshTable = async () => {
     setLoading(true);
     await fetchContent(0);
+  };
+
+  const handleDelete = async (id: string) => {
+    await del.contentById(id);
+    toast.success("Content deleted successfully");
+
   };
 
   return (
@@ -187,7 +193,7 @@ export default function ContentList() {
               <Button
                 variant="outline"
                 size="icon"
-                onClick={refreshWatchedContent}
+                onClick={refreshTable}
                 className="border-gray-200 bg-white hover:bg-gray-50 shadow-sm h-7 w-7"
                 disabled={loading}
               >
@@ -207,6 +213,8 @@ export default function ContentList() {
               onRefresh={refreshContent}
               refreshingContentCode={refreshingContentCode}
               loading={loading}
+              onDelete={handleDelete}
+              onDeleteRefresh={refreshTable}
             />
           </div>
         </TabsContent>
@@ -234,7 +242,7 @@ export default function ContentList() {
               <Button
                 variant="outline"
                 size="icon"
-                onClick={refreshWatchedContent}
+                onClick={refreshTable}
                 className="border-gray-200 bg-white hover:bg-gray-50 shadow-sm h-7 w-7"
                 disabled={loading}
               >
@@ -254,6 +262,8 @@ export default function ContentList() {
               onRefresh={refreshContent}
               refreshingContentCode={refreshingContentCode}
               loading={loading}
+              onDelete={(id: string) => del.contentById(id)}
+              onDeleteRefresh={refreshTable}
             />
           </div>
         </TabsContent>

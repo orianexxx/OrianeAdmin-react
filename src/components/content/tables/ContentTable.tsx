@@ -19,6 +19,8 @@ interface ContentTableProps {
   onRefresh: (content: BaseContent) => void;
   refreshingContentCode: string | null;
   loading?: boolean;
+  onDelete: (id: string) => Promise<void>;
+  onDeleteRefresh: () => void;
 }
 
 export function ContentTable({
@@ -28,6 +30,8 @@ export function ContentTable({
   onRefresh,
   refreshingContentCode,
   loading = false,
+  onDelete,
+  onDeleteRefresh,
 }: ContentTableProps) {
   return (
     <div className="border rounded-lg overflow-x-auto w-full">
@@ -63,6 +67,8 @@ export function ContentTable({
                   type={type}
                   onRefresh={onRefresh}
                   refreshingContentCode={refreshingContentCode}
+                  onDelete={onDelete}
+                  onDeleteRefresh={onDeleteRefresh}
                 />
               ))
             ) : (

@@ -60,10 +60,10 @@ export const WatchedContentDisplay: React.FC<WatchedContentDisplayProps> = ({
     <div className="space-y-2">
       <div className="text-sm text-gray-600 flex items-center gap-2">
         {isLoading ? (
-          <>
-            <Loader2 className="w-4 h-4 animate-spin text-gray-500" />
-            <span className="text-gray-500 italic">Loading watched content...</span>
-          </>
+          <div className="flex items-center my-2">
+            <Loader2 className="w-4 h-4 animate-spin text-primary" />
+            <span className="text-primary italic ml-2">Loading watched content...</span>
+          </div>
         ) : error ? (
           <div className="flex items-center gap-2">
             <span className="text-red-500">{error}</span>
@@ -98,8 +98,12 @@ export const WatchedContentDisplay: React.FC<WatchedContentDisplayProps> = ({
                 <RefreshCcw className="w-4 h-4 text-gray-500" />
               </button>
             </div>
-            <div className="ml-6 text-gray-500">
-              🔎 <span>Analysis estimated cost: ${getAnalysisExpCost(watchedContentInfo.watched_videos)}</span>
+            <div className="text-gray-600">
+              🔎 
+              <span className="ml-2">
+                Analysis estimated cost: 
+                <span className="font-semibold ml-2">${Number(getAnalysisExpCost(watchedContentInfo.watched_videos)).toFixed(2)}</span>
+              </span>
             </div>
           </div>
         ) : (

@@ -22,11 +22,10 @@ import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
-  TooltipProvider,
 } from "@/components/ui/tooltip";
-import { AIResult, FrameResult } from "../types";
-import { getSimilarityColor, downloadResultAsCSV } from "../utils";
-import { S3Image } from "@/components/common/S3Image";
+import { FrameViewerModal } from "@/components/ai-results/FrameViewerModal";
+import { getModelBadge } from "@/components/ai-results/modelsBadges";
+import { VideoMobile } from "@/components/common/VideoMobile";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -34,8 +33,8 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import useApi from "@/hooks/useApi";
-import { FrameViewerModal } from "@/components/ai-results/FrameViewerModal";
-import { getModelBadge } from "@/components/ai-results/modelsBadges";
+import type { AIResult, FrameResult } from "../types";
+import { getSimilarityColor, downloadResultAsCSV } from "../utils";
 
 interface TableRowProps {
   result: AIResult;
@@ -58,14 +57,9 @@ export function TableRow({
   threshold,
   showMistakenMatchBtn = false,
 }: TableRowProps) {
-  const { get, post } = useApi();
+  const { post } = useApi();
   const [isFrameViewerOpen, setIsFrameViewerOpen] = useState(false);
   const [selectedFrame, setSelectedFrame] = useState<FrameResult | null>(null);
-
-  // Helper to fetch signed URLs for images
-  const getImageUrl = useCallback(async (id_code: string) => {
-    return get.getImageUrl(id_code);
-  }, [get]);
 
   // Helper: filter by threshold and sort descending
   const getValidVideos = useCallback(
@@ -148,9 +142,9 @@ export function TableRow({
         {/* Job ID & Copy */}
         <TableCell className="text-center align-middle">
           <div className="flex items-center justify-center gap-2">
-            <span className="text-sm font-mono text-gray-600 max-w-[70px] truncate">
+            {/* <span className="text-sm font-mono text-gray-600 max-w-[70px] truncate">
               {result.job_id}
-            </span>
+            </span> */}
             <Tooltip>
               <TooltipTrigger asChild>
                 <Button
@@ -170,7 +164,6 @@ export function TableRow({
             </Tooltip>
           </div>
         </TableCell>
-
         {/* Monitored Video */}
         <TableCell className="text-center align-middle px-4">
           <motion.div
@@ -179,7 +172,7 @@ export function TableRow({
             transition={{ type: "spring", stiffness: 400, damping: 10 }}
           >
             <div
-              className="relative w-full max-w-[70px] h-[120px] mx-auto aspect-square rounded-lg overflow-hidden bg-gray-50 border-gray-600 border-2"
+              className="relative w-full max-w-[70px] h-[120px]"
               onClick={() =>
                 window.open(
                   `https://www.instagram.com/reel/${result.monitored_video}`,
@@ -187,41 +180,7 @@ export function TableRow({
                 )
               }
             >
-              <S3Image
-                id_code={result.monitored_video}
-                getImageUrl={getImageUrl}
-                alt={result.monitored_caption || ""}
-              />
-              <div className="absolute top-[-5px] left-1/2 transform -translate-x-1/2 bg-gray-700 rounded-full w-2 h-2 z-10" />
-              <div className="absolute inset-0 flex items-center justify-center">
-                <div className="bg-white rounded-full p-1">
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    className="h-4 w-4 text-gray-700"
-                    viewBox="0 0 24 24"
-                    fill="currentColor"
-                  >
-                    <path d="M8 5v14l11-7z" />
-                  </svg>
-                </div>
-              </div>
-              <TooltipProvider>
-                <Tooltip>
-                  <TooltipTrigger>
-                    <div className="absolute bottom-2 right-3 bg-black/50 rounded-full p-1 cursor-pointer hover:bg-black/70 transition-colors">
-                      <Eye className="h-4 w-4 text-white" />
-                    </div>
-                  </TooltipTrigger>
-                  <TooltipContent
-                    side="right"
-                    className="max-w-[250px] bg-gray-800 text-white p-3"
-                  >
-                    <p className="text-sm">
-                      {result.monitored_caption || "No caption available"}
-                    </p>
-                  </TooltipContent>
-                </Tooltip>
-              </TooltipProvider>
+              <VideoMobile code={result.monitored_video} caption={result.monitored_caption ?? null} />
             </div>
             <div className="mt-2 text-xs font-medium">
               <Badge className="bg-gradient-to-r from-blue-500 to-blue-600 text-white border-none mx-auto px-3 py-1 shadow-sm hover:shadow-md transition-shadow">
@@ -232,7 +191,6 @@ export function TableRow({
             </div>
           </motion.div>
         </TableCell>
-
         {/* Watched Video */}
         <TableCell className="text-center align-middle px-4">
           <motion.div
@@ -241,7 +199,7 @@ export function TableRow({
             transition={{ type: "spring", stiffness: 400, damping: 10 }}
           >
             <div
-              className="relative w-full max-w-[70px] h-[120px] mx-auto aspect-square rounded-lg overflow-hidden bg-gray-50 border-gray-600 border-2"
+              className="relative w-full max-w-[70px] h-[120px]"
               onClick={() =>
                 window.open(
                   `https://www.instagram.com/reel/${result.watched_video}`,
@@ -249,41 +207,7 @@ export function TableRow({
                 )
               }
             >
-              <S3Image
-                id_code={result.watched_video}
-                getImageUrl={getImageUrl}
-                alt={result.watched_caption || ""}
-              />
-              <div className="absolute top-[-5px] left-1/2 transform -translate-x-1/2 bg-gray-700 rounded-full w-2 h-2 z-10" />
-              <div className="absolute inset-0 flex items-center justify-center">
-                <div className="bg-white rounded-full p-1">
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    className="h-4 w-4 text-gray-700"
-                    viewBox="0 0 24 24"
-                    fill="currentColor"
-                  >
-                    <path d="M8 5v14l11-7z" />
-                  </svg>
-                </div>
-              </div>
-              <TooltipProvider>
-                <Tooltip>
-                  <TooltipTrigger>
-                    <div className="absolute bottom-2 right-2 bg-black/50 rounded-full p-1 cursor-pointer hover:bg-black/70 transition-colors">
-                      <Eye className="h-4 w-4 text-white" />
-                    </div>
-                  </TooltipTrigger>
-                  <TooltipContent
-                    side="right"
-                    className="max-w-[250px] bg-gray-800 text-white p-3"
-                  >
-                    <p className="text-sm">
-                      {result.watched_caption || "No caption available"}
-                    </p>
-                  </TooltipContent>
-                </Tooltip>
-              </TooltipProvider>
+              <VideoMobile code={result.watched_video} caption={result.watched_caption ?? null} />
             </div>
             <div className="mt-2 text-xs font-medium">
               <Badge className="bg-gradient-to-r from-purple-500 to-purple-600 text-white border-none mx-auto px-3 py-1 shadow-sm hover:shadow-md transition-shadow">
@@ -294,7 +218,6 @@ export function TableRow({
             </div>
           </motion.div>
         </TableCell>
-
         {/* Monitored By */}
         <TableCell className="text-center align-middle">
           {Array.isArray(result.monitored_monitored_by) &&
@@ -312,14 +235,12 @@ export function TableRow({
               </div>
             )}
         </TableCell>
-
         {/* Model Badge */}
         <TableCell className="text-center">
           <div className="flex items-center justify-center h-full">
             {getModelBadge(result.model.toUpperCase())}
           </div>
         </TableCell>
-
         {/* Similarity */}
         <TableCell className="text-center align-middle">
           <Badge
@@ -330,7 +251,6 @@ export function TableRow({
             {(result.similarity * 100).toFixed(2)}%
           </Badge>
         </TableCell>
-
         {/* Max Similarity */}
         <TableCell className="text-center align-middle">
           <Badge
@@ -341,7 +261,6 @@ export function TableRow({
             {(result.max_similarity * 100).toFixed(2)}%
           </Badge>
         </TableCell>
-
         {/* Avg Similarity */}
         <TableCell className="text-center align-middle">
           <Badge
@@ -352,10 +271,8 @@ export function TableRow({
             {(result.avg_similarity * 100).toFixed(2)}%
           </Badge>
         </TableCell>
-
         {/* Matching Videos */}
         <TableCell className="text-center">{renderMatchingVideos(result.frame_results)}</TableCell>
-
         {/* Created At */}
         <TableCell className="text-center justify-center">
           <div className="space-y-1 text-center w-[90%] mx-auto">
@@ -372,7 +289,6 @@ export function TableRow({
             </div>
           </div>
         </TableCell>
-
         {/* Actions */}
         <TableCell className="text-center">
           <DropdownMenu>
@@ -402,7 +318,6 @@ export function TableRow({
           </DropdownMenu>
         </TableCell>
       </motion.tr>
-
       {/* Frame Viewer Modal */}
       {selectedFrame && (
         <FrameViewerModal

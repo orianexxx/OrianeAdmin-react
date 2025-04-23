@@ -11,10 +11,13 @@ import { Button } from "@/components/ui/button";
 import {
   Play,
   Copy,
-  MoreHorizontal,
   AlertCircle,
   BarChart2,
   Film,
+  Trash,
+  MoreVertical,
+  Calendar,
+  Pickaxe,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
@@ -32,6 +35,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { LoadingSpinner } from "@/components/common/LoadingSpinner";
 import { getModelBadge } from "@/components/ai-results/modelsBadges";
+import { VideoMobile } from "@/components/common/VideoMobile";
 import { useClipboard } from "@/hooks/useClipboard";
 import useApi from "@/hooks/useApi";
 import { AiJobsHeader } from "./AiJobsHeader";
@@ -42,11 +46,12 @@ import { AnalysisState } from "./AnalysisState";
 import { Matches } from "./Matches";
 import { JobDuration } from "./JobDuration";
 import { RerunJobModal } from "./RerunJobModal";
+import { ConfirmationModal } from "../common/ConfirmationModal";
 
 const LIMIT = 25;
 
 export default function AiJobsTable() {
-  const { get, put } = useApi();
+  const { get, put, del } = useApi();
   const { copyToClipboard } = useClipboard();
   const [searchTerm, setSearchTerm] = useState<string>("");
   const [data, setData] = useState<AiJob[]>([]);
@@ -61,6 +66,8 @@ export default function AiJobsTable() {
   const [editingThreshold, setEditingThreshold] = useState<string | null>(null);
   const [rerunModalOpen, setRerunModalOpen] = useState(false);
   const [selectedJobId, setSelectedJobId] = useState<string>("");
+  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
 
   const handleJobStateUpdate = (jobId: string, state: string) => {
     setJobStates((prev) => ({
@@ -181,7 +188,11 @@ export default function AiJobsTable() {
     return `https://www.instagram.com/reels/${code}/`;
   };
 
-  const handleThresholdEdit = async (jobId: string, newThreshold: number) => {
+  const handleThresholdEdit = async (jobId: string, newThreshold: number, oldThreshold: number) => {
+    if (newThreshold === oldThreshold) {
+      setEditingThreshold(null);
+      return;
+    }
     try {
       // Convert percentage input back to decimal (60 -> 0.6)
       const decimalThreshold = newThreshold / 100;
@@ -217,6 +228,21 @@ export default function AiJobsTable() {
     setRerunModalOpen(true);
   };
 
+  const handleDelete = async () => {
+    setIsDeleting(true);
+    try {
+      await del.aiJob(selectedJobId);
+      toast.success("Job deleted successfully");
+      setIsDeleteModalOpen(false);
+      refresh();
+    } catch (error) {
+      console.error("Error deleting job:", error);
+      toast.error("Failed to delete job");
+    } finally {
+      setIsDeleting(false);
+    }
+  };
+
   return (
     <>
       <div className="p-6 w-full">
@@ -234,18 +260,13 @@ export default function AiJobsTable() {
               <Table className="min-w-max w-full">
                 <TableHeader className="bg-gray-50/80">
                   <TableRow className="border-b">
-                    <TableHead className="text-center">Id</TableHead>
-                    <TableHead className="text-center">Created At</TableHead>
-                    <TableHead className="text-center">
-                      Monitored Video
-                    </TableHead>
-                    <TableHead className="text-center">Model</TableHead>
-                    <TableHead className="text-center">GPU</TableHead>
-                    <TableHead className="text-center">Progress</TableHead>
-                    <TableHead className="text-center">Runs</TableHead>
-                    <TableHead className="text-center">Threshold</TableHead>
-                    <TableHead className="text-center">Matches</TableHead>
-                    <TableHead className="text-center">Actions</TableHead>
+                    <TableHead className="text-center whitespace-nowrap w-16">Id</TableHead>
+                    <TableHead className="text-center whitespace-nowrap">Monitored Code</TableHead>
+                    <TableHead className="text-center whitespace-nowrap">Monitored Video</TableHead>
+                    <TableHead className="text-center min-w-96">Job Details</TableHead>
+                    <TableHead className="text-center min-w-64">Runs</TableHead>
+                    <TableHead className="text-center whitespace-nowrap">Similarity Threshold</TableHead>
+                    <TableHead className="text-center whitespace-nowrap">Actions</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -263,7 +284,8 @@ export default function AiJobsTable() {
                   ) : data.length > 0 ? (
                     data.map((item) => (
                       <TableRow key={item.id} className="hover:bg-gray-50">
-                        <TableCell className="text-center max-w-52 relative">
+                        {/* ID */}
+                        <TableCell className="text-center relative p-1 w-16">
                           <Tooltip>
                             <TooltipTrigger asChild>
                               <Button
@@ -280,194 +302,234 @@ export default function AiJobsTable() {
                             </TooltipContent>
                           </Tooltip>
                         </TableCell>
-                        <TableCell className="text-center">
-                          <div className="flex flex-col">
-                            <span className="font-medium text-gray-900">
-                              {
-                                new Date(item.created_at)
-                                  .toLocaleString()
-                                  .split(",")[0]
-                              }
-                            </span>
-                            <span className="text-xs text-gray-500">
-                              {
-                                new Date(item.updated_at)
-                                  .toLocaleString()
-                                  .split(",")[1]
-                              }
-                            </span>
-                          </div>
-                        </TableCell>
-                        <TableCell className="text-center max-w-44 relative">
-                          <a href={getInstagramUrl(item.monitored_video)} target="_blank">
-                            <div className="flex items-center gap-2 justify-center">
-                              <div className="bg-violet-100 p-1 rounded">
+                        {/* Monitored Code */}
+                        <TableCell className="text-center p-1">
+                          <a href={getInstagramUrl(item.monitored_video)} target="_blank" rel="noopener noreferrer">
+                            <div className="flex items-center justify-center">
+                              <div className="bg-violet-100 p-1 rounded-lg">
                                 <Film className="h-4 w-4 text-violet-600" />
                               </div>
-                              <span className="font-mono text-sm text-violet-600">
+                              <span className="font-mono text-sm text-violet-600 ml-2">
                                 {item.monitored_video}
                               </span>
                             </div>
                           </a>
                         </TableCell>
-                        <TableCell className="text-center">
-                          <div className="flex items-center justify-center h-full">
-                            {getModelBadge(item.model)}
+                        {/* Monitored Video */}
+                        <TableCell className="text-center relative p-1">
+                          <div className="mx-auto w-fit my-2">
+                            <VideoMobile code={item.monitored_video} caption={null} size="md" />
                           </div>
                         </TableCell>
-                        <TableCell className="text-center">
-                          <Badge
-                            variant="outline"
-                            className="bg-gray-50 text-gray-600 border-gray-200 px-2.5 py-1 font-mono text-xs"
-                          >
-                            {item.use_gpu ? "YES" : "NO"}
-                          </Badge>
-                        </TableCell>
-                        <TableCell className="text-center min-w-[300px]">
-                          <div className="pt2">
-                            <div className="space-y-2">
-                              {/* <ExtractionProgress
-                                shortcode={item.monitored_video}
-                                state={jobStates[item.id]}
-                                jobId={item.id}
-                              /> */}
-                              <AnalysisProgress
-                                id={item.id}
-                                state={jobStates[item.id]}
-                                setNewContents={setNewContents}
-                                newContents={newContents}
-
-                              />
-                            </div>
-                            <div className="flex justify-between">
-                              <div className="pt-5">
-                                <span className="text-sm text-gray-800">
-                                  Total estimated cost:
-                                </span>
-                                <span className="text-sm ml-4 text-gray-800">
-                                  💵 ${Math.round(item.cost_estimations.reduce((acc, curr) => acc + curr, 0)*100)/100
-                                    || Math.round(Number(getAnalysisExpCost(item.end_videos.reduce((acc, curr) => acc + curr, 0)))*100)/100}
-                                </span>
+                        {/* Job Details */}
+                        <TableCell className="text-center relative space-y-2 align-top py-4 px-2 xs:px-4 sm:px-6 lg:px-8">
+                          <div className="-ml-1 flex justify-between w-full">
+                            <div className="flex">
+                              <div className="">
+                                <div className="ml-1 text-xs text-start text-gray-700 py-1 font-mono font-medium">
+                                  Model
                               </div>
-                              <div className="flex space-y-2 pt-4">
-                                <AnalysisState
-                                  jobId={item.id}
-                                  setJobIdState={handleJobStateUpdate}
-                                />
+                              <div className="flex items-center justify-start">
+                                {getModelBadge(item.model)}
                               </div>
                             </div>
+                            <div className="ml-3">
+                              <div className="ml-1 text-xs text-start text-gray-700 py-1 font-mono font-medium">
+                                GPU
+                              </div>
+                              <Badge
+                                variant="outline"
+                                className="bg-gray-50 text-gray-600 border-gray-200 px-2.5 py-1 font-mono text-xs !m-0 !-my-0"
+                              >
+                                {item.use_gpu ? "YES" : "NO"}
+                              </Badge>
+                            </div>
                           </div>
-                        </TableCell>
-                        <TableCell className="text-center">
-                          
-                        </TableCell>
-                        <TableCell className="text-center w-60">
-                          <div className="flex flex-col border-l my-1 p-1 pl-3 justify-start space-y-2">
-                            {item.start_videos?.map((e, i) => {
-                              return (
-                                <div key={i} className="flex flex-col items-center gap-1 justify-start">
-                                  <span className="font-mono text-sm text-start w-full">Run {i + 1}</span>
-                                  <div className="flex items-center gap-1 w-full justify-start text-[14px] text-gray-600">
-                                    ⛏️ {item.end_videos[i]?.toLocaleString()}/{e?.toLocaleString()} 
-                                    <span>
-                                      {getProgress(item.end_videos[i], e)}%
-                                    </span>
-                                  </div>
-                                  <div className="flex items-center gap-1 w-full justify-start text-[14px] text-gray-700">
-                                    <span className="text-sm">
-                                      📅 {new Date(item.end_dates[i]).toLocaleString()}
-                                    </span>
-                                  </div>
-                                  <div className="flex flex-wrap text-start gap-1 w-full justify-start text-[14px] text-gray-700">
-                                    <span className="text-sm text-start">
-                                      <JobDuration
-                                        startDate={item.start_dates[i]}
-                                        endDate={item.end_dates[i]}
-                                        jobState={jobStates[item.id]}
-                                      />
-                                    </span>
-                                    <span className="text-sm ml-4">
-                                      💵 ${item.cost_estimations[i]?.toLocaleString() 
-                                        || (Number(getAnalysisExpCost(item.end_videos[i]))).toLocaleString()}
-                                    </span>
-                                  </div>
-                                </div>
-                              )
-                            })}
+                          <div className="">
+                            <div className="ml-0.5 text-xs text-start text-gray-700 py-1 font-mono font-medium">
+                              State
+                            </div>
+                            <AnalysisState
+                              jobId={item.id}
+                              setJobIdState={handleJobStateUpdate}
+                            />
                           </div>
-                          <div className="flex w-[90%] mx-auto justify-start text-center pl-0.5 mt-2">
-                            <BarChart2 className="h-4 w-4 text-gray-400" />
-                            <span className="font-mono text-sm pl-1.5">
-                              {newContents[item.id]?.toLocaleString()} new contents
+                          </div>
+                          <div className="flex pt-2">
+                            <div className="text-xs text-start text-gray-700 py-1 font-mono font-medium">
+                              Created at:
+                            </div>
+                            <span className="text-[13px] ml-4 text-gray-700">
+                              {new Intl.DateTimeFormat('en-US', {
+                                dateStyle: 'full',
+                                timeStyle: 'short'
+                              }).format(new Date(item.created_at))}
+                            </span>
+                          </div>
+                          <div className="flex">
+                            <div className="text-xs text-start text-gray-700 font-mono font-medium">
+                              Estimated cost:
+                            </div>
+                            <span className="text-sm ml-2 text-gray-800">
+                              💵 ${Math.round(item.cost_estimations.reduce((acc, curr) => acc + curr, 0)*100)/100
+                                || Math.round(Number(getAnalysisExpCost(item.end_videos.reduce((acc, curr) => acc + curr, 0)))*100)/100}
+                            </span>
+                          </div>
+                          <div className="">
+                            <AnalysisProgress
+                              id={item.id}
+                              state={jobStates[item.id]}
+                              setNewContents={setNewContents}
+                              newContents={newContents}
+                            />
+                          </div>
+                          <div className="pt-1 w-full text-start flex items-center">
+                            <span className="text-xs text-start text-gray-700 py-1 font-mono font-medium">
+                              New contents:
+                            </span>
+                            <BarChart2 className="h-4 w-4 text-gray-400 ml-2 -mt-1" />
+                            <span className="text-sm ml-2 text-gray-800 font-semibold -mt-0.5">
+                              {newContents[item.id]?.toLocaleString()} <span className="text-xs font-normal">new videos ready to be analyzed</span>
                             </span>
                           </div>
                         </TableCell>
-                        <TableCell className="text-center">
-                          {editingThreshold === item.id ? (
-                            <form
-                              onSubmit={(e) => {
-                                e.preventDefault();
-                                const form = e.target as HTMLFormElement;
-                                const value = parseFloat((form.elements.namedItem('threshold') as HTMLInputElement).value);
-                                if (!isNaN(value)) {
-                                  handleThresholdEdit(item.id, value);
-                                }
-                              }}
-                              className="flex items-center justify-center"
-                            >
-                              <input
-                                name="threshold"
-                                type="number"
-                                step="1"
-                                min="0"
-                                max="100"
-                                defaultValue={Math.round(item.threshold * 100)}
-                                className="w-20 text-center border rounded p-1 font-mono text-sm"
-                                autoFocus
-                                onBlur={(e) => {
-                                  const value = parseFloat(e.target.value);
+                        {/* Runs */}
+                        <TableCell className="text-center relative py-4 align-top px-2 xs:px-4 sm:px-6 lg:px-8">
+                          <div className="text-start text-[13px] w-full text-gray-700 font-mono font-medium mb-1">
+                            This job has {item.start_videos?.length} {item.start_videos?.length === 1 ? "runtime" : "runtimes"}
+                          </div>
+                          <div 
+                            className="h-44 w-full border border-gray-200 rounded-xl p-1 overflow-hidden overflow-y-scroll
+                              scrollbar-thin scrollbar-thumb-gray-200 scrollbar-track-transparent space-y-2"
+                          >
+                            <div className="relative space-y-2 flex flex-col justify-start align-top w-full">
+                              {item.start_videos?.map((_, i, arr) => {
+                                const reverseIndex = arr.length - 1 - i;
+                                const run = {
+                                  index: reverseIndex,
+                                  startVideos: item.start_videos[reverseIndex],
+                                  endVideos: item.end_videos[reverseIndex],
+                                  startDate: item.start_dates[reverseIndex],
+                                  endDate: item.end_dates[reverseIndex],
+                                  costEstimation: item.cost_estimations[reverseIndex]
+                                };
+                                return (
+                                  <div 
+                                    key={reverseIndex} 
+                                    className={`bg-white rounded-xl p-4 w-full flex flex-col gap-2 justify-start flex-shrink-0 snap-start ${reverseIndex === 0 ? 'ml-auto' : ''}`}
+                                  >
+                                    <span className="font-mono text-sm text-start w-full">Run {reverseIndex + 1}</span>
+                                    <div className="flex items-center w-full justify-start text-[14px] text-gray-600">
+                                      <Pickaxe className="h-4 w-4" />
+                                      <span className="ml-2 mr-1">{run.endVideos?.toLocaleString()}</span> / {run.startVideos?.toLocaleString()} 
+                                      <span className="ml-2 font-semibold">
+                                        {getProgress(run.endVideos, run.startVideos)}%
+                                      </span>
+                                    </div>
+                                    <div className="flex items-center gap-1 w-full justify-start text-[14px] text-gray-700">
+                                      <Calendar className="h-4 w-4" />
+                                      <span className="text-sm ml-2">
+                                        {new Date(run.endDate).toLocaleString()}
+                                      </span>
+                                    </div>
+                                    <div className="flex flex-wrap text-start gap-1 w-full justify-start text-[14px] text-gray-700">
+                                      <span className="text-sm text-start">
+                                        <JobDuration
+                                          startDate={run.startDate}
+                                          endDate={run.endDate}
+                                          jobState={jobStates[item.id]}
+                                        />
+                                      </span>
+                                      <span className="text-sm ml-3">
+                                        💵 ${run.costEstimation?.toLocaleString() 
+                                          || (Number(getAnalysisExpCost(run.endVideos))).toLocaleString()}
+                                      </span>
+                                    </div>
+                                  </div>
+                                );
+                              })}
+                            </div>
+                            {item.start_videos?.length > 2 && (
+                              <div className="absolute right-0 top-0 bottom-0 w-12 bg-gradient-to-l from-white to-transparent pointer-events-none" />
+                            )}
+                          </div>
+                        </TableCell>
+                        {/* Similarity Threshold */}
+                        <TableCell className="relative items-center align-middle justify-center">
+                          <div className="flex flex-col items-center">
+                            {editingThreshold === item.id ? (
+                              <form
+                                onSubmit={(e) => {
+                                  e.preventDefault();
+                                  const form = e.target as HTMLFormElement;
+                                  const value = parseFloat((form.elements.namedItem('threshold') as HTMLInputElement).value);
                                   if (!isNaN(value)) {
-                                    handleThresholdEdit(item.id, value);
-                                  } else {
-                                    setEditingThreshold(null);
+                                    handleThresholdEdit(item.id, value, item.threshold);
                                   }
                                 }}
-                              />
-                            </form>
-                          ) : (
-                            <span 
-                              className="font-mono text-sm cursor-pointer hover:bg-gray-100 px-2 py-1 rounded"
-                              onClick={() => setEditingThreshold(item.id)}
-                            >
-                              {Math.round(item.threshold * 100)}%
-                            </span>
-                          )}
+                                className="flex items-center justify-center"
+                              >
+                                <input
+                                  name="threshold"
+                                  type="number"
+                                  step="1"
+                                  min="0"
+                                  max="100"
+                                  defaultValue={Math.round(item.threshold * 100)}
+                                  className="w-14 text-center rounded-md px-2 py-1.5 text-sm border-none border-purple-200 focus:border-purple-400 focus:outline-none focus:ring-1 focus:ring-purple-400 bg-white shadow-sm transition-colors"
+                                  autoFocus
+                                  onBlur={(e) => {
+                                    const value = parseFloat(e.target.value);
+                                    if (!isNaN(value)) {
+                                      handleThresholdEdit(item.id, value, Math.round(item.threshold * 100));
+                                    } else {
+                                      setEditingThreshold(null);
+                                    }
+                                  }}
+                                />
+                              </form>
+                            ) : (
+                              <span 
+                                className="font-mono text-sm cursor-pointer hover:bg-gray-100 py-[6px] px-3 rounded-md border border-purple-400" 
+                                onClick={() => setEditingThreshold(item.id)}
+                              >
+                                {">"} {Math.round(item.threshold * 100)}%
+                              </span>
+                            )}
+                            <div className="flex items-center justify-center mt-2">
+                              <Matches jobId={item.id} threshold={item.threshold} />
+                            </div>
+                          </div>
                         </TableCell>
-                        <TableCell className="text-center space-y-2">
-                          <Matches jobId={item.id} threshold={item.threshold} />
-                        </TableCell>
-                        <TableCell className="text-center">
+                        {/* Actions */}
+                        <TableCell className="text-center p-1 sm:p-2">
                           <div className="flex justify-center">
                             <DropdownMenu>
-                              <DropdownMenuTrigger asChild>
-                                <Button
-                                  variant="ghost"
-                                  size="icon"
-                                  className="h-8 w-8 rounded-full hover:bg-gray-100"
-                                >
-                                  <MoreHorizontal className="h-4 w-4" />
-                                </Button>
-                              </DropdownMenuTrigger>
+                            <DropdownMenuTrigger asChild>
+                              <Button variant="ghost" size="icon" className="border hover:shadow-inner hover:shadow-gray-200 hover:bg-gray-100">
+                                <MoreVertical className="h-4 w-4" />
+                              </Button>
+                            </DropdownMenuTrigger>
                               <DropdownMenuContent
                                 align="end"
-                                className="w-32 p-1"
+                                className="w-44 p-1"
                               >
                                 <DropdownMenuItem
-                                  className="cursor-pointer flex items-center gap-2 py-2"
+                                  className="cursor-pointer flex items-center gap-4 py-2"
                                   onClick={() => handleRerunClick(item.id)}
                                 >
                                   <Play className="h-4 w-4" />
                                   Rerun job
+                                </DropdownMenuItem>
+                                <DropdownMenuItem 
+                                  onClick={() => {
+                                    setSelectedJobId(item.id);
+                                    setIsDeleteModalOpen(true);
+                                  }} 
+                                  className="p-2 pr-4 cursor-pointer"
+                                >
+                                  <Trash className="h-4 w-4 mr-2" />
+                                  Delete row
                                 </DropdownMenuItem>
                               </DropdownMenuContent>
                             </DropdownMenu>
@@ -478,7 +540,7 @@ export default function AiJobsTable() {
                   ) : (
                     <TableRow>
                       <TableCell
-                        colSpan={11}
+                        colSpan={9}
                         className="text-center py-8 text-gray-500"
                       >
                         <div className="flex flex-col items-center gap-2 w-full">
@@ -518,6 +580,16 @@ export default function AiJobsTable() {
         onClose={() => setRerunModalOpen(false)}
         jobId={selectedJobId}
         runAiJob={runAiJob}
+      />
+      <ConfirmationModal
+        open={isDeleteModalOpen}
+        onOpenChange={setIsDeleteModalOpen}
+        title="Delete Job"
+        description={`Are you sure you want to delete this job? Its AI results will be deleted as well. This action cannot be undone.`}
+        confirmText="Delete"
+        isDestructive={true}
+        onConfirm={handleDelete}
+        isConfirmLoading={isDeleting}
       />
     </>
   );

@@ -18,6 +18,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import useApi from "@/hooks/useApi";
+import { Loader2 } from "lucide-react";
 
 interface SelectVideoProps {
   model: string;
@@ -48,17 +49,11 @@ export const SelectVideoModal: React.FC<SelectVideoProps> = ({
   const [totalUsernames, setTotalUsernames] = useState(0);
   const [totalUsernamesLoaded, setTotalUsernamesLoaded] = useState(0);
   const [loading, setLoading] = useState(false);
-  const [selectedVideoCode, setSelectedVideoCode] = useState<
-    string | undefined
-  >(initialSelectedVideoCode);
-  const [extractionStatus, setExtractionStatus] = useState<{
-    [code: string]: "idle" | "running" | "done";
-  }>({});
-  const extractionIntervalsRef = useRef<{ [code: string]: NodeJS.Timeout }>({});
-  const [existingJobs, setExistingJobs] = useState<{ [code: string]: boolean }>(
-    {}
-  );
-
+  const [error, setError] = useState<string | null>(null);
+  const [selectedVideoCode, setSelectedVideoCode] = useState<string | undefined>(initialSelectedVideoCode);
+  const [extractionStatus, setExtractionStatus] = useState<{[code: string]: "idle" | "running" | "done"}>({});
+  const extractionIntervalsRef = useRef<{[code: string]: NodeJS.Timeout}>({});
+  const [existingJobs, setExistingJobs] = useState<{ [code: string]: boolean }>({});
   const containerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -88,69 +83,76 @@ export const SelectVideoModal: React.FC<SelectVideoProps> = ({
 
   const fetchUsers = async (newOffset: number) => {
     setLoading(true);
-    const res = await get.monitoredVideosByUsernamesOrCodes(
-      newOffset,
-      LIMIT,
-      searchTerm
-    );
-    if (res?.data) {
-      const newData = res.data as unknown as UsersVideos;
-
-      const jobChecks = await Promise.all(
-        newData.flatMap((user) =>
-          user.video_codes.map(async (video) => {
-            const job = await get.aiJobByCode(video.code);
-            return { code: video.code, hasJob: job && job.model === model };
-          })
-        )
+    setError(null);
+    try {
+      const res = await get.monitoredVideosByUsernamesOrCodes(
+        newOffset,
+        LIMIT,
+        searchTerm
       );
-
-      const jobsMap = jobChecks.reduce((acc, { code, hasJob }) => {
-        acc[code] = hasJob;
-        return acc;
-      }, {} as { [code: string]: boolean });
-
-      setExistingJobs((prev) => ({ ...prev, ...jobsMap }));
-
-      if (newOffset === 0) {
-        setUsersVideos(newData);
-        setTotalUsernamesLoaded(newData.length);
-      } else {
-        setUsersVideos((prev) => {
-          const mergedMap = new Map<string, UserVideos>();
-          for (const user of prev) {
-            mergedMap.set(user.username, { ...user });
-          }
-          for (const user of newData) {
-            if (mergedMap.has(user.username)) {
-              const existing = mergedMap.get(user.username)!;
-              const combinedCodes = [
-                ...existing.video_codes,
-                ...user.video_codes,
-              ];
-              const seen = new Set<string>();
-              const uniqueCodes = combinedCodes.filter((vc) => {
-                if (seen.has(vc.code)) return false;
-                seen.add(vc.code);
-                return true;
-              });
-              mergedMap.set(user.username, {
-                ...existing,
-                video_codes: uniqueCodes,
-              });
-            } else {
+      if (res?.data) {
+        const newData = res.data as unknown as UsersVideos;
+        const jobChecks = await Promise.all(
+          newData.flatMap((user) =>
+            user.video_codes.map(async (video) => {
+              const job = await get.aiJobByCode(video.code);
+              return { code: video.code, hasJob: job && job.model === model };
+            })
+          )
+        );
+        const jobsMap = jobChecks.reduce((acc, { code, hasJob }) => {
+          acc[code] = hasJob;
+          return acc;
+        }, {} as { [code: string]: boolean });
+        setExistingJobs((prev) => ({ ...prev, ...jobsMap }));
+        if (newOffset === 0) {
+          setUsersVideos(newData);
+          setTotalUsernamesLoaded(newData.length);
+        } else {
+          setUsersVideos((prev) => {
+            const mergedMap = new Map<string, UserVideos>();
+            for (const user of prev) {
               mergedMap.set(user.username, { ...user });
             }
-          }
-          const merged = Array.from(mergedMap.values());
-          setTotalUsernamesLoaded(merged.length);
-          return merged;
-        });
+            for (const user of newData) {
+              if (mergedMap.has(user.username)) {
+                const existing = mergedMap.get(user.username)!;
+                const combinedCodes = [
+                  ...existing.video_codes,
+                  ...user.video_codes,
+                ];
+                const seen = new Set<string>();
+                const uniqueCodes = combinedCodes.filter((vc) => {
+                  if (seen.has(vc.code)) return false;
+                  seen.add(vc.code);
+                  return true;
+                });
+                mergedMap.set(user.username, {
+                  ...existing,
+                  video_codes: uniqueCodes,
+                });
+              } else {
+                mergedMap.set(user.username, { ...user });
+              }
+            }
+            const merged = Array.from(mergedMap.values());
+            setTotalUsernamesLoaded(merged.length);
+            return merged;
+          });
+        }
+        setTotalUsernames(res.total);
+        setOffset(newOffset + res.data.length);
       }
-      setTotalUsernames(res.total);
-      setOffset(newOffset + res.data.length);
+    } catch (error) {
+      console.error("Error fetching videos:", error);
+      setError("Failed to load videos. Please try again.");
+    } finally {
+      setLoading(false);
     }
-    setLoading(false);
+  };
+
+  const handleRetry = () => {
+    fetchUsers(offset > 0 ? 0 : offset);
   };
 
   const handleScroll = () => {
@@ -193,7 +195,6 @@ export const SelectVideoModal: React.FC<SelectVideoProps> = ({
           console.error("Error verifying extraction for", videoCode, error);
         }
       }, 10000);
-
       extractionIntervalsRef.current[videoCode] = intervalId;
     } catch (error) {
       console.error("Error running extraction for", videoCode, error);
@@ -284,100 +285,116 @@ export const SelectVideoModal: React.FC<SelectVideoProps> = ({
               onScroll={handleScroll}
               className="border shadow-inner h-96 overflow-y-scroll rounded-xl"
             >
-              {usersVideos.map((userVideos) => (
-                <div key={userVideos.id} className="border-b py-2 px-4">
-                  <h3 className="font-semibold">{userVideos.username}</h3>
-                  <div className="flex flex-wrap gap-2 mt-2">
-                    {userVideos.video_codes.map((video) => {
-                      const isSelected = selectedVideoCode === video.code;
-                      const matchesSearch =
-                        searchShortcode && video.code.includes(searchShortcode);
-                      const hasExistingJob = existingJobs[video.code];
+              {error ? (
+                <div className="flex flex-col items-center justify-center h-full p-4">
+                  <p className="text-red-500 mb-4">{error}</p>
+                  <Button 
+                    onClick={handleRetry}
+                    variant="outline"
+                    className="flex items-center gap-2"
+                  >
+                    Try Again
+                  </Button>
+                </div>
+              ) : (
+                <>
+                  {usersVideos.map((userVideos) => (
+                    <div key={userVideos.id} className="border-b py-2 px-4">
+                      <h3 className="font-semibold">{userVideos.username}</h3>
+                      <div className="flex flex-wrap gap-2 mt-2">
+                        {userVideos.video_codes.map((video) => {
+                          const isSelected = selectedVideoCode === video.code;
+                          const matchesSearch =
+                            searchShortcode && video.code.includes(searchShortcode);
+                          const hasExistingJob = existingJobs[video.code];
 
-                      return (
-                        <TooltipProvider key={video.code} delayDuration={100}>
-                          <Tooltip>
-                            <TooltipTrigger asChild>
-                              <span
-                                onClick={() =>
-                                  !hasExistingJob && handleVideoClick(video)
-                                }
-                                className={`px-3 pr-2 py-1 ${
-                                  hasExistingJob
-                                    ? "cursor-not-allowed opacity-50"
-                                    : "cursor-pointer"
-                                } 
-                                  text-sm rounded-lg border flex items-center gap-1 ${
-                                    isSelected
-                                      ? "bg-primary text-white"
-                                      : matchesSearch
-                                      ? "bg-yellow-100 border-yellow-400"
-                                      : "bg-gray-200 hover:bg-gray-300"
-                                  } ${
-                                  video.is_extracted
-                                    ? "border border-green-500"
-                                    : ""
-                                } ${
-                                  hasExistingJob
-                                    ? "border !border-blue-500"
-                                    : ""
-                                }`}
-                              >
-                                {video.code}
-                                {/* Show icons based on extraction status */}
-                                {!video.is_extracted &&
-                                  !extractionStatus[video.code] &&
-                                  !hasExistingJob && (
-                                    <IconDownload
-                                      className="w-4 h-4 ml-1"
-                                      title="Click to extract frames"
-                                    />
-                                  )}
-                                {extractionStatus[video.code] === "running" &&
-                                  !hasExistingJob && (
-                                    <IconLoader
-                                      className="w-4 h-4 ml-1 animate-spin"
-                                      title="Extraction in progress"
-                                    />
-                                  )}
-                                {(video.is_extracted ||
-                                  extractionStatus[video.code] === "done") &&
-                                  !hasExistingJob && (
-                                    <IconCheck
-                                      className="w-4 h-4 ml-1 text-green-500"
-                                      title="Extraction completed"
-                                    />
-                                  )}
-                                {hasExistingJob && (
-                                  <IconBrain
-                                    className="w-4 h-4 ml-1 text-blue-500"
-                                    title="Video already analyzed"
-                                  />
-                                )}
-                              </span>
-                            </TooltipTrigger>
-                            <TooltipContent
-                              side="bottom"
-                              align="center"
-                              className="bg-gray-200 text-gray-800"
-                            >
-                              {hasExistingJob
-                                ? `This video code is already analyzed with model: ${model}`
-                                : video.is_extracted
-                                ? "Video frames extracted"
-                                : "Click to extract frames"}
-                            </TooltipContent>
-                          </Tooltip>
-                        </TooltipProvider>
-                      );
-                    })}
-                  </div>
-                </div>
-              ))}
-              {loading && (
-                <div className="text-center py-4 text-primary font-bold">
-                  Loading...
-                </div>
+                          return (
+                            <TooltipProvider key={video.code} delayDuration={100}>
+                              <Tooltip>
+                                <TooltipTrigger asChild>
+                                  <span
+                                    onClick={() =>
+                                      !hasExistingJob && handleVideoClick(video)
+                                    }
+                                    className={`px-3 pr-2 py-1 ${
+                                      hasExistingJob
+                                        ? "cursor-not-allowed opacity-50"
+                                        : "cursor-pointer"
+                                    } 
+                                      text-sm rounded-lg border flex items-center gap-1 ${
+                                        isSelected
+                                          ? "bg-primary text-white"
+                                          : matchesSearch
+                                          ? "bg-yellow-100 border-yellow-400"
+                                          : "bg-gray-200 hover:bg-gray-300"
+                                      } ${
+                                      video.is_extracted
+                                        ? "border border-green-500"
+                                        : ""
+                                    } ${
+                                      hasExistingJob
+                                        ? "border !border-blue-500"
+                                        : ""
+                                    }`}
+                                  >
+                                    {video.code}
+                                    {/* Show icons based on extraction status */}
+                                    {!video.is_extracted &&
+                                      !extractionStatus[video.code] &&
+                                      !hasExistingJob && (
+                                        <IconDownload
+                                          className="w-4 h-4 ml-1"
+                                          title="Click to extract frames"
+                                        />
+                                      )}
+                                    {extractionStatus[video.code] === "running" &&
+                                      !hasExistingJob && (
+                                        <IconLoader
+                                          className="w-4 h-4 ml-1 animate-spin"
+                                          title="Extraction in progress"
+                                        />
+                                      )}
+                                    {(video.is_extracted ||
+                                      extractionStatus[video.code] === "done") &&
+                                      !hasExistingJob && (
+                                        <IconCheck
+                                          className="w-4 h-4 ml-1 text-green-500"
+                                          title="Extraction completed"
+                                        />
+                                      )}
+                                    {hasExistingJob && (
+                                      <IconBrain
+                                        className="w-4 h-4 ml-1 text-blue-500"
+                                        title="Video already analyzed"
+                                      />
+                                    )}
+                                  </span>
+                                </TooltipTrigger>
+                                <TooltipContent
+                                  side="bottom"
+                                  align="center"
+                                  className="bg-gray-200 text-gray-800"
+                                >
+                                  {hasExistingJob
+                                    ? `This video code is already analyzed with model: ${model}`
+                                    : video.is_extracted
+                                    ? "Video frames extracted"
+                                    : "Click to extract frames"}
+                                </TooltipContent>
+                              </Tooltip>
+                            </TooltipProvider>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  ))}
+                  {loading && (
+                    <div className="text-center py-4 text-primary font-bold h-full flex items-center justify-center">
+                      <Loader2 className="w-4 h-4 animate-spin text-primary -ml-4" />
+                      <span className="ml-2">Loading...</span>
+                    </div>
+                  )}
+                </>
               )}
             </div>
             <div className="absolute bottom-2 right-2 flex flex-col space-y-1">

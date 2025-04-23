@@ -44,10 +44,8 @@ export const AnalysisState: React.FC<AiJobStateProps> = ({ jobId, setJobIdState 
   };
 
   return (
-    <div>
-      <Badge variant={getBadgeVariant(state)}>
-        {state.toUpperCase() === 'FINISHED' ? 'STOPPED' : state.toUpperCase()}
-      </Badge>
-    </div>
+    <Badge variant={getBadgeVariant(state)} className="!text-sm font-medium !rounded-sm px-3 border-primary text-primary">
+      {state.toUpperCase() === 'FINISHED' ? 'STOPPED' : state.toUpperCase()}
+    </Badge>
   );  
 };

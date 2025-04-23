@@ -274,7 +274,7 @@ export default function AIResultsList() {
           </TabsContent>
           <TabsContent value="matches">
             <div className="border rounded-lg overflow-x-auto w-full">
-              <Table className="min-w-max w-full">
+              <Table>
                 <TableHeaderComponent 
                   order={order} 
                   setOrder={setOrder}
