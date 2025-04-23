@@ -59,28 +59,33 @@ export const AiJobsHeader: React.FC<AiJobsHeaderProps> = ({
           onChange={(e) => setSearchTerm(e.target.value)}
           className="max-w-sm"
         />
-        <div>
           <div className="flex items-center gap-2">
-            <Badge
-              variant="outline"
-              className="bg-violet-50 text-violet-600 border-violet-200 px-2.5 py-1"
-            >
-              {formatNumber(count || 0)} jobs
-            </Badge>
-            <Button
-              variant="outline"
-              size="icon"
-              onClick={refresh}
-              className="border-gray-200 bg-white hover:bg-gray-50 shadow-sm h-7 w-7"
-              disabled={loading}
-            >
-              {loading ? (
-                <Loader2 className="h-4 w-4 animate-spin" />
-              ) : (
-                <RefreshCwIcon className="h-4 w-4" />
-              )}
-            </Button>
-          </div>
+          <Badge
+            variant="outline"
+            className="bg-blue-50 text-blue-600 border-blue-200 px-2.5 py-1"
+          >
+            {loading ? (
+              <span className="inline-flex items-center">
+                <Loader2 className="h-3 w-3 mr-1 animate-spin" />
+                <span>Loading jobs...</span>
+              </span>
+            ) : (
+              `${formatNumber(count || 0)} jobs`
+            )}
+          </Badge>
+          <Button
+            variant="outline"
+            size="icon"
+            onClick={refresh}
+            className="border-gray-200 bg-white hover:bg-gray-50 shadow-sm h-7 w-7"
+            disabled={loading}
+          >
+            {loading ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              <RefreshCwIcon className="h-4 w-4" />
+            )}
+          </Button>
         </div>
       </div>
     </>

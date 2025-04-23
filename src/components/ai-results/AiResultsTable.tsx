@@ -220,12 +220,19 @@ export default function AIResultsList() {
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
           />
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 align-bottom">
             <Badge
               variant="outline"
-              className="bg-violet-50 text-violet-600 border-violet-200 px-2.5 py-1"
+              className="bg-blue-50 text-blue-600 border-blue-200 px-2.5 py-1"
             >
-              {formatNumber(count)} records
+              {loading ? (
+                <span className="inline-flex items-center">
+                  <Loader2 className="h-3 w-3 mr-1 animate-spin" />
+                  <span>Loading records...</span>
+                </span>
+              ) : (
+                `${formatNumber(count)} ${activeTab === "all" ? "total results" : "matches"}`
+              )}
             </Badge>
             <Button
               variant="outline"
