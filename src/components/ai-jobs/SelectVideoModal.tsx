@@ -307,7 +307,6 @@ export const SelectVideoModal: React.FC<SelectVideoProps> = ({
                           const matchesSearch =
                             searchShortcode && video.code.includes(searchShortcode);
                           const hasExistingJob = existingJobs[video.code];
-
                           return (
                             <TooltipProvider key={video.code} delayDuration={100}>
                               <Tooltip>
@@ -323,7 +322,7 @@ export const SelectVideoModal: React.FC<SelectVideoProps> = ({
                                     } 
                                       text-sm rounded-lg border flex items-center gap-1 ${
                                         isSelected
-                                          ? "bg-primary text-white"
+                                          ? "bg-primary text-white border-gray-500 shadow-inner"
                                           : matchesSearch
                                           ? "bg-yellow-100 border-yellow-400"
                                           : "bg-gray-200 hover:bg-gray-300"
@@ -358,7 +357,9 @@ export const SelectVideoModal: React.FC<SelectVideoProps> = ({
                                       extractionStatus[video.code] === "done") &&
                                       !hasExistingJob && (
                                         <IconCheck
-                                          className="w-4 h-4 ml-1 text-green-500"
+                                          className={`w-4 h-4 ml-1 text-green-500 ${
+                                            isSelected ? "text-white" : ""
+                                          }`}
                                           title="Extraction completed"
                                         />
                                       )}
