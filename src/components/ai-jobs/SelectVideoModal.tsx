@@ -272,7 +272,7 @@ export const SelectVideoModal: React.FC<SelectVideoProps> = ({
             </div>
             <div className="w-1/3 flex flex-col items-end">
               <span className="text-sm text-gray-700">
-                {totalUsernames} usernames
+                {totalUsernames} users
               </span>
               <span className="text-sm text-gray-700">
                 {totalUsernamesLoaded} loaded
