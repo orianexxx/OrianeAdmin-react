@@ -15,9 +15,12 @@ export const ContentTableSkeleton = ({ limit }: ContentTableSkeletonProps) => {
           <td className="p-3 text-center">
             <div className="h-6 m-1 w-[120px] mx-auto bg-gray-200 rounded-md animate-pulse" />
             <div className="h-6 m-1 w-[120px] mx-auto bg-gray-200 rounded-md animate-pulse" />
+            <div className="h-6 m-1 w-[120px] mx-auto bg-gray-200 rounded-md animate-pulse" />
+            <div className="h-6 m-1 w-[120px] mx-auto bg-gray-200 rounded-md animate-pulse" />
           </td>
           {/* IG Published Date */}
           <td className="p-3 text-center">
+            <div className="h-6 m-1 w-[110px] mx-auto bg-gray-200 rounded-lg animate-pulse" />
             <div className="h-6 m-1 w-[110px] mx-auto bg-gray-200 rounded-lg animate-pulse" />
           </td>
           {/* IG User */}
@@ -38,6 +41,7 @@ export const ContentTableSkeleton = ({ limit }: ContentTableSkeletonProps) => {
           </td>
           {/* Added Date */}
           <td className="p-3 text-center">
+            <div className="h-6 m-1 w-[110px] mx-auto bg-gray-200 rounded-lg animate-pulse" />
             <div className="h-6 m-1 w-[110px] mx-auto bg-gray-200 rounded-lg animate-pulse" />
           </td>
           {/* Status */}
