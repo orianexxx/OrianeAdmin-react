@@ -20,6 +20,7 @@ import {
   MoreHorizontal,
   BarChart3,
   RefreshCw,
+  Plus,
 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import UploadModal from "./UploadModal";
@@ -39,7 +40,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
+import { CommonTabs, TabContent } from "@/components/common/Tabs";
 import axios from "axios";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -69,7 +70,7 @@ import { useHandlesRefresh } from "@/hooks/useHandlesRefresh";
 const baseProxyUrl =
   import.meta.env.VITE_PROXY_URL || "Add VITE_PROXY_URL .env";
 
-export default function HandlesList() {
+export default function HandlesTable() {
   const api = useApi();
   const { currentEnvironment } = useEnvironment();
   const { refreshStatus, refreshProgress, handleRefreshAll, resetRefresh } =
@@ -87,7 +88,7 @@ export default function HandlesList() {
   const [contentRefreshStates, setContentRefreshStates] = useState<{
     [key: string]: boolean;
   }>({});
-  const [_isLoading, setIsLoading] = useState(true);
+  const [isLoading, setIsLoading] = useState(true);
   const [_error, setError] = useState<string | null>(null);
   const [profileError, setProfileError] = useState(false);
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
@@ -104,17 +105,23 @@ export default function HandlesList() {
   const [pageNumber, setPageNumber] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
   const [count, setCount] = useState(0);
-
+  
   const getDefaultTab = () => {
     const storedTab = localStorage.getItem("activeTab");
     return storedTab === "users" || storedTab === "watched"
-      ? storedTab
-      : "users";
+    ? storedTab
+    : "users";
   };
-
+  
+  const [displayedTabData, setDisplayedTabData] = useState<"users" | "watched">(getDefaultTab());
   const [activeTab, setActiveTab] = useState<"users" | "watched">(
     getDefaultTab()
   );
+
+  const tabs = [
+    { value: "users", label: "Users" },
+    { value: "watched", label: "Watched" }
+  ];
 
   const closeEditModal = () => {
     setIsEditModalOpen(false);
@@ -143,6 +150,7 @@ export default function HandlesList() {
 
       setUsers(response.data);
       setCount(response.total);
+      setDisplayedTabData(type);
 
       const calculatedTotalPages = Math.ceil(response.total / LIMIT) || 1;
       setTotalPages(calculatedTotalPages);
@@ -165,6 +173,8 @@ export default function HandlesList() {
   useEffect(() => {
     setPageNumber(1);
     setOffset(0);
+    setIsLoading(true);
+    setCount(0);
     fetchUsersData(activeTab, 0, LIMIT, searchTerm);
   }, [searchTerm, activeTab, currentEnvironment]);
 
@@ -544,7 +554,7 @@ export default function HandlesList() {
           description: result.message,
         });
       }
-    } catch (err: any) {
+    } catch {
       toast.error("Error", {
         description: "An unexpected error occurred during content refresh.",
       });
@@ -670,7 +680,7 @@ export default function HandlesList() {
   return (
     <div className="p-6 w-full">
       <div className="flex items-center justify-between mb-3">
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-3 ml-1">
           <div className="bg-gradient-to-br from-violet-500 to-fuchsia-600 p-2.5 rounded-xl shadow-md">
             <Eye className="h-5 w-5 text-white" />
           </div>
@@ -768,38 +778,28 @@ export default function HandlesList() {
           </Button>
         </div>
       </div>
-      <Tabs
-        value={activeTab}
-        onValueChange={(value) => {
-          setActiveTab(value as "users" | "watched");
-          localStorage.setItem("activeTab", value);
-        }}
-        className="w-full"
-      >
-        <div className="flex justify-between items-center">
-          <TabsList className="flex gap-2 my-4 w-fit bg-white/80 backdrop-blur-sm p-1 shadow-sm border border-gray-100 rounded-lg">
-            <TabsTrigger
-              value="users"
-              className="rounded-md px-3 py-1.5 text-sm font-medium transition-all data-[state=active]:bg-gradient-to-r data-[state=active]:from-violet-500 data-[state=active]:to-fuchsia-500 data-[state=active]:text-white data-[state=active]:shadow-sm hover:text-violet-600 data-[state=active]:hover:text-white"
-            >
-              Users
-            </TabsTrigger>
-            <TabsTrigger
-              value="watched"
-              className="rounded-md px-3 py-1.5 text-sm font-medium transition-all data-[state=active]:bg-gradient-to-r data-[state=active]:from-violet-500 data-[state=active]:to-fuchsia-500 data-[state=active]:text-white data-[state=active]:shadow-sm hover:text-violet-600 data-[state=active]:hover:text-white"
-            >
-              Watched
-            </TabsTrigger>
-          </TabsList>
+      <div className="w-full">
+        <div className="flex justify-between items-center mb-4 mt-8">
+          <CommonTabs
+            tabs={tabs}
+            value={activeTab}
+            onValueChange={(value) => {
+              setActiveTab(value as "users" | "watched");
+            }}
+            className="w-64"
+            storeValueInLocalStorage={true}
+            localStorageKey="activeTab"
+          />
           <Button
-            className="bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:from-violet-700 hover:to-fuchsia-700 text-white shadow-md"
+            className="bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:from-violet-700 hover:to-fuchsia-700 text-white shadow-md ml-4"
             onClick={() =>
               activeTab === "users"
                 ? setIsAddModalOpen(true)
                 : setIsUploadModalOpen(true)
             }
           >
-            {activeTab === "users" ? "Add User" : "Add to Watchlist"}
+            <Plus className="h-4 w-4 mr-2" />
+            {activeTab === "users" ? "Add User" : "Add Watched Handle"}
           </Button>
         </div>
         <div className="flex flex-wrap justify-between items-center mb-4 gap-4">
@@ -809,22 +809,42 @@ export default function HandlesList() {
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
           />
-          <div className="flex flex-col gap-4">
-            <div className="flex justify-end">
-              <Badge
-                variant="outline"
-                className="bg-violet-50 text-violet-600 border-violet-200 px-2.5 py-1"
-              >
-                {formatNumber(count)} records
-              </Badge>
-            </div>
+           <div className="flex items-center gap-2 align-bottom">
+          <Badge
+            variant="outline"
+            className="bg-blue-50 text-blue-600 border-blue-200 px-2.5 py-1"
+          >
+              {isLoading ? (
+                <span className="inline-flex items-center">
+                  <Loader2 className="h-3 w-3 mr-1 animate-spin" />
+                  <span>Loading records...</span>
+                </span>
+              ) : (
+                `${formatNumber(count)} ${displayedTabData === "users" ? "users" : "watched users"}`
+              )}
+            </Badge>
+            <Button
+              variant="outline"
+              size="icon"
+              onClick={() => {
+                setIsLoading(true);
+                fetchUsersData(activeTab, offset, LIMIT, searchTerm);
+              }}
+              className="border-gray-200 bg-white hover:bg-gray-50 shadow-sm h-7 w-7"
+              disabled={isLoading}
+            >
+              {isLoading ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <RefreshCw className="h-4 w-4" />
+              )}
+            </Button>
           </div>
         </div>
-
-        <TabsContent value="users">
+        <TabContent value="users" activeValue={activeTab}>
           <div className="border rounded-lg overflow-x-auto overflow-y-hidden w-full">
             <div className="flex-1">
-              <Table className="min-w-max w-full">
+              <Table className="w-full">
                 <TableHeader className="bg-gray-50/80">
                   <TableRow className="border-b">
                     <TableHead className="text-center p-4 font-medium text-gray-500">
@@ -1015,12 +1035,12 @@ export default function HandlesList() {
               </Table>
             </div>
           </div>
-        </TabsContent>
+        </TabContent>
 
-        <TabsContent value="watched">
+        <TabContent value="watched" activeValue={activeTab}>
           <div className="border rounded-lg overflow-x-auto w-full">
             <div className="flex-1">
-              <Table className="min-w-max w-full">
+              <Table className="w-full">
                 <TableHeader className="bg-gray-50/80">
                   <TableRow className="border-b">
                     <TableHead className="text-center p-4 font-medium text-gray-500">
@@ -1233,8 +1253,8 @@ export default function HandlesList() {
               </Table>
             </div>
           </div>
-        </TabsContent>
-      </Tabs>
+        </TabContent>
+      </div>
 
       <div className="flex justify-center w-full mt-4">
         <Pagination>

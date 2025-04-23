@@ -1,8 +1,8 @@
 import React from "react";
+import { Outlet } from "react-router-dom";
 import Header from "@/components/header/Header";
 import { AppSidebar } from "@/components/sidebar/Sidebar";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
-import { Outlet } from "react-router-dom";
 import { useUIStore } from "@/stores/ui";
 
 const AppLayout: React.FC = () => {

@@ -1,8 +1,8 @@
 import React from "react";
-import HandlesList from "@/components/handles/HandlesList";
+import HandlesTable from "@/components/handles/HandlesTable";
 
 const HandlesPage: React.FC = () => {
-  return <HandlesList />;
+  return <HandlesTable />;
 };
 
 export default HandlesPage;

@@ -1,14 +1,14 @@
 import { useEffect, useState, useRef } from "react";
 import { Power, Plus, ClipboardList } from "lucide-react";
-import { Progress } from "@/components/ui/progress";
 import { toast } from "sonner";
+import { Progress } from "@/components/ui/progress";
 import { Button } from "@/components/ui/button";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
+import { CommonTabs, TabContent } from "@/components/common/Tabs";
 import useApi from "@/hooks/useApi";
 
 interface ContentHeaderProps {
@@ -63,50 +63,6 @@ const animationStyles = {
     .animate-spin-slow {
       animation: spin-slow 2s linear infinite;
     }
-
-    /* Tab content transition animations */
-    .tab-content {
-      transition: all 0.4s ease;
-      opacity: 0;
-      transform: translateX(50px);
-      position: absolute;
-      pointer-events: none;
-      right: 0;
-    }
-    
-    .tab-content.active {
-      opacity: 1;
-      transform: translateX(0);
-      position: relative;
-      pointer-events: auto;
-    }
-
-    /* Active tab indicator animation */
-    .tabs-list-container {
-      position: relative;
-      width: 14rem;
-    }
-    
-    .tabs-list {
-      position: relative;
-      overflow: hidden;
-      padding: 4px !important;
-    }
-    
-    .tab-indicator {
-      position: absolute;
-      height: calc(100% - 8px);
-      z-index: 1;
-      border-radius: 0.375rem;
-      background: linear-gradient(to right, #8b5cf6, #e879f9);
-      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-      box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
-    }
-    
-    /* Force white text for active tab */
-    .tabs-list [data-state="active"] {
-      color: white !important;
-    }
   `,
 };
 
@@ -125,17 +81,14 @@ export function ContentHeader({
   const [localStatus, setLocalStatus] = useState<
     "ongoing" | "completed" | "ready"
   >("ready");
-  const [isLaunching, setIsLaunching] = useState(false);
-  
-  // Use refs to track both component mount state and toast display state
-  const isInitialMountRef = useRef(true);
-  const hasShownCompletionToastRef = useRef(false);
-  
   const { get } = useApi();
   const { lastAcquisitionTimestamp } = get;
+  const [isLaunching, setIsLaunching] = useState(false);  
   const [lastAcquisitionDate, setLastAcquisitionDate] = useState<Date | null>(null);
   const [isToday, setIsToday] = useState(false);
+  const isInitialMountRef = useRef(true);
   const timestampFetchedRef = useRef(false);
+  const hasShownCompletionToastRef = useRef(false);
   
   // Persist and restore isLaunching state
   useEffect(() => {
@@ -144,7 +97,6 @@ export function ContentHeader({
     if (storedLaunchingState === 'true') {
       setIsLaunching(true);
     }
-    
     // Update localStorage when isLaunching changes
     return () => {
       if (isLaunching) {
@@ -159,22 +111,18 @@ export function ContentHeader({
   useEffect(() => {
     const fetchLastTimestamp = async () => {
       if (timestampFetchedRef.current) return;
-      
       try {
         timestampFetchedRef.current = true;
         const timestamp = await lastAcquisitionTimestamp();
         if (timestamp) {
           const date = new Date(timestamp);
           const now = new Date();
-          
           setLastAcquisitionDate(date);
-          
           // Check if it's today
           const isAcquisitionToday = 
             date.getDate() === now.getDate() &&
             date.getMonth() === now.getMonth() &&
             date.getFullYear() === now.getFullYear();
-              
           setIsToday(isAcquisitionToday);
         }
       } catch (error) {
@@ -182,7 +130,6 @@ export function ContentHeader({
         timestampFetchedRef.current = false;
       }
     };
-
     fetchLastTimestamp();
   }, []);
 
@@ -193,10 +140,8 @@ export function ContentHeader({
     // If this is the initial mount of the component, don't show any toast
     if (isInitialMountRef.current) {
       isInitialMountRef.current = false;
-      
       if (Math.round(acquisitionProgress) >= 100 && isToday) {
         setLocalStatus("completed");
-        
         // Set up timer to reset to ready
         const timer = setTimeout(() => {
           setLocalStatus("ready");
@@ -212,7 +157,6 @@ export function ContentHeader({
       }
       return; // Skip the rest of the effect on initial mount
     }
-    
     // For subsequent renders, handle state transitions normally
     if (Math.round(acquisitionProgress) >= 100) {
       if (isToday) {
@@ -224,9 +168,7 @@ export function ContentHeader({
           });
           hasShownCompletionToastRef.current = true;
         }
-        
         setLocalStatus("completed");
-        
         // Reset to ready state after 5 seconds
         const timer = setTimeout(() => {
           setLocalStatus("ready");
@@ -274,42 +216,33 @@ export function ContentHeader({
   const handleLaunchAcquisition = async () => {
     // Create a unique ID for the loading toast
     const loadingToastId = "acquisition-loading";
-    
     // Immediately show loading toast and set launching state - do this synchronously
     setIsLaunching(true);
     localStorage.setItem('isAcquisitionLaunching', 'true');
-    
     toast.loading("Launching Acquisition", {
       id: loadingToastId,
       description: "Preparing to start content acquisition...",
     });
-    
     try {
       // Small delay to ensure loading toast appears
       await new Promise(resolve => setTimeout(resolve, 100));
-      
       // Call the original onUpdate function
       const response = await onUpdate();
-      
       // Dismiss the loading toast immediately
       toast.dismiss(loadingToastId);
-      
       // Short delay before showing success toast
       await new Promise(resolve => setTimeout(resolve, 50));
-      
       // Check if we have a response with success status
       if (response && response.success) {
         // Show success toast with the API response details
         toast.success("Acquisition launched successfully", {
           description: `Dispatched ${response.dispatched.toLocaleString()} watched users with ${response.total - response.dispatched} errors.`,
         });
-        
         // Force UI update with useState to trigger immediate re-render
         setLocalStatus("ongoing");
         setIsLaunching(false);
         setIsToday(true);
         setLastAcquisitionDate(new Date());
-        
         // Clear the launching state from localStorage
         localStorage.removeItem('isAcquisitionLaunching');
       } else {
@@ -317,51 +250,25 @@ export function ContentHeader({
         toast.error("Acquisition launch failed", {
           description: "Failed to start content acquisition. Please try again.",
         });
-        
         // Reset launching state
         setIsLaunching(false);
         localStorage.removeItem('isAcquisitionLaunching');
       }
     } catch (error) {
       console.error("Failed to launch acquisition:", error);
-      
       // Dismiss the loading toast
       toast.dismiss(loadingToastId);
-      
       // Short delay before showing error toast
       await new Promise(resolve => setTimeout(resolve, 50));
-      
       // Show error toast
       toast.error("Acquisition Failed", {
         description: "Failed to start content acquisition. Please try again.",
       });
-      
       // Reset launching state
       setIsLaunching(false);
       localStorage.removeItem('isAcquisitionLaunching');
     }
   };
-
-  // Add new state for tab indicator position
-  const [tabIndicatorStyle, setTabIndicatorStyle] = useState({
-    left: '4px',
-    width: 'calc(50% - 6px)'
-  });
-  
-  // Update the tab indicator position when tab changes
-  useEffect(() => {
-    if (type === "monitored") {
-      setTabIndicatorStyle({
-        left: '4px',
-        width: 'calc(50% - 6px)'
-      });
-    } else {
-      setTabIndicatorStyle({
-        left: 'calc(50% + 2px)',
-        width: 'calc(50% - 6px)'
-      });
-    }
-  }, [type]);
 
   return (
     <>
@@ -376,41 +283,20 @@ export function ContentHeader({
           </h2>
         </div>
       </div>
-      
       <div className="flex justify-between items-center mb-4">
-        <Tabs
+        <CommonTabs
+          tabs={[
+            { value: "monitored", label: "Monitored" },
+            { value: "watched", label: "Watched" }
+          ]}
           value={type}
-          onValueChange={(value) => {
-            onTabChange(value as "monitored" | "watched");
-            localStorage.setItem("activeTab", value);
-          }}
-          className="w-full"
-        >
-          <div className="tabs-list-container">
-            <TabsList className="tabs-list flex h-10 gap-2 w-full bg-white/80 backdrop-blur-sm shadow-sm border border-gray-100 rounded-xl">
-              <div 
-                className="tab-indicator"
-                style={tabIndicatorStyle}
-              ></div>
-              <TabsTrigger
-                value="monitored"
-                className="relative z-10 w-full py-1.5 text-sm font-medium transition-all text-gray-600 data-[state=active]:text-white hover:text-purple-600 data-[state=active]:hover:text-white data-[state=active]:bg-transparent data-[state=active]:shadow-none"
-              >
-                Monitored
-              </TabsTrigger>
-              <TabsTrigger
-                value="watched"
-                className="relative z-10 w-full py-1.5 text-sm font-medium transition-all text-gray-600 data-[state=active]:text-white hover:text-purple-600 data-[state=active]:hover:text-white data-[state=active]:bg-transparent data-[state=active]:shadow-none"
-              > 
-                Watched
-              </TabsTrigger>
-            </TabsList>
-          </div>
-        </Tabs>
-        
+          onValueChange={(value) => onTabChange(value as "monitored" | "watched")}
+          storeValueInLocalStorage={true}
+          className="w-64"
+        />
         <div className="flex justify-between items-center relative">
           {/* Monitored tab content */}
-          <div className={`tab-content ${type === "monitored" ? "active" : ""}`}>
+          <TabContent value="monitored" activeValue={type}>
             <Button
               onClick={onAddContent}
               className="bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:from-violet-700 hover:to-fuchsia-700 text-white shadow-md"
@@ -418,10 +304,9 @@ export function ContentHeader({
               <Plus className="h-4 w-4 mr-2" />
               Add Content
             </Button>
-          </div>
-
+          </TabContent>
           {/* Watched tab content */}
-          <div className={`tab-content ${type === "watched" ? "active" : ""}`}>
+          <TabContent value="watched" activeValue={type}>
             <div className="flex flex-col items-end gap-2">
               <div className="flex items-center gap-3">
                 <div className="relative">
@@ -506,7 +391,6 @@ export function ContentHeader({
                     </PopoverContent>
                   </Popover>
                 </div>
-
                 <Button
                   onClick={handleLaunchAcquisition}
                   disabled={isButtonDisabled}
@@ -542,7 +426,6 @@ export function ContentHeader({
                       <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white to-transparent animate-shimmer"></div>
                     </div>
                   </div>
-
                   {/* Button content */}
                   <span className="relative flex items-center gap-2">
                     <Power
@@ -569,7 +452,7 @@ export function ContentHeader({
                 </Button>
               </div>
             </div>
-          </div>
+          </TabContent>
         </div>
       </div>
     </>

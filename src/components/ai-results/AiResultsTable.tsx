@@ -3,10 +3,10 @@ import { toast } from "sonner";
 import { Sparkles, RefreshCwIcon, Loader2 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
 import { Table, TableBody } from "@/components/ui/table";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { CommonTabs, TabContent } from "@/components/common/Tabs";
 import { TableHeaderComponent } from "./components/TableHeader";
 import { TableRow } from "./components/TableRow";
 import { PaginationComponent } from "./components/PaginationComponent";
@@ -17,7 +17,7 @@ import useApi from "@/hooks/useApi";
 
 const LIMIT = 25;
 
-export default function AIResultsList() {
+export default function AIResultsTable() {
   const { get } = useApi();
   const [data, setData] = useState<AIResult[]>([]);
   const [searchTerm, setSearchTerm] = useState("");
@@ -102,11 +102,11 @@ export default function AIResultsList() {
   const fetchAIMatches = async (
     currentOffset = 0,
     limit = LIMIT,
-    term?: string
+    search?: string
   ) => {
     setLoading(true);
     try {
-      const response = await get.fetchAIMatches(currentOffset, limit, order, sortBy, term);
+      const response = await get.fetchAIMatches(currentOffset, limit, order, sortBy, search);
       if (!response || !response.data) {
         throw new Error("Invalid API response");
       }
@@ -182,7 +182,7 @@ export default function AIResultsList() {
   };
 
   return (
-    <div className="p-6 w-full">
+    <div className="p-6">
       <div className="flex items-center gap-3 mb-3">
         <div className="bg-gradient-to-br from-violet-500 to-fuchsia-600 p-2.5 rounded-xl shadow-md">
           <Sparkles className="h-5 w-5 text-white" />
@@ -191,68 +191,61 @@ export default function AIResultsList() {
           AI Results
         </h2>
       </div>
-      <Tabs
+      <CommonTabs
+        tabs={[
+          { value: "all", label: "All" },
+          { value: "matches", label: "Matches" }
+        ]}
         value={activeTab}
         onValueChange={(value) => {
-          setActiveTab(value as "all" | "matches");
+          setActiveTab(value as TabType);
           localStorage.setItem("activeTab", value);
         }}
-        className="w-full"
-      >
-        <TabsList className="flex gap-2 my-6 w-fit bg-white/80 backdrop-blur-sm p-1 shadow-sm border border-gray-100 rounded-lg">
-          <TabsTrigger
-            value="all"
-            className="rounded-md px-3 py-1.5 text-sm font-medium transition-all data-[state=active]:bg-gradient-to-r data-[state=active]:from-violet-500 data-[state=active]:to-fuchsia-500 data-[state=active]:text-white data-[state=active]:shadow-sm hover:text-violet-600 data-[state=active]:hover:text-white"
+        className="w-64"
+        storeValueInLocalStorage={true}
+        localStorageKey="activeTab"
+      />
+      <div className="flex flex-wrap justify-between items-center mb-4 gap-4 mt-4">
+        <Input
+          placeholder="Search results..."
+          className="max-w-md flex-grow"
+          value={searchTerm}
+          onChange={(e) => setSearchTerm(e.target.value)}
+        />
+        <div className="flex items-center gap-2 align-bottom">
+          <Badge
+            variant="outline"
+            className="bg-blue-50 text-blue-600 border-blue-200 px-2.5 py-1"
           >
-            All
-          </TabsTrigger>
-          <TabsTrigger
-            value="matches"
-            className="rounded-md px-3 py-1.5 text-sm font-medium transition-all data-[state=active]:bg-gradient-to-r data-[state=active]:from-violet-500 data-[state=active]:to-fuchsia-500 data-[state=active]:text-white data-[state=active]:shadow-sm hover:text-violet-600 data-[state=active]:hover:text-white"
+            {loading ? (
+              <span className="inline-flex items-center">
+                <Loader2 className="h-3 w-3 mr-1 animate-spin" />
+                <span>Loading records...</span>
+              </span>
+            ) : (
+              `${formatNumber(count)} ${activeTab === "all" ? "total results" : "matches"}`
+            )}
+          </Badge>
+          <Button
+            variant="outline"
+            size="icon"
+            onClick={refresh}
+            className="border-gray-200 bg-white hover:bg-gray-50 shadow-sm h-7 w-7"
+            disabled={loading}
           >
-            Matches
-          </TabsTrigger>
-        </TabsList>
-        <div className="flex flex-wrap justify-between items-center mb-4 gap-4">
-          <Input
-            placeholder="Search results..."
-            className="max-w-md flex-grow"
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-          />
-          <div className="flex items-center gap-2 align-bottom">
-            <Badge
-              variant="outline"
-              className="bg-blue-50 text-blue-600 border-blue-200 px-2.5 py-1"
-            >
-              {loading ? (
-                <span className="inline-flex items-center">
-                  <Loader2 className="h-3 w-3 mr-1 animate-spin" />
-                  <span>Loading records...</span>
-                </span>
-              ) : (
-                `${formatNumber(count)} ${activeTab === "all" ? "total results" : "matches"}`
-              )}
-            </Badge>
-            <Button
-              variant="outline"
-              size="icon"
-              onClick={refresh}
-              className="border-gray-200 bg-white hover:bg-gray-50 shadow-sm h-7 w-7"
-              disabled={loading}
-            >
-              {loading ? (
-                <Loader2 className="h-4 w-4 animate-spin" />
-              ) : (
-                <RefreshCwIcon className="h-4 w-4" />
-              )}
-            </Button>
-          </div>
+            {loading ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              <RefreshCwIcon className="h-4 w-4" />
+            )}
+          </Button>
         </div>
-        <TooltipProvider>
-          <TabsContent value="all">
-            <div className="border rounded-lg overflow-x-auto w-full">
-              <Table>
+      </div>
+      <TooltipProvider>
+        <div className="relative">
+          <TabContent value="all" activeValue={activeTab}>
+            <div className="border rounded-lg w-full">
+              <Table className="w-full table-fixed min-w-[1200px]">
                 <TableHeaderComponent 
                   order={order} 
                   setOrder={setOrder}
@@ -278,10 +271,11 @@ export default function AIResultsList() {
                 </TableBody>
               </Table>
             </div>
-          </TabsContent>
-          <TabsContent value="matches">
-            <div className="border rounded-lg overflow-x-auto w-full">
-              <Table>
+          </TabContent>
+          
+          <TabContent value="matches" activeValue={activeTab}>
+            <div className="border rounded-lg w-full">
+              <Table className="w-full table-fixed min-w-[1200px]">
                 <TableHeaderComponent 
                   order={order} 
                   setOrder={setOrder}
@@ -309,9 +303,10 @@ export default function AIResultsList() {
                 </TableBody>
               </Table>
             </div>
-          </TabsContent>
-        </TooltipProvider>
-      </Tabs>
+          </TabContent>
+        </div>
+      </TooltipProvider>
+      
       <PaginationComponent
         pageNumber={pageNumber}
         totalPages={totalPages}

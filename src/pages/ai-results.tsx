@@ -1,8 +1,8 @@
-import AIResultsList from "@/components/ai-results/AiResultsTable";
+import AIResultsTable from "@/components/ai-results/AiResultsTable";
 import React from "react";
 
 const AiResultsPage: React.FC = () => {
-  return <AIResultsList />;
+  return <AIResultsTable />;
 };
 
 export default AiResultsPage;

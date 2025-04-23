@@ -9,15 +9,15 @@ export const TableSkeleton = ({ limit }: TableSkeletonProps) => {
         <tr key={index} className="border-b">
           {/* Job ID */}
           <td className="p-4 text-center">
-            <div className="h-8 w-[80px] mx-auto bg-gray-200 rounded-lg animate-pulse" />
+            <div className="h-8 w-[32px] mx-auto bg-gray-200 rounded-lg animate-pulse" />
           </td>
           {/* Monitored */}
           <td className="p-4 text-center">
-            <div className="mx-auto h-[120px] w-[72px] bg-gray-200 rounded-lg animate-pulse" />
+            <div className="mx-auto h-[120px] w-[64px] bg-gray-200 rounded-lg animate-pulse" />
           </td>
           {/* Watched */}
           <td className="p-4 text-center">
-            <div className="mx-auto h-[120px] w-[72px] bg-gray-200 rounded-lg animate-pulse" />
+            <div className="mx-auto h-[120px] w-[64px] bg-gray-200 rounded-lg animate-pulse" />
           </td>
           {/* Monitored by */}
           <td className="p-4 text-center">

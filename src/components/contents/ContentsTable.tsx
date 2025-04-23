@@ -34,7 +34,7 @@ import { AddContentModal } from "./modals/AddContentModal";
 
 const LIMIT = 25;
 
-export default function ContentList() {
+export default function ContentsTable() {
   const { get, del } = useApi();
   const [activeTab, setActiveTab] = useState<"monitored" | "watched">(
     () => {

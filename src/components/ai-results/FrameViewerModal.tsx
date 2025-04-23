@@ -95,26 +95,26 @@ export const FrameViewerModal = ({
     const imageUrl = type === "monitored" ? monitoredFrameUrl : watchedFrameUrl;
 
     return (
-      <div className="relative w-full max-w-[360px] mx-auto">
-        <div className="relative bg-black rounded-[40px] p-3 border border-[#363841] shadow-xl">
-          <div className="relative rounded-[22px] overflow-hidden bg-black">
-            <div className="pt-[12px] px-4 pb-3 bg-gradient-to-b from-gray-900 to-black">
+      <div className="relative w-full mx-auto max-w-[200px] xs:max-w-[220px] sm:max-w-[240px] md:max-w-[260px] lg:max-w-[280px]">
+        <div className="relative bg-black rounded-[24px] xs:rounded-[28px] sm:rounded-[32px] p-1.5 sm:p-2 border border-[#363841] shadow-xl">
+          <div className="relative rounded-[18px] xs:rounded-[22px] sm:rounded-[24px] overflow-hidden bg-black">
+            <div className="pt-[6px] sm:pt-[8px] px-1.5 sm:px-2.5 pb-1.5 sm:pb-2 bg-gradient-to-b from-gray-900 to-black">
               <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <div className="w-6 h-6 rounded-full bg-gradient-to-br from-violet-500 to-fuchsia-600 flex items-center justify-center">
-                    <Layers className="h-4 w-4 text-white" />
+                <div className="flex items-center gap-1">
+                  <div className="w-4 h-4 sm:w-5 sm:h-5 rounded-full bg-gradient-to-br from-violet-500 to-fuchsia-600 flex items-center justify-center">
+                    <Layers className="h-2.5 w-2.5 sm:h-3 sm:w-3 text-white" />
                   </div>
-                  <span className="text-white text-sm font-medium">
-                    Frame #{frameNumber}
+                  <span className="text-white text-[10px] xs:text-xs font-medium">
+                    Frame {frameNumber}
                   </span>
                 </div>
-                <Badge className="bg-gradient-to-r from-violet-600 to-fuchsia-600 text-white border-none shadow-sm">
-                  <BarChart2 className="h-3.5 w-3.5 mr-1.5" />
-                  {similarity}% Match
+                <Badge className="bg-gradient-to-r from-violet-600 to-fuchsia-600 text-white border-none shadow-sm text-[10px] xs:text-xs py-0.5 px-1.5">
+                  <BarChart2 className="h-2.5 w-2.5 mr-1 hidden xs:inline-block" />
+                  {similarity}%
                 </Badge>
               </div>
             </div>
-            <div className="relative pb-[177.77%]">
+            <div className="relative pb-[177.77%] h-0 max-h-[40vh]">
               <div className="absolute inset-0">
                 <div className="w-full h-full overflow-hidden">
                   <img
@@ -143,22 +143,77 @@ export const FrameViewerModal = ({
     }),
   };
 
+  const mobileVariants = {
+    enter: (direction: "next" | "prev") => ({
+      x: direction === "next" ? 400 : -400,
+    }),
+    center: {
+      x: 0,
+    },
+    exit: (direction: "next" | "prev") => ({
+      x: direction === "next" ? -400 : 400,
+    }),
+  };
+
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-5xl bg-white/80 backdrop-blur-sm border-0 shadow-2xl rounded-3xl overflow-hidden">
-        <DialogHeader className="border-b border-gray-100 pb-4 -mt-4 pt-4">
-          <DialogTitle className="flex items-center gap-3 -mt-2">
-            <div className="bg-gradient-to-br from-violet-500 to-fuchsia-600 p-2.5 rounded-xl shadow-md">
-              <Layers className="h-5 w-5 text-white" />
+      <DialogContent className="max-w-5xl w-[95vw] h-[calc(100vh-2rem)] py-4 bg-white/80 backdrop-blur-sm border-0 shadow-2xl rounded-3xl overflow-hidden overflow-y-auto flex flex-col justify-between">
+        <DialogHeader className="border-b border-gray-100 py-4">
+          <DialogTitle className="flex items-center gap-2 sm:gap-3 -mt-2">
+            <div className="bg-gradient-to-br from-violet-500 to-fuchsia-600 p-2 sm:p-2.5 rounded-xl shadow-md">
+              <Layers className="h-4 w-4 sm:h-5 sm:w-5 text-white" />
             </div>
             <div className="flex items-center justify-between w-full">
-              <h2 className="text-2xl font-semibold bg-gradient-to-r from-violet-600 via-fuchsia-600 to-violet-600 bg-clip-text text-transparent">
+              <h2 className="text-xl sm:text-2xl font-semibold bg-gradient-to-r from-violet-600 via-fuchsia-600 to-violet-600 bg-clip-text text-transparent">
                 Frame Comparison
               </h2>
             </div>
           </DialogTitle>
         </DialogHeader>
-        <div className="">
+        <AnimatePresence custom={direction} initial={false} mode="wait">
+          {currentFrame && (
+            <motion.div
+              key={pageIndex}
+              custom={direction}
+              variants={window.innerWidth > 768 ? variants : mobileVariants}
+              initial="enter"
+              animate="center"
+              exit="exit"
+              transition={{ 
+                duration: 0.4, 
+                ease: "easeInOut"
+              }}
+              className="grid grid-cols-1 md:grid-cols-2"
+            >
+              <div className="flex flex-col items-center justify-center">
+                {renderFrame(currentFrame, "monitored")}
+                <h3 className="text-center text-xs sm:text-sm font-medium text-gray-500 mt-1 sm:mt-2">
+                  <Badge className="bg-gradient-to-r from-blue-500 to-blue-600 text-white border-none text-xs sm:text-sm">
+                    Monitored Frame
+                  </Badge>
+                </h3>
+              </div>
+              <div className="flex flex-col items-center justify-center">
+                {renderFrame(currentFrame, "watched")}
+                <h3 className="text-center text-xs sm:text-sm font-medium text-gray-500 mt-1 sm:mt-2">
+                  <Badge className="bg-gradient-to-r from-purple-500 to-purple-600 text-white border-none text-xs sm:text-sm">
+                    Watched Frame
+                  </Badge>
+                </h3>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+        <div className="flex flex-col h-16 sm:flex-row justify-between items-center mt-2 sm:mt-4 pt-2 sm:pt-4 border-t border-gray-100 gap-2 sm:gap-3">
+          <Button
+            onClick={handlePreviousFrame}
+            disabled={currentFrameIndex === 0 && currentGroupIndex === 0}
+            variant="outline"
+            className="flex items-center border-none bg-primary text-gray-100 hover:bg-white hover:text-primary shadow-sm disabled:opacity-50 transition-all duration-300 w-full sm:w-auto text-xs sm:text-sm"
+          >
+            <ChevronLeft className="h-3 w-3 sm:h-4 sm:w-4" />
+            Previous
+          </Button>
           <div className="flex items-center justify-center">
             <Badge
               variant="outline"
@@ -168,56 +223,6 @@ export const FrameViewerModal = ({
               Match {currentFrameIndex + 1} of {totalVideos}
             </Badge>
           </div>
-          <AnimatePresence custom={direction} initial={false} mode="wait">
-            {currentFrame && (
-              <motion.div
-                key={pageIndex}
-                custom={direction}
-                variants={variants}
-                initial="enter"
-                animate="center"
-                exit="exit"
-                transition={{ 
-                  duration: 0.4, 
-                  ease: "easeInOut"
-                }}
-                className="grid grid-cols-2 gap-8"
-              >
-                <div>
-                  <h3 className="text-center text-sm font-medium text-gray-500 mb-2">
-                    <Badge className="bg-gradient-to-r from-blue-500 to-blue-600 text-white border-none">
-                      Monitored Frame
-                    </Badge>
-                  </h3>
-                  {renderFrame(currentFrame, "monitored")}
-                </div>
-                <div>
-                  <h3 className="text-center text-sm font-medium text-gray-500 mb-2">
-                    <Badge className="bg-gradient-to-r from-purple-500 to-purple-600 text-white border-none">
-                      Watched Frame
-                    </Badge>
-                  </h3>
-                  {renderFrame(currentFrame, "watched")}
-                </div>
-              </motion.div>
-            )}
-          </AnimatePresence>
-        </div>
-        <div className="flex justify-between items-center mt-4 pt-4 border-t border-gray-100">
-          <Button
-            onClick={handlePreviousFrame}
-            disabled={currentFrameIndex === 0 && currentGroupIndex === 0}
-            variant="outline"
-            className="flex items-center border-none bg-primary text-gray-100 hover:bg-white hover:text-primary shadow-sm disabled:opacity-50 transition-all duration-300"
-          >
-            <ChevronLeft className="h-4 w-4" />
-            Previous
-          </Button>
-          <div className="flex items-center gap-2">
-            <Badge className="bg-gray-100 text-gray-700 border-none px-2.5 py-1.5">
-              {currentFrameIndex + 1} of {totalVideos} matches
-            </Badge>
-          </div>
           <Button
             onClick={handleNextFrame}
             disabled={
@@ -225,10 +230,10 @@ export const FrameViewerModal = ({
               currentGroupIndex === totalGroups - 1
             }
             variant="outline"
-            className="flex items-center border-none bg-primary text-white hover:bg-gray-100 hover:text-primary shadow-sm disabled:opacity-50 transition-all duration-300"
+            className="flex items-center border-none bg-primary text-white hover:bg-gray-100 hover:text-primary shadow-sm disabled:opacity-50 transition-all duration-300 w-full sm:w-auto text-xs sm:text-sm"
           >
             Next
-            <ChevronRight className="h-4 w-4" />
+            <ChevronRight className="h-3 w-3 sm:h-4 sm:w-4" />
           </Button>
         </div>
       </DialogContent>

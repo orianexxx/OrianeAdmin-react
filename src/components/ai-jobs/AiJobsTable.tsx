@@ -519,7 +519,7 @@ export default function AiJobsTable() {
                                   onClick={() => handleRerunClick(item.id)}
                                 >
                                   <Play className="h-4 w-4" />
-                                  Rerun job
+                                  Launch a new run
                                 </DropdownMenuItem>
                                 <DropdownMenuItem 
                                   onClick={() => {
