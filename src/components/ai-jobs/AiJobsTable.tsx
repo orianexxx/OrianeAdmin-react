@@ -322,7 +322,7 @@ export default function AiJobsTable() {
                           </div>
                         </TableCell>
                         {/* Job Details */}
-                        <TableCell className="text-center relative space-y-2 align-top py-4 px-2 xs:px-4 sm:px-6 lg:px-8">
+                        <TableCell className="text-center relative space-y-2 align-top pt-5 px-2 xs:px-4 sm:px-6 lg:px-8">
                           <div className="-ml-1 flex justify-between w-full">
                             <div className="flex">
                               <div className="">
@@ -359,7 +359,7 @@ export default function AiJobsTable() {
                             <div className="text-xs text-start text-gray-700 py-1 font-mono font-medium">
                               Created at:
                             </div>
-                            <span className="text-[13px] ml-4 text-gray-700">
+                            <span className="text-[13px] ml-2 text-gray-700">
                               {new Intl.DateTimeFormat('en-US', {
                                 dateStyle: 'full',
                                 timeStyle: 'short'
@@ -394,7 +394,7 @@ export default function AiJobsTable() {
                           </div>
                         </TableCell>
                         {/* Runs */}
-                        <TableCell className="text-center relative py-4 align-top px-2 xs:px-4 sm:px-6 lg:px-8">
+                        <TableCell className="text-center relative align-top pt-5 px-2 xs:px-4 sm:px-6 lg:px-8">
                           <div className="text-start text-[13px] w-full text-gray-700 font-mono font-medium mb-1">
                             This job has {item.start_videos?.length} {item.start_videos?.length === 1 ? "runtime" : "runtimes"}
                           </div>
@@ -421,9 +421,9 @@ export default function AiJobsTable() {
                                     <span className="font-mono text-sm text-start w-full">Run {reverseIndex + 1}</span>
                                     <div className="flex items-center w-full justify-start text-[14px] text-gray-600">
                                       <Pickaxe className="h-4 w-4" />
-                                      <span className="ml-2 mr-1">{run.endVideos?.toLocaleString()}</span> / {run.startVideos?.toLocaleString()} 
+                                      <span className="ml-2 mr-1">{run.endVideos?.toLocaleString() || 0}</span> / {run.startVideos?.toLocaleString() || 0} 
                                       <span className="ml-2 font-semibold">
-                                        {getProgress(run.endVideos, run.startVideos)}%
+                                        {getProgress(run.endVideos, run.startVideos) || 0}%
                                       </span>
                                     </div>
                                     <div className="flex items-center gap-1 w-full justify-start text-[14px] text-gray-700">
@@ -441,8 +441,8 @@ export default function AiJobsTable() {
                                         />
                                       </span>
                                       <span className="text-sm ml-3">
-                                        💵 ${run.costEstimation?.toLocaleString() 
-                                          || (Number(getAnalysisExpCost(run.endVideos))).toLocaleString()}
+                                        💵 ${run.costEstimation?.toFixed(2)
+                                          || (Number(getAnalysisExpCost(run.endVideos)) || 0).toFixed(2)}
                                       </span>
                                     </div>
                                   </div>

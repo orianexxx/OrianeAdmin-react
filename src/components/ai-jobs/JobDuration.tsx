@@ -25,7 +25,7 @@ export function JobDuration({ startDate, endDate, jobState }: JobDurationProps) 
   }, [startDate, endDate, jobState]);
 
   return (
-    <div className="flex items-center gap-1 w-full justify-center">
+    <div className="flex items-center gap-1 w-32 justify-start">
       <Clock className="h-4 w-4" />
       <div className="text-sm ml-2">{duration}</div>
     </div>
