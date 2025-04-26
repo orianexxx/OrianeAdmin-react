@@ -22,7 +22,7 @@ const apiDel = (
   };
 
   const aiJob = async (id: string): Promise<void> => {
-    await apiCall(apiClient, `/api/ai/jobs/${id}`, navigate, "DELETE");
+    await apiCall(apiClient, `/api/ai-jobs/${id}`, navigate, "DELETE");
   };
 
   return {
