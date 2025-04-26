@@ -16,8 +16,8 @@ import {
   Film,
   Trash,
   MoreVertical,
-  Calendar,
-  Pickaxe,
+  // Calendar,
+  // Pickaxe,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
@@ -44,14 +44,14 @@ import { NewAiJobModal } from "./NewAiJobModal";
 import { AnalysisProgress } from "./AnalysisProgress";
 import { AnalysisState } from "./AnalysisState";
 import { Matches } from "./Matches";
-import { JobDuration } from "./JobDuration";
+// import { JobDuration } from "./JobDuration";
 import { RerunJobModal } from "./RerunJobModal";
 import { ConfirmationModal } from "../common/ConfirmationModal";
 
 const LIMIT = 25;
 
 export default function AiJobsTable() {
-  const { get, put, del } = useApi();
+  const api = useApi();
   const { copyToClipboard } = useClipboard();
   const [searchTerm, setSearchTerm] = useState<string>("");
   const [data, setData] = useState<AiJob[]>([]);
@@ -86,40 +86,40 @@ export default function AiJobsTable() {
     }
     setLoading(true);
     try {
-      const res = await get.aiJobs(offset, limit, searchTerm);
+      const res = await api.get.aiJobs(offset, limit, searchTerm);
       if (!res || !res.data) {
         throw new Error("Invalid API res");
       }
       setData(res.data);
       setCount(res.total);
-      const progressPromises = res.data.map(async (job: AiJob) => {
-        const totalRes = await get.getJobTotalProcessedVideos(job.id);
-        const progressRes = await get.getAnalysisProgress(job.id);
+      // const progressPromises = res.data.map(async (job: AiJob) => {
+      //   const totalRes = await get.getJobTotalProcessedVideos(job.id);
+      //   const progressRes = await get.getAnalysisProgress(job.id);
         
-        if (totalRes && progressRes) {
-          return {
-            id: job.id,
-            newContent: progressRes.total - totalRes.total
-          };
-        }
-        return null;
-      });
-      const progressResults = await Promise.all(progressPromises);
-      const newContentsObj = progressResults.reduce((acc, result) => {
-        if (result) {
-          acc[result.id] = result.newContent;
-        }
-        return acc;
-      }, {} as Record<string, number>);
-      setNewContents(newContentsObj);
-      res.data.forEach((job: AiJob) => {
-        if (!jobStates[job.id]) {
-          setJobStates((prev) => ({
-            ...prev,
-            [job.id]: job.state,
-          }));
-        }
-      });
+      //   if (totalRes && progressRes) {
+      //     return {
+      //       id: job.id,
+      //       newContent: progressRes.total - totalRes.total
+      //     };
+      //   }
+      //   return null;
+      // });
+      // const progressResults = await Promise.all(progressPromises);
+      // const newContentsObj = progressResults.reduce((acc, result) => {
+      //   if (result) {
+      //     acc[result.id] = result.newContent;
+      //   }
+      //   return acc;
+      // }, {} as Record<string, number>);
+      // setNewContents(newContentsObj);
+      // res.data.forEach((job: AiJob) => {
+      //   if (!jobStates[job.id]) {
+      //     setJobStates((prev) => ({
+      //       ...prev,
+      //       [job.id]: job.state,
+      //     }));
+      //   }
+      // });
       const calculatedTotalPages = Math.ceil(res.total / LIMIT) || 1;
       setTotalPages(calculatedTotalPages);
     } catch (err) {
@@ -168,9 +168,18 @@ export default function AiJobsTable() {
     fetchAiJobs(newOffset, LIMIT, searchTerm);
   };
 
+  const startAiJob = async (monitored_video_code: string, model: string, useGpu: boolean = false) => {
+    try {
+      const res = await api.post.startAiJob(monitored_video_code, model, useGpu);
+      console.log({res});
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
   const runAiJob = async (monitored_video_code: string, model: string) => {
     try {
-      const res = await get.runAiJob(monitored_video_code, model);
+      const res = await api.post.startAiJob(monitored_video_code, model);
       if (res) {
         toast.success(`Started AI job for ${monitored_video_code}`);
       }
@@ -196,7 +205,7 @@ export default function AiJobsTable() {
     try {
       // Convert percentage input back to decimal (60 -> 0.6)
       const decimalThreshold = newThreshold / 100;
-      const success = await put.updateAiJobThreshold(jobId, decimalThreshold);
+      const success = await api.put.updateAiJobThreshold(jobId, decimalThreshold);
       if (success) {
         toast.success('Threshold updated successfully');
         setEditingThreshold(null);
@@ -210,9 +219,9 @@ export default function AiJobsTable() {
     }
   };
 
-  const getProgress = (progress: number, total: number): number => {
-    return Math.round((progress / total) * 10000) / 100;
-  };
+  // const getProgress = (progress: number, total: number): number => {
+  //   return Math.round((progress / total) * 10000) / 100;
+  // };
 
   const getAnalysisExpCost = (num_of_videos: number): string => {
     const num_of_vid_per_lambda = 10;
@@ -231,7 +240,7 @@ export default function AiJobsTable() {
   const handleDelete = async () => {
     setIsDeleting(true);
     try {
-      await del.aiJob(selectedJobId);
+      await api.del.aiJob(selectedJobId);
       toast.success("Job deleted successfully");
       setIsDeleteModalOpen(false);
       refresh();
@@ -371,8 +380,9 @@ export default function AiJobsTable() {
                               Estimated cost:
                             </div>
                             <span className="text-sm ml-2 text-gray-800">
-                              💵 ${Math.round(item.cost_estimations.reduce((acc, curr) => acc + curr, 0)*100)/100
-                                || Math.round(Number(getAnalysisExpCost(item.end_videos.reduce((acc, curr) => acc + curr, 0)))*100)/100}
+                              💵 $77.7
+                              {/* {Math.round(item.cost_estimations.reduce((acc, curr) => acc + curr, 0)*100)/100
+                                || Math.round(Number(getAnalysisExpCost(item.end_videos.reduce((acc, curr) => acc + curr, 0)))*100)/100} */}
                             </span>
                           </div>
                           <div className="">
@@ -395,15 +405,12 @@ export default function AiJobsTable() {
                         </TableCell>
                         {/* Runs */}
                         <TableCell className="text-center relative align-top pt-5 px-2 xs:px-4 sm:px-6 lg:px-8">
-                          <div className="text-start text-[13px] w-full text-gray-700 font-mono font-medium mb-1">
-                            This job has {item.start_videos?.length} {item.start_videos?.length === 1 ? "runtime" : "runtimes"}
-                          </div>
                           <div 
                             className="h-44 w-full border border-gray-200 rounded-xl p-1 overflow-hidden overflow-y-scroll
                               scrollbar-thin scrollbar-thumb-gray-200 scrollbar-track-transparent space-y-2"
                           >
                             <div className="relative space-y-2 flex flex-col justify-start align-top w-full">
-                              {item.start_videos?.map((_, i, arr) => {
+                              {/* {item.start_videos?.map((_, i, arr) => {
                                 const reverseIndex = arr.length - 1 - i;
                                 const run = {
                                   index: reverseIndex,
@@ -447,11 +454,11 @@ export default function AiJobsTable() {
                                     </div>
                                   </div>
                                 );
-                              })}
+                              })} */}
                             </div>
-                            {item.start_videos?.length > 2 && (
+                            {/* {item.start_videos?.length > 2 && (
                               <div className="absolute right-0 top-0 bottom-0 w-12 bg-gradient-to-l from-white to-transparent pointer-events-none" />
-                            )}
+                            )} */}
                           </div>
                         </TableCell>
                         {/* Similarity Threshold */}
@@ -572,8 +579,9 @@ export default function AiJobsTable() {
       <NewAiJobModal
         isModalOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
-        runAiJob={runAiJob}
+        startAiJob={startAiJob}
         getAnalysisExpCost={getAnalysisExpCost}
+        onSuccess={refresh}
       />
       <RerunJobModal
         isOpen={rerunModalOpen}

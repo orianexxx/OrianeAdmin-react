@@ -122,7 +122,7 @@ const apiGet = (
     sortBy?: string,
     searchTerm?: string
   ): Promise<{ data: any[]; total: number }> => {
-    let url = `/api/ai/results/all?offset=${offset}&limit=${limit}`;
+    let url = `/api/ai-results/all?offset=${offset}&limit=${limit}`;
     if (order) {
       url += `&order=${order}&sort_by=${sortBy || "created_at"}`;
     }
@@ -139,7 +139,7 @@ const apiGet = (
     sortBy?: string,
     searchTerm?: string
   ): Promise<{ data: any[]; total: number }> => {
-    let url = `/api/ai/results/matches?offset=${offset}&limit=${limit}`;
+    let url = `/api/ai-results/matches?offset=${offset}&limit=${limit}`;
     if (order) {
       url += `&order=${order}&sort_by=${sortBy || "created_at"}`;
     }
@@ -153,7 +153,7 @@ const apiGet = (
     jobId: string,
     threshold: number
   ): Promise<{ matches: number }> => {
-    const url = `/api/ai/results/matches/number/${jobId}?threshold=${threshold}`;
+    const url = `/api/ai-results/matches/number/${jobId}?threshold=${threshold}`;
     return await apiCall(apiClient, url, navigate);
   };
 
@@ -244,7 +244,7 @@ const apiGet = (
       limit: String(limit),
       ...(searchTerm && { search: searchTerm }),
     });
-    const url = `/api/ai/jobs/monitored-videos-by-usernames-or-codes?${String(
+    const url = `/api/ai-jobs/monitored-videos-by-usernames-or-codes?${String(
       queryParams
     )}`;
     return await apiCall(apiClient, url, navigate, "GET");
@@ -257,19 +257,6 @@ const apiGet = (
     return await apiCall(apiClient, url, navigate, "GET");
   };
 
-  const aiJobs = async (
-    offset = 0,
-    limit = 50,
-    searchTerm?: string
-  ): Promise<any> => {
-    return await apiCall(
-      apiClient,
-      `/api/ai/jobs?offset=${offset}&limit=${limit}&search=${searchTerm}`,
-      undefined,
-      "GET"
-    );
-  };
-
   const watchedVideosStatsByShortcode = async (
     shortcode: string
   ): Promise<{
@@ -280,7 +267,7 @@ const apiGet = (
   }> => {
     return await apiCall(
       apiClient,
-      `/api/ai/jobs/watched-videos-stats/${shortcode}`,
+      `/api/ai-jobs/watched-videos-stats/${shortcode}`,
       undefined,
       "GET"
     );
@@ -394,89 +381,12 @@ const apiGet = (
     );
   };
 
-  const getPublishedDate = async (
-    id: string
-  ): Promise<{
-    published_date: Date;
-  }> => {
-    return await apiCall(
-      apiClient,
-      `/api/ai/jobs/${id}/published-date`,
-      undefined,
-      "GET"
-    );
-  };
-
-  const getJobAnalysisProgress = async (
-    id: string
-  ): Promise<{
-    progress: number;
-    analyzed: number;
-    total: number;
-  }> => {
-    return await apiCall(
-      apiClient,
-      `/api/ai/jobs/${id}/progress`,
-      undefined,
-      "GET"
-    );
-  };
-
-  const getJobTotalProcessedVideos = async (
-    id: string
-  ): Promise<{
-    total: number;
-  }> => {
-    return await apiCall(
-      apiClient,
-      `/api/ai/jobs/${id}/total-processed-videos`,
-      undefined,
-      "GET"
-    );
-  };
-
-  const runJobAnalysis = async (
-    id: string
-  ): Promise<{
-    total: number;
-    dispatched: number;
-  }> => {
-    return await apiCall(
-      apiClient,
-      `/api/ai/jobs/${id}/run-job`,
-      undefined,
-      "GET"
-    );
-  };
-
   const getPublishedDateByShortcode = async (
     shortcode: string
   ): Promise<Date> => {
     return await apiCall(
       apiClient,
       `/api/content/get-published-date/${shortcode}`,
-      undefined,
-      "GET"
-    );
-  };
-
-  const aiJob = async (id: string): Promise<AiJob> => {
-    return await apiCall(apiClient, `/api/ai/jobs/${id}`, undefined, "GET");
-  };
-
-  const aiJobByCode = async (code: string): Promise<AiJob> => {
-    return await apiCall(
-      apiClient,
-      `/api/ai/jobs/code/${code}`,
-      undefined,
-      "GET"
-    );
-  };
-
-  const aiJobState = async (id: string): Promise<{ state: string }> => {
-    return await apiCall(
-      apiClient,
-      `/api/ai/jobs/${id}/state`,
       undefined,
       "GET"
     );
@@ -566,52 +476,6 @@ const apiGet = (
     );
   };
 
-  const getAnalysisState = async (
-    jobId: string
-  ): Promise<{
-    state: string;
-  }> => {
-    return await apiCall(
-      apiClient,
-      `/api/ai/jobs/${jobId}/state`,
-      undefined,
-      "GET"
-    );
-  };
-
-  const getAnalysisProgress = async (
-    jobId: string
-  ): Promise<{ total: number; analyzed: number; progress: number }> => {
-    return await apiCall(
-      apiClient,
-      `/api/ai/jobs/${jobId}/progress-in-memory`,
-      undefined,
-      "GET"
-    );
-  };
-
-  const getAiJobThresholds = async (): Promise<Record<string, number>> => {
-    return await apiCall(
-      apiClient,
-      `/api/ai/jobs/all-thresholds`,
-      undefined,
-      "GET"
-    );
-  };
-
-  const getAiJobThreshold = async (jobId: string): Promise<number> => {
-    return await apiCall(
-      apiClient,
-      `/api/ai/jobs/${jobId}/threshold`,
-      undefined,
-      "GET"
-    );
-  };
-
-  const runAiJob = async (monitored_video_code: string, model: string): Promise<{ message: string }> => {
-    return await apiCall(apiClient, `/api/ai/jobs/${monitored_video_code}/${model}/run-job`, undefined, "GET");
-  };
-
   const lastAcquisitionTimestamp = async (): Promise<string> => {
     return await apiCall(apiClient, `/api/content/last-acquisition-timestamp`, undefined, "GET");
   };
@@ -620,33 +484,87 @@ const apiGet = (
     return await apiCall(apiClient, `/api/video-extraction/last-extraction-timestamp`, undefined, "GET");
   };
 
+  const aiJobs = async (
+    offset = 0,
+    limit = 50,
+    searchTerm?: string
+  ): Promise<any> => {
+    return await apiCall(
+      apiClient,
+      `/api/ai-jobs?offset=${offset}&limit=${limit}&search=${searchTerm}`,
+      undefined,
+      "GET"
+    );
+  };
+
+  const aiJob = async (id: string): Promise<AiJob> => {
+    return await apiCall(apiClient, `/api/ai-jobs/${id}`, undefined, "GET");
+  };
+
+  const aiJobByCode = async (code: string): Promise<AiJob> => {
+    return await apiCall(
+      apiClient,
+      `/api/ai-jobs/code/${code}`,
+      undefined,
+      "GET"
+    );
+  };
+
+  const aiJobPublishedDate = async (
+    id: string
+  ): Promise<{
+    published_date: Date;
+  }> => {
+    return await apiCall(
+      apiClient,
+      `/api/ai-jobs/${id}/published-date`,
+      undefined,
+      "GET"
+    );
+  };
+
+  
+  const aiJobThresholds = async (): Promise<Record<string, number>> => {
+    return await apiCall(
+      apiClient,
+      `/api/ai-jobs/all-thresholds`,
+      undefined,
+      "GET"
+    );
+  };
+
+  const aiJobThreshold = async (jobId: string): Promise<number> => {
+    return await apiCall(
+      apiClient,
+      `/api/ai-jobs/${jobId}/threshold`,
+      undefined,
+      "GET"
+    );
+  };
+
   return {
-    handlesRefreshProgress,
-    refreshAllHandles,
-    refreshWatchedContentByUser,
-    refreshContentByCode,
+    orianeUsers,
+    orianeUser,
+    instagramUsers,
+    getUserMedias,
+    getMediaComments,
+    getUserClips,
+    getMediaLikers,
+    getMediaInfoByUrl,
+    getMediaInfoByCode,
+    getMediaInfoById,
+    fetchContent,
     fetchAIResults,
     fetchAIMatches,
     getNumberOfMatches,
-    orianeUsers,
-    getUserMedias,
-    getMediaLikers,
-    getMediaInfoByCode,
-    instagramUsers,
-    getMediaInfoByUrl,
-    getMediaInfoById,
-    fetchContent,
     auth,
     runUserScraping,
-    getMediaComments,
-    getUserClips,
-    orianeUser,
-    runScheduleHandles,
-    monitoredVideosByUsernamesOrCodes,
-    allVideoCodes,
-    aiJobs,
     contentUpdate,
     contentUpdateProgress,
+    runScheduleHandles,
+    refreshWatchedContentByUser,
+    monitoredVideosByUsernamesOrCodes,
+    allVideoCodes,
     watchedVideosStatsByShortcode,
     verifyExtractionByCode,
     runExtractVideosByCode,
@@ -657,26 +575,24 @@ const apiGet = (
     runExtractVideosAll,
     getRunExtractVideosAllProgress,
     getImageUrl,
-    getPublishedDate,
-    getJobAnalysisProgress,
-    getJobTotalProcessedVideos,
-    runJobAnalysis,
     getPublishedDateByShortcode,
-    aiJob,
-    aiJobByCode,
-    aiJobState,
     getWatchedAndExtractedStats,
+    refreshContentByCode,
+    refreshAllHandles,
+    handlesRefreshProgress,
     getVideosImage,
     getExtractionState,
     getExtractionProgress,
-    getAnalysisState,
-    getAnalysisProgress,
-    getAiJobThresholds,
-    getAiJobThreshold,
-    runAiJob,
     lastAcquisitionTimestamp,
-    lastExtractionTimestamp
+    lastExtractionTimestamp,
+    aiJobs,
+    aiJob,
+    aiJobByCode,
+    aiJobPublishedDate,
+    aiJobThresholds,
+    aiJobThreshold,
   };
+  
 };
 
 export default apiGet;

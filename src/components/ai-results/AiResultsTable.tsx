@@ -49,7 +49,7 @@ export default function AIResultsTable() {
 
   useEffect(() => {
     const fetchThresholds = async () => {
-      const response = await get.getAiJobThresholds();
+      const response = await get.aiJobThresholds();
       setThresholds(response);
     };
     fetchThresholds();

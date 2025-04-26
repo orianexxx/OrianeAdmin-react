@@ -167,12 +167,12 @@ export function TableRow({
         {/* Monitored Video */}
         <TableCell className="text-center align-middle px-4">
           <motion.div
-            className="flex flex-col items-center justify-center space-y-4 max-w-[70px] mx-auto"
+            className="flex flex-col items-center justify-center space-y-2 max-w-[70px] mx-auto"
             whileHover={{ scale: 1.1 }}
             transition={{ type: "spring", stiffness: 400, damping: 10 }}
           >
             <div
-              className="relative w-full max-w-[70px] h-[120px]"
+              className="relative w-full max-w-[70px]"
               onClick={() =>
                 window.open(
                   `https://www.instagram.com/reel/${result.monitored_video}`,
@@ -182,7 +182,7 @@ export function TableRow({
             >
               <VideoMobile code={result.monitored_video} caption={result.monitored_caption ?? null} />
             </div>
-            <div className="mt-2 text-xs font-medium">
+            <div className="text-xs font-medium">
               <Badge className="bg-gradient-to-r from-blue-500 to-blue-600 text-white border-none mx-auto px-3 py-1 shadow-sm hover:shadow-md transition-shadow">
                 <a target="_blank" rel="noopener noreferrer">
                   @{result.monitored_username}
@@ -194,12 +194,12 @@ export function TableRow({
         {/* Watched Video */}
         <TableCell className="text-center align-middle px-4">
           <motion.div
-            className="flex flex-col items-center justify-center space-y-4 max-w-[70px] mx-auto"
+            className="flex flex-col items-center justify-center space-y-2 max-w-[70px] mx-auto"
             whileHover={{ scale: 1.1 }}
             transition={{ type: "spring", stiffness: 400, damping: 10 }}
           >
             <div
-              className="relative w-full max-w-[70px] h-[120px]"
+              className="relative w-full max-w-[70px]"
               onClick={() =>
                 window.open(
                   `https://www.instagram.com/reel/${result.watched_video}`,
@@ -209,7 +209,7 @@ export function TableRow({
             >
               <VideoMobile code={result.watched_video} caption={result.watched_caption ?? null} />
             </div>
-            <div className="mt-2 text-xs font-medium">
+            <div className="text-xs font-medium">
               <Badge className="bg-gradient-to-r from-purple-500 to-purple-600 text-white border-none mx-auto px-3 py-1 shadow-sm hover:shadow-md transition-shadow">
                 <a target="_blank" rel="noopener noreferrer">
                   @{result.watched_username}

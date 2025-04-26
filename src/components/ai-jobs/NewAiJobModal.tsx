@@ -17,12 +17,13 @@ import models from '@/models/models.json';
 interface NewJobModalProps {
   isModalOpen: boolean;
   onClose: () => void;
-  runAiJob: (monitored_video_code: string, model: string) => Promise<void>;
+  startAiJob: (monitored_video_code: string, model: string) => Promise<void>;
   getAnalysisExpCost: (num_of_videos: number) => string;
+  onSuccess?: () => void;
 }
 
 export const NewAiJobModal: React.FC<NewJobModalProps> = ({
-  isModalOpen, onClose, runAiJob, getAnalysisExpCost
+  isModalOpen, onClose, startAiJob, getAnalysisExpCost, onSuccess
 }) => {
   const [model, setModel] = useState('');
   const [monitoredVideo, setMonitoredVideo] = useState('');
@@ -32,6 +33,7 @@ export const NewAiJobModal: React.FC<NewJobModalProps> = ({
   const [watchedStats, setWatchedStats] = useState<{ 
     watched_videos: number; fetched: number; extracted: number 
   } | null>(null);
+  const [submitLoading, setSubmitLoading] = useState(false);
 
   useEffect(() => {
     if (!isModalOpen) {
@@ -44,8 +46,16 @@ export const NewAiJobModal: React.FC<NewJobModalProps> = ({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    await runAiJob(monitoredVideo, model);
-    onClose();
+    setSubmitLoading(true);
+    try {
+      await startAiJob(monitoredVideo, model);
+      if (onSuccess) onSuccess();
+      onClose();
+    } catch (error) {
+      console.error('Error submitting job:', error);
+    } finally {
+      setSubmitLoading(false);
+    }
   };
 
   if (!isModalOpen) return null;
@@ -132,11 +142,19 @@ export const NewAiJobModal: React.FC<NewJobModalProps> = ({
           <div className="flex">
             <Button
               type="submit"
-              disabled={!model || !monitoredVideo || isLoading || !watchedStats}
+              disabled={!model || !monitoredVideo || isLoading || !watchedStats || submitLoading}
               className="mt-4 w-full bg-gradient-to-r from-purple-500 to-pink-500 text-white
                 font-semibold py-2 px-4 rounded-md hover:from-purple-600 hover:to-pink-600 disabled:opacity-50"
             >
-              {watchedStats?.watched_videos
+              {submitLoading ? (
+                <div className="flex items-center justify-center">
+                  <svg className="animate-spin -ml-1 mr-3 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                  </svg>
+                  Submitting...
+                </div>
+              ) : watchedStats?.watched_videos
                 ? `Analyze ${watchedStats?.extracted?.toLocaleString()} videos.`
                 : 'Fill in all fields'
               }

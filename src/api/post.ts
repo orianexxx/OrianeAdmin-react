@@ -90,13 +90,29 @@ const apiPost = (
     await apiCall(apiClient, "/api/content/watched", navigate, "POST", data);
 
   const aiJobs = async (body: AiJobPost): Promise<{ id: string }> => {
-    return await apiCall(apiClient, "/api/ai/jobs", navigate, "POST", body);
+    return await apiCall(apiClient, "/api/ai-jobs", navigate, "POST", body);
   };
 
   const markAsMistakenMatch = async (id: string): Promise<{ message: string, success: boolean }> => {
-    return await apiCall(apiClient, `/api/ai/results/matches/mistake/${id}`, 
+    return await apiCall(apiClient, `/api/ai-results/matches/mistake/${id}`, 
       navigate, "POST"
     );
+  };
+
+  const startAiJob = async (monitored_video_code: string, model: string, useGpu: boolean = false): Promise<{
+    aiJob: AiJob;
+    aiJobRun: AiJobRun;
+  }> => {
+    return await apiCall(
+      apiClient,
+      `/api/ai-jobs/${monitored_video_code}/${model}/${Number(useGpu)}/start-job`,
+      undefined,
+      "POST",
+    );
+  };
+
+  const runAiJob = async (id: string): Promise<AiJobRun> => {
+    return await apiCall(apiClient, `/api/ai-jobs/${id}/run-job`, undefined, "POST");
   };
 
   return {
@@ -111,6 +127,8 @@ const apiPost = (
     addWatchedHandle,
     aiJobs,
     markAsMistakenMatch,
+    startAiJob,
+    runAiJob,
   };
 };
 
