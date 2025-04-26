@@ -14,7 +14,7 @@ interface RerunJobModalProps {
 
 export function RerunJobModal({ isOpen, onClose, jobId,runAiJob }: RerunJobModalProps) {
   const [loading, setLoading] = useState(true);
-  const [newContentsCount, setNewContentsCount] = useState(0);
+  // const [newContentsCount, setNewContentsCount] = useState(0);
   const { get } = useApi();
 
   useEffect(() => {
@@ -26,12 +26,12 @@ export function RerunJobModal({ isOpen, onClose, jobId,runAiJob }: RerunJobModal
   const fetchNewContentsCount = async () => {
     setLoading(true);
     try {
-      const totalRes = await get.getJobTotalProcessedVideos(jobId);
-      const progressRes = await get.getAnalysisProgress(jobId);
+      // const totalRes = await get.getJobTotalProcessedVideos(jobId);
+      // const progressRes = await get.getAnalysisProgress(jobId);
       
-      if (totalRes && progressRes) {
-        setNewContentsCount(progressRes.total - totalRes.total);
-      }
+      // if (totalRes && progressRes) {
+      //   setNewContentsCount(progressRes.total - totalRes.total);
+      // }
     } catch (error) {
       console.error("Error fetching new contents count:", error);
     } finally {
@@ -62,7 +62,7 @@ export function RerunJobModal({ isOpen, onClose, jobId,runAiJob }: RerunJobModal
             <>
               <div className="flex flex-col space-y-2">
                 <span className="text-sm text-gray-600">New contents detected:</span>
-                <div className="text-2xl font-semibold">{newContentsCount.toLocaleString()}</div>
+                {/* <div className="text-2xl font-semibold">{newContentsCount.toLocaleString()}</div> */}
               </div>
               {/* <ContentStatusDisplay progress="0%" /> */}
               <div className="text-sm text-gray-500">

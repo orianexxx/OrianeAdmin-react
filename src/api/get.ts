@@ -115,6 +115,10 @@ const apiGet = (
     return await apiCall(apiClient, url, navigate);
   };
 
+  const getContentsCount = async (): Promise<{ total: number }> => {
+    return await apiCall(apiClient, `/api/content/all/count`, undefined, "GET");
+  };
+
   const fetchAIResults = async (
     offset = 0,
     limit = 25,
@@ -554,6 +558,7 @@ const apiGet = (
     getMediaInfoByCode,
     getMediaInfoById,
     fetchContent,
+    getContentsCount,
     fetchAIResults,
     fetchAIMatches,
     getNumberOfMatches,

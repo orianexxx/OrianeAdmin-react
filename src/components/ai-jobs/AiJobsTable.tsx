@@ -41,8 +41,7 @@ import useApi from "@/hooks/useApi";
 import { AiJobsHeader } from "./AiJobsHeader";
 import { AiJobsFooter } from "./AiJobsFooter";
 import { NewAiJobModal } from "./NewAiJobModal";
-import { AnalysisProgress } from "./AnalysisProgress";
-import { AnalysisState } from "./AnalysisState";
+// import { AnalysisProgress } from "./AnalysisProgress";
 import { Matches } from "./Matches";
 // import { JobDuration } from "./JobDuration";
 import { RerunJobModal } from "./RerunJobModal";
@@ -69,12 +68,14 @@ export default function AiJobsTable() {
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
 
-  const handleJobStateUpdate = (jobId: string, state: string) => {
-    setJobStates((prev) => ({
-      ...prev,
-      [jobId]: state,
-    }));
-  };
+  console.log(jobStates, setJobStates, setNewContents);
+
+  // const handleJobStateUpdate = (jobId: string, state: string) => {
+  //   setJobStates((prev) => ({
+  //     ...prev,
+  //     [jobId]: state,
+  //   }));
+  // };
 
   const fetchAiJobs = async (
     offset = 0,
@@ -354,7 +355,7 @@ export default function AiJobsTable() {
                               </Badge>
                             </div>
                           </div>
-                          <div className="">
+                          {/* <div className="">
                             <div className="ml-0.5 text-xs text-start text-gray-700 py-1 font-mono font-medium">
                               State
                             </div>
@@ -362,7 +363,7 @@ export default function AiJobsTable() {
                               jobId={item.id}
                               setJobIdState={handleJobStateUpdate}
                             />
-                          </div>
+                          </div> */}
                           </div>
                           <div className="flex pt-2">
                             <div className="text-xs text-start text-gray-700 py-1 font-mono font-medium">
@@ -385,14 +386,14 @@ export default function AiJobsTable() {
                                 || Math.round(Number(getAnalysisExpCost(item.end_videos.reduce((acc, curr) => acc + curr, 0)))*100)/100} */}
                             </span>
                           </div>
-                          <div className="">
+                          {/* <div className="">
                             <AnalysisProgress
                               id={item.id}
                               state={jobStates[item.id]}
                               setNewContents={setNewContents}
                               newContents={newContents}
                             />
-                          </div>
+                          </div> */}
                           <div className="pt-1 w-full text-start flex items-center">
                             <span className="text-xs text-start text-gray-700 py-1 font-mono font-medium">
                               New contents:
