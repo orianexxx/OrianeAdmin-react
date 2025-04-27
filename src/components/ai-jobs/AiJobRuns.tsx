@@ -100,22 +100,25 @@ export const AiJobRuns: React.FC<AiJobRunsProps> = ({ jobId, publishedDate }) =>
       case 'STARTING':
         return <Badge variant="outline" className="bg-yellow-500 text-white">
           <Loader2 className="h-3 w-3 text-white animate-spin" />
-          <span className="ml-1">STARTING</span>
+          <span className="ml-1">{state}</span>
         </Badge>
       case 'RUNNING':
         return <Badge variant="outline" className="bg-blue-500 text-white">
           <Loader2 className="h-3 w-3 text-white animate-spin" />
-          <span className="ml-1">RUNNING</span>
+          <span className="ml-1">{state}</span>
         </Badge>
       case 'FINISHED':
+      case 'COMPLETED':
+      case 'SUCCESS':
+      case 'DONE':
         return <Badge variant="outline" className="bg-green-500 text-white">
           <CheckCircle className="h-3 w-3 text-white" />
-          <span className="ml-1">FINISHED</span>
+          <span className="ml-1">{state}</span>
         </Badge>
       case 'FAILED':
         return <Badge variant="outline" className="bg-red-500 text-white">
           <AlertTriangle className="h-3 w-3 text-white" />
-          <span className="ml-1">FAILED</span>
+            <span className="ml-1">{state}</span>
         </Badge>
     }
   }
@@ -128,34 +131,32 @@ export const AiJobRuns: React.FC<AiJobRunsProps> = ({ jobId, publishedDate }) =>
             className={`bg-white rounded-xl px-4 py-2.5 w-full flex flex-col gap-2 justify-start flex-shrink-0 snap-start`}
           >
             <div className="flex justify-between items-center gap-2">
-              <div className="font-mono text-sm text-start">
-                #{i + 1}
-              </div>
-              <div className="min-w-20 ml-2">
-                {getStateBadge(run.state)}
+              <div className="flex items-center gap-2">
+                <div className="font-mono text-sm text-start">
+                  #{i + 1}
+                </div>
+                <div className="min-w-10">
+                  {getStateBadge(run.state)}
+                </div>
               </div>
               <div className="flex space-x-1">
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="h-6 w-full px-1 border border-gray-100 rounded-full"
+                  onClick={() => copyToClipboard(String(run.estimated_cost))}
+                >
+                  <DollarSign className="!h-3 !w-3" />
+                  <span className="text-xs -ml-2">
+                    {run.estimated_cost?.toFixed(2)}
+                  </span>
+                </Button>
                 <Tooltip>
                   <TooltipTrigger asChild>
                     <Button
                       variant="ghost"
                       size="icon"
-                      className="h-6 w-6 border border-gray-100 rounded-full"
-                      onClick={() => copyToClipboard(String(run.estimated_cost))}
-                    >
-                      <DollarSign className="!h-3 !w-3" />
-                    </Button>
-                  </TooltipTrigger>
-                  <TooltipContent side="bottom" align="center" className="bg-gray-800">
-                    Estimated cost: ${run.estimated_cost?.toFixed(2)}
-                  </TooltipContent>
-                </Tooltip>
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      className="h-6 w-6 border border-gray-100 rounded-full"
+                      className="!h-6 !w-6 p-1 border border-gray-100 rounded-full"
                       onClick={() => copyToClipboard(run.id)}
                     >
                       <Copy className="!h-3 !w-3" />

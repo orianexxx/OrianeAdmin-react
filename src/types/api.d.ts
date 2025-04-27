@@ -12,7 +12,7 @@ interface isAuditable {
 
 /*** ai-jobs controller interfaces ***/
 
-type AiJobState = 'STARTING' | 'RUNNING' | 'FINISHED' | 'FAILED';
+type AiJobState = 'STARTING' | 'RUNNING' | 'FINISHED' | 'FAILED' | 'COMPLETED' | 'SUCCESS' | 'DONE';
 
 interface AiJob {
   id: string;
