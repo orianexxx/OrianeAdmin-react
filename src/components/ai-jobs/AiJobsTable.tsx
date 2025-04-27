@@ -17,6 +17,9 @@ import {
   MoreVertical,
   Calendar,
   Clock,
+  AlertTriangle,
+  Bug,
+  Check,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
@@ -65,6 +68,11 @@ export default function AiJobsTable() {
   const [selectedJobId, setSelectedJobId] = useState<string>("");
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
+  const [totalEstimatedCost, setTotalEstimatedCost] = useState<Record<string, number>>({});
+  const [totalProcessed, setTotalProcessed] = useState<Record<string, number>>({});
+  const [totalFailed, setTotalFailed] = useState<Record<string, number>>({});
+  const [totalWarnings, setTotalWarnings] = useState<Record<string, number>>({});
+  const [totalSeconds, setTotalSeconds] = useState<Record<string, number>>({});
 
   const fetchAiJobs = async (
     offset = 0,
@@ -315,7 +323,7 @@ export default function AiJobsTable() {
                           </div>
                         </TableCell>
                         {/* Job Details */}
-                        <TableCell className="text-center relative space-y-2 align-top pt-5 px-2 sm:px-4 lg:px-6 xl:px-8">
+                        <TableCell className="text-center relative space-y-2 align-top px-2 sm:px-4 lg:px-6 xl:px-8">
                           <div className="max-w-96  w-full">
                             <div className="-ml-1 flex justify-between w-full">
                               <div className="flex">
@@ -355,23 +363,62 @@ export default function AiJobsTable() {
                               <div className="text-xs text-start text-gray-700 font-mono font-medium">
                                 Estimated cost:
                               </div>
-                              <span className="text-sm ml-2 text-gray-800">
-                                💵 $77.7
-                                {/* {Math.round(item.cost_estimations.reduce((acc, curr) => acc + curr, 0)*100)/100
-                                  || Math.round(Number(getAnalysisExpCost(item.end_videos.reduce((acc, curr) => acc + curr, 0)))*100)/100} */}
+                              <span className="text-[13px] ml-2 text-gray-800 -mt-1">
+                                💵 ${totalEstimatedCost[item.id]?.toFixed(2) || 0}
                               </span>
                             </div>
-                            <AiJobNewContents jobId={item.id} />
+                            <div className="flex mt-2">
+                              <div className="text-xs text-start text-gray-700 font-mono font-medium">
+                                Processing time:
+                              </div>
+                              <span className="text-[13px] ml-2 text-gray-800 -mt-1">
+                                {totalSeconds[item.id]?.toLocaleString()} seconds
+                              </span>
                             </div>
-                          </TableCell>
-                          {/* Runs */}
+                            <div className="flex mt-2">
+                              <div className="text-xs text-start text-gray-700 font-mono font-medium mr-2">
+                                Processed:
+                              </div>
+                              <div className="flex justify-between items-center -mt-1 space-x-1">
+                                <div className="w-full border border-gray-200 rounded-full pl-1 pr-2 py-0.5 flex items-center gap-1">
+                                  <Check className="h-3 w-3 text-green-500" />
+                                  <span className="text-xs text-gray-700">
+                                    {totalProcessed[item.id]?.toLocaleString()}
+                                  </span>
+                                </div>
+                                <div className="w-full border border-gray-200 rounded-full pl-1 pr-2 py-0.5 flex items-center gap-1">
+                                  <AlertTriangle className="h-3 w-3 text-yellow-500" />
+                                  <span className="text-xs text-gray-700">
+                                    {totalWarnings[item.id]?.toLocaleString()}
+                                  </span>
+                                </div>
+                                <div className="w-full border border-gray-200 rounded-full pl-1 pr-2 py-0.5 flex items-center gap-1">
+                                  <Bug className="h-3 w-3 text-red-500" />
+                                  <span className="text-xs text-gray-700">
+                                    {totalFailed[item.id]?.toLocaleString()}
+                                  </span>
+                                </div>
+                              </div>
+                            </div>
+                            <AiJobNewContents jobId={item.id} />
+                          </div>
+                        </TableCell>
+                        {/* Runs */}
                         <TableCell className="text-center relative align-top px-2 sm:px-4 lg:px-6 xl:px-8 flex justify-center">
                           <div 
                             className="h-44 w-full border border-gray-200 rounded-xl p-1 overflow-hidden overflow-y-scroll
                               scrollbar-thin scrollbar-thumb-gray-200 scrollbar-track-transparent space-y-2 max-w-80 justify-center"
                           >
                             <div className="relative space-y-2 flex flex-col align-top w-full justify-center">
-                              <AiJobRuns jobId={item.id} publishedDate={item.published_date} />
+                              <AiJobRuns
+                                jobId={item.id}
+                                publishedDate={item.published_date}
+                                setTotalEstimatedCost={setTotalEstimatedCost}
+                                setTotalProcessed={setTotalProcessed}
+                                setTotalFailed={setTotalFailed}
+                                setTotalWarnings={setTotalWarnings}
+                                setTotalSeconds={setTotalSeconds}
+                              />
                             </div>
                           </div>
                         </TableCell>

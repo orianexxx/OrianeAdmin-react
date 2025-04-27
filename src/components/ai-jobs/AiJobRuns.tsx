@@ -21,9 +21,22 @@ import useApi from '@/hooks/useApi';
 interface AiJobRunsProps {
   jobId: string;
   publishedDate: Date;
+  setTotalEstimatedCost: React.Dispatch<React.SetStateAction<Record<string, number>>>;
+  setTotalProcessed: React.Dispatch<React.SetStateAction<Record<string, number>>>;
+  setTotalFailed: React.Dispatch<React.SetStateAction<Record<string, number>>>;
+  setTotalWarnings: React.Dispatch<React.SetStateAction<Record<string, number>>>;
+  setTotalSeconds: React.Dispatch<React.SetStateAction<Record<string, number>>>;
 }
 
-export const AiJobRuns: React.FC<AiJobRunsProps> = ({ jobId, publishedDate }) => {
+export const AiJobRuns: React.FC<AiJobRunsProps> = ({ 
+  jobId, 
+  publishedDate, 
+  setTotalEstimatedCost,
+  setTotalProcessed,
+  setTotalFailed,
+  setTotalWarnings,
+  setTotalSeconds
+}) => {
   const { get } = useApi();
   const { copyToClipboard } = useClipboard();
   const [runs, setRuns] = useState<AiJobRuns>([]);
@@ -35,9 +48,37 @@ export const AiJobRuns: React.FC<AiJobRunsProps> = ({ jobId, publishedDate }) =>
     const fetchRuns = async () => {
       const res = await get.aiJobRuns(jobId);
       setRuns(res);
+      const jobTotalCost = res.reduce((acc, run) => acc + (run.estimated_cost || 0), 0);      
+      setTotalEstimatedCost(prevCosts => ({
+        ...prevCosts,
+        [jobId]: jobTotalCost
+      }));
+      const jobTotalProcessed = res.reduce((acc, run) => acc + (run.comparisons_processed || 0), 0);
+      setTotalProcessed(prevProcessed => ({
+        ...prevProcessed,
+        [jobId]: jobTotalProcessed
+      }));
+      const jobTotalFailed = res.reduce((acc, run) => acc + (run.comparisons_failed || 0), 0);
+      setTotalFailed(prevFailed => ({
+        ...prevFailed,
+        [jobId]: jobTotalFailed
+      }));
+      const jobTotalWarnings = res.reduce((acc, run) => acc + (run.warnings_count || 0), 0);
+      setTotalWarnings(prevWarnings => ({
+        ...prevWarnings,
+        [jobId]: jobTotalWarnings
+      }));
+      const jobTotalSeconds = res.reduce((acc, run) => acc + (run.finished_at 
+        ? new Date(run.finished_at).getTime() - new Date(run.created_at).getTime() : 
+        new Date().getTime() - new Date(run.created_at).getTime()
+      ), 0);
+      setTotalSeconds(prevSeconds => ({
+        ...prevSeconds,
+        [jobId]: Math.round(jobTotalSeconds / 1000)
+      }));
     };
     fetchRuns();
-  }, [jobId]);
+  }, [jobId, setTotalEstimatedCost, setTotalProcessed]);
 
   useEffect(() => {
     if (containerRef.current && runs.length > 0) {
