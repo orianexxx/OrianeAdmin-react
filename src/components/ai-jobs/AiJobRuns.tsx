@@ -1,16 +1,15 @@
 import React, { useState, useEffect } from 'react';
 import { 
-  // Calendar,
   ArrowRight,
   AlertTriangle,
   Bug,  
   Check,
   Copy,
-  CheckCircle
+  CheckCircle,
+  Loader2,
 } from 'lucide-react';
-// import { Pickaxe } from 'lucide-react';
-// import { JobDuration } from './JobDuration';
 import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
 import { Tooltip, TooltipTrigger, TooltipContent } from '@/components/ui/tooltip';
 import { ProgressBar } from '@/components/common/ProgressBar';
 import { useClipboard } from '@/hooks/useClipboard';
@@ -94,23 +93,44 @@ export const AiJobRuns: React.FC<AiJobRunsProps> = ({ jobId, publishedDate }) =>
     }
   };
 
-  // const get
+  const getStateBadge = (state: AiJobState) => {
+    switch (state) {
+      case 'STARTING':
+        return <Badge variant="outline" className="bg-yellow-500 text-white">
+          <Loader2 className="h-3 w-3 text-white animate-spin" />
+          <span className="ml-1">STARTING</span>
+        </Badge>
+      case 'RUNNING':
+        return <Badge variant="outline" className="bg-blue-500 text-white">
+          <Loader2 className="h-3 w-3 text-white animate-spin" />
+          <span className="ml-1">RUNNING</span>
+        </Badge>
+      case 'FINISHED':
+        return <Badge variant="outline" className="bg-green-500 text-white">
+          <CheckCircle className="h-3 w-3 text-white" />
+          <span className="ml-1">FINISHED</span>
+        </Badge>
+      case 'FAILED':
+        return <Badge variant="outline" className="bg-red-500 text-white">
+          <AlertTriangle className="h-3 w-3 text-white" />
+          <span className="ml-1">FAILED</span>
+        </Badge>
+    }
+  }
 
   return (
     <div className="flex flex-col gap-2">
      {runs?.reverse().map((run, i) => (
           <div 
             key={`${run.job_id}-${run.id}`} 
-            className={`bg-white rounded-xl px-4 py-2 w-full flex flex-col gap-2 justify-start flex-shrink-0 snap-start`}
+            className={`bg-white rounded-xl px-4 py-2.5 w-full flex flex-col gap-2 justify-start flex-shrink-0 snap-start`}
           >
             <div className="flex justify-between items-center gap-2">
               <div className="font-mono text-sm text-start">
                 #{i + 1}
               </div>
-              <div className="">
-                <span className="text-sm text-gray-700 font-mono">
-                  {run.state}
-                </span>
+              <div className="min-w-20 ml-2">
+                {getStateBadge(run.state)}
               </div>
               <div>
                 <Tooltip>
@@ -162,7 +182,7 @@ export const AiJobRuns: React.FC<AiJobRunsProps> = ({ jobId, publishedDate }) =>
                   <TooltipTrigger asChild>
                     <div className="flex items-center gap-1">
                       {run.created_at && <CheckCircle className="h-3 w-3 text-green-400" />}
-                      <span className="text-xs text-gray-700 cursor-pointer">
+                      <span className="text-xs text-gray-700 cursor-default">
                         Initiated
                       </span>
                     </div>
@@ -178,7 +198,7 @@ export const AiJobRuns: React.FC<AiJobRunsProps> = ({ jobId, publishedDate }) =>
                   <TooltipTrigger asChild>
                     <div className="flex items-center gap-1">
                       {run.started_at && <CheckCircle className="h-3 w-3 text-green-400" />}
-                      <span className="text-xs text-gray-700 cursor-pointer">
+                      <span className="text-xs text-gray-700 cursor-default">
                         Started
                       </span>
                     </div>
@@ -198,7 +218,7 @@ export const AiJobRuns: React.FC<AiJobRunsProps> = ({ jobId, publishedDate }) =>
                   <TooltipTrigger asChild>
                     <div className="flex items-center gap-1">
                       {run.finished_at && <CheckCircle className="h-3 w-3 text-green-400" />}
-                      <span className="text-xs text-gray-700 cursor-pointer">
+                      <span className="text-xs text-gray-700 cursor-default">
                         Finished
                       </span>
                     </div>
@@ -214,7 +234,7 @@ export const AiJobRuns: React.FC<AiJobRunsProps> = ({ jobId, publishedDate }) =>
               </div>
               <div className="space-y-[1px] mt-1">
                 <div className="flex justify-between items-center gap-1">
-                  <div className="text-xs">
+                  <div className="text-xs text-gray-500">
                     Analyzed from: 
                   </div>
                   <div className="text-xs">
@@ -222,7 +242,7 @@ export const AiJobRuns: React.FC<AiJobRunsProps> = ({ jobId, publishedDate }) =>
                   </div>
                 </div>
                 <div className="flex justify-between items-center gap-1 -mt-1">
-                  <div className="text-xs">
+                  <div className="text-xs text-gray-500">
                     Analyzed until: 
                   </div>
                   <div className="text-xs">
