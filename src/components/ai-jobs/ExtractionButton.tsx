@@ -253,7 +253,7 @@ export function ExtractionButton() {
               </Button>
               <Button 
                 onClick={handleLaunchProcess}
-                className="bg-blue-500 hover:bg-blue-600 text-white"
+                className="bg-purple-500 hover:bg-pruple-600 text-white"
               >
                 <Layers className="h-4 w-4" />
                 Launch Extraction
