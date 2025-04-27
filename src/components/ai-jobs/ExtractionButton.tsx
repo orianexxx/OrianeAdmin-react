@@ -70,7 +70,7 @@ export function ExtractionButton({
     
     const fetchProgress = async () => {
       try {
-        const progressData = await get.getRunExtractVideosAllProgress();
+        const progressData = await get.getExtractionProgress();
         if (progressData) {
           setCurrentProgress(progressData.progress);
           setTotal(progressData.total);

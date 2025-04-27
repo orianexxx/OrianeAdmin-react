@@ -293,6 +293,28 @@ const apiGet = (
     );
   };
 
+  const runExtractVideosAll = async (): Promise<{
+    message: string;
+    total: number;
+    dispatched: number;
+  }> => {
+    return await apiCall(
+      apiClient,
+      `/api/video-extraction/extraction/run/all`,
+      undefined,
+      "GET"
+    );
+  };
+
+  const runExtractVideosByCode = async (shortcode: string): Promise<void> => {
+    return await apiCall(
+      apiClient,
+      `/api/video-extraction/extraction/run/${shortcode}`,
+      undefined,
+      "GET"
+    );
+  };
+
   const verifyExtractionByCode = async (
     shortcode: string
   ): Promise<boolean> => {
@@ -304,82 +326,7 @@ const apiGet = (
     );
   };
 
-  const runExtractVideosByCode = async (shortcode: string): Promise<void> => {
-    return await apiCall(
-      apiClient,
-      `/api/video-extraction/run-extraction/code/${shortcode}`,
-      undefined,
-      "GET"
-    );
-  };
-
-  const getRunExtractVideosByCodeProgress = async (
-    shortcode: string
-  ): Promise<{
-    progress: number;
-    extracted: number;
-    total: number;
-  }> => {
-    return await apiCall(
-      apiClient,
-      `/api/video-extraction/run-extraction/code/${shortcode}/progress`,
-      undefined,
-      "GET"
-    );
-  };
-
-  const getRunExtractVideosByCodeState = async (
-    shortcode: string
-  ): Promise<{
-    state: string;
-  }> => {
-    return await apiCall(
-      apiClient,
-      `/api/video-extraction/run-extraction/code/${shortcode}/state`,
-      undefined,
-      "GET"
-    );
-  };
-
-  const runExtractVideosByPublishedDate = async (
-    date: Date
-  ): Promise<{
-    total: number;
-    dispatched: number;
-  }> => {
-    return await apiCall(
-      apiClient,
-      `/api/video-extraction/run-extraction/date/${date}`,
-      undefined,
-      "GET"
-    );
-  };
-
-  const getRunExtractVideosByPublishedDateProgress = async (
-    date: Date
-  ): Promise<{ progress: number; extracted: number; total: number }> => {
-    return await apiCall(
-      apiClient,
-      `/api/video-extraction/run-extraction/date/${date}/progress`,
-      undefined,
-      "GET"
-    );
-  };
-
-  const runExtractVideosAll = async (): Promise<{
-    message: string;
-    total: number;
-    dispatched: number;
-  }> => {
-    return await apiCall(
-      apiClient,
-      `/api/video-extraction/run-extraction/all`,
-      undefined,
-      "GET"
-    );
-  };
-
-  const getRunExtractVideosAllProgress = async (): Promise<{
+  const getExtractionProgress = async (): Promise<{
     total: number;
     extracted: number;
     downloaded: number;
@@ -387,7 +334,7 @@ const apiGet = (
   }> => {
     return await apiCall(
       apiClient,
-      `/api/video-extraction/run-extraction/all/progress`,
+      `/api/video-extraction/extraction/progress`,
       undefined,
       "GET"
     );
@@ -481,17 +428,6 @@ const apiGet = (
     return await apiCall(
       apiClient,
       `/api/video-extraction/extraction/${code}/state`,
-      undefined,
-      "GET"
-    );
-  };
-
-  const getExtractionProgress = async (
-    code: string
-  ): Promise<{ total: number; extracted: number; progress: number }> => {
-    return await apiCall(
-      apiClient,
-      `/api/video-extraction/extraction/${code}/progress-in-memory`,
       undefined,
       "GET"
     );
@@ -608,14 +544,10 @@ const apiGet = (
     monitoredVideosByUsernamesOrCodes,
     allVideoCodes,
     videosToCompareStatsByShortcode,
-    verifyExtractionByCode,
-    runExtractVideosByCode,
-    getRunExtractVideosByCodeProgress,
-    getRunExtractVideosByCodeState,
-    runExtractVideosByPublishedDate,
-    getRunExtractVideosByPublishedDateProgress,
     runExtractVideosAll,
-    getRunExtractVideosAllProgress,
+    runExtractVideosByCode,
+    verifyExtractionByCode,
+    getExtractionProgress,
     getImageUrl,
     getPublishedDateByShortcode,
     getWatchedAndExtractedStats,
@@ -624,7 +556,6 @@ const apiGet = (
     handlesRefreshProgress,
     getVideosImage,
     getExtractionState,
-    getExtractionProgress,
     lastAcquisitionTimestamp,
     lastExtractionTimestamp,
     aiJobs,
