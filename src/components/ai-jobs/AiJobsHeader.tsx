@@ -42,6 +42,7 @@ export const AiJobsHeader: React.FC<AiJobsHeaderProps> = ({
         {/* <div className="flex flex-col justify-end gap-3 mr-2">
           <ExtractionButton />
         </div> */}
+        <ExtractionButton />
         <Button
           className="bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:from-violet-700 hover:to-fuchsia-700 
             text-white shadow-md w-fit"
@@ -50,7 +51,6 @@ export const AiJobsHeader: React.FC<AiJobsHeaderProps> = ({
           <Rocket className="h-4 w-4" />
           Launch a new job
         </Button>
-        <ExtractionButton />
       </div>
       <div className="flex justify-between items-center mb-4">
         <Input

@@ -253,124 +253,21 @@ export function ExtractionButton({
   return (
     <div className="flex flex-col items-end gap-2">
       <div className="flex items-center gap-3">
-        <div className="flex flex-col items-end gap-2">
-          <div className="flex items-center gap-3">
-            <div className="relative">
-              <Popover>
-                <PopoverTrigger asChild>
-                  <Button
-                    variant="outline"
-                    className={`
-                      relative overflow-hidden border-2 px-4 py-2 flex items-center gap-2
-                      ${
-                        extractionStatus === "running"
-                          ? "border-yellow-500 text-yellow-600"
-                          : extractionStatus === "completed"
-                          ? "border-blue-500 text-blue-600"
-                          : "border-gray-300 text-gray-600"
-                      }
-                    `}
-                  >
-                    <div
-                      className={`w-2.5 h-2.5 rounded-full ${
-                        extractionStatus === "running"
-                          ? "bg-yellow-500 animate-pulse"
-                          : extractionStatus === "completed"
-                          ? "bg-blue-500"
-                          : "bg-gray-400"
-                      }`}
-                    ></div>
-                    <span className="font-medium">
-                        {extractionStatus === "running"
-                        ? "Running"
-                        : extractionStatus === "completed"
-                        ? "Completed"
-                        : "Standing by"}
-                    </span>
-                  </Button>
-                </PopoverTrigger>
-                <PopoverContent className="w-80">
-                  <div className="space-y-2">
-                    <h4 className="font-medium">Extraction Status</h4>
-                    <p className="text-[13px] text-gray-500">
-                      {extractionStatus === "running"
-                        ? "Extraction is currently in progress. Please wait until it completes."
-                        : extractionStatus === "completed"
-                        ? "Extraction has been completed successfully."
-                        : "System is ready to start embeddings extraction."}
-                    </p>
-                    <div className="space-y-1.5 pt-2">
-                      <div className="flex justify-between text-sm">
-                        <span>Progress</span>
-                        <span className="font-medium">
-                          {currentProgress.toFixed(2)}%
-                        </span>
-                      </div>
-                      <Progress.Root
-                        value={Math.min(currentProgress, 100)}
-                        className="h-2 w-full bg-gray-300 overflow-hidden rounded"
-                      >
-                        <Progress.Indicator
-                          className="bg-blue-500 h-full"
-                          style={{
-                            width: `${Math.min(currentProgress, 100)}%`,
-                            transition: "width 0.3s ease",
-                          }}
-                        />
-                      </Progress.Root>
-                      <div className="flex justify-between text-xs pt-1">
-                        <span>Total videos acquired:</span>
-                        <span className="font-medium">{total.toLocaleString()}
-                          <span className="font-normal"> videos</span>
-                        </span>
-                      </div>
-                      <div className="flex justify-between text-xs pt-1">
-                        <span>Videos extracted:</span>
-                        <span className="font-medium">{extracted.toLocaleString()}
-                          <span className="font-normal"> videos</span>
-                        </span>
-                      </div>
-                      <div className="flex justify-between text-xs pt-1">
-                        <span>Videos not extracted:</span>
-                        <span className="font-medium">{(total - extracted).toLocaleString()}
-                          <span className="font-normal"> videos</span>
-                        </span>
-                      </div>
-                      <div className="flex text-[12px] text-gray-600 w-full text-start pt-2">
-                        {lastExtractionTimestamp ? (
-                          <>
-                            Last extraction on{" "}
-                            {new Intl.DateTimeFormat('en-US', {
-                              dateStyle: 'full',
-                              timeStyle: 'short'
-                            }).format(new Date(lastExtractionTimestamp))}
-                          </>
-                        ) : (
-                          "No extraction data available"
-                        )}
-                      </div>
-                    </div>
-                  </div>
-                </PopoverContent>
-              </Popover>
-            </div>
-          </div>
-        </div>
-        <Button
+      <Button
           onClick={handleLaunchProcess}
           disabled={isButtonDisabled}
           className={`
             relative overflow-hidden group transition-all duration-300
             ${
               isLaunching
-                ? "bg-blue-400 text-white"
+                ? "bg-purple-400 text-white"
                 : extractionStatus === "running"
-                ? "bg-yellow-500 hover:bg-yellow-600 text-white"
+                ? "bg-purple-500 hover:bg-purple-600 text-white"
                 : extractionStatus === "completed"
-                ? "bg-blue-500 hover:bg-blue-600 text-white"
+                ? "bg-purple-500 hover:bg-purple-600 text-white"
                 : (!allowMultiplePerDay && isToday)
                 ? "bg-gray-400 text-white cursor-not-allowed"
-                : "bg-blue-500 hover:bg-blue-600 text-white"
+                : "bg-purple-500 hover:bg-purple-600 text-white"
             }
           `}
         >
@@ -416,6 +313,109 @@ export function ExtractionButton({
             </span>
           </span>
         </Button>
+        <div className="flex flex-col items-end gap-2">
+          <div className="flex items-center gap-3">
+            <div className="relative">
+              <Popover>
+                <PopoverTrigger asChild>
+                  <Button
+                    variant="outline"
+                    className={`
+                      relative overflow-hidden border-2 px-4 py-2 flex items-center gap-2
+                      ${
+                        extractionStatus === "running"
+                          ? "border-yellow-500 text-yellow-600"
+                          : extractionStatus === "completed"
+                          ? "border-purple-500 text-purple-600"
+                          : "border-gray-300 text-gray-600"
+                      }
+                    `}
+                  >
+                    <div
+                      className={`w-2.5 h-2.5 rounded-full ${
+                        extractionStatus === "running"
+                          ? "bg-yellow-500 animate-pulse"
+                          : extractionStatus === "completed"
+                          ? "bg-purle-500"
+                          : "bg-gray-400"
+                      }`}
+                    ></div>
+                    <span className="font-medium">
+                        {extractionStatus === "running"
+                        ? "Running"
+                        : extractionStatus === "completed"
+                        ? "Completed"
+                        : "Standing by"}
+                    </span>
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent className="w-80">
+                  <div className="space-y-2">
+                    <h4 className="font-medium">Extraction Status</h4>
+                    <p className="text-[13px] text-gray-500">
+                      {extractionStatus === "running"
+                        ? "Extraction is currently in progress. Please wait until it completes."
+                        : extractionStatus === "completed"
+                        ? "Extraction has been completed successfully."
+                        : "System is ready to start embeddings extraction."}
+                    </p>
+                    <div className="space-y-1.5 pt-2">
+                      <div className="flex justify-between text-sm">
+                        <span>Progress</span>
+                        <span className="font-medium">
+                          {currentProgress.toFixed(2)}%
+                        </span>
+                      </div>
+                      <Progress.Root
+                        value={Math.min(currentProgress, 100)}
+                        className="h-2 w-full bg-gray-300 overflow-hidden rounded"
+                      >
+                        <Progress.Indicator
+                          className="bg-purple-500 h-full"
+                          style={{
+                            width: `${Math.min(currentProgress, 100)}%`,
+                            transition: "width 0.3s ease",
+                          }}
+                        />
+                      </Progress.Root>
+                      <div className="flex justify-between text-xs pt-1">
+                        <span>Total videos acquired:</span>
+                        <span className="font-medium">{total.toLocaleString()}
+                          <span className="font-normal"> videos</span>
+                        </span>
+                      </div>
+                      <div className="flex justify-between text-xs pt-1">
+                        <span>Videos extracted:</span>
+                        <span className="font-medium">{extracted.toLocaleString()}
+                          <span className="font-normal"> videos</span>
+                        </span>
+                      </div>
+                      <div className="flex justify-between text-xs pt-1">
+                        <span>Videos not extracted:</span>
+                        <span className="font-medium">{(total - extracted).toLocaleString()}
+                          <span className="font-normal"> videos</span>
+                        </span>
+                      </div>
+                      <div className="flex text-[12px] text-gray-600 w-full text-start pt-2">
+                        {lastExtractionTimestamp ? (
+                          <>
+                            Last extraction on{" "}
+                            {new Intl.DateTimeFormat('en-US', {
+                              dateStyle: 'full',
+                              timeStyle: 'short'
+                            }).format(new Date(lastExtractionTimestamp))}
+                          </>
+                        ) : (
+                          "No extraction data available"
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                </PopoverContent>
+              </Popover>
+            </div>
+          </div>
+        </div>
       </div>      
       
       {/* Last process date display
