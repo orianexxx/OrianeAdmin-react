@@ -520,6 +520,10 @@ const apiGet = (
     return await apiCall(apiClient, `/api/ai-jobs/${jobId}/new-contents`, undefined, "GET");
   };
 
+  const aiJobUsername = async (jobId: string): Promise<string> => {
+    return await apiCall(apiClient, `/api/ai-jobs/${jobId}/username`, undefined, "GET");
+  };
+
   return {
     orianeUsers,
     orianeUser,
@@ -574,6 +578,7 @@ const apiGet = (
     aiJobRunEstimatedCost,
     aiJobEstimatedCostByComparisons,
     aiJobNewContents,
+    aiJobUsername,
   };
   
 };

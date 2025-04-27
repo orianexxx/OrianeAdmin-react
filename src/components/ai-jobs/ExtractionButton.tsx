@@ -6,15 +6,13 @@ import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover
 import { Button } from "@/components/ui/button";
 import useApi from "@/hooks/useApi";
 import { 
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 
 const UPDATE_EVERY = 10; // seconds
 const ALLOW_MULTIPLE_PER_DAY = false;
@@ -250,23 +248,31 @@ export function ExtractionButton() {
       <style dangerouslySetInnerHTML={animationStyles} />
       
       <div className="flex items-center gap-3">
-        <AlertDialog open={showConfirmDialog} onOpenChange={setShowConfirmDialog}>
-          <AlertDialogContent>
-            <AlertDialogHeader>
-              <AlertDialogTitle>Confirm Extraction</AlertDialogTitle>
-              <AlertDialogDescription>
-                Are you sure you want to launch the extraction process? {}
-              </AlertDialogDescription>
-            </AlertDialogHeader>
-            <AlertDialogFooter>
-              <AlertDialogCancel>Cancel</AlertDialogCancel>
-              <AlertDialogAction onClick={handleLaunchProcess}>
+        <Dialog open={showConfirmDialog} onOpenChange={setShowConfirmDialog}>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>Confirm Extraction</DialogTitle>
+              <DialogDescription className="text-sm pt-2">
+                Are you sure you want to launch the extraction process?
+              </DialogDescription>
+            </DialogHeader>
+            <DialogFooter className="flex justify-between sm:justify-between gap-2">
+              <Button 
+                variant="outline" 
+                onClick={() => setShowConfirmDialog(false)}
+              >
+                Cancel
+              </Button>
+              <Button 
+                onClick={handleLaunchProcess}
+                className="bg-blue-500 hover:bg-blue-600 text-white"
+              >
                 <Layers className="h-4 w-4" />
                 Launch Extraction
-              </AlertDialogAction>
-            </AlertDialogFooter>
-          </AlertDialogContent>
-        </AlertDialog>
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
         <Button
           onClick={handleButtonClick}
           disabled={isButtonDisabled}

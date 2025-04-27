@@ -45,6 +45,7 @@ import { RerunJobModal } from "./RerunJobModal";
 import { ConfirmationModal } from "../common/ConfirmationModal";
 import { AiJobRuns } from "./AiJobRuns";
 import { AiJobNewContents } from "./AiJobNewContents";
+import { AiJobUsername } from "./AiJobUsername";
 
 const LIMIT = 25;
 
@@ -287,6 +288,9 @@ export default function AiJobsTable() {
                               {item.monitored_video}
                             </span>
                           </div>
+                          <div className="flex items-center justify-start text-xs text-gray-700 mt-1">
+                            <AiJobUsername jobId={item.id} />
+                          </div>
                           <div className="flex items-center justify-start text-xs mt-2 text-gray-700">
                             <div className="bg-gray-100 p-1 rounded-lg">
                               <Calendar className="h-3 w-3" />
@@ -335,15 +339,6 @@ export default function AiJobsTable() {
                                   </Badge>
                                 </div>
                               </div>
-                            {/* <div className="">
-                              <div className="ml-0.5 text-xs text-start text-gray-700 py-1 font-mono font-medium">
-                                State
-                              </div>
-                              <AnalysisState
-                                jobId={item.id}
-                                setJobIdState={handleJobStateUpdate}
-                              />
-                            </div> */}
                             </div>
                             <div className="flex pt-2">
                               <div className="text-xs text-start text-gray-700 py-1 font-mono font-medium">
@@ -366,14 +361,6 @@ export default function AiJobsTable() {
                                   || Math.round(Number(getAnalysisExpCost(item.end_videos.reduce((acc, curr) => acc + curr, 0)))*100)/100} */}
                               </span>
                             </div>
-                            {/* <div className="">
-                              <AnalysisProgress
-                                id={item.id}
-                                state={jobStates[item.id]}
-                                setNewContents={setNewContents}
-                                newContents={newContents}
-                              />
-                            </div> */}
                             <AiJobNewContents jobId={item.id} />
                             </div>
                           </TableCell>
@@ -424,7 +411,7 @@ export default function AiJobsTable() {
                               </form>
                             ) : (
                               <span 
-                                className="font-mono text-sm cursor-pointer hover:bg-gray-100 py-[6px] px-3 rounded-md border border-purple-400" 
+                                className="font-mono text-sm cursor-pointer hover:bg-gray-100 py-[6px] px-3 rounded-md border border-dashed border-purple-400" 
                                 onClick={() => setEditingThreshold(item.id)}
                               >
                                 {">"} {Math.round(item.threshold * 100)}%
