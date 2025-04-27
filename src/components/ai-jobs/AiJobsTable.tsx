@@ -407,7 +407,7 @@ export default function AiJobsTable() {
                           </div>
                         </TableCell>
                         {/* Runs */}
-                        <TableCell className="text-center relative align-top pt-5 px-2 sm:px-4 lg:px-6 xl:px-8 flex justify-center">
+                        <TableCell className="text-center relative align-top px-2 sm:px-4 lg:px-6 xl:px-8 flex justify-center">
                           <div 
                             className="h-44 w-full border border-gray-200 rounded-xl p-1 overflow-hidden overflow-y-scroll
                               scrollbar-thin scrollbar-thumb-gray-200 scrollbar-track-transparent space-y-2 max-w-80 justify-center"
