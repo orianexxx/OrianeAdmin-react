@@ -220,19 +220,6 @@ export default function AiJobsTable() {
     }
   };
 
-  // const getProgress = (progress: number, total: number): number => {
-  //   return Math.round((progress / total) * 10000) / 100;
-  // };
-
-  const getAnalysisExpCost = (num_of_videos: number): string => {
-    const num_of_vid_per_lambda = 10;
-    const avg_duration_per_lambda = 53.20;
-    const num_of_gb_per_sec = 3;
-    const cost_gb_per_sec = 0.0000166667;
-    return String((num_of_videos / num_of_vid_per_lambda) * avg_duration_per_lambda
-      * num_of_gb_per_sec * cost_gb_per_sec);
-  }
-
   const handleRerunClick = (jobId: string) => {
     setSelectedJobId(jobId);
     setRerunModalOpen(true);
@@ -251,6 +238,12 @@ export default function AiJobsTable() {
     } finally {
       setIsDeleting(false);
     }
+  };
+
+  const getEstimatedCost = async (comparisons: number) => {
+    const res = await api.get.aiJobEstimatedCostByComparisons(comparisons);
+    console.log({res});
+    return res;
   };
 
   return (
@@ -536,8 +529,8 @@ export default function AiJobsTable() {
         isModalOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
         startAiJob={startAiJob}
-        getAnalysisExpCost={getAnalysisExpCost}
         onSuccess={refresh}
+        getEstimatedCost={getEstimatedCost}
       />
       <RerunJobModal
         isOpen={rerunModalOpen}

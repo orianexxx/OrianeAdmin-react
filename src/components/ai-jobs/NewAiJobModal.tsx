@@ -18,12 +18,12 @@ interface NewJobModalProps {
   isModalOpen: boolean;
   onClose: () => void;
   startAiJob: (monitored_video_code: string, model: string) => Promise<void>;
-  getAnalysisExpCost: (num_of_videos: number) => string;
+  getEstimatedCost: (comparisons: number) => Promise<number>;
   onSuccess?: () => void;
 }
 
 export const NewAiJobModal: React.FC<NewJobModalProps> = ({
-  isModalOpen, onClose, startAiJob, getAnalysisExpCost, onSuccess
+  isModalOpen, onClose, startAiJob, getEstimatedCost, onSuccess
 }) => {
   const [model, setModel] = useState('');
   const [monitoredVideo, setMonitoredVideo] = useState('');
@@ -34,6 +34,12 @@ export const NewAiJobModal: React.FC<NewJobModalProps> = ({
     watched_videos: number; fetched: number; extracted: number 
   } | null>(null);
   const [submitLoading, setSubmitLoading] = useState(false);
+  const [singleComparisonCost, setSingleComparisonCost] = useState(0);
+
+  const getSingleComparisonCost = async () => {
+    const cost = await getEstimatedCost(1);
+    setSingleComparisonCost(cost);
+  }
 
   useEffect(() => {
     if (!isModalOpen) {
@@ -41,6 +47,7 @@ export const NewAiJobModal: React.FC<NewJobModalProps> = ({
       setMonitoredVideo('');
       setGpu(false);
       setWatchedStats(null);
+      getSingleComparisonCost();
     }
   }, [isModalOpen]);
 
@@ -79,7 +86,7 @@ export const NewAiJobModal: React.FC<NewJobModalProps> = ({
           We currently support {models.length} models.
         </p>
         <p className="text-sm text-gray-500 text-start mb-6">
-          The cost of a single comparison is {getAnalysisExpCost(1)} USD.
+          The cost of a single comparison is {singleComparisonCost} USD.
         </p>
         <form onSubmit={handleSubmit}>
           <div className="space-y-4">
@@ -135,7 +142,7 @@ export const NewAiJobModal: React.FC<NewJobModalProps> = ({
                 isLoading={isLoading}
                 setIsLoading={setIsLoading}
                 onStatsUpdate={setWatchedStats}
-                getAnalysisExpCost={getAnalysisExpCost}
+                getEstimatedCost={getEstimatedCost}
               />
             </div>
           </div>

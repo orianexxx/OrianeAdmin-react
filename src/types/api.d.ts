@@ -39,6 +39,7 @@ interface AiJobRun {
   started_at: Date | null;
   finished_at: Date | null;
   state: AiJobState;
+  estimated_cost: number;
 }
 type AiJobRuns = AiJobRun[];
 type AiJobRunPost = Omit<AiJobRun, 'id' | 'created_at'>;

@@ -7,11 +7,13 @@ import {
   Copy,
   CheckCircle,
   Loader2,
+  Clock,
+  DollarSign,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Tooltip, TooltipTrigger, TooltipContent } from '@/components/ui/tooltip';
-import { ProgressBar } from '@/components/common/ProgressBar';
+import { ProgressMultiColor } from '@/components/common/ProgressMultiColor';
 import { useClipboard } from '@/hooks/useClipboard';
 import useApi from '@/hooks/useApi';
 
@@ -45,8 +47,8 @@ export const AiJobRuns: React.FC<AiJobRunsProps> = ({ jobId, publishedDate }) =>
     fetchRuns();
   }, [jobId]);
 
-  const getProgress = (run: AiJobRun) => {
-    return (run.comparisons_processed + run.comparisons_failed) / run.comparisons_to_process * 100
+  const getProgress = (value: number, total: number) => {
+    return (value / total) * 100
   }
 
   const formatTimeDifference = (startDate?: Date, endDate?: Date): string => {
@@ -70,7 +72,7 @@ export const AiJobRuns: React.FC<AiJobRunsProps> = ({ jobId, publishedDate }) =>
   };
 
   const formatDate = (date?: Date | null): string => {
-    if (!date) return 'N/A';
+    if (!date) return 'Processing...';
     
     try {
       // Convert to Date object if it's not already
@@ -132,13 +134,28 @@ export const AiJobRuns: React.FC<AiJobRunsProps> = ({ jobId, publishedDate }) =>
               <div className="min-w-20 ml-2">
                 {getStateBadge(run.state)}
               </div>
-              <div>
+              <div className="flex space-x-1">
                 <Tooltip>
                   <TooltipTrigger asChild>
                     <Button
                       variant="ghost"
                       size="icon"
-                      className="h-6 w-6"
+                      className="h-6 w-6 border border-gray-100 rounded-full"
+                      onClick={() => copyToClipboard(String(run.estimated_cost))}
+                    >
+                      <DollarSign className="!h-3 !w-3" />
+                    </Button>
+                  </TooltipTrigger>
+                  <TooltipContent side="bottom" align="center" className="bg-gray-800">
+                    Estimated cost: ${run.estimated_cost?.toFixed(2)}
+                  </TooltipContent>
+                </Tooltip>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="h-6 w-6 border border-gray-100 rounded-full"
                       onClick={() => copyToClipboard(run.id)}
                     >
                       <Copy className="!h-3 !w-3" />
@@ -151,8 +168,13 @@ export const AiJobRuns: React.FC<AiJobRunsProps> = ({ jobId, publishedDate }) =>
               </div>
             </div>
             <div className="items-center w-full justify-start text-[14px] text-gray-600">
-              <ProgressBar 
-                value={getProgress(run)}
+              <ProgressMultiColor 
+                values={[
+                  getProgress(run.comparisons_processed, run.comparisons_to_process),
+                  getProgress(run.warnings_count, run.comparisons_to_process),
+                  getProgress(run.comparisons_failed, run.comparisons_to_process)
+                ]}
+                colors={['green-500', 'yellow-300', 'red-500']}
                 label={`${run.comparisons_to_process.toLocaleString()} videos`}
                 height="h-1"
                 textSize="text-xs"
@@ -197,7 +219,12 @@ export const AiJobRuns: React.FC<AiJobRunsProps> = ({ jobId, publishedDate }) =>
                 <Tooltip>
                   <TooltipTrigger asChild>
                     <div className="flex items-center gap-1">
-                      {run.started_at && <CheckCircle className="h-3 w-3 text-green-400" />}
+                      {run.started_at ? 
+                        <CheckCircle className="h-3 w-3 text-green-400" /> 
+                        : run.created_at
+                          ? <Clock className="h-3 w-3 text-gray-400" />
+                          : <Loader2 className="h-2.5 w-2.5 text-gray-400 animate-spin" />
+                      }
                       <span className="text-xs text-gray-700 cursor-default">
                         Started
                       </span>
@@ -217,7 +244,12 @@ export const AiJobRuns: React.FC<AiJobRunsProps> = ({ jobId, publishedDate }) =>
                 <Tooltip>
                   <TooltipTrigger asChild>
                     <div className="flex items-center gap-1">
-                      {run.finished_at && <CheckCircle className="h-3 w-3 text-green-400" />}
+                      {run.finished_at
+                        ? <CheckCircle className="h-3 w-3 text-green-400" />
+                        : run.started_at 
+                          ? <Loader2 className="h-2.5 w-2.5 text-gray-400 animate-spin" />
+                          : <Clock className="h-3 w-3 text-gray-400" />
+                      }
                       <span className="text-xs text-gray-700 cursor-default">
                         Finished
                       </span>

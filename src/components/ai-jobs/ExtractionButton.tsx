@@ -349,7 +349,7 @@ export function ExtractionButton({
                     </span>
                   </Button>
                 </PopoverTrigger>
-                <PopoverContent className="w-80">
+                <PopoverContent className="w-96">
                   <div className="space-y-2">
                     <h4 className="font-medium">Extraction Status</h4>
                     <p className="text-[13px] text-gray-500">
@@ -357,7 +357,7 @@ export function ExtractionButton({
                         ? "Extraction is currently in progress. Please wait until it completes."
                         : extractionStatus === "completed"
                         ? "Extraction has been completed successfully."
-                        : "System is ready to start embeddings extraction."}
+                        : "System is ready to start frames and embeddings extraction."}
                     </p>
                     <div className="space-y-1.5 pt-2">
                       <div className="flex justify-between text-sm">

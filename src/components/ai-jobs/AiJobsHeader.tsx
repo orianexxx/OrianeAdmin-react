@@ -39,9 +39,6 @@ export const AiJobsHeader: React.FC<AiJobsHeaderProps> = ({
         </div>
       </div>
       <div className="flex items-center gap-2 justify-between w-full mb-4 -mt-4">
-        {/* <div className="flex flex-col justify-end gap-3 mr-2">
-          <ExtractionButton />
-        </div> */}
         <ExtractionButton />
         <Button
           className="bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:from-violet-700 hover:to-fuchsia-700 

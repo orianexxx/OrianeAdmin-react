@@ -550,6 +550,18 @@ const apiGet = (
     return await apiCall(apiClient, `/api/ai-jobs/${jobId}/runs`, undefined, "GET");
   };
 
+  const aiJobEstimatedCost = async (jobId: string): Promise<number> => {
+    return await apiCall(apiClient, `/api/ai-jobs/${jobId}/estimated-cost`, undefined, "GET");
+  };
+
+  const aiJobRunEstimatedCost = async (runId: string): Promise<number> => {
+    return await apiCall(apiClient, `/api/ai-jobs/${runId}/estimated-cost`, undefined, "GET");
+  };
+
+  const aiJobEstimatedCostByComparisons = async (comparisons: number): Promise<number> => {
+    return await apiCall(apiClient, `/api/ai-jobs/estimated-cost?comparisons=${comparisons}`, undefined, "GET");
+  };
+
   return {
     orianeUsers,
     orianeUser,
@@ -601,6 +613,9 @@ const apiGet = (
     aiJobThresholds,
     aiJobThreshold,
     aiJobRuns,
+    aiJobEstimatedCost,
+    aiJobRunEstimatedCost,
+    aiJobEstimatedCostByComparisons,
   };
   
 };

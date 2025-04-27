@@ -14,7 +14,7 @@ interface WatchedContentDisplayProps {
   isLoading: boolean;
   setIsLoading: (isLoading: boolean) => void;
   onStatsUpdate?: (stats: { watched_videos: number; fetched: number; extracted: number }) => void;
-  getAnalysisExpCost: (num_of_videos: number) => string;
+  getEstimatedCost: (num_of_videos: number) => Promise<number>;
 }
 
 export const WatchedContentDisplay: React.FC<WatchedContentDisplayProps> = ({
@@ -22,11 +22,12 @@ export const WatchedContentDisplay: React.FC<WatchedContentDisplayProps> = ({
   isLoading,
   setIsLoading,
   onStatsUpdate,
-  getAnalysisExpCost
+  getEstimatedCost
 }) => {
   const { get } = useApi();
   const [watchedContentInfo, setWatchedContentInfo] = useState<WatchedContentInfo | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [estimatedCost, setEstimatedCost] = useState<number>(0);
 
   const fetchWatchedContent = async () => {
     if (!monitoredVideo) {
@@ -43,6 +44,8 @@ export const WatchedContentDisplay: React.FC<WatchedContentDisplayProps> = ({
         fetched: info.fetched,
         extracted: info.extracted
       });
+      const cost = await getEstimatedCost(info.watched_videos);
+      setEstimatedCost(cost);
     } catch (error) {
       console.error("Error fetching watched content:", error);
       setError("Failed to fetch watched content. Please try again.");
@@ -102,7 +105,7 @@ export const WatchedContentDisplay: React.FC<WatchedContentDisplayProps> = ({
               🔎 
               <span className="ml-2">
                 Analysis estimated cost: 
-                <span className="font-semibold ml-2">${Number(getAnalysisExpCost(watchedContentInfo.watched_videos)).toFixed(2)}</span>
+                <span className="font-semibold ml-2">${estimatedCost.toFixed(2)}</span>
               </span>
             </div>
           </div>
