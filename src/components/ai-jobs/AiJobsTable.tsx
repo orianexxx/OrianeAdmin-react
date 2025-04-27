@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import {
   Table,
   TableBody,
@@ -38,8 +38,6 @@ import {
 import { LoadingSpinner } from "@/components/common/LoadingSpinner";
 import { getModelBadge } from "@/components/ai-results/modelsBadges";
 import { VideoMobile } from "@/components/common/VideoMobile";
-import { useClipboard } from "@/hooks/useClipboard";
-import useApi from "@/hooks/useApi";
 import { AiJobsHeader } from "./AiJobsHeader";
 import { AiJobsFooter } from "./AiJobsFooter";
 import { NewAiJobModal } from "./NewAiJobModal";
@@ -49,6 +47,8 @@ import { ConfirmationModal } from "../common/ConfirmationModal";
 import { AiJobRuns } from "./AiJobRuns";
 import { AiJobNewContents } from "./AiJobNewContents";
 import { AiJobUsername } from "./AiJobUsername";
+import { useClipboard } from "@/hooks/useClipboard";
+import useApi from "@/hooks/useApi";
 
 const LIMIT = 10;
 
@@ -56,7 +56,7 @@ export default function AiJobsTable() {
   const api = useApi();
   const { copyToClipboard } = useClipboard();
   const [searchTerm, setSearchTerm] = useState<string>("");
-  const [data, setData] = useState<AiJob[]>([]);
+  const [jobs, setJobs] = useState<AiJob[]>([]);
   const [loading, setLoading] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [offset, setOffset] = useState(0);
@@ -75,6 +75,7 @@ export default function AiJobsTable() {
   const [totalSeconds, setTotalSeconds] = useState<Record<string, number>>({});
   const [aiJobNewContents, setAiJobNewContents] = useState<Record<string, number>>({});
   const [lastPublishedDates, setLastPublishedDates] = useState<Record<string, Date>>({});
+  const containerRefs = useRef<Record<string, HTMLDivElement | null>>({});
 
   const fetchAiJobs = async (
     offset = 0,
@@ -90,7 +91,7 @@ export default function AiJobsTable() {
       if (!res || !res.data) {
         throw new Error("Invalid API res");
       }
-      setData(res.data);
+      setJobs(res.data);
       setCount(res.total);
       const calculatedTotalPages = Math.ceil(res.total / LIMIT) || 1;
       setTotalPages(calculatedTotalPages);
@@ -232,7 +233,7 @@ export default function AiJobsTable() {
       second: 'numeric'
     });
   };
-
+  
   return (
     <>
       <div className="p-6 w-full">
@@ -271,8 +272,8 @@ export default function AiJobsTable() {
                         </div>
                       </TableCell>
                     </TableRow>
-                  ) : data.length > 0 ? (
-                    data.map((item) => (
+                  ) : jobs.length > 0 ? (
+                    jobs.map((item) => (
                       <TableRow key={item.id} className="hover:bg-gray-50">
                         {/* ID */}
                         <TableCell className="text-center relative p-1 w-16">
@@ -411,7 +412,10 @@ export default function AiJobsTable() {
                         </TableCell>
                         {/* Runs */}
                         <TableCell className="text-center relative align-top px-2 sm:px-4 lg:px-6 flex justify-center">
-                          <div 
+                          <div
+                            ref={(el) => {
+                              containerRefs.current[item.id] = el;
+                            }}
                             className="h-44 w-full border border-gray-200 rounded-xl p-1 overflow-hidden overflow-y-scroll
                               scrollbar-thin scrollbar-thumb-gray-200 scrollbar-track-transparent space-y-2 max-w-80 justify-center"
                           >
@@ -425,7 +429,8 @@ export default function AiJobsTable() {
                                 setTotalWarnings={setTotalWarnings}
                                 setTotalSeconds={setTotalSeconds}
                                 setLastPublishedDates={setLastPublishedDates}
-                              />
+                                scrollContainerRef={{ current: containerRefs.current[item.id] }}
+                                />
                             </div>
                           </div>
                         </TableCell>

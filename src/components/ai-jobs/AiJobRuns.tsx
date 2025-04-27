@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 import { 
   ArrowRight,
   AlertTriangle,
@@ -27,6 +27,7 @@ interface AiJobRunsProps {
   setTotalWarnings: React.Dispatch<React.SetStateAction<Record<string, number>>>;
   setTotalSeconds: React.Dispatch<React.SetStateAction<Record<string, number>>>;
   setLastPublishedDates: React.Dispatch<React.SetStateAction<Record<string, Date>>>;
+  scrollContainerRef: React.RefObject<HTMLDivElement>; 
 }
 
 export const AiJobRuns: React.FC<AiJobRunsProps> = ({ 
@@ -38,13 +39,11 @@ export const AiJobRuns: React.FC<AiJobRunsProps> = ({
   setTotalWarnings,
   setTotalSeconds,
   setLastPublishedDates,
+  scrollContainerRef,
 }) => {
   const { get } = useApi();
   const { copyToClipboard } = useClipboard();
   const [runs, setRuns] = useState<AiJobRuns>([]);
-  const containerRef = useRef<HTMLDivElement>(null);
-  const [prevRunsLength, setPrevRunsLength] = useState(0);
-  const lastItemRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const fetchRuns = async () => {
@@ -84,31 +83,18 @@ export const AiJobRuns: React.FC<AiJobRunsProps> = ({
       }));
     };
     fetchRuns();
-  }, [jobId, setTotalEstimatedCost, setTotalProcessed]);
+  }, [jobId]);
 
   useEffect(() => {
-    if (containerRef.current && runs.length > 0) {
-      containerRef.current.scrollTop = containerRef.current.scrollHeight;
-    }
-  }, [runs]);
-
-  useEffect(() => {
-    if (containerRef.current && runs.length > prevRunsLength) {
-      const timer = setTimeout(() => {
-        if (containerRef.current) {
-          containerRef.current.scrollTop = containerRef.current.scrollHeight;
-        }
-      }, 150);
-      setPrevRunsLength(runs.length);
-      return () => clearTimeout(timer);
-    }
-  }, [runs, prevRunsLength]);
-
-  useEffect(() => {
-    if (lastItemRef.current && runs.length > 0) {
-      lastItemRef.current.scrollIntoView({ behavior: 'smooth' });
-    }
-  }, [runs]);
+    setTimeout(() => {
+      if (runs.length > 0 && scrollContainerRef?.current) {
+        scrollContainerRef.current?.scrollTo({
+          top: scrollContainerRef.current.scrollHeight,
+          behavior: 'smooth',
+        });        
+      }
+    }, 500);
+  }, [runs, scrollContainerRef]);  
 
   const getProgress = (value: number, total: number) => {
     return (value / total) * 100
@@ -180,13 +166,11 @@ export const AiJobRuns: React.FC<AiJobRunsProps> = ({
 
   return (
     <div 
-      ref={containerRef} 
-      className="flex flex-col gap-2 w-full justify-center overflow-auto max-h-[600px]"
+      className="relative flex flex-col gap-2 w-full justify-center overflow-auto max-h-[600px] overscroll-contain"
     >
-     {runs?.map((run, i) => (
+      {runs?.map((run, i) => (
         <div 
           key={`${run.job_id}-${run.id}`}
-          ref={i === runs.length - 1 ? lastItemRef : null}
           className={`bg-white rounded-xl px-4 py-2.5 w-full flex flex-col gap-2 justify-start flex-shrink-0 snap-start`}
         >
           <div className="flex justify-between items-center gap-2">
