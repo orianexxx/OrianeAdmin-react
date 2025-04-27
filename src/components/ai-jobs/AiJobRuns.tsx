@@ -26,6 +26,7 @@ interface AiJobRunsProps {
   setTotalFailed: React.Dispatch<React.SetStateAction<Record<string, number>>>;
   setTotalWarnings: React.Dispatch<React.SetStateAction<Record<string, number>>>;
   setTotalSeconds: React.Dispatch<React.SetStateAction<Record<string, number>>>;
+  setLastPublishedDates: React.Dispatch<React.SetStateAction<Record<string, Date>>>;
 }
 
 export const AiJobRuns: React.FC<AiJobRunsProps> = ({ 
@@ -35,7 +36,8 @@ export const AiJobRuns: React.FC<AiJobRunsProps> = ({
   setTotalProcessed,
   setTotalFailed,
   setTotalWarnings,
-  setTotalSeconds
+  setTotalSeconds,
+  setLastPublishedDates,
 }) => {
   const { get } = useApi();
   const { copyToClipboard } = useClipboard();
@@ -69,12 +71,16 @@ export const AiJobRuns: React.FC<AiJobRunsProps> = ({
         [jobId]: jobTotalWarnings
       }));
       const jobTotalSeconds = res.reduce((acc, run) => acc + (run.finished_at 
-        ? new Date(run.finished_at).getTime() - new Date(run.created_at).getTime() : 
-        new Date().getTime() - new Date(run.created_at).getTime()
+        ? new Date(run.finished_at).getTime() - new Date(run.started_at || run.created_at).getTime() : 
+        new Date().getTime() - new Date(run.started_at || run.created_at).getTime()
       ), 0);
       setTotalSeconds(prevSeconds => ({
         ...prevSeconds,
         [jobId]: Math.round(jobTotalSeconds / 1000)
+      }));
+      setLastPublishedDates(prevDates => ({
+        ...prevDates,
+        [jobId]: runs.find(run => run.last_published_date)?.last_published_date || publishedDate
       }));
     };
     fetchRuns();

@@ -164,7 +164,7 @@ export function ExtractionButton() {
         setIsLaunching(false);
       }
     }
-  }, [effectiveProcessRunning, currentProgress, extractionStatus, isToday, ALLOW_MULTIPLE_PER_DAY]);
+  }, [currentProgress]);
 
   const isButtonDisabled = isLaunching || ((!ALLOW_MULTIPLE_PER_DAY) && isToday);
 
@@ -179,39 +179,28 @@ export function ExtractionButton() {
       id: loadingToastId,
       description: `Preparing to start extraction...`,
     });
-    
     try {
       await new Promise(resolve => setTimeout(resolve, 100));
-      
       const response = await get.runExtractVideosAll();
-      
       toast.dismiss(loadingToastId);
-      
       await new Promise(resolve => setTimeout(resolve, 50));
-      
       if (response && response.dispatched !== undefined && response.total !== undefined) {
         const successMessage = `Extraction launched successfully`;
         const descriptionMessage = `Dispatched ${response.dispatched.toLocaleString()} items with ${response.total - response.dispatched} errors.`;
-        
         toast.success(successMessage, {
           description: descriptionMessage,
-        });
-        
+        });        
         setExtractionStatus("running");
       } else {
         toast.error(`Extraction launch failed`, {
           description: `Failed to start extraction. Please try again.`,
         });
-        
         setIsLaunching(false);
       }
     } catch (error) {
-      console.error(`Failed to launch extraction:`, error);
-      
+      console.error(`Failed to launch extraction:`, error);      
       toast.dismiss(loadingToastId);
-      
       await new Promise(resolve => setTimeout(resolve, 50));
-      
       toast.error(`Extraction launch failed`, {
         description: `Failed to start extraction. Please try again.`,
       });
@@ -238,9 +227,8 @@ export function ExtractionButton() {
         console.error("Error fetching last extraction timestamp:", error);
       }
     };
-    
     fetchLastExtractionTimestamp();
-  }, [get]);
+  }, []);
 
   return (
     <div className="flex flex-col items-end gap-2">

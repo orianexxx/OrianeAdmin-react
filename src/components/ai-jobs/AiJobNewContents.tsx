@@ -4,9 +4,10 @@ import useApi from "@/hooks/useApi";
 
 interface AiJobNewContentsProps {
   jobId: string;
+  setAiJobNewContents: React.Dispatch<React.SetStateAction<Record<string, number>>>;
 }
 
-export function AiJobNewContents({ jobId }: AiJobNewContentsProps) {
+export function AiJobNewContents({ jobId, setAiJobNewContents }: AiJobNewContentsProps) {
   const { get } = useApi();
   const [isLoading, setIsLoading] = useState(true);
   const [newContents, setNewContents] = useState<number>(0);
@@ -15,6 +16,10 @@ export function AiJobNewContents({ jobId }: AiJobNewContentsProps) {
     setIsLoading(true);
     get.aiJobNewContents(jobId).then((data) => {
       setNewContents(data.total);
+      setAiJobNewContents((prev) => ({
+        ...prev,
+        [jobId]: data.total
+      }));
       setIsLoading(false);
     });
   }, [jobId]);

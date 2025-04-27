@@ -50,7 +50,7 @@ import { AiJobRuns } from "./AiJobRuns";
 import { AiJobNewContents } from "./AiJobNewContents";
 import { AiJobUsername } from "./AiJobUsername";
 
-const LIMIT = 25;
+const LIMIT = 10;
 
 export default function AiJobsTable() {
   const api = useApi();
@@ -73,6 +73,8 @@ export default function AiJobsTable() {
   const [totalFailed, setTotalFailed] = useState<Record<string, number>>({});
   const [totalWarnings, setTotalWarnings] = useState<Record<string, number>>({});
   const [totalSeconds, setTotalSeconds] = useState<Record<string, number>>({});
+  const [aiJobNewContents, setAiJobNewContents] = useState<Record<string, number>>({});
+  const [lastPublishedDates, setLastPublishedDates] = useState<Record<string, Date>>({});
 
   const fetchAiJobs = async (
     offset = 0,
@@ -141,9 +143,13 @@ export default function AiJobsTable() {
   const startAiJob = async (monitored_video_code: string, model: string, useGpu: boolean = false) => {
     try {
       const res = await api.post.startAiJob(monitored_video_code, model, useGpu);
-      console.log({res});
+      if (res) {
+        toast.success(`Started a new AI job for ${monitored_video_code}`);
+        refresh();
+      }
     } catch (error) {
       console.error(error);
+      toast.error(`Error starting AI job for ${monitored_video_code}. Please try again.`);
     }
   };
 
@@ -400,7 +406,7 @@ export default function AiJobsTable() {
                                 </div>
                               </div>
                             </div>
-                            <AiJobNewContents jobId={item.id} />
+                            <AiJobNewContents jobId={item.id} setAiJobNewContents={setAiJobNewContents} />
                           </div>
                         </TableCell>
                         {/* Runs */}
@@ -418,6 +424,7 @@ export default function AiJobsTable() {
                                 setTotalFailed={setTotalFailed}
                                 setTotalWarnings={setTotalWarnings}
                                 setTotalSeconds={setTotalSeconds}
+                                setLastPublishedDates={setLastPublishedDates}
                               />
                             </div>
                           </div>
@@ -549,6 +556,8 @@ export default function AiJobsTable() {
         onClose={() => setRerunModalOpen(false)}
         jobId={selectedJobId}
         runAiJob={runAiJob}
+        aiJobNewContents={aiJobNewContents[selectedJobId]}
+        lastPublishedDate={lastPublishedDates[selectedJobId]}
       />
       <ConfirmationModal
         open={isDeleteModalOpen}

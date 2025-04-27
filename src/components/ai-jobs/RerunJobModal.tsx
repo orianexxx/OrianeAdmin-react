@@ -1,39 +1,44 @@
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-// import { ContentStatusDisplay } from "@/components/content/ui/ContentStatusDisplay";
 import { useState, useEffect } from "react";
 import { LoadingSpinner } from "@/components/common/LoadingSpinner";
 import useApi from "@/hooks/useApi";
+import { Rocket } from "lucide-react";
 
 interface RerunJobModalProps {
   isOpen: boolean;
   onClose: () => void;
   jobId: string;
   runAiJob: (id: string) => Promise<void>;
+  aiJobNewContents: number;
+  lastPublishedDate: Date;
 }
 
-export function RerunJobModal({ isOpen, onClose, jobId, runAiJob }: RerunJobModalProps) {
-  const [loading, setLoading] = useState(true);
-  // const [newContentsCount, setNewContentsCount] = useState(0);
+export function RerunJobModal({
+  isOpen,
+  onClose,
+  jobId,
+  runAiJob,
+  aiJobNewContents,
+  lastPublishedDate,
+}: RerunJobModalProps) {
   const { get } = useApi();
+  const [loading, setLoading] = useState(true);
+  const [estimatedCost, setEstimatedCost] = useState(0);
 
   useEffect(() => {
     if (isOpen && jobId) {
-      fetchNewContentsCount();
+      fetchEstimatedCost();
     }
   }, [isOpen, jobId]);
 
-  const fetchNewContentsCount = async () => {
+  const fetchEstimatedCost = async () => {
     setLoading(true);
     try {
-      // const totalRes = await get.getJobTotalProcessedVideos(jobId);
-      // const progressRes = await get.getAnalysisProgress(jobId);
-      
-      // if (totalRes && progressRes) {
-      //   setNewContentsCount(progressRes.total - totalRes.total);
-      // }
+      const cost = await get.aiJobEstimatedCost(jobId);
+      setEstimatedCost(cost);
     } catch (error) {
-      console.error("Error fetching new contents count:", error);
+      console.error("Error fetching estimated cost:", error);
     } finally {
       setLoading(false);
     }
@@ -47,36 +52,47 @@ export function RerunJobModal({ isOpen, onClose, jobId, runAiJob }: RerunJobModa
     onClose();
   };
 
+  const formatDate = (date: Date) => {
+    return new Date(date)?.toLocaleDateString('en-US', 
+      { year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' }
+    );
+  };
+
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>Rerun Job Analysis</DialogTitle>
         </DialogHeader>
-        <div className="space-y-4 py-4">
+        <div className="py-2">
           {loading ? (
             <div className="flex justify-center py-4">
               <LoadingSpinner size="md" />
             </div>
           ) : (
-            <>
-              <div className="flex flex-col space-y-2">
-                <span className="text-sm text-gray-600">New contents detected:</span>
-                {/* <div className="text-2xl font-semibold">{newContentsCount.toLocaleString()}</div> */}
+            <div className="space-y-2">
+              <div className="flex space-x-2 w-full">
+                <span className="text-sm text-gray-600">Last published date:</span>
+                <span className="text-sm font-semibold">{formatDate(lastPublishedDate)}</span>
               </div>
-              {/* <ContentStatusDisplay progress="0%" /> */}
-              <div className="text-sm text-gray-500">
-                Starting a new analysis will process all new content since the last run.
+              <div className="flex space-x-2 w-full">
+                <span className="text-sm text-gray-600">New videos detected:</span>
+                <span className="text-sm font-semibold">{aiJobNewContents?.toLocaleString()}</span>
               </div>
-            </>
+              <div className="flex space-x-2 w-full">
+                <span className="text-sm text-gray-600">Estimated cost:</span>
+                <span className="text-sm font-semibold">${estimatedCost?.toFixed(2)}</span>
+              </div>
+            </div>
           )}
         </div>
-        <div className="flex justify-end space-x-2">
+        <div className="flex justify-end space-x-2 -mt-2">
           <Button variant="outline" onClick={onClose}>
             Cancel
           </Button>
           <Button onClick={handleConfirm} disabled={loading}>
-            Start Analysis
+            <Rocket className="w-4 h-4" />
+            Rerun Job
           </Button>
         </div>
       </DialogContent>
