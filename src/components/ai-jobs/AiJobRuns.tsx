@@ -119,7 +119,7 @@ export const AiJobRuns: React.FC<AiJobRunsProps> = ({ jobId, publishedDate }) =>
   }
 
   return (
-    <div className="flex flex-col gap-2">
+    <div className="flex flex-col gap-2 w-full justify-center">
      {runs?.reverse().map((run, i) => (
           <div 
             key={`${run.job_id}-${run.id}`} 
@@ -158,19 +158,19 @@ export const AiJobRuns: React.FC<AiJobRunsProps> = ({ jobId, publishedDate }) =>
                 textSize="text-xs"
               />
               <div className="flex justify-between items-center gap-1 mt-2">
-                <div className="min-w-20 border border-gray-200 rounded-full px-1 py-0.5 flex items-center gap-1">
+                <div className="min-w-20 lg:min-w-24 border border-gray-200 rounded-full px-1 py-0.5 flex items-center gap-1">
                   <Check className="h-3 w-3 text-green-500" />
                   <span className="text-xs text-gray-700">
                     {run.comparisons_processed.toLocaleString()}
                   </span>
                 </div>
-                <div className="min-w-16 border border-gray-200 rounded-full px-1 py-0.5 flex items-center gap-1">
+                <div className="min-w-16 lg:min-w-20 border border-gray-200 rounded-full px-1 py-0.5 flex items-center gap-1">
                   <AlertTriangle className="h-3 w-3 text-yellow-500" />
                   <span className="text-xs text-gray-700">
                     {run.warnings_count.toLocaleString()}
                   </span>
                 </div>
-                <div className="min-w-16 border border-gray-200 rounded-full px-1 py-0.5 flex items-center gap-1">
+                <div className="min-w-16 lg:min-w-20 border border-gray-200 rounded-full px-1 py-0.5 flex items-center gap-1">
                   <Bug className="h-3 w-3 text-red-500" />
                   <span className="text-xs text-gray-700">
                     {run.comparisons_failed.toLocaleString()}

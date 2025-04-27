@@ -273,8 +273,8 @@ export default function AiJobsTable() {
                     <TableHead className="text-center whitespace-nowrap w-16">Id</TableHead>
                     <TableHead className="text-center whitespace-nowrap">Monitored Code</TableHead>
                     <TableHead className="text-center whitespace-nowrap">Monitored Video</TableHead>
-                    <TableHead className="text-center min-w-96">Job Details</TableHead>
-                    <TableHead className="text-center min-w-64">Runs</TableHead>
+                    <TableHead className="text-center min-w-96 max-w-96">Job Details</TableHead>
+                    <TableHead className="text-center min-w-64 max-w-80">Runs</TableHead>
                     <TableHead className="text-center whitespace-nowrap">Similarity Threshold</TableHead>
                     <TableHead className="text-center whitespace-nowrap">Actions</TableHead>
                   </TableRow>
@@ -332,85 +332,87 @@ export default function AiJobsTable() {
                           </div>
                         </TableCell>
                         {/* Job Details */}
-                        <TableCell className="text-center relative space-y-2 align-top pt-5 px-2 xs:px-4 sm:px-6 lg:px-8">
-                          <div className="-ml-1 flex justify-between w-full">
+                        <TableCell className="text-center relative space-y-2 align-top pt-5 px-2 sm:px-4 lg:px-6 xl:px-8">
+                          <div className="max-w-96  w-full">
+                            <div className="-ml-1 flex justify-between w-full">
+                              <div className="flex">
+                                <div className="">
+                                  <div className="ml-1 text-xs text-start text-gray-700 py-1 font-mono font-medium">
+                                    Model
+                                  </div>
+                                  <div className="flex items-center justify-start">
+                                    {getModelBadge(item.model)}
+                                  </div>
+                                </div>
+                                <div className="ml-3">
+                                  <div className="ml-1 text-xs text-start text-gray-700 py-1 font-mono font-medium">
+                                    GPU
+                                  </div>
+                                  <Badge
+                                    variant="outline"
+                                    className="bg-gray-50 text-gray-600 border-gray-200 px-2.5 py-1 font-mono text-xs !m-0 !-my-0"
+                                  >
+                                    {item.use_gpu ? "YES" : "NO"}
+                                  </Badge>
+                                </div>
+                              </div>
+                            {/* <div className="">
+                              <div className="ml-0.5 text-xs text-start text-gray-700 py-1 font-mono font-medium">
+                                State
+                              </div>
+                              <AnalysisState
+                                jobId={item.id}
+                                setJobIdState={handleJobStateUpdate}
+                              />
+                            </div> */}
+                            </div>
+                            <div className="flex pt-2">
+                              <div className="text-xs text-start text-gray-700 py-1 font-mono font-medium">
+                                Created at:
+                              </div>
+                              <span className="text-[13px] ml-2 text-gray-700">
+                                {new Intl.DateTimeFormat('en-US', {
+                                  dateStyle: 'full',
+                                  timeStyle: 'short'
+                                }).format(new Date(item.created_at))}
+                              </span>
+                            </div>
                             <div className="flex">
-                              <div className="">
-                                <div className="ml-1 text-xs text-start text-gray-700 py-1 font-mono font-medium">
-                                  Model
+                              <div className="text-xs text-start text-gray-700 font-mono font-medium">
+                                Estimated cost:
                               </div>
-                              <div className="flex items-center justify-start">
-                                {getModelBadge(item.model)}
-                              </div>
+                              <span className="text-sm ml-2 text-gray-800">
+                                💵 $77.7
+                                {/* {Math.round(item.cost_estimations.reduce((acc, curr) => acc + curr, 0)*100)/100
+                                  || Math.round(Number(getAnalysisExpCost(item.end_videos.reduce((acc, curr) => acc + curr, 0)))*100)/100} */}
+                              </span>
                             </div>
-                            <div className="ml-3">
-                              <div className="ml-1 text-xs text-start text-gray-700 py-1 font-mono font-medium">
-                                GPU
-                              </div>
-                              <Badge
-                                variant="outline"
-                                className="bg-gray-50 text-gray-600 border-gray-200 px-2.5 py-1 font-mono text-xs !m-0 !-my-0"
-                              >
-                                {item.use_gpu ? "YES" : "NO"}
-                              </Badge>
+                            {/* <div className="">
+                              <AnalysisProgress
+                                id={item.id}
+                                state={jobStates[item.id]}
+                                setNewContents={setNewContents}
+                                newContents={newContents}
+                              />
+                            </div> */}
+                            <div className="pt-1 w-full text-start flex items-center">
+                              <span className="text-xs text-start text-gray-700 py-1 font-mono font-medium">
+                                New contents:
+                              </span>
+                              <BarChart2 className="h-4 w-4 text-gray-400 ml-2 -mt-1" />
+                              <span className="text-sm ml-2 text-gray-800 font-semibold -mt-0.5">
+                                {newContents[item.id]?.toLocaleString()} <span className="text-xs font-normal">new videos ready to be analyzed</span>
+                              </span>
                             </div>
-                          </div>
-                          {/* <div className="">
-                            <div className="ml-0.5 text-xs text-start text-gray-700 py-1 font-mono font-medium">
-                              State
-                            </div>
-                            <AnalysisState
-                              jobId={item.id}
-                              setJobIdState={handleJobStateUpdate}
-                            />
-                          </div> */}
-                          </div>
-                          <div className="flex pt-2">
-                            <div className="text-xs text-start text-gray-700 py-1 font-mono font-medium">
-                              Created at:
-                            </div>
-                            <span className="text-[13px] ml-2 text-gray-700">
-                              {new Intl.DateTimeFormat('en-US', {
-                                dateStyle: 'full',
-                                timeStyle: 'short'
-                              }).format(new Date(item.created_at))}
-                            </span>
-                          </div>
-                          <div className="flex">
-                            <div className="text-xs text-start text-gray-700 font-mono font-medium">
-                              Estimated cost:
-                            </div>
-                            <span className="text-sm ml-2 text-gray-800">
-                              💵 $77.7
-                              {/* {Math.round(item.cost_estimations.reduce((acc, curr) => acc + curr, 0)*100)/100
-                                || Math.round(Number(getAnalysisExpCost(item.end_videos.reduce((acc, curr) => acc + curr, 0)))*100)/100} */}
-                            </span>
-                          </div>
-                          {/* <div className="">
-                            <AnalysisProgress
-                              id={item.id}
-                              state={jobStates[item.id]}
-                              setNewContents={setNewContents}
-                              newContents={newContents}
-                            />
-                          </div> */}
-                          <div className="pt-1 w-full text-start flex items-center">
-                            <span className="text-xs text-start text-gray-700 py-1 font-mono font-medium">
-                              New contents:
-                            </span>
-                            <BarChart2 className="h-4 w-4 text-gray-400 ml-2 -mt-1" />
-                            <span className="text-sm ml-2 text-gray-800 font-semibold -mt-0.5">
-                              {newContents[item.id]?.toLocaleString()} <span className="text-xs font-normal">new videos ready to be analyzed</span>
-                            </span>
                           </div>
                         </TableCell>
                         {/* Runs */}
-                        <TableCell className="text-center relative align-top pt-5 px-2 xs:px-4 sm:px-6 lg:px-8">
+                        <TableCell className="text-center relative align-top pt-5 px-2 sm:px-4 lg:px-6 xl:px-8 flex justify-center">
                           <div 
                             className="h-44 w-full border border-gray-200 rounded-xl p-1 overflow-hidden overflow-y-scroll
-                              scrollbar-thin scrollbar-thumb-gray-200 scrollbar-track-transparent space-y-2"
+                              scrollbar-thin scrollbar-thumb-gray-200 scrollbar-track-transparent space-y-2 max-w-80 justify-center"
                           >
-                            <div className="relative space-y-2 flex flex-col justify-start align-top w-full">
+                            <div className="relative space-y-2 flex flex-col align-top w-full justify-center">
                               <AiJobRuns jobId={item.id} publishedDate={item.published_date} />
                             </div>
                           </div>
