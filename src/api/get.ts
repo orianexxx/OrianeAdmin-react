@@ -115,8 +115,24 @@ const apiGet = (
     return await apiCall(apiClient, url, navigate);
   };
 
-  const getContentsCount = async (): Promise<{ total: number }> => {
+  const getContentsCount = async (): Promise<number> => {
     return await apiCall(apiClient, `/api/content/all/count`, undefined, "GET");
+  };
+
+  const getMonitoredContentsCount = async (): Promise<number> => {
+    return await apiCall(apiClient, `/api/content/monitored/count`, undefined, "GET");
+  };
+
+  const getWatchedContentsCount = async (): Promise<number> => {
+    return await apiCall(apiClient, `/api/content/watched/count`, undefined, "GET");
+  };
+
+  const getContentsDownloadedCount = async (): Promise<number> => {
+    return await apiCall(apiClient, `/api/content/all/downloaded/count`, undefined, "GET");
+  };
+
+  const getContentsExtractedCount = async (): Promise<number> => {
+    return await apiCall(apiClient, `/api/content/all/extracted/count`, undefined, "GET");
   };
 
   const fetchAIResults = async (
@@ -261,17 +277,17 @@ const apiGet = (
     return await apiCall(apiClient, url, navigate, "GET");
   };
 
-  const watchedVideosStatsByShortcode = async (
+  const videosToCompareStatsByShortcode = async (
     shortcode: string
   ): Promise<{
     published_at: Date;
-    watched_videos: number;
-    fetched: number;
+    total: number;
+    downloaded: number;
     extracted: number;
   }> => {
     return await apiCall(
       apiClient,
-      `/api/ai-jobs/watched-videos-stats/${shortcode}`,
+      `/api/ai-jobs/videos-to-compare-stats/${shortcode}`,
       undefined,
       "GET"
     );
@@ -366,6 +382,7 @@ const apiGet = (
   const getRunExtractVideosAllProgress = async (): Promise<{
     total: number;
     extracted: number;
+    downloaded: number;
     progress: number;
   }> => {
     return await apiCall(
@@ -575,6 +592,10 @@ const apiGet = (
     getMediaInfoById,
     fetchContent,
     getContentsCount,
+    getMonitoredContentsCount,
+    getWatchedContentsCount,
+    getContentsDownloadedCount,
+    getContentsExtractedCount,
     fetchAIResults,
     fetchAIMatches,
     getNumberOfMatches,
@@ -586,7 +607,7 @@ const apiGet = (
     refreshWatchedContentByUser,
     monitoredVideosByUsernamesOrCodes,
     allVideoCodes,
-    watchedVideosStatsByShortcode,
+    videosToCompareStatsByShortcode,
     verifyExtractionByCode,
     runExtractVideosByCode,
     getRunExtractVideosByCodeProgress,

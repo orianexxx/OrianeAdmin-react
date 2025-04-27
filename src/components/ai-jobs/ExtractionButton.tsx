@@ -30,6 +30,7 @@ export function ExtractionButton({
   const [currentProgress, setCurrentProgress] = useState<number>(0);
   const [total, setTotal] = useState<number>(0);
   const [extracted, setExtracted] = useState<number>(0);
+  const [downloaded, setDownloaded] = useState<number>(0);
   const [extractionStatus, setExtractionStatus] = useState<
     "running" | "completed" | "ready"
   >("ready");
@@ -74,6 +75,7 @@ export function ExtractionButton({
           setCurrentProgress(progressData.progress);
           setTotal(progressData.total);
           setExtracted(progressData.extracted);
+          setDownloaded(progressData.downloaded);
         }
       } catch (error) {
         console.error("Error fetching extraction progress:", error);
@@ -381,6 +383,12 @@ export function ExtractionButton({
                       <div className="flex justify-between text-xs pt-1">
                         <span>Total videos acquired:</span>
                         <span className="font-medium">{total.toLocaleString()}
+                          <span className="font-normal"> videos</span>
+                        </span>
+                      </div>
+                      <div className="flex justify-between text-xs pt-1">
+                        <span>Total videos downloaded:</span>
+                        <span className="font-medium">{downloaded.toLocaleString()}
                           <span className="font-normal"> videos</span>
                         </span>
                       </div>

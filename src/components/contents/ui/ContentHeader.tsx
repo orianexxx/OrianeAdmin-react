@@ -16,6 +16,7 @@ interface ContentHeaderProps {
   refreshingContentCode: string | null;
   progress: string;
   total: number;
+  downloaded: number;
   usersTotal: number;
   usersUpdated: number;
   onUpdate: () => Promise<{ success: boolean; dispatched: number; total: number } | undefined>;
@@ -70,6 +71,7 @@ export function ContentHeader({
   type,
   progress,
   total,
+  downloaded,
   usersTotal,
   usersUpdated,
   onUpdate,
@@ -236,7 +238,7 @@ export function ContentHeader({
       if (response && response.success) {
         // Show success toast with the API response details
         toast.success("Acquisition launched successfully", {
-          description: `Dispatched ${response.dispatched.toLocaleString()} watched users with ${response.total - response.dispatched} errors.`,
+          description: `Dispatched ${response.dispatched?.toLocaleString()} watched users with ${response.total - response.dispatched} errors.`,
         });
         // Force UI update with useState to trigger immediate re-render
         setLocalStatus("ongoing");
@@ -357,19 +359,25 @@ export function ContentHeader({
                           <ProgressBar value={acquisitionProgress} />
                           <div className="flex justify-between text-xs pt-2">
                             <span className="text-gray-700">Total watched content acquired:</span>
-                            <span className="font-medium">{total.toLocaleString()}
+                            <span className="font-medium">{total?.toLocaleString()}
+                              <span className="font-normal"> videos</span>
+                            </span>
+                          </div>
+                          <div className="flex justify-between text-xs pt-1">
+                            <span className="text-gray-700">Downloaded content:</span>
+                            <span className="font-medium">{downloaded?.toLocaleString()}
                               <span className="font-normal"> videos</span>
                             </span>
                           </div>
                           <div className="flex justify-between text-xs pt-1">
                             <span className="text-gray-700">Watched users updated:</span>
-                            <span className="font-medium">{usersUpdated.toLocaleString()}
+                            <span className="font-medium">{usersUpdated?.toLocaleString()}
                               <span className="font-normal"> users</span>
                             </span>
                           </div>
                           <div className="flex justify-between text-xs pt-1">
                             <span className="text-gray-700">Watched users not updated:</span>
-                            <span className="font-medium">{(usersTotal - usersUpdated).toLocaleString()}
+                            <span className="font-medium">{(usersTotal - usersUpdated)?.toLocaleString()}
                               <span className="font-normal"> users</span>
                             </span>
                           </div>

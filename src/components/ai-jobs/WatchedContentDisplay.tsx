@@ -5,7 +5,8 @@ import useApi from '@/hooks/useApi';
 
 interface WatchedContentInfo {
   published_at: Date;
-  watched_videos: number;
+  total: number;
+  downloaded: number;
   extracted: number;
 }
 
@@ -13,7 +14,7 @@ interface WatchedContentDisplayProps {
   monitoredVideo: string;
   isLoading: boolean;
   setIsLoading: (isLoading: boolean) => void;
-  onStatsUpdate?: (stats: { watched_videos: number; fetched: number; extracted: number }) => void;
+  onStatsUpdate?: (stats: { total: number; downloaded: number; extracted: number }) => void;
   getEstimatedCost: (num_of_videos: number) => Promise<number>;
 }
 
@@ -37,14 +38,14 @@ export const WatchedContentDisplay: React.FC<WatchedContentDisplayProps> = ({
     setIsLoading(true);
     setError(null);
     try {
-      const info = await get.watchedVideosStatsByShortcode(monitoredVideo);
+      const info = await get.videosToCompareStatsByShortcode(monitoredVideo);
       setWatchedContentInfo(info);
       onStatsUpdate?.({
-        watched_videos: info.watched_videos,
-        fetched: info.fetched,
+        total: info.total,
+        downloaded: info.downloaded,
         extracted: info.extracted
       });
-      const cost = await getEstimatedCost(info.watched_videos);
+      const cost = await getEstimatedCost(info.total);
       setEstimatedCost(cost);
     } catch (error) {
       console.error("Error fetching watched content:", error);

@@ -31,7 +31,9 @@ export const NewAiJobModal: React.FC<NewJobModalProps> = ({
   const [gpu, setGpu] = useState(false);
   const [isSelectMonitoredModalOpen, setIsSelectMonitoredModalOpen] = useState(false);
   const [watchedStats, setWatchedStats] = useState<{ 
-    watched_videos: number; fetched: number; extracted: number 
+    total: number; 
+    downloaded: number; 
+    extracted: number 
   } | null>(null);
   const [submitLoading, setSubmitLoading] = useState(false);
   const [singleComparisonCost, setSingleComparisonCost] = useState(0);
@@ -161,7 +163,7 @@ export const NewAiJobModal: React.FC<NewJobModalProps> = ({
                   </svg>
                   Submitting...
                 </div>
-              ) : watchedStats?.watched_videos
+              ) : watchedStats?.extracted
                 ? `Analyze ${watchedStats?.extracted?.toLocaleString()} videos.`
                 : 'Fill in all fields'
               }
