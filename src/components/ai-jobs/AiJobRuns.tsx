@@ -27,7 +27,8 @@ interface AiJobRunsProps {
   setTotalWarnings: React.Dispatch<React.SetStateAction<Record<string, number>>>;
   setTotalSeconds: React.Dispatch<React.SetStateAction<Record<string, number>>>;
   setLastPublishedDates: React.Dispatch<React.SetStateAction<Record<string, Date>>>;
-  scrollContainerRef: React.RefObject<HTMLDivElement>; 
+  scrollContainerRef: React.RefObject<HTMLDivElement>;
+  scrollDelay: number;
 }
 
 export const AiJobRuns: React.FC<AiJobRunsProps> = ({ 
@@ -40,6 +41,7 @@ export const AiJobRuns: React.FC<AiJobRunsProps> = ({
   setTotalSeconds,
   setLastPublishedDates,
   scrollContainerRef,
+  scrollDelay,
 }) => {
   const { get } = useApi();
   const { copyToClipboard } = useClipboard();
@@ -93,8 +95,8 @@ export const AiJobRuns: React.FC<AiJobRunsProps> = ({
           behavior: 'smooth',
         });        
       }
-    }, 500);
-  }, [runs, scrollContainerRef]);  
+    }, scrollDelay);
+  }, [runs]);  
 
   const getProgress = (value: number, total: number) => {
     return (value / total) * 100

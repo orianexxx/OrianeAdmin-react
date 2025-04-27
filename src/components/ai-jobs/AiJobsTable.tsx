@@ -273,7 +273,7 @@ export default function AiJobsTable() {
                       </TableCell>
                     </TableRow>
                   ) : jobs.length > 0 ? (
-                    jobs.map((item) => (
+                    jobs.map((item, i) => (
                       <TableRow key={item.id} className="hover:bg-gray-50">
                         {/* ID */}
                         <TableCell className="text-center relative p-1 w-16">
@@ -430,6 +430,7 @@ export default function AiJobsTable() {
                                 setTotalSeconds={setTotalSeconds}
                                 setLastPublishedDates={setLastPublishedDates}
                                 scrollContainerRef={{ current: containerRefs.current[item.id] }}
+                                scrollDelay={(i * 250) + 500}
                                 />
                             </div>
                           </div>
