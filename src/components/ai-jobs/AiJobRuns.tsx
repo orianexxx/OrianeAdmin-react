@@ -1,0 +1,263 @@
+import React, { useState, useEffect } from 'react';
+import { 
+  // Calendar,
+  ArrowRight,
+  AlertTriangle,
+  Bug,  
+  Check,
+  Copy,
+  CheckCircle
+} from 'lucide-react';
+// import { Pickaxe } from 'lucide-react';
+// import { JobDuration } from './JobDuration';
+import { Button } from '@/components/ui/button';
+import { Tooltip, TooltipTrigger, TooltipContent } from '@/components/ui/tooltip';
+import { ProgressBar } from '@/components/common/ProgressBar';
+import { useClipboard } from '@/hooks/useClipboard';
+import useApi from '@/hooks/useApi';
+
+interface AiJobRunsProps {
+  jobId: string;
+  publishedDate: Date;
+}
+
+export const AiJobRuns: React.FC<AiJobRunsProps> = ({ jobId, publishedDate }) => {
+  const { get } = useApi();
+  const { copyToClipboard } = useClipboard();
+  const [runs, setRuns] = useState<AiJobRuns>([]);
+
+  // id: string;
+  // created_at: Date;
+  // job_id: string;
+  // comparisons_to_process: number;
+  // comparisons_processed: number;
+  // comparisons_failed: number;
+  // last_video_code: string | null;
+  // last_published_date: Date | null;
+  // started_at: Date | null;
+  // finished_at: Date | null;
+  // state: AiJobState;
+
+  useEffect(() => {
+    const fetchRuns = async () => {
+      const res = await get.aiJobRuns(jobId);
+      setRuns(res);
+    };
+    fetchRuns();
+  }, [jobId]);
+
+  const getProgress = (run: AiJobRun) => {
+    return (run.comparisons_processed + run.comparisons_failed) / run.comparisons_to_process * 100
+  }
+
+  const formatTimeDifference = (startDate?: Date, endDate?: Date): string => {
+    if (!startDate || !endDate) return '';
+    
+    const diffMs = new Date(endDate).getTime() - new Date(startDate).getTime();
+    if (diffMs < 0) return '';
+    
+    const seconds = Math.floor((diffMs / 1000) % 60);
+    const minutes = Math.floor((diffMs / (1000 * 60)) % 60);
+    const hours = Math.floor((diffMs / (1000 * 60 * 60)) % 24);
+    const days = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+    
+    const parts = [];
+    if (days > 0) parts.push(`${days}d`);
+    if (hours > 0) parts.push(`${hours}h`);
+    if (minutes > 0) parts.push(`${minutes}m`);
+    if (seconds > 0) parts.push(`${seconds}s`);
+    
+    return parts.join(' ') || '0s';
+  };
+
+  const formatDate = (date?: Date | null): string => {
+    if (!date) return 'N/A';
+    
+    try {
+      // Convert to Date object if it's not already
+      const dateObj = new Date(date);
+      
+      // Format: "May 15, 2023 at 14:32:18"
+      const options: Intl.DateTimeFormatOptions = {
+        year: 'numeric',
+        month: 'short',
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        hour12: false
+      };
+      
+      return new Intl.DateTimeFormat('en-US', options).format(dateObj);
+    } catch {
+      return 'Invalid date';
+    }
+  };
+
+  // const get
+
+  return (
+    <div className="flex flex-col gap-2">
+     {runs?.reverse().map((run, i) => (
+          <div 
+            key={`${run.job_id}-${run.id}`} 
+            className={`bg-white rounded-xl px-4 py-2 w-full flex flex-col gap-2 justify-start flex-shrink-0 snap-start`}
+          >
+            <div className="flex justify-between items-center gap-2">
+              <div className="font-mono text-sm text-start">
+                #{i + 1}
+              </div>
+              <div className="">
+                <span className="text-sm text-gray-700 font-mono">
+                  {run.state}
+                </span>
+              </div>
+              <div>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="h-6 w-6"
+                      onClick={() => copyToClipboard(run.id)}
+                    >
+                      <Copy className="!h-3 !w-3" />
+                    </Button>
+                  </TooltipTrigger>
+                  <TooltipContent side="bottom" align="center" className="bg-gray-800">
+                    Copy ID: {run.id}
+                  </TooltipContent>
+                </Tooltip>
+              </div>
+            </div>
+            <div className="items-center w-full justify-start text-[14px] text-gray-600">
+              <ProgressBar 
+                value={getProgress(run)}
+                label={`Total: ${run.comparisons_to_process.toLocaleString()}`}
+                height="h-1"
+                textSize="text-xs"
+              />
+              <div className="flex justify-between items-center gap-1 mt-2">
+                <div className="min-w-20 border border-gray-200 rounded-full px-1 py-0.5 flex items-center gap-1">
+                  <Check className="h-3 w-3 text-green-500" />
+                  <span className="text-xs text-gray-700">
+                    {run.comparisons_processed.toLocaleString()}
+                  </span>
+                </div>
+                <div className="min-w-16 border border-gray-200 rounded-full px-1 py-0.5 flex items-center gap-1">
+                  <AlertTriangle className="h-3 w-3 text-yellow-500" />
+                  <span className="text-xs text-gray-700">
+                    {run.warnings_count.toLocaleString()}
+                  </span>
+                </div>
+                <div className="min-w-16 border border-gray-200 rounded-full px-1 py-0.5 flex items-center gap-1">
+                  <Bug className="h-3 w-3 text-red-500" />
+                  <span className="text-xs text-gray-700">
+                    {run.comparisons_failed.toLocaleString()}
+                  </span>
+                </div>
+              </div>
+              <div className="mt-2 flex justify-between items-center">
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <div className="flex items-center gap-1">
+                      {run.created_at && <CheckCircle className="h-3 w-3 text-green-400" />}
+                      <span className="text-xs text-gray-700 cursor-pointer">
+                        Initiated
+                      </span>
+                    </div>
+                  </TooltipTrigger>
+                  <TooltipContent side="bottom" align="start" className="bg-gray-800">
+                    {formatDate(run.created_at)}
+                  </TooltipContent>
+                </Tooltip>
+                <span className="text-xs">
+                  <ArrowRight className="h-3 w-3 text-gray-400" />
+                </span>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <div className="flex items-center gap-1">
+                      {run.started_at && <CheckCircle className="h-3 w-3 text-green-400" />}
+                      <span className="text-xs text-gray-700 cursor-pointer">
+                        Started
+                      </span>
+                    </div>
+                  </TooltipTrigger>
+                  <TooltipContent side="bottom" align="center" className="bg-gray-800">
+                    {formatDate(run.started_at)} 
+                    {run.created_at && run.started_at && (
+                    <div className="text-xs">
+                      Started in {formatTimeDifference(run.created_at, run.started_at)}.
+                    </div>)}
+                  </TooltipContent>
+                </Tooltip>
+                <span className="text-xs">
+                  <ArrowRight className="h-3 w-3 text-gray-400" />
+                </span>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <div className="flex items-center gap-1">
+                      {run.finished_at && <CheckCircle className="h-3 w-3 text-green-400" />}
+                      <span className="text-xs text-gray-700 cursor-pointer">
+                        Finished
+                      </span>
+                    </div>
+                  </TooltipTrigger>
+                  <TooltipContent side="bottom" align="end" className="bg-gray-800">
+                    {formatDate(run.finished_at)}
+                    {run.started_at && run.finished_at && (
+                    <div className="text-xs">
+                      Finished in {formatTimeDifference(run.started_at, run.finished_at)}.
+                    </div>)}
+                  </TooltipContent>
+                </Tooltip>
+              </div>
+              <div className="space-y-[1px] mt-1">
+                <div className="flex justify-between items-center gap-1">
+                  <div className="text-xs">
+                    Analyzed from: 
+                  </div>
+                  <div className="text-xs">
+                    {publishedDate ? formatDate(publishedDate) : 'N/A'}
+                  </div>
+                </div>
+                <div className="flex justify-between items-center gap-1 -mt-1">
+                  <div className="text-xs">
+                    Analyzed until: 
+                  </div>
+                  <div className="text-xs">
+                    {run.last_published_date ? formatDate(run.last_published_date) : 'N/A'}
+                  </div>
+                </div>
+              </div>
+              {/* <Pickaxe className="h-4 w-4" />
+                <span className="ml-2 mr-1">{run.endVideos?.toLocaleString() || 0}</span> / {run.startVideos?.toLocaleString() || 0} 
+                <span className="ml-2 font-semibold">
+                  {getProgress(run.endVideos, run.startVideos) || 0}%
+                </span>
+              </div>
+              <div className="flex items-center gap-1 w-full justify-start text-[14px] text-gray-700">
+                <Calendar className="h-4 w-4" />
+                <span className="text-sm ml-2">
+                  {new Date(run.endDate).toLocaleString()}
+                </span>
+              </div>
+              <div className="flex flex-wrap text-start gap-1 w-full justify-start text-[14px] text-gray-700">
+                <span className="text-sm text-start">
+                  <JobDuration
+                    startDate={run.startDate}
+                    endDate={run.endDate}
+                    jobState={jobStates[item.id]}
+                  />
+                </span>
+                <span className="text-sm ml-3">
+                  💵 ${run.costEstimation?.toFixed(2)
+                    || (Number(getAnalysisExpCost(run.endVideos)) || 0).toFixed(2)}
+                </span>
+              </div> */}
+            </div>
+          </div>
+        ))}
+    </div>
+  );
+};

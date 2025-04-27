@@ -1,14 +1,14 @@
 import { useEffect, useState, useRef } from "react";
 import { Power, Plus, ClipboardList } from "lucide-react";
 import { toast } from "sonner";
-import { Progress } from "@/components/ui/progress";
 import { Button } from "@/components/ui/button";
 import {
   Popover,
-  PopoverContent,
+  PopoverContent,   
   PopoverTrigger,
 } from "@/components/ui/popover";
 import { CommonTabs, TabContent } from "@/components/common/Tabs";
+import { ProgressBar } from "@/components/common/ProgressBar";
 import useApi from "@/hooks/useApi";
 
 interface ContentHeaderProps {
@@ -354,17 +354,7 @@ export function ContentHeader({
                             : "System is ready to start a new content acquisition."}
                         </p>
                         <div className="space-y-1 pt-1">
-                          <div className="flex justify-between text-sm">
-                            <span>Progress</span>
-                            <span className="font-medium">
-                              {acquisitionProgress.toFixed(2)}%
-                            </span>
-                          </div>
-                          <Progress
-                            value={acquisitionProgress}
-                            className="h-2"
-                            color={Math.round(acquisitionProgress) == 100 ? "green" : ""}
-                          />
+                          <ProgressBar value={acquisitionProgress} />
                           <div className="flex justify-between text-xs pt-2">
                             <span className="text-gray-700">Total watched content acquired:</span>
                             <span className="font-medium">{total.toLocaleString()}

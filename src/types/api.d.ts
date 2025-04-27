@@ -33,6 +33,7 @@ interface AiJobRun {
   comparisons_to_process: number;
   comparisons_processed: number;
   comparisons_failed: number;
+  warnings_count: number;
   last_video_code: string | null;
   last_published_date: Date | null;
   started_at: Date | null;

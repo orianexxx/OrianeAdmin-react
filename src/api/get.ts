@@ -546,6 +546,10 @@ const apiGet = (
     );
   };
 
+  const aiJobRuns = async (jobId: string): Promise<AiJobRuns> => {
+    return await apiCall(apiClient, `/api/ai-jobs/${jobId}/runs`, undefined, "GET");
+  };
+
   return {
     orianeUsers,
     orianeUser,
@@ -596,6 +600,7 @@ const apiGet = (
     aiJobPublishedDate,
     aiJobThresholds,
     aiJobThreshold,
+    aiJobRuns,
   };
   
 };

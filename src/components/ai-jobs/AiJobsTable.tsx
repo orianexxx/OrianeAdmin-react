@@ -46,7 +46,7 @@ import { Matches } from "./Matches";
 // import { JobDuration } from "./JobDuration";
 import { RerunJobModal } from "./RerunJobModal";
 import { ConfirmationModal } from "../common/ConfirmationModal";
-
+import { AiJobRuns } from "./AiJobRuns";
 const LIMIT = 25;
 
 export default function AiJobsTable() {
@@ -178,15 +178,15 @@ export default function AiJobsTable() {
     }
   };
 
-  const runAiJob = async (monitored_video_code: string, model: string) => {
+  const runAiJob = async (id: string) => {
     try {
-      const res = await api.post.startAiJob(monitored_video_code, model);
+      const res = await api.post.runAiJob(id);
       if (res) {
-        toast.success(`Started AI job for ${monitored_video_code}`);
+        toast.success(`Started a new run for AI job: ${id}`);
       }
     } catch (error) {
       console.error(error);
-      toast.error(`Error running AI job for ${monitored_video_code}. Please try again.`);
+      toast.error(`Error running AI job: ${id}. Please try again.`);
     }
   };
 
@@ -307,7 +307,7 @@ export default function AiJobsTable() {
                                 <Copy className="h-4 w-4" />
                               </Button>
                             </TooltipTrigger>
-                            <TooltipContent side="bottom" align="center">
+                            <TooltipContent side="bottom" align="center" className="bg-gray-800">
                               Copy ID: {item.id}
                             </TooltipContent>
                           </Tooltip>
@@ -411,55 +411,8 @@ export default function AiJobsTable() {
                               scrollbar-thin scrollbar-thumb-gray-200 scrollbar-track-transparent space-y-2"
                           >
                             <div className="relative space-y-2 flex flex-col justify-start align-top w-full">
-                              {/* {item.start_videos?.map((_, i, arr) => {
-                                const reverseIndex = arr.length - 1 - i;
-                                const run = {
-                                  index: reverseIndex,
-                                  startVideos: item.start_videos[reverseIndex],
-                                  endVideos: item.end_videos[reverseIndex],
-                                  startDate: item.start_dates[reverseIndex],
-                                  endDate: item.end_dates[reverseIndex],
-                                  costEstimation: item.cost_estimations[reverseIndex]
-                                };
-                                return (
-                                  <div 
-                                    key={reverseIndex} 
-                                    className={`bg-white rounded-xl p-4 w-full flex flex-col gap-2 justify-start flex-shrink-0 snap-start ${reverseIndex === 0 ? 'ml-auto' : ''}`}
-                                  >
-                                    <span className="font-mono text-sm text-start w-full">Run {reverseIndex + 1}</span>
-                                    <div className="flex items-center w-full justify-start text-[14px] text-gray-600">
-                                      <Pickaxe className="h-4 w-4" />
-                                      <span className="ml-2 mr-1">{run.endVideos?.toLocaleString() || 0}</span> / {run.startVideos?.toLocaleString() || 0} 
-                                      <span className="ml-2 font-semibold">
-                                        {getProgress(run.endVideos, run.startVideos) || 0}%
-                                      </span>
-                                    </div>
-                                    <div className="flex items-center gap-1 w-full justify-start text-[14px] text-gray-700">
-                                      <Calendar className="h-4 w-4" />
-                                      <span className="text-sm ml-2">
-                                        {new Date(run.endDate).toLocaleString()}
-                                      </span>
-                                    </div>
-                                    <div className="flex flex-wrap text-start gap-1 w-full justify-start text-[14px] text-gray-700">
-                                      <span className="text-sm text-start">
-                                        <JobDuration
-                                          startDate={run.startDate}
-                                          endDate={run.endDate}
-                                          jobState={jobStates[item.id]}
-                                        />
-                                      </span>
-                                      <span className="text-sm ml-3">
-                                        💵 ${run.costEstimation?.toFixed(2)
-                                          || (Number(getAnalysisExpCost(run.endVideos)) || 0).toFixed(2)}
-                                      </span>
-                                    </div>
-                                  </div>
-                                );
-                              })} */}
+                              <AiJobRuns jobId={item.id} publishedDate={item.published_date} />
                             </div>
-                            {/* {item.start_videos?.length > 2 && (
-                              <div className="absolute right-0 top-0 bottom-0 w-12 bg-gradient-to-l from-white to-transparent pointer-events-none" />
-                            )} */}
                           </div>
                         </TableCell>
                         {/* Similarity Threshold */}

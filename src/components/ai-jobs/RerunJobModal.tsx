@@ -9,10 +9,10 @@ interface RerunJobModalProps {
   isOpen: boolean;
   onClose: () => void;
   jobId: string;
-  runAiJob: (monitored_video_code: string, model: string) => Promise<void>;
+  runAiJob: (id: string) => Promise<void>;
 }
 
-export function RerunJobModal({ isOpen, onClose, jobId,runAiJob }: RerunJobModalProps) {
+export function RerunJobModal({ isOpen, onClose, jobId, runAiJob }: RerunJobModalProps) {
   const [loading, setLoading] = useState(true);
   // const [newContentsCount, setNewContentsCount] = useState(0);
   const { get } = useApi();
@@ -42,7 +42,7 @@ export function RerunJobModal({ isOpen, onClose, jobId,runAiJob }: RerunJobModal
   const handleConfirm = async () => {
     const job = await get.aiJob(jobId);
     if (job) {
-      await runAiJob(job.monitored_video, job.model);
+      await runAiJob(job.id);
     }
     onClose();
   };
