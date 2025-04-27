@@ -53,11 +53,12 @@ export default function ContentsTables() {
   const [loading, setLoading] = useState(true);
   const { isUpdating, updateProgress, handleContentUpdate, total, fetched } =
     useContentUpdate();
-  const [count, setCount] = useState(0);
+  const [totalContents, setTotalContents] = useState(0);
   const [downloaded, setDownloaded] = useState(0);
 
   const {
     data,
+    count,
     searchTerm,
     setSearchTerm,
     fetchContent,
@@ -78,8 +79,8 @@ export default function ContentsTables() {
       setLoading(true);
       try {
         await fetchContent(0);
-        const count = await get.getContentsCount();
-        setCount(count);
+        const total = await get.getContentsCount();
+        setTotalContents(total);
         const downloadedCount = await get.getContentsDownloadedCount();
         setDownloaded(downloadedCount);
       } finally {
@@ -136,6 +137,7 @@ export default function ContentsTables() {
   const {
     pageNumber,
     totalPages,
+
     nextPage,
     prevPage,
     goToNextPage,
@@ -165,7 +167,7 @@ export default function ContentsTables() {
         type={activeTab}
         refreshingContentCode={refreshingContentCode}
         progress={updateProgress}
-        total={count}
+        total={totalContents}
         downloaded={downloaded}
         usersTotal={total}
         usersUpdated={fetched}
