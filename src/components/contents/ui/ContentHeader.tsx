@@ -1,5 +1,5 @@
 import { useEffect, useState, useRef } from "react";
-import { Power, Plus, ClipboardList } from "lucide-react";
+import { Plus, ClipboardList, DownloadCloud } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import {
@@ -7,6 +7,14 @@ import {
   PopoverContent,   
   PopoverTrigger,
 } from "@/components/ui/popover";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { CommonTabs, TabContent } from "@/components/common/Tabs";
 import { ProgressBar } from "@/components/common/ProgressBar";
 import useApi from "@/hooks/useApi";
@@ -91,6 +99,7 @@ export function ContentHeader({
   const isInitialMountRef = useRef(true);
   const timestampFetchedRef = useRef(false);
   const hasShownCompletionToastRef = useRef(false);
+  const [isConfirmModalOpen, setIsConfirmModalOpen] = useState(false);
   
   // Persist and restore isLaunching state
   useEffect(() => {
@@ -272,6 +281,17 @@ export function ContentHeader({
     }
   };
 
+  // New handler to open the confirmation modal
+  const handleOpenConfirmModal = () => {
+    setIsConfirmModalOpen(true);
+  };
+
+  // Handler to confirm and actually launch the acquisition
+  const handleConfirmAcquisition = () => {
+    setIsConfirmModalOpen(false);
+    handleLaunchAcquisition();
+  };
+
   return (
     <>
       <div className="flex justify-between items-center ml-1 mb-6">
@@ -358,7 +378,7 @@ export function ContentHeader({
                         <div className="space-y-1 pt-1">
                           <ProgressBar value={acquisitionProgress} />
                           <div className="flex justify-between text-xs pt-2">
-                            <span className="text-gray-700">Total watched content acquired:</span>
+                            <span className="text-gray-700">Total content acquired:</span>
                             <span className="font-medium">{total?.toLocaleString()}
                               <span className="font-normal"> videos</span>
                             </span>
@@ -390,7 +410,7 @@ export function ContentHeader({
                   </Popover>
                 </div>
                 <Button
-                  onClick={handleLaunchAcquisition}
+                  onClick={handleOpenConfirmModal}
                   disabled={isButtonDisabled}
                   className={`
                     relative overflow-hidden group transition-all duration-300
@@ -426,7 +446,7 @@ export function ContentHeader({
                   </div>
                   {/* Button content */}
                   <span className="relative flex items-center gap-2">
-                    <Power
+                    <DownloadCloud
                       className={`h-4 w-4 ${
                         isLaunching || acquisitionStatus === "ongoing"
                           ? "animate-spin-slow"
@@ -453,6 +473,33 @@ export function ContentHeader({
           </TabContent>
         </div>
       </div>
+      
+      {/* Acquisition Confirmation Modal */}
+      <Dialog open={isConfirmModalOpen} onOpenChange={setIsConfirmModalOpen}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>Confirm Content Acquisition</DialogTitle>
+            <DialogDescription className="text-sm pt-2">
+              Are you sure you want to launch content acquisition? This process will update all watched users and may take some time to complete.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter className="flex justify-between sm:justify-between gap-2">
+            <Button 
+              variant="outline" 
+              onClick={() => setIsConfirmModalOpen(false)}
+            >
+              Cancel
+            </Button>
+            <Button 
+              onClick={handleConfirmAcquisition}
+              className="bg-blue-500 hover:bg-blue-600 text-white"
+            >
+              <DownloadCloud className="h-4 w-4" />
+              Launch Acquisition
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </>
   );
 }

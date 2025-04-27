@@ -15,7 +15,7 @@ export const useContentUpdate = () => {
   useEffect(() => {
     const checkUpdateProgress = async () => {
       try {
-        const progressResponse = await get.contentUpdateProgress();
+        const progressResponse = await get.acquistionProgress();
         const progressValue = progressResponse.progress;
         const progressWithPercent = progressValue.toFixed(2) + "%";
         setUpdateProgress(progressWithPercent);
@@ -46,7 +46,7 @@ export const useContentUpdate = () => {
     try {
       setIsUpdating(true);
       setUpdateProgress("0%");
-      const response = await get.contentUpdate();
+      const response = await get.runAcquistion();
 
       if (response) {
         toast.info("Content update started", {});

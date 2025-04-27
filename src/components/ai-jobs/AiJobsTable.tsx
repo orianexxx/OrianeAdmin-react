@@ -12,12 +12,11 @@ import {
   Play,
   Copy,
   AlertCircle,
-  BarChart2,
   Film,
   Trash,
   MoreVertical,
-  // Calendar,
-  // Pickaxe,
+  Calendar,
+  Clock,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
@@ -41,12 +40,12 @@ import useApi from "@/hooks/useApi";
 import { AiJobsHeader } from "./AiJobsHeader";
 import { AiJobsFooter } from "./AiJobsFooter";
 import { NewAiJobModal } from "./NewAiJobModal";
-// import { AnalysisProgress } from "./AnalysisProgress";
 import { Matches } from "./Matches";
-// import { JobDuration } from "./JobDuration";
 import { RerunJobModal } from "./RerunJobModal";
 import { ConfirmationModal } from "../common/ConfirmationModal";
 import { AiJobRuns } from "./AiJobRuns";
+import { AiJobNewContents } from "./AiJobNewContents";
+
 const LIMIT = 25;
 
 export default function AiJobsTable() {
@@ -60,22 +59,11 @@ export default function AiJobsTable() {
   const [pageNumber, setPageNumber] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
   const [count, setCount] = useState(0);
-  const [jobStates, setJobStates] = useState<{ [key: string]: string }>({});
-  const [newContents, setNewContents] = useState<Record<string, number>>({});
   const [editingThreshold, setEditingThreshold] = useState<string | null>(null);
   const [rerunModalOpen, setRerunModalOpen] = useState(false);
   const [selectedJobId, setSelectedJobId] = useState<string>("");
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
-
-  console.log(jobStates, setJobStates, setNewContents);
-
-  // const handleJobStateUpdate = (jobId: string, state: string) => {
-  //   setJobStates((prev) => ({
-  //     ...prev,
-  //     [jobId]: state,
-  //   }));
-  // };
 
   const fetchAiJobs = async (
     offset = 0,
@@ -93,34 +81,6 @@ export default function AiJobsTable() {
       }
       setData(res.data);
       setCount(res.total);
-      // const progressPromises = res.data.map(async (job: AiJob) => {
-      //   const totalRes = await get.getJobTotalProcessedVideos(job.id);
-      //   const progressRes = await get.getAnalysisProgress(job.id);
-        
-      //   if (totalRes && progressRes) {
-      //     return {
-      //       id: job.id,
-      //       newContent: progressRes.total - totalRes.total
-      //     };
-      //   }
-      //   return null;
-      // });
-      // const progressResults = await Promise.all(progressPromises);
-      // const newContentsObj = progressResults.reduce((acc, result) => {
-      //   if (result) {
-      //     acc[result.id] = result.newContent;
-      //   }
-      //   return acc;
-      // }, {} as Record<string, number>);
-      // setNewContents(newContentsObj);
-      // res.data.forEach((job: AiJob) => {
-      //   if (!jobStates[job.id]) {
-      //     setJobStates((prev) => ({
-      //       ...prev,
-      //       [job.id]: job.state,
-      //     }));
-      //   }
-      // });
       const calculatedTotalPages = Math.ceil(res.total / LIMIT) || 1;
       setTotalPages(calculatedTotalPages);
     } catch (err) {
@@ -194,17 +154,13 @@ export default function AiJobsTable() {
     fetchAiJobs(offset, LIMIT, searchTerm);
   };
 
-  const getInstagramUrl = (code: string) => {
-    return `https://www.instagram.com/reels/${code}/`;
-  };
-
   const handleThresholdEdit = async (jobId: string, newThreshold: number, oldThreshold: number) => {
     if (newThreshold === oldThreshold) {
       setEditingThreshold(null);
       return;
     }
     try {
-      // Convert percentage input back to decimal (60 -> 0.6)
+      /* Convert percentage input back to decimal (60 -> 0.6) */
       const decimalThreshold = newThreshold / 100;
       const success = await api.put.updateAiJobThreshold(jobId, decimalThreshold);
       if (success) {
@@ -244,6 +200,22 @@ export default function AiJobsTable() {
     const res = await api.get.aiJobEstimatedCostByComparisons(comparisons);
     console.log({res});
     return res;
+    };
+
+  const getDate = (date: string) => {
+    return new Date(date).toLocaleDateString('en-US', {
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric'  
+    });
+  };
+
+  const getTime = (date: string) => {
+    return new Date(date).toLocaleTimeString('en-US', {
+      hour: 'numeric',
+      minute: 'numeric',
+      second: 'numeric'
+    });
   };
 
   return (
@@ -307,16 +279,30 @@ export default function AiJobsTable() {
                         </TableCell>
                         {/* Monitored Code */}
                         <TableCell className="text-center p-1">
-                          <a href={getInstagramUrl(item.monitored_video)} target="_blank" rel="noopener noreferrer">
-                            <div className="flex items-center justify-center">
-                              <div className="bg-violet-100 p-1 rounded-lg">
-                                <Film className="h-4 w-4 text-violet-600" />
-                              </div>
-                              <span className="font-mono text-sm text-violet-600 ml-2">
-                                {item.monitored_video}
-                              </span>
+                          <div className="flex items-center justify-start">
+                            <div className="bg-violet-100 p-1 rounded-lg">
+                              <Film className="h-4 w-4 text-violet-600" />
                             </div>
-                          </a>
+                            <span className="font-mono text-sm text-violet-600 ml-2">
+                              {item.monitored_video}
+                            </span>
+                          </div>
+                          <div className="flex items-center justify-start text-xs mt-2 text-gray-700">
+                            <div className="bg-gray-100 p-1 rounded-lg">
+                              <Calendar className="h-3 w-3" />
+                            </div>
+                            <span className="font-mono ml-2">
+                              {getDate(String(item.published_date))}
+                            </span>
+                          </div>
+                          <div className="flex items-center justify-start text-xs mt-1 text-gray-700">
+                            <div className="bg-gray-100 p-1 rounded-lg">
+                              <Clock className="h-3 w-3" />
+                            </div>
+                            <span className="font-mono ml-2">
+                              {getTime(String(item.published_date))}
+                            </span>
+                          </div>
                         </TableCell>
                         {/* Monitored Video */}
                         <TableCell className="text-center relative p-1">
@@ -388,18 +374,10 @@ export default function AiJobsTable() {
                                 newContents={newContents}
                               />
                             </div> */}
-                            <div className="pt-1 w-full text-start flex items-center">
-                              <span className="text-xs text-start text-gray-700 py-1 font-mono font-medium">
-                                New contents:
-                              </span>
-                              <BarChart2 className="h-4 w-4 text-gray-400 ml-2 -mt-1" />
-                              <span className="text-sm ml-2 text-gray-800 font-semibold -mt-0.5">
-                                {newContents[item.id]?.toLocaleString()} <span className="text-xs font-normal">new videos ready to be analyzed</span>
-                              </span>
+                            <AiJobNewContents jobId={item.id} />
                             </div>
-                          </div>
-                        </TableCell>
-                        {/* Runs */}
+                          </TableCell>
+                          {/* Runs */}
                         <TableCell className="text-center relative align-top px-2 sm:px-4 lg:px-6 xl:px-8 flex justify-center">
                           <div 
                             className="h-44 w-full border border-gray-200 rounded-xl p-1 overflow-hidden overflow-y-scroll

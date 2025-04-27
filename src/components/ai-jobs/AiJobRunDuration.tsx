@@ -2,13 +2,13 @@ import { useState, useEffect } from 'react';
 import { Clock } from 'lucide-react';
 import { formatDuration } from '@/lib/utils';
 
-interface JobDurationProps {
+interface AiJobRunDurationProps {
   startDate: Date;
   endDate?: Date;
   jobState: string;
 }
 
-export function JobDuration({ startDate, endDate, jobState }: JobDurationProps) {
+export function AiJobRunDuration({ startDate, endDate, jobState }: AiJobRunDurationProps) {
   const [duration, setDuration] = useState<string>('');
 
   useEffect(() => {

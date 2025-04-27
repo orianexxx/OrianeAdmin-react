@@ -201,7 +201,19 @@ const apiGet = (
     );
   };
 
-  const contentUpdate = async (): Promise<{
+  const runAcquisitionByUsername = async (
+    username: string
+  ): Promise<{ success: boolean; message: string }> => {
+    return await apiCall(
+      apiClient,
+      `/api/content/run-acquisition/${username}`,
+      undefined,
+      "GET"
+    );
+  };
+
+
+  const runAcquistion = async (): Promise<{
     total: number;
     dispatched: number;
     success: boolean;
@@ -209,20 +221,20 @@ const apiGet = (
   }> => {
     return await apiCall(
       apiClient,
-      `/api/content/run-update-watched-content/all`,
+      `/api/content/run-acquisition`,
       undefined,
       "GET"
     );
   };
 
-  const contentUpdateProgress = async (): Promise<{
+  const acquistionProgress = async (): Promise<{
     progress: number;
     fetched: number;
     total: number;
   }> => {
     return await apiCall(
       apiClient,
-      `/api/content/run-update-watched-content/all/progress`,
+      `/api/acquisition/progress`,
       undefined,
       "GET"
     );
@@ -235,17 +247,6 @@ const apiGet = (
     return await apiCall(
       apiClient,
       `/api/handle-scheduler/run-schedule`,
-      undefined,
-      "GET"
-    );
-  };
-
-  const refreshWatchedContentByUser = async (
-    username: string
-  ): Promise<{ success: boolean; message: string }> => {
-    return await apiCall(
-      apiClient,
-      `/api/content/run-update-watched-content/${username}`,
       undefined,
       "GET"
     );
@@ -300,7 +301,7 @@ const apiGet = (
   }> => {
     return await apiCall(
       apiClient,
-      `/api/video-extraction/extraction/run/all`,
+      `/api/extraction/frames/run/all`,
       undefined,
       "GET"
     );
@@ -309,7 +310,7 @@ const apiGet = (
   const runExtractVideosByCode = async (shortcode: string): Promise<void> => {
     return await apiCall(
       apiClient,
-      `/api/video-extraction/extraction/run/${shortcode}`,
+      `/api/extraction/frames/run/${shortcode}`,
       undefined,
       "GET"
     );
@@ -320,7 +321,7 @@ const apiGet = (
   ): Promise<boolean> => {
     return await apiCall(
       apiClient,
-      `/api/video-extraction/verify-extraction/${shortcode}`,
+      `/api/extraction/verify-extraction/${shortcode}`,
       undefined,
       "GET"
     );
@@ -334,7 +335,7 @@ const apiGet = (
   }> => {
     return await apiCall(
       apiClient,
-      `/api/video-extraction/extraction/progress`,
+      `/api/extraction/frames/progress`,
       undefined,
       "GET"
     );
@@ -427,18 +428,18 @@ const apiGet = (
   }> => {
     return await apiCall(
       apiClient,
-      `/api/video-extraction/extraction/${code}/state`,
+      `/api/extraction/frames/${code}/state`,
       undefined,
       "GET"
     );
   };
 
   const lastAcquisitionTimestamp = async (): Promise<string> => {
-    return await apiCall(apiClient, `/api/content/last-acquisition-timestamp`, undefined, "GET");
+    return await apiCall(apiClient, `/api/acquisition/last-acquisition-timestamp`, undefined, "GET");
   };
 
   const lastExtractionTimestamp = async (): Promise<string> => {
-    return await apiCall(apiClient, `/api/video-extraction/last-extraction-timestamp`, undefined, "GET");
+    return await apiCall(apiClient, `/api/extraction/frames/last-extraction-timestamp`, undefined, "GET");
   };
 
   const aiJobs = async (
@@ -515,6 +516,10 @@ const apiGet = (
     return await apiCall(apiClient, `/api/ai-jobs/estimated-cost?comparisons=${comparisons}`, undefined, "GET");
   };
 
+  const aiJobNewContents = async (jobId: string): Promise<{ total: number, downloaded: number, extracted: number }> => {
+    return await apiCall(apiClient, `/api/ai-jobs/${jobId}/new-contents`, undefined, "GET");
+  };
+
   return {
     orianeUsers,
     orianeUser,
@@ -537,10 +542,10 @@ const apiGet = (
     getNumberOfMatches,
     auth,
     runUserScraping,
-    contentUpdate,
-    contentUpdateProgress,
+    runAcquisitionByUsername,
+    runAcquistion,
+    acquistionProgress,
     runScheduleHandles,
-    refreshWatchedContentByUser,
     monitoredVideosByUsernamesOrCodes,
     allVideoCodes,
     videosToCompareStatsByShortcode,
@@ -568,6 +573,7 @@ const apiGet = (
     aiJobEstimatedCost,
     aiJobRunEstimatedCost,
     aiJobEstimatedCostByComparisons,
+    aiJobNewContents,
   };
   
 };

@@ -34,7 +34,7 @@ import { AddContentModal } from "./modals/AddContentModal";
 
 const LIMIT = 25;
 
-export default function ContentsTable() {
+export default function ContentsTables() {
   const { get, del } = useApi();
   const [activeTab, setActiveTab] = useState<"monitored" | "watched">(
     () => {
@@ -53,11 +53,11 @@ export default function ContentsTable() {
   const [loading, setLoading] = useState(true);
   const { isUpdating, updateProgress, handleContentUpdate, total, fetched } =
     useContentUpdate();
+  const [count, setCount] = useState(0);
   const [downloaded, setDownloaded] = useState(0);
 
   const {
     data,
-    count,
     searchTerm,
     setSearchTerm,
     fetchContent,
@@ -78,6 +78,8 @@ export default function ContentsTable() {
       setLoading(true);
       try {
         await fetchContent(0);
+        const count = await get.getContentsCount();
+        setCount(count);
         const downloadedCount = await get.getContentsDownloadedCount();
         setDownloaded(downloadedCount);
       } finally {

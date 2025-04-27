@@ -5,26 +5,64 @@ import * as Progress from "@radix-ui/react-progress";
 import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover";
 import { Button } from "@/components/ui/button";
 import useApi from "@/hooks/useApi";
-
-interface ExtractionButtonProps {
-  lastProcessTimestamp?: Date | null;
-  allowMultiplePerDay?: boolean;
-  buttonText?: {
-    ready?: string;
-    launching?: string;
-    inProgress?: string;
-    completed?: string;
-    alreadyRun?: string;
-  };
-}
+import { 
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 
 const UPDATE_EVERY = 10; // seconds
+const ALLOW_MULTIPLE_PER_DAY = false;
 
-export function ExtractionButton({
-  lastProcessTimestamp = null,
-  allowMultiplePerDay = false,
-  buttonText,
-}: ExtractionButtonProps) {
+// Add animation styles definition
+const animationStyles = {
+  __html: `
+    @keyframes shimmer {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(100%); }
+    }
+    
+    @keyframes glow {
+      0% { box-shadow: 0 0 5px rgba(59, 130, 246, 0.5); }
+      50% { box-shadow: 0 0 20px rgba(59, 130, 246, 0.8); }
+      100% { box-shadow: 0 0 5px rgba(59, 130, 246, 0.5); }
+    }
+    
+    @keyframes pulse-fast {
+      0% { opacity: 0.2; }
+      50% { opacity: 0.5; }
+      100% { opacity: 0.2; }
+    }
+    
+    @keyframes spin-slow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    
+    .animate-shimmer {
+      animation: shimmer 2s infinite;
+    }
+    
+    .animate-glow {
+      animation: glow 2s infinite;
+    }
+    
+    .animate-pulse-fast {
+      animation: pulse-fast 1s infinite;
+    }
+    
+    .animate-spin-slow {
+      animation: spin-slow 2s linear infinite;
+    }
+  `,
+};
+
+export function ExtractionButton() {
   const { get } = useApi();
   const [lastExtractionTimestamp, setLastExtractionTimestamp] = useState<string | null>(null);
   const [currentProgress, setCurrentProgress] = useState<number>(0);
@@ -35,39 +73,38 @@ export function ExtractionButton({
     "running" | "completed" | "ready"
   >("ready");
   const [isLaunching, setIsLaunching] = useState(false);
-  
-  // Use refs to track both component mount state and toast display state
+  const [showConfirmDialog, setShowConfirmDialog] = useState<boolean>(false);  
   const isInitialMountRef = useRef(true);
-  const hasShownCompletionToastRef = useRef(false);
-  
-  // Check if the last process was today
+  const hasShownCompletionToastRef = useRef(false);  
   const [isToday, setIsToday] = useState(false);
-  
-  // Calculate if last process was today
+
   useEffect(() => {
-    if (lastProcessTimestamp) {
-      const date = new Date(lastProcessTimestamp);
+    const fetchLastExtractionTimestamp = async () => {
+      const timestamp = await get.lastExtractionTimestamp();
+      if (timestamp) {
+        setLastExtractionTimestamp(timestamp);
+      }
+    };
+    fetchLastExtractionTimestamp();
+  }, []);
+
+  useEffect(() => {
+    if (lastExtractionTimestamp) {
+      const date = new Date(lastExtractionTimestamp);
       const now = new Date();
-      
-      // Check if it's today
       const isProcessToday = 
         date.getDate() === now.getDate() &&
         date.getMonth() === now.getMonth() &&
         date.getFullYear() === now.getFullYear();
-          
       setIsToday(isProcessToday);
     } else {
       setIsToday(false);
     }
-  }, [lastProcessTimestamp]);
+  }, [lastExtractionTimestamp]);
 
   const effectiveProcessRunning = extractionStatus === "running";
   
-  // Fetch progress updates regularly
   useEffect(() => {
-    // Only fetch progress if process is running
-    // if (!effectiveProcessRunning) return;
-    
     const fetchProgress = async () => {
       try {
         const progressData = await get.getExtractionProgress();
@@ -81,28 +118,16 @@ export function ExtractionButton({
         console.error("Error fetching extraction progress:", error);
       }
     };
-    
-    // Fetch immediately
     fetchProgress();
-    
-    // Set up interval for regular updates
-    const intervalId = setInterval(fetchProgress, UPDATE_EVERY * 1000);
-    
-    // Clean up interval on unmount or when process stops
+    const intervalId = setInterval(fetchProgress, UPDATE_EVERY * 1000);    
     return () => clearInterval(intervalId);
   }, [effectiveProcessRunning]);
 
-  // Manage process status
   useEffect(() => {
-    // If this is the initial mount of the component, don't show any toast
-    // Just set the appropriate state based on progress and isToday
     if (isInitialMountRef.current) {
       isInitialMountRef.current = false;
-      
-      if (Math.round(currentProgress) >= 100 && (!allowMultiplePerDay && isToday)) {
+      if (Math.round(currentProgress) >= 100 && (!ALLOW_MULTIPLE_PER_DAY && isToday)) {
         setExtractionStatus("completed");
-        
-        // Set up timer to reset to ready
         const timer = setTimeout(() => {
           setExtractionStatus("ready");
         }, 5000);
@@ -112,24 +137,17 @@ export function ExtractionButton({
       } else {
         setExtractionStatus("ready");
       }
-      return; // Skip the rest of the effect on initial mount
+      return;
     }
-    
-    // For subsequent renders, handle state transitions normally
-      if (Math.round(currentProgress) >= 100) {
-      if (!allowMultiplePerDay && isToday) {
-        // Only show completion toast if we're transitioning from running to completed
-        // and we haven't shown it yet
+    if (Math.round(currentProgress) >= 100) {
+      if (!ALLOW_MULTIPLE_PER_DAY && isToday) {
         if (extractionStatus === "running" && !hasShownCompletionToastRef.current) {
           toast.success(`Extraction completed`, {
             description: `Extraction has been successfully completed.`,
           });
           hasShownCompletionToastRef.current = true;
         }
-        
         setExtractionStatus("completed");
-        
-        // Reset to ready state after 5 seconds
         const timer = setTimeout(() => {
           setExtractionStatus("ready");
         }, 5000);
@@ -148,17 +166,16 @@ export function ExtractionButton({
         setIsLaunching(false);
       }
     }
-  }, [effectiveProcessRunning, currentProgress, extractionStatus, isToday, allowMultiplePerDay]);
+  }, [effectiveProcessRunning, currentProgress, extractionStatus, isToday, ALLOW_MULTIPLE_PER_DAY]);
 
-  // Determine if button should be disabled
-  const isButtonDisabled = isLaunching || ((!allowMultiplePerDay) && isToday);
+  const isButtonDisabled = isLaunching || ((!ALLOW_MULTIPLE_PER_DAY) && isToday);
 
-  // Handler for launching process with loading state
+  const handleButtonClick = () => {
+    setShowConfirmDialog(true);
+  };
+
   const handleLaunchProcess = async () => {
-    // Create a unique ID for the loading toast
     const loadingToastId = `extraction-loading`;
-    
-    // Immediately show loading toast and set launching state
     setIsLaunching(true);
     toast.loading(`Launching extraction`, {
       id: loadingToastId,
@@ -166,21 +183,15 @@ export function ExtractionButton({
     });
     
     try {
-      // Small delay to ensure loading toast appears
       await new Promise(resolve => setTimeout(resolve, 100));
       
-      // Call the API directly
       const response = await get.runExtractVideosAll();
       
-      // Dismiss the loading toast immediately
       toast.dismiss(loadingToastId);
       
-      // Short delay before showing success toast
       await new Promise(resolve => setTimeout(resolve, 50));
       
-      // Check if we have a valid response with the expected properties
       if (response && response.dispatched !== undefined && response.total !== undefined) {
-        // Show success toast with the API response details
         const successMessage = `Extraction launched successfully`;
         const descriptionMessage = `Dispatched ${response.dispatched.toLocaleString()} items with ${response.total - response.dispatched} errors.`;
         
@@ -188,41 +199,29 @@ export function ExtractionButton({
           description: descriptionMessage,
         });
         
-        // Update local state immediately to show processing state
         setExtractionStatus("running");
-        
-        // Set up polling for progress updates
-        // (This is already handled by our useEffect)
       } else {
-        // Show error toast
         toast.error(`Extraction launch failed`, {
           description: `Failed to start extraction. Please try again.`,
         });
         
-        // Reset launching state
         setIsLaunching(false);
       }
     } catch (error) {
       console.error(`Failed to launch extraction:`, error);
       
-      // Dismiss the loading toast
       toast.dismiss(loadingToastId);
       
-      // Short delay before showing error toast
       await new Promise(resolve => setTimeout(resolve, 50));
       
-      // Show error toast
       toast.error(`Extraction launch failed`, {
         description: `Failed to start extraction. Please try again.`,
       });
-      
-      // Reset launching state
       setIsLaunching(false);
     }
   };
 
-  // Default button texts
-  const defaultButtonText = {
+  const buttonText = {
     ready: `Launch extraction`,
     launching: "Launching extraction...",
     inProgress: "Processing extraction...",
@@ -230,13 +229,6 @@ export function ExtractionButton({
     alreadyRun: `Already Run Today`
   };
 
-  // Merge provided button text with defaults
-  const finalButtonText = {
-    ...defaultButtonText,
-    ...buttonText
-  };
-
-  // Fetch the last extraction timestamp
   useEffect(() => {
     const fetchLastExtractionTimestamp = async () => {
       try {
@@ -254,9 +246,29 @@ export function ExtractionButton({
 
   return (
     <div className="flex flex-col items-end gap-2">
+      {/* Add the style tag to inject animations */}
+      <style dangerouslySetInnerHTML={animationStyles} />
+      
       <div className="flex items-center gap-3">
-      <Button
-          onClick={handleLaunchProcess}
+        <AlertDialog open={showConfirmDialog} onOpenChange={setShowConfirmDialog}>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>Confirm Extraction</AlertDialogTitle>
+              <AlertDialogDescription>
+                Are you sure you want to launch the extraction process? {}
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel>Cancel</AlertDialogCancel>
+              <AlertDialogAction onClick={handleLaunchProcess}>
+                <Layers className="h-4 w-4" />
+                Launch Extraction
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
+        <Button
+          onClick={handleButtonClick}
           disabled={isButtonDisabled}
           className={`
             relative overflow-hidden group transition-all duration-300
@@ -267,7 +279,7 @@ export function ExtractionButton({
                 ? "bg-purple-500 hover:bg-purple-600 text-white"
                 : extractionStatus === "completed"
                 ? "bg-purple-500 hover:bg-purple-600 text-white"
-                : (!allowMultiplePerDay && isToday)
+                : (!ALLOW_MULTIPLE_PER_DAY && isToday)
                 ? "bg-gray-400 text-white cursor-not-allowed"
                 : "bg-purple-500 hover:bg-purple-600 text-white"
             }
@@ -280,7 +292,7 @@ export function ExtractionButton({
               absolute inset-0 opacity-20 
               ${
                 isLaunching || extractionStatus === "running"
-                  ? "animate-pulse-fast"
+                  ? "animate-pulse"
                   : extractionStatus === "ready"
                   ? "animate-glow"
                   : ""
@@ -290,8 +302,6 @@ export function ExtractionButton({
               <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white to-transparent animate-shimmer"></div>
             </div>
           </div>
-
-          {/* Button content */}
           <span className="relative flex items-center gap-2">
             <Layers
               className={`h-4 w-4 ${
@@ -304,14 +314,14 @@ export function ExtractionButton({
             />
             <span>
               {isLaunching
-                ? finalButtonText.launching
+                ? buttonText.launching
                 : extractionStatus === "running"
-                ? finalButtonText.inProgress
-                : (!allowMultiplePerDay && isToday) && extractionStatus === "completed"
-                ? finalButtonText.completed
-                : (!allowMultiplePerDay && isToday)
-                ? finalButtonText.alreadyRun
-                : finalButtonText.ready}
+                ? buttonText.inProgress
+                : (!ALLOW_MULTIPLE_PER_DAY && isToday) && extractionStatus === "completed"
+                ? buttonText.completed
+                : (!ALLOW_MULTIPLE_PER_DAY && isToday)
+                ? buttonText.alreadyRun
+                : buttonText.ready}
             </span>
           </span>
         </Button>
@@ -425,23 +435,6 @@ export function ExtractionButton({
           </div>
         </div>
       </div>      
-      
-      {/* Last process date display
-      {lastProcessTimestamp && (
-        <div className="text-xs text-gray-500">
-          Last extraction: {formattedLastProcessDate}
-        </div>
-      )}
-      
-      {/* Last extraction timestamp from API
-      {lastExtractionTimestamp && (
-        <div className="text-[13px] text-gray-500">
-          Last extraction: {new Intl.DateTimeFormat('en-US', {
-            dateStyle: 'full',
-            timeStyle: 'short'
-          }).format(new Date(lastExtractionTimestamp))}
-        </div>
-      )} */}
     </div>
   );
 }
