@@ -369,10 +369,10 @@ export default function AiJobsTable() {
                             </div>
                             <div className="flex mt-1">
                               <div className="text-xs text-start text-gray-700 font-mono font-medium">
-                                Processing time:
+                                Computing time:
                               </div>
                               <span className="text-[13px] ml-2 text-gray-800 -mt-1">
-                                {totalSeconds[item.id]?.toLocaleString()} seconds
+                                🕒 {totalSeconds[item.id]?.toLocaleString()} seconds
                               </span>
                             </div>
                             <div className="flex mt-2">

@@ -198,7 +198,7 @@ export const AiJobRuns: React.FC<AiJobRunsProps> = ({
                   <Button
                     variant="ghost"
                     size="icon"
-                    className="h-6 w-full px-1 border border-gray-100 rounded-full"
+                    className="h-6 w-full pl-1.5 pr-2 border border-gray-100 rounded-full"
                   >
                     <DollarSign className="!h-3 !w-3" />
                     <span className="text-xs -ml-2">
@@ -215,7 +215,7 @@ export const AiJobRuns: React.FC<AiJobRunsProps> = ({
                   <Button
                     variant="ghost"
                     size="icon"
-                    className="!h-6 !w-6 p-1 border border-gray-100 rounded-full"
+                    className="!h-6 !w-6 p-1 px-1.5 border border-gray-100 rounded-full"
                     onClick={() => copyToClipboard(run.id)}
                   >
                     <Copy className="!h-3 !w-3" />

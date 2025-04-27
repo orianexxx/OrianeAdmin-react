@@ -24,9 +24,15 @@ export function AiJobNewContents({ jobId }: AiJobNewContentsProps) {
       <span className="text-xs text-start text-gray-700 py-1 font-mono font-medium">
         New contents:
       </span>
-      <BarChart2 className="h-4 w-4 text-gray-400 ml-2 -mt-1" />
-      <span className="text-sm ml-2 text-gray-800 font-semibold -mt-0.5">
-        {isLoading ? <Loader2 className="h-4 w-4 text-gray-400 ml-2 -mt-1 animate-spin" /> : newContents?.toLocaleString()} <span className="text-xs font-normal">new videos ready to be analyzed</span>
+      {isLoading 
+        ? <Loader2 className="h-4 w-4 text-gray-400 ml-2 -mt-1 animate-spin" />
+        : <BarChart2 className="h-4 w-4 text-gray-400 ml-2 -mt-1" />
+      }
+      <span className="text-sm ml-1 text-gray-600 font-semibold -mt-0.5">
+        {isLoading ? '' : newContents?.toLocaleString()} 
+        <span className="text-xs  text-gray-800 font-normal pl-1">
+          {isLoading ? 'Loading new contents...' : 'new videos ready to be analyzed'}
+        </span>
       </span>
     </div>
   );
