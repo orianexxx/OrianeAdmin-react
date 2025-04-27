@@ -308,7 +308,7 @@ export default function AiJobsTable() {
                               </Button>
                             </TooltipTrigger>
                             <TooltipContent side="bottom" align="center" className="bg-gray-800">
-                              Copy ID: {item.id}
+                              Job ID: {item.id}
                             </TooltipContent>
                           </Tooltip>
                         </TableCell>

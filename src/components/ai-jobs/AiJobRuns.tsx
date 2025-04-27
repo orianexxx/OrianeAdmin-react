@@ -145,7 +145,7 @@ export const AiJobRuns: React.FC<AiJobRunsProps> = ({ jobId, publishedDate }) =>
                     </Button>
                   </TooltipTrigger>
                   <TooltipContent side="bottom" align="center" className="bg-gray-800">
-                    Copy ID: {run.id}
+                    Run ID: {run.id}
                   </TooltipContent>
                 </Tooltip>
               </div>
@@ -153,7 +153,7 @@ export const AiJobRuns: React.FC<AiJobRunsProps> = ({ jobId, publishedDate }) =>
             <div className="items-center w-full justify-start text-[14px] text-gray-600">
               <ProgressBar 
                 value={getProgress(run)}
-                label={`Total: ${run.comparisons_to_process.toLocaleString()}`}
+                label={`${run.comparisons_to_process.toLocaleString()} videos`}
                 height="h-1"
                 textSize="text-xs"
               />
