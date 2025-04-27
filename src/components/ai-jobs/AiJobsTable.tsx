@@ -323,7 +323,7 @@ export default function AiJobsTable() {
                           </div>
                         </TableCell>
                         {/* Job Details */}
-                        <TableCell className="text-center relative space-y-2 align-top px-2 sm:px-4 lg:px-6 xl:px-8">
+                        <TableCell className="text-center relative space-y-2 align-top pl-2 sm:pl-4 lg:pl-6 xl:pl-8 2xl:pl-12">
                           <div className="max-w-96  w-full">
                             <div className="-ml-1 flex justify-between w-full">
                               <div className="flex">
@@ -367,7 +367,7 @@ export default function AiJobsTable() {
                                 💵 ${totalEstimatedCost[item.id]?.toFixed(2) || 0}
                               </span>
                             </div>
-                            <div className="flex mt-2">
+                            <div className="flex mt-1">
                               <div className="text-xs text-start text-gray-700 font-mono font-medium">
                                 Processing time:
                               </div>
@@ -404,7 +404,7 @@ export default function AiJobsTable() {
                           </div>
                         </TableCell>
                         {/* Runs */}
-                        <TableCell className="text-center relative align-top px-2 sm:px-4 lg:px-6 xl:px-8 flex justify-center">
+                        <TableCell className="text-center relative align-top px-2 sm:px-4 lg:px-6 flex justify-center">
                           <div 
                             className="h-44 w-full border border-gray-200 rounded-xl p-1 overflow-hidden overflow-y-scroll
                               scrollbar-thin scrollbar-thumb-gray-200 scrollbar-track-transparent space-y-2 max-w-80 justify-center"
