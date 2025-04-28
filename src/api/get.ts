@@ -321,7 +321,7 @@ const apiGet = (
   ): Promise<boolean> => {
     return await apiCall(
       apiClient,
-      `/api/extraction/verify-extraction/${shortcode}`,
+      `/api/extraction/frames/verify-extraction/${shortcode}`,
       undefined,
       "GET"
     );

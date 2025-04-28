@@ -7,7 +7,7 @@ interface MatchesProps {
   threshold: number;
 }
 
-const SECONDS_TO_UPDATE = 10;
+const SECONDS_TO_UPDATE = 28;
 
 export const Matches: React.FC<MatchesProps> = ({ jobId, threshold }) => {
   const [numberOfMatches, setNumberOfMatches] = useState<number>(0);

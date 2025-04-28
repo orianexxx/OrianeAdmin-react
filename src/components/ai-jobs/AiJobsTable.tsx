@@ -214,9 +214,8 @@ export default function AiJobsTable() {
 
   const getEstimatedCost = async (comparisons: number) => {
     const res = await api.get.aiJobEstimatedCostByComparisons(comparisons);
-    console.log({res});
     return res;
-    };
+  };
 
   const getDate = (date: string) => {
     return new Date(date).toLocaleDateString('en-US', {

@@ -14,7 +14,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 
-const UPDATE_EVERY = 10; // seconds
+const UPDATE_EVERY = 11; // seconds
 const ALLOW_MULTIPLE_PER_DAY = false;
 
 // Add animation styles definition
@@ -173,6 +173,7 @@ export function ExtractionButton() {
   };
 
   const handleLaunchProcess = async () => {
+    setShowConfirmDialog(false);
     const loadingToastId = `extraction-loading`;
     setIsLaunching(true);
     toast.loading(`Launching extraction`, {
@@ -297,15 +298,7 @@ export function ExtractionButton() {
             </div>
           </div>
           <span className="relative flex items-center gap-2">
-            <Layers
-              className={`h-4 w-4 ${
-                isLaunching || extractionStatus === "running"
-                  ? "animate-spin-slow"
-                  : extractionStatus === "ready"
-                  ? "animate-pulse"
-                  : ""
-              }`}
-            />
+            <Layers className="h-4 w-4" />
             <span>
               {isLaunching
                 ? buttonText.launching
