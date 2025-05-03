@@ -26,6 +26,12 @@ import { toast } from "sonner";
 import { LoadingSpinner } from "@/components/common/LoadingSpinner";
 import useApi from "@/hooks/useApi";
 import { useAuth } from "@/hooks/useAuth";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 
 export default function LoginForm({
   className,
@@ -44,6 +50,8 @@ export default function LoginForm({
   const [isMailFocused, setIsMailFocused] = useState(false);
   const [isPassFocused, setIsPassFocused] = useState(false);
   const [confirmPassword, setConfirmPassword] = useState("");
+  const [confirmationCode, setConfirmationCode] = useState("");
+  const [showConfirmationModal, setShowConfirmationModal] = useState(false);
 
   const handleForgotPassword = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -132,6 +140,7 @@ export default function LoginForm({
         toast.success("Registration Successful", {
           description: result.message,
         });
+        setShowConfirmationModal(true);
         setEmail("");
         setPassword("");
         setConfirmPassword("");
@@ -149,6 +158,32 @@ export default function LoginForm({
           "Server is not responding. Please try again in a few minutes."
         );
       }
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleConfirmRegistration = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError("");
+    setLoading(true);
+
+    try {
+      const response = await api.post.confirmRegistration(
+        email,
+        confirmationCode
+      );
+      if (response.success) {
+        toast.success("Email Confirmed", { description: response.message });
+        setShowConfirmationModal(false);
+        setFormType("login");
+        setConfirmationCode("");
+      } else {
+        setError(`Error ${response.statusCode}: ${response.message}`);
+      }
+    } catch (err) {
+      console.error("Unexpected error:", err);
+      setError("Server error. Please try again.");
     } finally {
       setLoading(false);
     }
@@ -607,6 +642,42 @@ export default function LoginForm({
       <div className="text-center text-xs text-muted-foreground mt-4">
         Copyright © 2025 Oriane Inc.
       </div>
+
+      <Dialog
+        open={showConfirmationModal}
+        onOpenChange={() => setShowConfirmationModal(false)}
+      >
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Confirm Your Email</DialogTitle>
+          </DialogHeader>
+          <form onSubmit={handleConfirmRegistration}>
+            <div className="grid gap-6">
+              <div className="grid gap-2">
+                <Label htmlFor="confirmationCode">Confirmation Code</Label>
+                <Input
+                  id="confirmationCode"
+                  type="text"
+                  placeholder="Enter the code sent to your email"
+                  value={confirmationCode}
+                  onChange={(e) => setConfirmationCode(e.target.value)}
+                  required
+                />
+              </div>
+              {error && (
+                <Alert variant="destructive">
+                  <CircleX className="h-4 w-4" />
+                  <AlertTitle>Error</AlertTitle>
+                  <AlertDescription>{error}</AlertDescription>
+                </Alert>
+              )}
+              <Button type="submit" className="w-full" disabled={loading}>
+                {loading ? "Confirming..." : "Confirm Email"}
+              </Button>
+            </div>
+          </form>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

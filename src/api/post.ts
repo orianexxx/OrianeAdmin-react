@@ -26,6 +26,37 @@ const apiPost = (
     });
   };
 
+  const confirmEmail = async (email: string, code: string): Promise<any> => {
+    return await apiCall(
+      apiClient,
+      "/api/auth/confirm-email",
+      undefined,
+      "POST",
+      {
+        email,
+        code,
+      }
+    );
+  };
+
+  const confirmForgotPassword = async (
+    email: string,
+    code: string,
+    newPassword: string
+  ): Promise<any> => {
+    return await apiCall(
+      apiClient,
+      "/api/auth/confirm-forgot",
+      undefined,
+      "POST",
+      {
+        email,
+        code,
+        newPassword,
+      }
+    );
+  };
+
   const uploadCSV = async (file: File) => {
     const formData = new FormData();
     formData.append("file", file);
@@ -93,32 +124,63 @@ const apiPost = (
     return await apiCall(apiClient, "/api/ai-jobs", navigate, "POST", body);
   };
 
-  const markAsMistakenMatch = async (id: string): Promise<{ message: string, success: boolean }> => {
-    return await apiCall(apiClient, `/api/ai-results/matches/mistake/${id}`, 
-      navigate, "POST"
+  const markAsMistakenMatch = async (
+    id: string
+  ): Promise<{ message: string; success: boolean }> => {
+    return await apiCall(
+      apiClient,
+      `/api/ai-results/matches/mistake/${id}`,
+      navigate,
+      "POST"
     );
   };
 
-  const startAiJob = async (monitored_video_code: string, model: string, useGpu: boolean = false): Promise<{
+  const startAiJob = async (
+    monitored_video_code: string,
+    model: string,
+    useGpu: boolean = false
+  ): Promise<{
     aiJob: AiJob;
     aiJobRun: AiJobRun;
   }> => {
     return await apiCall(
       apiClient,
-      `/api/ai-jobs/${monitored_video_code}/${model}/${Number(useGpu)}/start-job`,
+      `/api/ai-jobs/${monitored_video_code}/${model}/${Number(
+        useGpu
+      )}/start-job`,
       undefined,
-      "POST",
+      "POST"
     );
   };
 
   const runAiJob = async (id: string): Promise<AiJobRun> => {
-    return await apiCall(apiClient, `/api/ai-jobs/${id}/run-job`, undefined, "POST");
+    return await apiCall(
+      apiClient,
+      `/api/ai-jobs/${id}/run-job`,
+      undefined,
+      "POST"
+    );
+  };
+
+  const confirmRegistration = async (
+    email: string,
+    code: string
+  ): Promise<any> => {
+    return await apiCall(
+      apiClient,
+      "/api/auth/confirm-registration",
+      undefined,
+      "POST",
+      { email, code }
+    );
   };
 
   return {
     login,
     signUp,
     forgotPassword,
+    confirmEmail,
+    confirmForgotPassword,
     instagramUsers,
     addMonitoredContent,
     watchedContent,
@@ -129,6 +191,7 @@ const apiPost = (
     markAsMistakenMatch,
     startAiJob,
     runAiJob,
+    confirmRegistration,
   };
 };
 
