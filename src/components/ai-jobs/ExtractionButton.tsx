@@ -374,7 +374,7 @@ export function ExtractionButton() {
                           <span className="font-normal"> videos</span>
                         </span>
                       </div>
-                      <div className="border w-full border-gray-100 border-1" />
+                      <div className="border-b w-full border-gray-100" />
                      
                       <div className="w-full">
                         <div className="flex justify-between text-xs">
