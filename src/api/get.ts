@@ -329,9 +329,12 @@ const apiGet = (
 
   const getExtractionProgress = async (): Promise<{
     total: number;
-    extracted: number;
     downloaded: number;
-    progress: number;
+    extracted: number;
+    embedded: number;
+    download_progress: number;
+    extraction_progress: number;
+    embeddings_progress: number;
   }> => {
     return await apiCall(
       apiClient,

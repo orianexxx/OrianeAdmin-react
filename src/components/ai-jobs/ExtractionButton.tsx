@@ -63,9 +63,12 @@ const animationStyles = {
 export function ExtractionButton() {
   const { get } = useApi();
   const [lastExtractionTimestamp, setLastExtractionTimestamp] = useState<string | null>(null);
-  const [currentProgress, setCurrentProgress] = useState<number>(0);
   const [total, setTotal] = useState<number>(0);
+  const [downloadProgress, setDownloadProgress] = useState<number>(0);
+  const [extractionProgress, setExtractionProgress] = useState<number>(0);
+  const [embeddingsProgress, setEmbeddingsProgress] = useState<number>(0);
   const [extracted, setExtracted] = useState<number>(0);
+  const [embedded, setEmbedded] = useState<number>(0);
   const [downloaded, setDownloaded] = useState<number>(0);
   const [extractionStatus, setExtractionStatus] = useState<
     "running" | "completed" | "ready"
@@ -107,10 +110,13 @@ export function ExtractionButton() {
       try {
         const progressData = await get.getExtractionProgress();
         if (progressData) {
-          setCurrentProgress(progressData.progress);
+          setDownloadProgress(progressData.download_progress);
+          setExtractionProgress(progressData.extraction_progress);
+          setEmbeddingsProgress(progressData.embeddings_progress);
           setTotal(progressData.total);
-          setExtracted(progressData.extracted);
           setDownloaded(progressData.downloaded);
+          setExtracted(progressData.extracted);
+          setEmbedded(progressData.embedded)
         }
       } catch (error) {
         console.error("Error fetching extraction progress:", error);
@@ -124,12 +130,12 @@ export function ExtractionButton() {
   useEffect(() => {
     if (isInitialMountRef.current) {
       isInitialMountRef.current = false;
-      if (Math.round(currentProgress) >= 100 && (!ALLOW_MULTIPLE_PER_DAY && isToday)) {
+      if (Math.round(embeddingsProgress) >= 100 && (!ALLOW_MULTIPLE_PER_DAY && isToday)) {
         setExtractionStatus("completed");
-        const timer = setTimeout(() => {
-          setExtractionStatus("ready");
-        }, 5000);
-        return () => clearTimeout(timer);
+        // const timer = setTimeout(() => {
+        //   setExtractionStatus("ready");
+        // }, 5000);
+        // return () => clearTimeout(timer);
       } else if (effectiveProcessRunning) {
         setExtractionStatus("running");
       } else {
@@ -137,23 +143,24 @@ export function ExtractionButton() {
       }
       return;
     }
-    if (Math.round(currentProgress) >= 100) {
-      if (!ALLOW_MULTIPLE_PER_DAY && isToday) {
-        if (extractionStatus === "running" && !hasShownCompletionToastRef.current) {
-          toast.success(`Extraction completed`, {
-            description: `Extraction has been successfully completed.`,
-          });
-          hasShownCompletionToastRef.current = true;
-        }
-        setExtractionStatus("completed");
-        const timer = setTimeout(() => {
-          setExtractionStatus("ready");
-        }, 5000);
-        return () => clearTimeout(timer);
-      } else {
-        setExtractionStatus("ready");
-      }
-    } else if (effectiveProcessRunning) {
+    // if (Math.round(currentProgress) >= 100) {
+    //   if (!ALLOW_MULTIPLE_PER_DAY && isToday) {
+    //     if (extractionStatus === "running" && !hasShownCompletionToastRef.current) {
+    //       toast.success(`Extraction completed`, {
+    //         description: `Extraction has been successfully completed.`,
+    //       });
+    //       hasShownCompletionToastRef.current = true;
+    //     }
+    //     setExtractionStatus("completed");
+    //     const timer = setTimeout(() => {
+    //       setExtractionStatus("ready");
+    //     }, 5000);
+    //     return () => clearTimeout(timer);
+    //   } else {
+    //     setExtractionStatus("ready");
+    //   }
+    // } else 
+    if (effectiveProcessRunning) {
       hasShownCompletionToastRef.current = false;
       if (effectiveProcessRunning) {
         setExtractionStatus("running");
@@ -164,7 +171,7 @@ export function ExtractionButton() {
         setIsLaunching(false);
       }
     }
-  }, [currentProgress]);
+  }, [embeddingsProgress]);
 
   const isButtonDisabled = isLaunching || ((!ALLOW_MULTIPLE_PER_DAY) && isToday);
 
@@ -271,7 +278,7 @@ export function ExtractionButton() {
               isLaunching
                 ? "bg-purple-400 text-white"
                 : extractionStatus === "running"
-                ? "bg-purple-500 hover:bg-purple-600 text-white"
+                ? "bg-green-500 hover:bg-green-600 text-white"
                 : extractionStatus === "completed"
                 ? "bg-purple-500 hover:bg-purple-600 text-white"
                 : (!ALLOW_MULTIPLE_PER_DAY && isToday)
@@ -308,7 +315,8 @@ export function ExtractionButton() {
                 ? buttonText.completed
                 : (!ALLOW_MULTIPLE_PER_DAY && isToday)
                 ? buttonText.alreadyRun
-                : buttonText.ready}
+                : buttonText.ready
+              }
             </span>
           </span>
         </Button>
@@ -325,7 +333,7 @@ export function ExtractionButton() {
                         extractionStatus === "running"
                           ? "border-yellow-500 text-yellow-600"
                           : extractionStatus === "completed"
-                          ? "border-purple-500 text-purple-600"
+                          ? "border-green-500 text-green-600"
                           : "border-gray-300 text-gray-600"
                       }
                     `}
@@ -335,7 +343,7 @@ export function ExtractionButton() {
                         extractionStatus === "running"
                           ? "bg-yellow-500 animate-pulse"
                           : extractionStatus === "completed"
-                          ? "bg-purle-500"
+                          ? "bg-green-500"
                           : "bg-gray-400"
                       }`}
                     ></div>
@@ -358,49 +366,109 @@ export function ExtractionButton() {
                         ? "Extraction has been completed successfully."
                         : "System is ready to start frames and embeddings extraction."}
                     </p>
-                    <div className="space-y-1.5 pt-2">
-                      <div className="flex justify-between text-sm">
-                        <span>Progress</span>
-                        <span className="font-medium">
-                          {currentProgress.toFixed(2)}%
-                        </span>
-                      </div>
-                      <Progress.Root
-                        value={Math.min(currentProgress, 100)}
-                        className="h-2 w-full bg-gray-300 overflow-hidden rounded"
-                      >
-                        <Progress.Indicator
-                          className="bg-purple-500 h-full"
-                          style={{
-                            width: `${Math.min(currentProgress, 100)}%`,
-                            transition: "width 0.3s ease",
-                          }}
-                        />
-                      </Progress.Root>
-                      <div className="flex justify-between text-xs pt-1">
+                    <div className="space-y-2 pt-2">
+
+                      <div className="flex justify-between text-xs">
                         <span>Total videos acquired:</span>
                         <span className="font-medium">{total.toLocaleString()}
                           <span className="font-normal"> videos</span>
                         </span>
                       </div>
-                      <div className="flex justify-between text-xs pt-1">
-                        <span>Total videos downloaded:</span>
-                        <span className="font-medium">{downloaded.toLocaleString()}
-                          <span className="font-normal"> videos</span>
-                        </span>
+                      <div className="border w-full border-gray-100 border-1" />
+                     
+                      <div className="w-full">
+                        <div className="flex justify-between text-xs">
+                          <span>Video downloaded &nbsp;
+                            <span className="font-medium">
+                              {downloadProgress.toFixed(2)}%
+                            </span>
+                          </span>
+                          <span className="font-medium">{downloaded.toLocaleString()}
+                            <span className="font-normal"> videos</span>
+                          </span>
+                        </div>
+                        <Progress.Root
+                          value={Math.min(downloadProgress, 100)}
+                          className="mt-1 h-1 w-full bg-gray-300 overflow-hidden rounded"
+                        >
+                          <Progress.Indicator
+                            className={`bg-purple-500 h-full ${
+                              extractionStatus === "running"
+                                ? "animate-pulse"
+                                : extractionStatus === "completed"
+                                ? "animate-none bg-green-500"
+                                : ""
+                            }`}
+                            style={{
+                              width: `${Math.min(downloadProgress, 100)}%`,
+                              transition: "width 0.3s ease",
+                            }}
+                          />
+                        </Progress.Root>
                       </div>
-                      <div className="flex justify-between text-xs pt-1">
-                        <span>Videos extracted:</span>
-                        <span className="font-medium">{extracted.toLocaleString()}
-                          <span className="font-normal"> videos</span>
-                        </span>
+
+                      <div className="w-full">
+                        <div className="flex justify-between text-xs">
+                          <span>Frames extracted &nbsp;
+                            <span className="font-medium">
+                              {extractionProgress.toFixed(2)}%
+                            </span>
+                          </span>
+                          <span className="font-medium">{extracted.toLocaleString()}
+                            <span className="font-normal"> videos</span>
+                          </span>
+                        </div>
+                        <Progress.Root
+                          value={Math.min(extractionProgress, 100)}
+                          className="mt-1 h-1 w-full bg-gray-300 overflow-hidden rounded"
+                        >
+                          <Progress.Indicator
+                            className={`bg-violet-500 h-full ${
+                              extractionStatus === "running"
+                                ? "animate-pulse"
+                                : extractionStatus === "completed"
+                                ? "animate-none bg-green-500"
+                                : ""
+                            }`}
+                            style={{
+                              width: `${Math.min(extractionProgress, 100)}%`,
+                              transition: "width 0.3s ease",
+                            }}
+                          />
+                        </Progress.Root>
                       </div>
-                      <div className="flex justify-between text-xs pt-1">
-                        <span>Videos not extracted:</span>
-                        <span className="font-medium">{(total - extracted).toLocaleString()}
-                          <span className="font-normal"> videos</span>
-                        </span>
+                      
+                      <div className="w-full">
+                        <div className="flex justify-between text-xs">
+                          <span>Embeddings extracted &nbsp;
+                            <span className="font-medium">
+                              {embeddingsProgress.toFixed(2)}%
+                            </span>
+                          </span>
+                          <span className="font-medium">{embedded.toLocaleString()}
+                            <span className="font-normal"> videos</span>
+                          </span>
+                        </div>
+                        <Progress.Root
+                          value={Math.min(embeddingsProgress, 100)}
+                          className="mt-1 h-1 w-full bg-gray-300 overflow-hidden rounded"
+                        >
+                          <Progress.Indicator
+                            className={`bg-indigo-500 h-full ${
+                              extractionStatus === "running"
+                                ? "animate-pulse"
+                                : extractionStatus === "completed"
+                                ? "animate-none bg-green-500"
+                                : ""
+                            }`}
+                            style={{
+                              width: `${Math.min(embeddingsProgress, 100)}%`,
+                              transition: "width 0.3s ease",
+                            }}
+                          />
+                        </Progress.Root>
                       </div>
+
                       <div className="flex text-[12px] text-gray-600 w-full text-start pt-2">
                         {lastExtractionTimestamp ? (
                           <>

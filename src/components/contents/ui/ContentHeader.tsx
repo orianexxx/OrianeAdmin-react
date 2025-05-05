@@ -24,7 +24,6 @@ interface ContentHeaderProps {
   refreshingContentCode: string | null;
   progress: string;
   total: number;
-  downloaded: number;
   usersTotal: number;
   usersUpdated: number;
   onUpdate: () => Promise<{ success: boolean; dispatched: number; total: number } | undefined>;
@@ -79,7 +78,6 @@ export function ContentHeader({
   type,
   progress,
   total,
-  downloaded,
   usersTotal,
   usersUpdated,
   onUpdate,
@@ -380,12 +378,6 @@ export function ContentHeader({
                           <div className="flex justify-between text-xs pt-2">
                             <span className="text-gray-700">Total content acquired:</span>
                             <span className="font-medium">{total?.toLocaleString()}
-                              <span className="font-normal"> videos</span>
-                            </span>
-                          </div>
-                          <div className="flex justify-between text-xs pt-1">
-                            <span className="text-gray-700">Downloaded content:</span>
-                            <span className="font-medium">{downloaded?.toLocaleString()}
                               <span className="font-normal"> videos</span>
                             </span>
                           </div>

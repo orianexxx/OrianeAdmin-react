@@ -54,7 +54,6 @@ export default function ContentsTables() {
   const { isUpdating, updateProgress, handleContentUpdate, total, fetched } =
     useContentUpdate();
   const [totalContents, setTotalContents] = useState(0);
-  const [downloaded, setDownloaded] = useState(0);
 
   const {
     data,
@@ -81,8 +80,6 @@ export default function ContentsTables() {
         await fetchContent(0);
         const total = await get.getContentsCount();
         setTotalContents(total);
-        const downloadedCount = await get.getContentsDownloadedCount();
-        setDownloaded(downloadedCount);
       } finally {
         setLoading(false);
       }
@@ -168,7 +165,6 @@ export default function ContentsTables() {
         refreshingContentCode={refreshingContentCode}
         progress={updateProgress}
         total={totalContents}
-        downloaded={downloaded}
         usersTotal={total}
         usersUpdated={fetched}
         onUpdate={handleContentUpdate}
