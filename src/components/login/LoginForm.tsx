@@ -37,9 +37,9 @@ export default function LoginForm({
   className,
   ...props
 }: React.ComponentPropsWithoutRef<"div">) {
-  const [formType, setFormType] = useState<"login" | "forgot" | "signup">(
-    "login"
-  );
+  const [formType, setFormType] = useState<
+    "login" | "forgot" | "signup" | "reset"
+  >("login");
   const api = useApi();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -52,6 +52,8 @@ export default function LoginForm({
   const [confirmPassword, setConfirmPassword] = useState("");
   const [confirmationCode, setConfirmationCode] = useState("");
   const [showConfirmationModal, setShowConfirmationModal] = useState(false);
+  const [newPassword, setNewPassword] = useState("");
+  const [resetCode, setResetCode] = useState("");
 
   const handleForgotPassword = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -78,14 +80,11 @@ export default function LoginForm({
     try {
       const response = await api.post.forgotPassword(email);
       if (response.success) {
-        toast("Password Reset Sent", {
-          description: response.message,
+        toast.success("Reset Code Sent", {
+          description: "Please check your email for the reset code.",
         });
-        setEmail("");
+        setFormType("reset");
       } else {
-        toast.error(`Error ${response.statusCode}:`, {
-          description: response.message,
-        });
         setError(`Error ${response.statusCode}: ${response.message}`);
       }
     } catch (err) {
@@ -141,7 +140,7 @@ export default function LoginForm({
           description: result.message,
         });
         setShowConfirmationModal(true);
-        setEmail("");
+        setEmail(email);
         setPassword("");
         setConfirmPassword("");
       } else {
@@ -168,6 +167,13 @@ export default function LoginForm({
     setError("");
     setLoading(true);
 
+    console.log(
+      "Confirming registration with email:",
+      email,
+      "and code:",
+      confirmationCode
+    );
+
     try {
       const response = await api.post.confirmRegistration(
         email,
@@ -178,12 +184,67 @@ export default function LoginForm({
         setShowConfirmationModal(false);
         setFormType("login");
         setConfirmationCode("");
+        setEmail("");
       } else {
         setError(`Error ${response.statusCode}: ${response.message}`);
       }
     } catch (err) {
       console.error("Unexpected error:", err);
       setError("Server error. Please try again.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleResetPassword = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError("");
+    setLoading(true);
+
+    if (!email || !resetCode || !newPassword) {
+      toast.error("Validation Error", {
+        description: "Please fill in all fields.",
+      });
+      setLoading(false);
+      return;
+    }
+
+    if (newPassword.length < 6) {
+      toast.error("Validation Error", {
+        description: "Password must be at least 6 characters long.",
+      });
+      setLoading(false);
+      return;
+    }
+
+    try {
+      const response = await api.post.confirmForgotPassword(
+        email,
+        resetCode,
+        newPassword
+      );
+      if (response.success) {
+        toast.success("Password Reset Successful", {
+          description: "Your password has been reset successfully.",
+        });
+        setFormType("login");
+        setEmail("");
+        setResetCode("");
+        setNewPassword("");
+      } else {
+        setError(`Error ${response.statusCode}: ${response.message}`);
+      }
+    } catch (err) {
+      if (axios.isAxiosError(err)) {
+        const statusCode = err.response?.status || 500;
+        const message = err.response?.data?.message || "Unknown error occurred";
+        setError(`Error ${statusCode}: ${message}`);
+      } else {
+        console.error("Unexpected error:", err);
+        setError(
+          "Server is not responding. Please try again in a few minutes."
+        );
+      }
     } finally {
       setLoading(false);
     }
@@ -213,11 +274,11 @@ export default function LoginForm({
 
     try {
       const response = await api.post.login(email, password);
+      console.log("Login response:", response);
 
       if (response.success) {
-        const { access_token } = response.data;
-        login(access_token);
-        localStorage.setItem("authToken", access_token);
+        const { accessToken, idToken, refreshToken } = response.data;
+        login({ accessToken, idToken, refreshToken });
 
         toast.success("Login Successful", {
           description: "You have been logged in successfully.",
@@ -602,6 +663,84 @@ export default function LoginForm({
             </div>
           </form>
         );
+
+      case "reset":
+        return (
+          <form onSubmit={handleResetPassword}>
+            <div className="grid gap-6">
+              <div className="grid gap-2">
+                <Label htmlFor="resetCode">Reset Code</Label>
+                <Input
+                  id="resetCode"
+                  type="text"
+                  placeholder="Enter the code sent to your email"
+                  value={resetCode}
+                  onChange={(e) => setResetCode(e.target.value)}
+                  required
+                />
+              </div>
+              <div className="grid gap-2">
+                <Label htmlFor="newPassword">New Password</Label>
+                <div className="relative">
+                  {isPassFocused ? (
+                    <IconLockFilled
+                      className="absolute left-3 top-1/2 transform -translate-y-1/2 text-primary transition-all"
+                      size={20}
+                    />
+                  ) : (
+                    <IconLock
+                      className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-500 transition-all"
+                      size={20}
+                    />
+                  )}
+                  <Input
+                    id="newPassword"
+                    type="password"
+                    placeholder="Enter your new password"
+                    value={newPassword}
+                    onFocus={() => setIsPassFocused(true)}
+                    onBlur={() => setIsPassFocused(false)}
+                    onChange={(e) => setNewPassword(e.target.value)}
+                    className="pl-10 hover:border-primary"
+                    required
+                  />
+                </div>
+              </div>
+              {error && (
+                <Alert variant="destructive">
+                  <CircleX className="h-4 w-4" />
+                  <AlertTitle>
+                    {error.startsWith("Error") ? error.split(":")[0] : "Error"}
+                  </AlertTitle>
+                  <AlertDescription>
+                    {error.startsWith("Error")
+                      ? error.split(":").slice(1).join(":").trim()
+                      : error}
+                  </AlertDescription>
+                </Alert>
+              )}
+              <Button type="submit" className="w-full" disabled={loading}>
+                {loading ? (
+                  <div className="flex items-center justify-center gap-2">
+                    <LoadingSpinner size="sm" />
+                    <span>Resetting Password...</span>
+                  </div>
+                ) : (
+                  "Reset Password"
+                )}
+              </Button>
+              <div className="text-center text-sm">
+                <button
+                  type="button"
+                  onClick={() => setFormType("login")}
+                  className="text-sm font-medium text-purple-800 hover:text-purple-600 transition-colors"
+                >
+                  Back to login
+                </button>
+              </div>
+            </div>
+          </form>
+        );
     }
   };
 
@@ -613,6 +752,7 @@ export default function LoginForm({
             {formType === "login" && "Welcome back"}
             {formType === "forgot" && "Forgot Password"}
             {formType === "signup" && "Create an Account"}
+            {formType === "reset" && "Reset Password"}
           </CardTitle>
           {formType === "login" && (
             <CardDescription>
@@ -626,6 +766,9 @@ export default function LoginForm({
           )}
           {formType === "signup" && (
             <CardDescription>Create a new account</CardDescription>
+          )}
+          {formType === "reset" && (
+            <CardDescription>Enter your new password</CardDescription>
           )}
         </CardHeader>
         <CardContent>{renderForm()}</CardContent>

@@ -46,7 +46,7 @@ const apiPost = (
   ): Promise<any> => {
     return await apiCall(
       apiClient,
-      "/api/auth/confirm-forgot",
+      "/api/auth/confirm-recover",
       undefined,
       "POST",
       {
