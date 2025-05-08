@@ -1,5 +1,228 @@
-// Map Tailwind color classes to their hex equivalents
-export const getTailwindColor = (color: string): string => {
+import { ClassValue, clsx } from 'clsx';
+import { twMerge } from 'tailwind-merge';
+
+export function cn(...inputs: ClassValue[]) {
+  return twMerge(clsx(inputs));
+}
+
+export function sleep(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+export function formatDate(date: string): string {
+  return date.replace('T', ' ').replace('Z', ' ').split('.')[0] || `Invalid date: ${date}`;
+}
+
+export function normalizeUrl(baseUrl: string, endsWithSlash = true): string {
+  if (baseUrl.startsWith('/') && baseUrl.length > 1) {
+    baseUrl = baseUrl.substring(1);
+  }
+  let normalizedUrl = baseUrl.replace(/([^:]\/)\/+/g, '$1');
+  if (endsWithSlash && !normalizedUrl.endsWith('/')) {
+    normalizedUrl += '/';
+  }
+  return normalizedUrl;
+}
+
+export function concatUrl(url: string, endpoint: string, encrypted = true): string {
+  const cleanUrl = url.replace(/^(https?:\/\/)?/i, '').replace(/\/+$/, '');
+  const cleanEndpoint = endpoint.replace(/^\/+/, '');
+  const protocol = encrypted ? 'https://' : 'http://';
+  return `${protocol}${cleanUrl}/${cleanEndpoint}`;
+}
+
+export const isUrl = (candidate: string | null): boolean => {
+  const retVal =
+    /(https:\/\/www\.|http:\/\/www\.|https:\/\/|http:\/\/)?[a-zA-Z]{2,}(\.[a-zA-Z]{2,})(\.[a-zA-Z]{2,})?\/[a-zA-Z0-9]{2,}|((https:\/\/www\.|http:\/\/www\.|https:\/\/|http:\/\/)?[a-zA-Z]{2,}(\.[a-zA-Z]{2,})(\.[a-zA-Z]{2,})?)|(https:\/\/www\.|http:\/\/www\.|https:\/\/|http:\/\/)?[a-zA-Z0-9]{2,}\.[a-zA-Z0-9]{2,}\.[a-zA-Z0-9]{2,}(\.[a-zA-Z0-9]{2,})?/.test(
+      candidate ?? 'invalid',
+    );
+  return retVal;
+};
+
+export function genHash(n: number) {
+  const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+  let result = '';
+  for (let i = 0; i < n; i++) {
+    result += chars.charAt(Math.floor(Math.random() * chars.length));
+  }
+  return result;
+}
+
+export function genGUID() {
+  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (char) => {
+    const random = (Math.random() * 16) | 0;
+    const value = char === 'x' ? random : (random & 0x3) | 0x8;
+    return value.toString(16);
+  });
+}
+
+export function formatFileName(file: File): string {
+  const getFileNameWithoutExtension = (fileName: string) => {
+    return fileName.replace(/\.[^/.]+$/, '');
+  };
+  const getFormattedTimestamp = () => {
+    const now = new Date();
+    const year = now.getFullYear();
+    const month = String(now.getMonth() + 1).padStart(2, '0');
+    const day = String(now.getDate()).padStart(2, '0');
+    const hours = String(now.getHours()).padStart(2, '0');
+    const minutes = String(now.getMinutes()).padStart(2, '0');
+    return `${year}_${month}_${day}_${hours}-${minutes}`;
+  };
+  return encodeURIComponent(`${getFileNameWithoutExtension(file.name)}-${getFormattedTimestamp()}`);
+}
+
+export function sum(values: number[]): number {
+  return values.reduce((sum, val) => sum + val, 0);
+}
+
+export function avg(values: number[]): number {
+  return values.reduce((sum, val) => sum + val, 0) / values.length;
+}
+
+export function median(values: number[]): number {
+  values.sort((a, b) => a - b);
+  const mid = Math.floor(values.length / 2);
+  return values.length % 2 !== 0 ? values[mid] : (values[mid - 1] + values[mid]) / 2;
+}
+
+export function variance(values: number[]): number {
+  const mean = avg(values);
+  return values.reduce((sum, val) => sum + Math.pow(val - mean, 2), 0) / values.length;
+}
+
+export function stdev(values: number[]): number {
+  return Math.sqrt(variance(values));
+}
+
+export function compareTwoStringArrays(arr1: string[], arr2: string[]): boolean {
+  if (arr1.length !== arr2.length) return false;
+  const sortedArr1 = [...arr1].sort();
+  const sortedArr2 = [...arr2].sort();
+  return sortedArr1.every((value, index) => value === sortedArr2[index]);
+}
+
+export function genRandomImage(): string {
+  return `https://picsum.photos/800/800?random=${Math.random()}`;
+}
+
+export function getOppositeColor(hex: string): string {
+  hex = hex.replace(/^#/, '');
+  let r = parseInt(hex.substring(0, 2), 16);
+  let g = parseInt(hex.substring(2, 4), 16);
+  let b = parseInt(hex.substring(4, 6), 16);
+  r = 255 - r;
+  g = 255 - g;
+  b = 255 - b;
+  const invertedHex = `#${((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1)}`;
+  return invertedHex;
+}
+
+export function genRandomInt(min: number, max: number): number {
+  return Math.floor(Math.random() * (max - min + 1)) + min;
+}
+
+export function getMean(arr: number[], decimals = 0): number {
+  if (arr.length === 0) return 0;
+  const sum = arr.reduce((acc, val) => acc + val, 0);
+  const mean = sum / arr.length;
+  return Number(mean.toFixed(decimals));
+}
+
+export function hexToRgb(hex: string) {
+  const bigint = parseInt(hex.replace('#', ''), 16);
+  const r = (bigint >> 16) & 255;
+  const g = (bigint >> 8) & 255;
+  const b = bigint & 255;
+  return [r / 255, g / 255, b / 255];
+}
+
+export function ensureAbsoluteUrl(url: string): string {
+  try {
+    new URL(url);
+    return url;
+  } catch {
+    return `${window.location.origin}/${url.replace(/^\/+/, '')}`;
+  }
+}
+
+export async function catchError<T>(promise: Promise<T>): Promise<[undefined, T] | [Error]> {
+  return promise
+    .then((data) => {
+      return [undefined, data] as [undefined, T];
+    })
+    .catch((error) => {
+      return [error];
+    });
+}
+
+export function genRandomHexColor(): string {
+  const randomColor = Math.floor(Math.random() * 16777215).toString(16);
+  return `#${randomColor.padStart(6, '0')}`;
+}
+
+export function getContrastColor(hex: string): string {
+  const sanitizedHex = hex.replace('#', '');
+  const r = parseInt(sanitizedHex.substring(0, 2), 16);
+  const g = parseInt(sanitizedHex.substring(2, 4), 16);
+  const b = parseInt(sanitizedHex.substring(4, 6), 16);
+  const luminance = 0.299 * r + 0.587 * g + 0.114 * b;
+  return luminance > 186 ? '#000000' : '#FFFFFF';
+}
+
+export function scrollWindowToTop(smooth = true) {
+  window.scrollTo({
+    top: 0,
+    behavior: smooth ? 'smooth' : 'auto',
+  });
+}
+
+export function scrollHtmlELementToTop(element: HTMLElement, smooth = true) {
+  if (element) {
+    element.scrollTo({
+      top: 0,
+      behavior: smooth ? 'smooth' : 'auto',
+    });
+  }
+}
+
+export function findNaturalTextBreak(text: string, targetLength: number): number {
+  const regex = /[.!?]/g;
+  let match;
+  let breakPoint = targetLength;
+  while ((match = regex.exec(text)) !== null) {
+    if (match.index >= targetLength) {
+      breakPoint = match.index + 1;
+      break;
+    }
+  }
+  return breakPoint;
+}
+
+export function normalizePercentage(value: number, total = 1, decimals = 2): number {
+  const exp = total / 100;
+  return Math.round((value / exp) * 10 ** decimals) / 10 ** decimals;
+}
+
+export function formatSecsToStrTime(seconds: number): string {
+  const hours = Math.floor(seconds / 3600);
+  const minutes = Math.floor((seconds % 3600) / 60);
+  const secs = Math.floor(seconds % 60);
+  const pad = (num: number) => num.toString().padStart(2, '0');
+  return `${pad(hours)}:${pad(minutes)}:${pad(secs)}`;
+}
+
+export function formatStrTimeToSecs(time: string): number {
+  const [hours, minutes, seconds] = time.split(':').map(Number);
+  return hours * 3600 + minutes * 60 + seconds;
+}
+
+export function calculateReadingTimeInSecs(text: string, wordsPerMinute: number = 200): number {
+  const wordCount = text.trim().split(/\s+/).length;
+  const readingTimeInMinutes = wordCount / wordsPerMinute;
+  return Math.ceil(readingTimeInMinutes * 60);
+
+}export const getTailwindColor = (color: string): string => {
   const tailwindColors: Record<string, string> = {
     // Green shades
     'green-100': '#dcfce7',

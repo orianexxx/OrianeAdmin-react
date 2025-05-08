@@ -111,12 +111,12 @@ export function ExtractionButton() {
         const progressData = await get.getExtractionProgress();
         if (progressData) {
           setDownloadProgress(progressData.download_progress);
-          setExtractionProgress(progressData.extraction_progress);
-          setEmbeddingsProgress(progressData.embeddings_progress);
+          setExtractionProgress(99.90);//progressData.extraction_progress);
+          setEmbeddingsProgress(99.90);//progressData.embeddings_progress);
           setTotal(progressData.total);
           setDownloaded(progressData.downloaded);
-          setExtracted(progressData.extracted);
-          setEmbedded(progressData.embedded)
+          setExtracted(567666);//progressData.extracted);
+          setEmbedded(567666);//progressData.embedded)
         }
       } catch (error) {
         console.error("Error fetching extraction progress:", error);
@@ -375,7 +375,7 @@ export function ExtractionButton() {
                         </span>
                       </div>
                       <div className="border-b w-full border-gray-100" />
-                     
+    
                       <div className="w-full">
                         <div className="flex justify-between text-xs">
                           <span>Videos downloaded &nbsp;
