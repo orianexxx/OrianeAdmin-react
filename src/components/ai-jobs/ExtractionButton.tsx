@@ -111,12 +111,12 @@ export function ExtractionButton() {
         const progressData = await get.getExtractionProgress();
         if (progressData) {
           setDownloadProgress(progressData.download_progress);
-          setExtractionProgress(99.90);//progressData.extraction_progress);
-          setEmbeddingsProgress(99.90);//progressData.embeddings_progress);
+          setExtractionProgress(progressData.extraction_progress);
+          setEmbeddingsProgress(progressData.embeddings_progress);
           setTotal(progressData.total);
           setDownloaded(progressData.downloaded);
-          setExtracted(567666);//progressData.extracted);
-          setEmbedded(567666);//progressData.embedded)
+          setExtracted(progressData.extracted);
+          setEmbedded(progressData.embedded)
         }
       } catch (error) {
         console.error("Error fetching extraction progress:", error);
@@ -376,6 +376,37 @@ export function ExtractionButton() {
                       </div>
                       <div className="border-b w-full border-gray-100" />
     
+                      <div className="w-full">
+                        <div className="flex justify-between text-xs">
+                          <span>Videos downloaded &nbsp;
+                            <span className="font-medium">
+                              {downloadProgress.toFixed(2)}%
+                            </span>
+                          </span>
+                          <span className="font-medium">{downloaded.toLocaleString()}
+                            <span className="font-normal"> videos</span>
+                          </span>
+                        </div>
+                        <Progress.Root
+                          value={Math.min(downloadProgress, 100)}
+                          className="mt-1 h-1 w-full bg-gray-300 overflow-hidden rounded"
+                        >
+                          <Progress.Indicator
+                            className={`bg-purple-500 h-full ${
+                              extractionStatus === "running"
+                                ? "animate-pulse"
+                                : extractionStatus === "completed"
+                                ? "animate-none bg-green-500"
+                                : ""
+                            }`}
+                            style={{
+                              width: `${Math.min(downloadProgress, 100)}%`,
+                              transition: "width 0.3s ease",
+                            }}
+                          />
+                        </Progress.Root>
+                      </div>
+
                       <div className="w-full">
                         <div className="flex justify-between text-xs">
                           <span>Videos downloaded &nbsp;

@@ -206,7 +206,7 @@ const apiGet = (
   ): Promise<{ success: boolean; message: string }> => {
     return await apiCall(
       apiClient,
-      `/api/content/run-acquisition/${username}`,
+      `/api/acquisition/run-acquisition/${username}`,
       undefined,
       "GET"
     );
@@ -221,7 +221,7 @@ const apiGet = (
   }> => {
     return await apiCall(
       apiClient,
-      `/api/content/run-acquisition`,
+      `/api/acquisition/run-acquisition`,
       undefined,
       "GET"
     );
