@@ -409,7 +409,7 @@ export function ExtractionButton() {
 
                       <div className="w-full">
                         <div className="flex justify-between text-xs">
-                          <span>Videos downloaded &nbsp;
+                          <span>Videos cropped &nbsp;
                             <span className="font-medium">
                               {downloadProgress.toFixed(2)}%
                             </span>

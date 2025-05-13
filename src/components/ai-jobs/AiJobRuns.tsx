@@ -31,6 +31,8 @@ interface AiJobRunsProps {
   scrollDelay: number;
 }
 
+const POLL_INTERVAL = 6123;
+
 export const AiJobRuns: React.FC<AiJobRunsProps> = ({ 
   jobId, 
   publishedDate, 
@@ -47,45 +49,60 @@ export const AiJobRuns: React.FC<AiJobRunsProps> = ({
   const { copyToClipboard } = useClipboard();
   const [runs, setRuns] = useState<AiJobRuns>([]);
 
+  const fetchRuns = async () => {
+    const res = await get.aiJobRuns(jobId);
+    setRuns(res);
+    const jobTotalCost = res.reduce((acc, run) => acc + (run.estimated_cost || 0), 0);      
+    setTotalEstimatedCost(prevCosts => ({
+      ...prevCosts,
+      [jobId]: jobTotalCost
+    }));
+    const jobTotalProcessed = res.reduce((acc, run) => acc + (run.comparisons_processed || 0), 0);
+    setTotalProcessed(prevProcessed => ({
+      ...prevProcessed,
+      [jobId]: jobTotalProcessed
+    }));
+    const jobTotalFailed = res.reduce((acc, run) => acc + (run.comparisons_failed || 0), 0);
+    setTotalFailed(prevFailed => ({
+      ...prevFailed,
+      [jobId]: jobTotalFailed
+    }));
+    const jobTotalWarnings = res.reduce((acc, run) => acc + (run.warnings_count || 0), 0);
+    setTotalWarnings(prevWarnings => ({
+      ...prevWarnings,
+      [jobId]: jobTotalWarnings
+    }));
+    const jobTotalSeconds = res.reduce((acc, run) => acc + (run.finished_at 
+      ? new Date(run.finished_at).getTime() - new Date(run.started_at || run.created_at).getTime() : 
+      new Date().getTime() - new Date(run.started_at || run.created_at).getTime()
+    ), 0);
+    setTotalSeconds(prevSeconds => ({
+      ...prevSeconds,
+      [jobId]: Math.round(jobTotalSeconds / 1000)
+    }));
+    setLastPublishedDates(prevDates => ({
+      ...prevDates,
+      [jobId]: runs.find(run => run.last_published_date)?.last_published_date || publishedDate
+    }));
+  };
+
   useEffect(() => {
-    const fetchRuns = async () => {
-      const res = await get.aiJobRuns(jobId);
-      setRuns(res);
-      const jobTotalCost = res.reduce((acc, run) => acc + (run.estimated_cost || 0), 0);      
-      setTotalEstimatedCost(prevCosts => ({
-        ...prevCosts,
-        [jobId]: jobTotalCost
-      }));
-      const jobTotalProcessed = res.reduce((acc, run) => acc + (run.comparisons_processed || 0), 0);
-      setTotalProcessed(prevProcessed => ({
-        ...prevProcessed,
-        [jobId]: jobTotalProcessed
-      }));
-      const jobTotalFailed = res.reduce((acc, run) => acc + (run.comparisons_failed || 0), 0);
-      setTotalFailed(prevFailed => ({
-        ...prevFailed,
-        [jobId]: jobTotalFailed
-      }));
-      const jobTotalWarnings = res.reduce((acc, run) => acc + (run.warnings_count || 0), 0);
-      setTotalWarnings(prevWarnings => ({
-        ...prevWarnings,
-        [jobId]: jobTotalWarnings
-      }));
-      const jobTotalSeconds = res.reduce((acc, run) => acc + (run.finished_at 
-        ? new Date(run.finished_at).getTime() - new Date(run.started_at || run.created_at).getTime() : 
-        new Date().getTime() - new Date(run.started_at || run.created_at).getTime()
-      ), 0);
-      setTotalSeconds(prevSeconds => ({
-        ...prevSeconds,
-        [jobId]: Math.round(jobTotalSeconds / 1000)
-      }));
-      setLastPublishedDates(prevDates => ({
-        ...prevDates,
-        [jobId]: runs.find(run => run.last_published_date)?.last_published_date || publishedDate
-      }));
-    };
+    // Initial fetch
     fetchRuns();
-  }, [jobId]);
+    // Check if any run is in RUNNING or STARTING state
+    const shouldPoll = runs.some(run => run.state === 'RUNNING' || run.state === 'STARTING');
+    let intervalId: NodeJS.Timeout | undefined;
+    if (shouldPoll) {
+      // Set up polling every POLL_INTERVAL seconds only if job is running
+      intervalId = setInterval(fetchRuns, POLL_INTERVAL);
+    }
+    // Cleanup interval on component unmount or when polling should stop
+    return () => {
+      if (intervalId) {
+        clearInterval(intervalId);
+      }
+    };
+  }, []);
 
   useEffect(() => {
     setTimeout(() => {
@@ -96,7 +113,7 @@ export const AiJobRuns: React.FC<AiJobRunsProps> = ({
         });        
       }
     }, scrollDelay);
-  }, [runs]);  
+  }, []);  
 
   const getProgress = (value: number, total: number) => {
     return (value / total) * 100
