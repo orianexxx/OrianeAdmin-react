@@ -6,7 +6,7 @@ import { AuthProvider } from "@/context/AuthProvider";
 import { EnvironmentProvider } from "@/context/EnvironmentProvider";
 import { Toaster } from "@/components/ui/sonner";
 
-const basePath = import.meta.env.VITE_BASE_PATH || "/";
+const basePath = import.meta.env.VITE_BASE_PATH || "";
 
 const App: React.FC = () => {
   return (
