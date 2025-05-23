@@ -1,7 +1,13 @@
-import { LayoutDashboard, Users, ClipboardList, BrainCircuit, Sparkles } from "lucide-react";
+import {
+  LayoutDashboard,
+  Users,
+  ClipboardList,
+  BrainCircuit,
+  Sparkles,
+} from "lucide-react";
 import DashboardPage from "@/pages/dashboard";
 import HandlesPage from "@/pages/handles";
-import ContentPage from "@/pages/content";
+import ContentsPage from "@/pages/contents";
 import AiJobsPage from "@/pages/ai-jobs";
 import AiResultsPage from "@/pages/ai-results";
 
@@ -19,10 +25,10 @@ export const navItems = [
     component: HandlesPage,
   },
   {
-    title: "Content",
-    url: "/content",
+    title: "Contents",
+    url: "/contents",
     icon: ClipboardList,
-    component: ContentPage,
+    component: ContentsPage,
   },
   {
     title: "AI Jobs",

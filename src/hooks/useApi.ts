@@ -1,10 +1,10 @@
 import { useNavigate } from "react-router-dom";
 import axios, { AxiosHeaders } from "axios";
-import apiDelete from "@/api/delete";
 import apiGet from "@/api/get";
+import apiPut from "@/api/put";
 import apiPatch from "@/api/patch";
 import apiPost from "@/api/post";
-import apiPut from "@/api/put";
+import apiDel from "@/api/del";
 import { normalizeUrl } from "@/lib/utils";
 
 const baseURL = import.meta.env.VITE_API_URL || "No API URL set";
@@ -51,7 +51,7 @@ const useApi = () => {
   const post = apiPost(apiClient, navigate);
   const put = apiPut(apiClient, navigate);
   const patch = apiPatch(apiClient, navigate);
-  const del = apiDelete(apiClient, navigate);
+  const del = apiDel(apiClient, navigate);
 
   return {
     setAuthorization,
@@ -60,6 +60,12 @@ const useApi = () => {
     put,
     patch,
     del,
+    runAcquistion: () =>
+      apiClient.get<{ success: boolean; message: string }>(
+        "/api/content/update"
+      ),
+    acquistionProgress: () =>
+      apiClient.get<{ progress: number }>("/api/content/update/progress"),
   };
 };
 

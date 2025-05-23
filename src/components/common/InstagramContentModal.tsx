@@ -53,7 +53,6 @@ export default function InstagramContentModal({
   content,
 }: InstagramContentModalProps) {
   if (!isOpen) return null;
-  console.log("Content passed to modal:", content);
 
   return (
     <motion.div

@@ -26,12 +26,40 @@ const apiPost = (
     });
   };
 
+  const confirmEmail = async (email: string, code: string): Promise<any> => {
+    return await apiCall(
+      apiClient,
+      "/api/auth/confirm-email",
+      undefined,
+      "POST",
+      {
+        email,
+        code,
+      }
+    );
+  };
+
+  const confirmForgotPassword = async (
+    email: string,
+    code: string,
+    newPassword: string
+  ): Promise<any> => {
+    return await apiCall(
+      apiClient,
+      "/api/auth/confirm-recover",
+      undefined,
+      "POST",
+      {
+        email,
+        code,
+        newPassword,
+      }
+    );
+  };
+
   const uploadCSV = async (file: File) => {
     const formData = new FormData();
     formData.append("file", file);
-
-    console.log("📤 Sending file:", file);
-    console.log("📤 FormData content:", formData.get("file"));
 
     return await apiClient.post("/api/handles/upload", formData, {
       headers: {
@@ -79,10 +107,13 @@ const apiPost = (
     url: string,
     username: string
   ): Promise<any> => {
-    const response = await apiClient.post(`/api/content/add-monitored-content`, {
-      url,
-      username,
-    });
+    const response = await apiClient.post(
+      `/api/content/add-monitored-content`,
+      {
+        url,
+        username,
+      }
+    );
     return response.data;
   };
 
@@ -90,13 +121,66 @@ const apiPost = (
     await apiCall(apiClient, "/api/content/watched", navigate, "POST", data);
 
   const aiJobs = async (body: AiJobPost): Promise<{ id: string }> => {
-    return await apiCall(apiClient, "/api/ai/jobs", navigate, "POST", body);
+    return await apiCall(apiClient, "/api/ai-jobs", navigate, "POST", body);
+  };
+
+  const markAsMistakenMatch = async (
+    id: string
+  ): Promise<{ message: string; success: boolean }> => {
+    return await apiCall(
+      apiClient,
+      `/api/ai-results/matches/mistake/${id}`,
+      navigate,
+      "POST"
+    );
+  };
+
+  const startAiJob = async (
+    monitored_video_code: string,
+    model: string,
+    useGpu: boolean = false
+  ): Promise<{
+    aiJob: AiJob;
+    aiJobRun: AiJobRun;
+  }> => {
+    return await apiCall(
+      apiClient,
+      `/api/ai-jobs/${monitored_video_code}/${model}/${Number(
+        useGpu
+      )}/start-job`,
+      undefined,
+      "POST"
+    );
+  };
+
+  const runAiJob = async (id: string): Promise<AiJobRun> => {
+    return await apiCall(
+      apiClient,
+      `/api/ai-jobs/${id}/run-job`,
+      undefined,
+      "POST"
+    );
+  };
+
+  const confirmRegistration = async (
+    email: string,
+    code: string
+  ): Promise<any> => {
+    return await apiCall(
+      apiClient,
+      "/api/auth/confirm-registration",
+      undefined,
+      "POST",
+      { email, code }
+    );
   };
 
   return {
     login,
     signUp,
     forgotPassword,
+    confirmEmail,
+    confirmForgotPassword,
     instagramUsers,
     addMonitoredContent,
     watchedContent,
@@ -104,6 +188,10 @@ const apiPost = (
     uploadCSV,
     addWatchedHandle,
     aiJobs,
+    markAsMistakenMatch,
+    startAiJob,
+    runAiJob,
+    confirmRegistration,
   };
 };
 

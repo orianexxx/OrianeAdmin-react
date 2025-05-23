@@ -1,11 +1,16 @@
 import { useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
+import {
+  ChevronDown,
+  LogOut,
+  User,
+  Settings,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import {
   Breadcrumb,
   BreadcrumbItem,
-  BreadcrumbLink,
   BreadcrumbList,
   BreadcrumbPage,
   BreadcrumbSeparator,
@@ -20,58 +25,43 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import {
-  Tooltip,
-  TooltipContent,
   TooltipProvider,
-  TooltipTrigger,
 } from "@/components/ui/tooltip";
-import {
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetHeader,
-  SheetTitle,
-  SheetTrigger,
-  SheetFooter,
-} from "@/components/ui/sheet";
-import { motion, AnimatePresence } from "framer-motion";
-import {
-  Bell,
-  Mail,
-  ChevronDown,
-  Search,
-  LogOut,
-  User,
-  Settings,
-  X,
-  Sparkles,
-  Zap,
-  Shield,
-} from "lucide-react";
-import { Input } from "@/components/ui/input";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Separator } from "@/components/ui/separator";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import { useAuth } from "@/hooks/useAuth";
 import { useUIStore } from "@/stores/ui";
-import EnvironmentSelector from "./EnvironmentSelector";
 
 const DEBUG = false;
 
 const routesMap: { [key: string]: string } = {
   "/dashboard": "Dashboard",
-  "/users": "Users",
+  "/handles": "Handles",
   "/content": "Content",
+  "/contents": "Contents",
+  "/ai-jobs": "AI Jobs",
+  "/ai-results": "AI Results",
+  // Otherwise it will format the pathname
+};
+
+const formatPathName = (path: string): string => {
+  // Remove leading slash and split by dash or slash
+  const parts = path.replace(/^\//, '').split(/[-/]/);
+  // Capitalize each part and join with spaces
+  return parts.map(part => 
+    part.charAt(0).toUpperCase() + part.slice(1)
+  ).join(' ');
 };
 
 const Header: React.FC = () => {
   const location = useLocation();
-  const { token, user, isAuthenticated, logout } = useAuth();
+  const { token, user, logout } = useAuth();
   const { sidebarOpen, setSidebarOpen } = useUIStore();
-  const currentTitle = routesMap[location.pathname] || "Home";
-  const [notifications] = useState(3);
-  const [isSearchOpen, setIsSearchOpen] = useState(false);
-  const [searchQuery, setSearchQuery] = useState("");
+  const currentTitle = routesMap[location.pathname] || formatPathName(location.pathname) || "Unknown";
+  // const [notifications] = useState(3);
+  // const [isSearchOpen, setIsSearchOpen] = useState(false);
+  // const [searchQuery, setSearchQuery] = useState("");
   const [isScrolled, setIsScrolled] = useState(false);
 
   useEffect(() => {
@@ -92,13 +82,10 @@ const Header: React.FC = () => {
 
   return (
     <TooltipProvider>
-      <motion.header
+      <header
         className={`sticky top-0 z-30 flex h-16 items-center gap-4 bg-background/95 px-6 backdrop-blur supports-[backdrop-filter]:bg-background/60 transition-shadow duration-200 ${
           isScrolled ? "shadow-sm" : ""
         }`}
-        initial={{ y: -20, opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
-        transition={{ duration: 0.3 }}
       >
         <div className="flex items-center gap-2 md:gap-6">
           <SidebarTrigger 
@@ -109,7 +96,7 @@ const Header: React.FC = () => {
           <Breadcrumb>
             <BreadcrumbList>
               <BreadcrumbItem>
-                <BreadcrumbLink href="/">Home</BreadcrumbLink>
+                <BreadcrumbPage>Admin</BreadcrumbPage>
               </BreadcrumbItem>
               <BreadcrumbSeparator />
               <BreadcrumbItem>
@@ -117,59 +104,61 @@ const Header: React.FC = () => {
               </BreadcrumbItem>
             </BreadcrumbList>
           </Breadcrumb>
-          <EnvironmentSelector />
+          {/* <EnvironmentSelector /> */}
         </div>
-
         <div className="flex items-center gap-2 ml-auto">
-          <AnimatePresence>
-            {isSearchOpen ? (
-              <motion.div
-                className="relative hidden md:flex"
-                initial={{ width: 0, opacity: 0 }}
-                animate={{ width: 300, opacity: 1 }}
-                exit={{ width: 0, opacity: 0 }}
-                transition={{ duration: 0.2 }}
-              >
-                <Search className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
-                <Input
-                  type="search"
-                  placeholder="Search..."
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full pl-9 pr-12 rounded-full bg-muted/50 border-muted focus-visible:bg-background"
-                  autoFocus
-                />
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="absolute right-1 top-1 h-7 w-7 rounded-full"
-                  onClick={() => {
-                    setSearchQuery("");
-                    setIsSearchOpen(false);
-                  }}
+          {/* <div className="relative hidden md:flex">
+            <AnimatePresence mode="wait" initial={false}>
+              {isSearchOpen ? (
+                <motion.div
+                  key="search-input"
+                  className="flex items-center"
+                  initial={{ width: 0, opacity: 0 }}
+                  animate={{ width: 300, opacity: 1 }}
+                  exit={{ width: 0, opacity: 0 }}
+                  transition={{ duration: 0.2 }}
                 >
-                  <X className="h-4 w-4" />
-                </Button>
-              </motion.div>
-            ) : (
-              <motion.div
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-              >
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="hidden md:flex h-9 w-9 rounded-full"
-                  onClick={() => setIsSearchOpen(true)}
+                  <Search className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
+                  <Input
+                    type="search"
+                    placeholder="Search..."
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    className="w-full pl-9 pr-12 rounded-full bg-muted/50 border-muted focus-visible:bg-background"
+                    autoFocus
+                  />
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="absolute right-1 top-1 h-7 w-7 rounded-full"
+                    onClick={() => {
+                      setSearchQuery("");
+                      setIsSearchOpen(false);
+                    }}
+                  >
+                    <X className="h-4 w-4" />
+                  </Button>
+                </motion.div>
+              ) : (
+                <motion.div
+                  key="search-icon"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
                 >
-                  <Search className="h-4 w-4" />
-                </Button>
-              </motion.div>
-            )}
-          </AnimatePresence>
-
-          <Tooltip>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="h-9 w-9 rounded-full"
+                    onClick={() => setIsSearchOpen(true)}
+                  >
+                    <Search className="h-4 w-4" />
+                  </Button>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div> */}
+          {/* <Tooltip>
             <TooltipTrigger asChild>
               <Button
                 variant="ghost"
@@ -177,20 +166,19 @@ const Header: React.FC = () => {
                 className="relative h-9 w-9 rounded-full"
               >
                 <Mail className="h-5 w-5" />
-                {/* {messages > 0 && (
+                {messages > 0 && (
                   <span className="absolute -top-1 -right-1 flex h-5 w-5 items-center justify-center">
                     <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-blue-400 opacity-75"></span>
                     <Badge className="relative h-5 w-5 rounded-full p-0 flex items-center justify-center bg-blue-500 text-white text-xs">
                       {messages}
                     </Badge>
                   </span>
-                )} */}
+                )}
               </Button>
             </TooltipTrigger>
             <TooltipContent>Messages</TooltipContent>
-          </Tooltip>
-
-          <Sheet>
+          </Tooltip> */}
+          {/* <Sheet>
             <Tooltip>
               <TooltipTrigger asChild>
                 <SheetTrigger asChild>
@@ -200,14 +188,14 @@ const Header: React.FC = () => {
                     className="relative h-9 w-9 rounded-full"
                   >
                     <Bell className="h-5 w-5" />
-                    {/* {notifications > 0 && (
+                    {notifications > 0 && (
                       <span className="absolute -top-1 -right-1 flex h-5 w-5 items-center justify-center">
                         <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-red-400 opacity-75"></span>
                         <Badge className="relative h-5 w-5 rounded-full p-0 flex items-center justify-center bg-red-500 text-white text-xs">
                           {notifications}
                         </Badge>
                       </span>
-                    )} */}
+                    )}
                   </Button>
                 </SheetTrigger>
               </TooltipTrigger>
@@ -242,7 +230,6 @@ const Header: React.FC = () => {
                     </p>
                   </div>
                 </div>
-
                 <div className="flex items-start gap-4 rounded-lg border p-4 bg-muted/30">
                   <div className="rounded-full bg-amber-500/10 p-2">
                     <Shield className="h-4 w-4 text-amber-500" />
@@ -263,7 +250,6 @@ const Header: React.FC = () => {
                     <p className="text-xs text-muted-foreground">1 hour ago</p>
                   </div>
                 </div>
-
                 <div className="flex items-start gap-4 rounded-lg border p-4 bg-muted/30">
                   <div className="rounded-full bg-green-500/10 p-2">
                     <Sparkles className="h-4 w-4 text-green-500" />
@@ -285,9 +271,8 @@ const Header: React.FC = () => {
                 </Button>
               </SheetFooter>
             </SheetContent>
-          </Sheet>
+          </Sheet> */}
         </div>
-
         <div className="hidden md:flex items-center gap-4">
           <span className="text-sm text-muted-foreground">
             Welcome, <span className="text-foreground">{user?.email}</span>
@@ -314,30 +299,29 @@ const Header: React.FC = () => {
               </DropdownMenuLabel>
               <DropdownMenuSeparator />
               <DropdownMenuGroup>
-                <DropdownMenuItem>
+                <DropdownMenuItem className="cursor-pointer">
                   <User className="mr-2 h-4 w-4" />
                   <span>Profile</span>
                 </DropdownMenuItem>
-                <DropdownMenuItem>
+                <DropdownMenuItem className="cursor-pointer">
                   <Settings className="mr-2 h-4 w-4" />
                   <span>Settings</span>
+                </DropdownMenuItem>
+                <DropdownMenuItem className="cursor-pointer">
+                  <button
+                    onClick={logout}
+                    className="flex items-center gap-4"
+                  >
+                    <LogOut className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+                    <span>Sign Out</span>
+                  </button>
+            
                 </DropdownMenuItem>
               </DropdownMenuGroup>
             </DropdownMenuContent>
           </DropdownMenu>
         </div>
-        {isAuthenticated && (
-          <Button
-            onClick={logout}
-            variant="outline"
-            size="sm"
-            className="hidden md:flex gap-1 group"
-          >
-            <span>Sign Out</span>
-            <LogOut className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-          </Button>
-        )}
-      </motion.header>
+      </header>
     </TooltipProvider>
   );
 };

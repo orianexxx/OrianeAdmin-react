@@ -19,6 +19,8 @@ export interface AIResult {
   frame_results: FrameResult[];
   model: string;
   created_at: string;
+  std_similarity: number;
+  similarity: number;
 }
 
 export type TabType = "all" | "matches";

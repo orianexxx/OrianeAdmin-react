@@ -129,8 +129,6 @@ export default function UploadModal({
     formData.append("file", file);
 
     try {
-      console.log("📤 Sending file:", file.name);
-      console.log("📤 FormData content:", formData.get("file"));
       await api.post.uploadCSV(file);
       toast.success("CSV uploaded successfully");
       toast.info("Handles will be processed on the background");

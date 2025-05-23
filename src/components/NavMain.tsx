@@ -49,7 +49,7 @@ export function NavMain({
                       <SidebarMenuButton
                         tooltip={item.title}
                         className={`h-9 relative flex items-center transition-colors duration-200 ${
-                          isActive ? "text-blue-500 font-bold" : "text-gray-700"
+                          isActive ? "text-primary font-bold" : "text-gray-700"
                         }`}
                       >
                         {IconComponent && <IconComponent className="h-5 w-5" />}
@@ -61,7 +61,7 @@ export function NavMain({
                           {isActive && (
                             <motion.div
                               layoutId="activeIndicator"
-                              className="absolute inset-0 bg-blue-100 rounded-md -z-10"
+                              className="absolute inset-0 bg-primary/10 rounded-md -z-10"
                               initial={{ opacity: 0, scale: 0.95 }}
                               animate={{ opacity: 1, scale: 1 }}
                               exit={{ opacity: 0, scale: 0.95 }}

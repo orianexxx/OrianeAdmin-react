@@ -1,24 +1,27 @@
 import { useState, useEffect } from "react";
-import { Input } from "@/components/ui/input";
-import useApi from "@/hooks/useApi";
 import { toast } from "sonner";
-import { Search, BarChart2 } from "lucide-react";
-import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
+import { Sparkles, RefreshCwIcon, Loader2 } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Table, TableBody } from "@/components/ui/table";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { CommonTabs, TabContent } from "@/components/common/Tabs";
 import { TableHeaderComponent } from "./components/TableHeader";
 import { TableRow } from "./components/TableRow";
 import { PaginationComponent } from "./components/PaginationComponent";
+import { TableSkeleton } from "./components/TableSkeleton";
 import { AIResult, TabType } from "./types";
 import { formatNumber, calculatePagination } from "./utils";
+import useApi from "@/hooks/useApi";
 
-export default function AIResultsList() {
+const LIMIT = 25;
+
+export default function AIResultsTable() {
   const { get } = useApi();
   const [data, setData] = useState<AIResult[]>([]);
   const [searchTerm, setSearchTerm] = useState("");
   const [debouncedSearchTerm, setDebouncedSearchTerm] = useState("");
-  const LIMIT = 25;
   const [offset, setOffset] = useState(0);
   const [pageNumber, setPageNumber] = useState(1);
   const [nextPage, setNextPage] = useState(false);
@@ -30,6 +33,10 @@ export default function AIResultsList() {
     const storedTab = localStorage.getItem("activeTab");
     return storedTab === "all" || storedTab === "matches" ? storedTab : "all";
   });
+  const [loading, setLoading] = useState(false);
+  const [order, setOrder] = useState<"asc" | "desc" | null>('desc');
+  const [sortBy, setSortBy] = useState<string>('created_at');
+  const [thresholds, setThresholds] = useState<Record<string, number>>({});
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -37,9 +44,16 @@ export default function AIResultsList() {
         setDebouncedSearchTerm(searchTerm);
       }
     }, 500);
-
     return () => clearTimeout(timer);
   }, [searchTerm]);
+
+  useEffect(() => {
+    const fetchThresholds = async () => {
+      const response = await get.aiJobThresholds();
+      setThresholds(response);
+    };
+    fetchThresholds();
+  }, []);
 
   const copyToClipboard = (id: string) => {
     navigator.clipboard.writeText(id);
@@ -59,8 +73,9 @@ export default function AIResultsList() {
     limit = LIMIT,
     term?: string
   ) => {
+    setLoading(true);
     try {
-      const response = await get.fetchAIResults(currentOffset, limit, term);
+      const response = await get.fetchAIResults(currentOffset, limit, order, sortBy, term);
       if (!response || !response.data) {
         throw new Error("Invalid API response");
       }
@@ -79,16 +94,19 @@ export default function AIResultsList() {
       toast.error("Error", {
         description: "Error fetching AI results. Please try again.",
       });
+    } finally {
+      setLoading(false);
     }
   };
 
   const fetchAIMatches = async (
     currentOffset = 0,
     limit = LIMIT,
-    term?: string
+    search?: string
   ) => {
+    setLoading(true);
     try {
-      const response = await get.fetchAIMatches(currentOffset, limit, term);
+      const response = await get.fetchAIMatches(currentOffset, limit, order, sortBy, search);
       if (!response || !response.data) {
         throw new Error("Invalid API response");
       }
@@ -107,6 +125,8 @@ export default function AIResultsList() {
       toast.error("Error", {
         description: "Error fetching AI results. Please try again.",
       });
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -121,7 +141,7 @@ export default function AIResultsList() {
     } else if (activeTab === "matches") {
       fetchAIMatches(offset, LIMIT, debouncedSearchTerm);
     }
-  }, [activeTab, offset, debouncedSearchTerm]);
+  }, [activeTab, offset, debouncedSearchTerm, order, sortBy]);
 
   const goToNextPage = () => {
     const newPage = pageNumber + 1;
@@ -153,102 +173,140 @@ export default function AIResultsList() {
     setOffset(newOffset);
   };
 
+  const refresh = () => {
+    if (activeTab === "all") {
+      fetchAIResults(offset, LIMIT, debouncedSearchTerm);
+    } else if (activeTab === "matches") {
+      fetchAIMatches(offset, LIMIT, debouncedSearchTerm);
+    }
+  };
+
   return (
-    <div className="p-6 w-full">
-      <div className="flex justify-between items-center mb-8">
-        <div className="flex flex-col gap-6">
-          <div className="flex items-center gap-3">
-            <div className="bg-blue-500 p-2 rounded-lg">
-              <BarChart2 className="h-5 w-5 text-white" />
-            </div>
-            <h2 className="text-2xl font-semibold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
-              AI Results
-            </h2>
-          </div>
-          <div className="relative w-full sm:w-[300px]">
-            <Search className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
-            <Input
-              placeholder="Search by ID, username... (min 3 characters)"
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              className="pl-10 pr-4 border-gray-300 focus:border-blue-500 focus:ring-blue-500"
-            />
-          </div>
+    <div className="p-6">
+      <div className="flex items-center gap-3 mb-3">
+        <div className="bg-gradient-to-br from-violet-500 to-fuchsia-600 p-2.5 rounded-xl shadow-md">
+          <Sparkles className="h-5 w-5 text-white" />
+        </div>
+        <h2 className="text-2xl font-semibold bg-gradient-to-r from-violet-600 via-fuchsia-600 to-violet-600 bg-clip-text text-transparent">
+          AI Results
+        </h2>
+      </div>
+      <CommonTabs
+        tabs={[
+          { value: "all", label: "All" },
+          { value: "matches", label: "Matches" }
+        ]}
+        value={activeTab}
+        onValueChange={(value) => {
+          setActiveTab(value as TabType);
+          localStorage.setItem("activeTab", value);
+        }}
+        className="w-64"
+        storeValueInLocalStorage={true}
+        localStorageKey="activeTab"
+      />
+      <div className="flex flex-wrap justify-between items-center mb-4 gap-4 mt-4">
+        <Input
+          placeholder="Search results..."
+          className="max-w-md flex-grow"
+          value={searchTerm}
+          onChange={(e) => setSearchTerm(e.target.value)}
+        />
+        <div className="flex items-center gap-2 align-bottom">
+          <Badge
+            variant="outline"
+            className="bg-blue-50 text-blue-600 border-blue-200 px-2.5 py-1"
+          >
+            {loading ? (
+              <span className="inline-flex items-center">
+                <Loader2 className="h-3 w-3 mr-1 animate-spin" />
+                <span>Loading records...</span>
+              </span>
+            ) : (
+              `${formatNumber(count)} ${activeTab === "all" ? "total results" : "matches"}`
+            )}
+          </Badge>
+          <Button
+            variant="outline"
+            size="icon"
+            onClick={refresh}
+            className="border-gray-200 bg-white hover:bg-gray-50 shadow-sm h-7 w-7"
+            disabled={loading}
+          >
+            {loading ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              <RefreshCwIcon className="h-4 w-4" />
+            )}
+          </Button>
         </div>
       </div>
-
       <TooltipProvider>
-        <Tabs
-          value={activeTab}
-          onValueChange={(value) => {
-            setActiveTab(value as TabType);
-            localStorage.setItem("activeTab", value);
-          }}
-          className="w-full"
-        >
-          <div className="flex justify-between items-center mb-6">
-            <TabsList className="grid grid-cols-2 w-full sm:w-[220px] bg-gray-100 p-1">
-              <TabsTrigger
-                value="all"
-                className="rounded-md data-[state=active]:bg-white data-[state=active]:shadow-sm"
-              >
-                All
-              </TabsTrigger>
-              <TabsTrigger
-                value="matches"
-                className="rounded-md data-[state=active]:bg-white data-[state=active]:shadow-sm"
-              >
-                Matches
-              </TabsTrigger>
-            </TabsList>
-            <Badge
-              variant="outline"
-              className="bg-blue-50 text-blue-600 border-blue-200 px-2.5 py-1"
-            >
-              {formatNumber(count)} records
-            </Badge>
-          </div>
-
-          <TabsContent value="all">
-            <div className="border overflow-x-auto w-full">
-              <Table>
-                <TableHeaderComponent />
+        <div className="relative">
+          <TabContent value="all" activeValue={activeTab}>
+            <div className="border rounded-lg w-full">
+              <Table className="w-full table-fixed min-w-[1200px]">
+                <TableHeaderComponent 
+                  order={order} 
+                  setOrder={setOrder}
+                  sortBy={sortBy}
+                  setSortBy={setSortBy}
+                />
                 <TableBody>
-                  {data.map((result) => (
-                    <TableRow
-                      key={result.id}
-                      result={result}
-                      copiedId={copiedId}
-                      onCopyId={copyToClipboard}
-                      onMouseEnter={() => {}}
-                      onMouseLeave={() => {}}
-                    />
-                  ))}
+                  {loading ? (
+                    <TableSkeleton limit={LIMIT} />
+                  ) : (
+                    data.map((result) => (
+                      <TableRow
+                        key={result.id}
+                        result={result}
+                        copiedId={copiedId}
+                        onCopyId={copyToClipboard}
+                        onMouseEnter={() => {}}
+                        onMouseLeave={() => {}}
+                        threshold={thresholds[result.job_id]}
+                      />
+                    ))
+                  )}
                 </TableBody>
               </Table>
             </div>
-          </TabsContent>
-          <TabsContent value="matches">
-            <div className="border rounded-lg overflow-x-auto w-full">
-              <Table className="min-w-max w-full">
-                <TableHeaderComponent />
+          </TabContent>
+          
+          <TabContent value="matches" activeValue={activeTab}>
+            <div className="border rounded-lg w-full">
+              <Table className="w-full table-fixed min-w-[1200px]">
+                <TableHeaderComponent 
+                  order={order} 
+                  setOrder={setOrder}
+                  sortBy={sortBy}
+                  setSortBy={setSortBy}
+                />
                 <TableBody>
-                  {data.map((result) => (
-                    <TableRow
-                      key={result.id}
-                      result={result}
-                      copiedId={copiedId}
-                      onCopyId={copyToClipboard}
-                      onMouseEnter={() => {}}
-                      onMouseLeave={() => {}}
-                    />
-                  ))}
+                  {loading ? (
+                    <TableSkeleton limit={LIMIT} />
+                  ) : (
+                    data.map((result) => (
+                      <TableRow
+                        key={result.id}
+                        result={result}
+                        copiedId={copiedId}
+                        onCopyId={copyToClipboard}
+                        onMouseEnter={() => {}}
+                        onMouseLeave={() => {}}
+                        fetchAIMatches={async () => await fetchAIMatches(offset, LIMIT, debouncedSearchTerm)}
+                        threshold={thresholds[result.job_id]}
+                        showMistakenMatchBtn={activeTab === "matches"}
+                      />
+                    ))
+                  )}
                 </TableBody>
               </Table>
             </div>
-          </TabsContent>
-        </Tabs>
+          </TabContent>
+        </div>
       </TooltipProvider>
+      
       <PaginationComponent
         pageNumber={pageNumber}
         totalPages={totalPages}

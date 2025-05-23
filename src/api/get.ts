@@ -34,7 +34,6 @@ const apiGet = (
     const url = `/api/handles/get/username?username=${encodeURIComponent(
       username
     )}`;
-    console.log(url);
     return await apiCall(apiClient, url, navigate);
   };
 
@@ -116,12 +115,37 @@ const apiGet = (
     return await apiCall(apiClient, url, navigate);
   };
 
+  const getContentsCount = async (): Promise<number> => {
+    return await apiCall(apiClient, `/api/content/all/count`, undefined, "GET");
+  };
+
+  const getMonitoredContentsCount = async (): Promise<number> => {
+    return await apiCall(apiClient, `/api/content/monitored/count`, undefined, "GET");
+  };
+
+  const getWatchedContentsCount = async (): Promise<number> => {
+    return await apiCall(apiClient, `/api/content/watched/count`, undefined, "GET");
+  };
+
+  const getContentsDownloadedCount = async (): Promise<number> => {
+    return await apiCall(apiClient, `/api/content/all/downloaded/count`, undefined, "GET");
+  };
+
+  const getContentsExtractedCount = async (): Promise<number> => {
+    return await apiCall(apiClient, `/api/content/all/extracted/count`, undefined, "GET");
+  };
+
   const fetchAIResults = async (
     offset = 0,
     limit = 25,
+    order?: "asc" | "desc" | null,
+    sortBy?: string,
     searchTerm?: string
   ): Promise<{ data: any[]; total: number }> => {
-    let url = `/api/ai/results/all?offset=${offset}&limit=${limit}`;
+    let url = `/api/ai-results/all?offset=${offset}&limit=${limit}`;
+    if (order) {
+      url += `&order=${order}&sort_by=${sortBy || "created_at"}`;
+    }
     if (searchTerm?.trim()) {
       url += `&search=${encodeURIComponent(searchTerm.trim())}`;
     }
@@ -131,9 +155,14 @@ const apiGet = (
   const fetchAIMatches = async (
     offset = 0,
     limit = 25,
+    order?: "asc" | "desc" | null,
+    sortBy?: string,
     searchTerm?: string
   ): Promise<{ data: any[]; total: number }> => {
-    let url = `/api/ai/results/matches?offset=${offset}&limit=${limit}`;
+    let url = `/api/ai-results/matches?offset=${offset}&limit=${limit}`;
+    if (order) {
+      url += `&order=${order}&sort_by=${sortBy || "created_at"}`;
+    }
     if (searchTerm?.trim()) {
       url += `&search=${encodeURIComponent(searchTerm.trim())}`;
     }
@@ -141,9 +170,10 @@ const apiGet = (
   };
 
   const getNumberOfMatches = async (
-    jobId: string
+    jobId: string,
+    threshold: number
   ): Promise<{ matches: number }> => {
-    const url = `/api/ai/results/matches/number/${jobId}`;
+    const url = `/api/ai-results/matches/number/${jobId}?threshold=${threshold}`;
     return await apiCall(apiClient, url, navigate);
   };
 
@@ -171,46 +201,40 @@ const apiGet = (
     );
   };
 
-  const contentRefresh = async (): Promise<{
-    success: boolean;
-    message: string;
-  }> => {
+  const runAcquisitionByUsername = async (
+    username: string
+  ): Promise<{ success: boolean; message: string }> => {
     return await apiCall(
       apiClient,
-      `/api/content/refresh-content/all`,
+      `/api/acquisition/run-acquisition/${username}`,
       undefined,
       "GET"
     );
   };
 
-  const contentRefreshProgress = async (): Promise<{
-    progress: number;
-  }> => {
-    return await apiCall(
-      apiClient,
-      `/api/content/refresh-content/all/progress`,
-      undefined,
-      "GET"
-    );
-  };
-  const contentUpdate = async (): Promise<{
+
+  const runAcquistion = async (): Promise<{
+    total: number;
+    dispatched: number;
     success: boolean;
     message: string;
   }> => {
     return await apiCall(
       apiClient,
-      `/api/content/run-update-watched-content/all`,
+      `/api/acquisition/run-acquisition`,
       undefined,
       "GET"
     );
   };
 
-  const contentUpdateProgress = async (): Promise<{
+  const acquistionProgress = async (): Promise<{
     progress: number;
+    fetched: number;
+    total: number;
   }> => {
     return await apiCall(
       apiClient,
-      `/api/content/run-update-watched-content/all/progress`,
+      `/api/acquisition/progress`,
       undefined,
       "GET"
     );
@@ -228,18 +252,7 @@ const apiGet = (
     );
   };
 
-  const refreshWatchedContentByUser = async (
-    username: string
-  ): Promise<{ success: boolean; message: string }> => {
-    return await apiCall(
-      apiClient,
-      `/api/content/run-update-watched-content/${username}`,
-      undefined,
-      "GET"
-    );
-  };
-
-  const monitoredVideosByUsernames = async (
+  const monitoredVideosByUsernamesOrCodes = async (
     offset = 0,
     limit = 500,
     searchTerm?: string
@@ -252,7 +265,7 @@ const apiGet = (
       limit: String(limit),
       ...(searchTerm && { search: searchTerm }),
     });
-    const url = `/api/ai/jobs/monitored-videos-by-usernames?${String(
+    const url = `/api/ai-jobs/monitored-videos-by-usernames-or-codes?${String(
       queryParams
     )}`;
     return await apiCall(apiClient, url, navigate, "GET");
@@ -265,30 +278,39 @@ const apiGet = (
     return await apiCall(apiClient, url, navigate, "GET");
   };
 
-  const aiJobs = async (
-    offset = 0,
-    limit = 50,
-    searchTerm?: string
-  ): Promise<any> => {
+  const videosToCompareStatsByShortcode = async (
+    shortcode: string
+  ): Promise<{
+    published_at: Date;
+    total: number;
+    downloaded: number;
+    extracted: number;
+  }> => {
     return await apiCall(
       apiClient,
-      `/api/ai/jobs?offset=${offset}&limit=${limit}&search=${searchTerm}`,
+      `/api/ai-jobs/videos-to-compare-stats/${shortcode}`,
       undefined,
       "GET"
     );
   };
 
-  const watchedVideosStatsByShortcode = async (
-    shortcode: string
-  ): Promise<{
-    published_at: Date;
-    watched_videos: number;
-    fetched: number;
-    extracted: number;
+  const runExtractVideosAll = async (): Promise<{
+    message: string;
+    total: number;
+    dispatched: number;
   }> => {
     return await apiCall(
       apiClient,
-      `/api/ai/jobs/watched-videos-stats/${shortcode}`,
+      `/api/extraction/frames/run/all`,
+      undefined,
+      "GET"
+    );
+  };
+
+  const runExtractVideosByCode = async (shortcode: string): Promise<void> => {
+    return await apiCall(
+      apiClient,
+      `/api/extraction/frames/run/${shortcode}`,
       undefined,
       "GET"
     );
@@ -299,87 +321,24 @@ const apiGet = (
   ): Promise<boolean> => {
     return await apiCall(
       apiClient,
-      `/api/video-frames/verify-extraction/${shortcode}`,
+      `/api/extraction/frames/verify-extraction/${shortcode}`,
       undefined,
       "GET"
     );
   };
 
-  const runExtractFramesByCode = async (shortcode: string): Promise<void> => {
-    return await apiCall(
-      apiClient,
-      `/api/video-frames/run-extract-frames/code/${shortcode}`,
-      undefined,
-      "GET"
-    );
-  };
-
-  const getRunExtractFramesByCodeProgress = async (
-    shortcode: string
-  ): Promise<{
-    progress: number;
+  const getExtractionProgress = async (): Promise<{
+    total: number;
+    downloaded: number;
     extracted: number;
-    total: number;
+    embedded: number;
+    download_progress: number;
+    extraction_progress: number;
+    embeddings_progress: number;
   }> => {
     return await apiCall(
       apiClient,
-      `/api/video-frames/run-extract-frames/code/${shortcode}/progress`,
-      undefined,
-      "GET"
-    );
-  };
-
-  const getRunExtractFramesByCodeState = async (
-    shortcode: string
-  ): Promise<{
-    state: string;
-  }> => {
-    return await apiCall(
-      apiClient,
-      `/api/video-frames/run-extract-frames/code/${shortcode}/state`,
-      undefined,
-      "GET"
-    );
-  };
-
-  const runExtractFramesByPublishedDate = async (
-    date: Date
-  ): Promise<{
-    total: number;
-    dispatched: number;
-  }> => {
-    return await apiCall(
-      apiClient,
-      `/api/video-frames/run-extract-frames/date/${date}`,
-      undefined,
-      "GET"
-    );
-  };
-
-  const getRunExtractFramesByPublishedDateProgress = async (
-    date: Date
-  ): Promise<{ progress: number; extracted: number; total: number }> => {
-    return await apiCall(
-      apiClient,
-      `/api/video-frames/run-extract-frames/date/${date}/progress`,
-      undefined,
-      "GET"
-    );
-  };
-
-  const runExtractFramesAll = async (): Promise<void> => {
-    return await apiCall(
-      apiClient,
-      `/api/video-frames/run-extract-frames/all`,
-      undefined,
-      "GET"
-    );
-  };
-
-  const getRunExtractFramesAllProgress = async (): Promise<void> => {
-    return await apiCall(
-      apiClient,
-      `/api/video-frames/run-extract-frames/all/progress`,
+      `/api/extraction/frames/progress`,
       undefined,
       "GET"
     );
@@ -394,89 +353,12 @@ const apiGet = (
     );
   };
 
-  const getPublishedDate = async (
-    id: string
-  ): Promise<{
-    published_date: Date;
-  }> => {
-    return await apiCall(
-      apiClient,
-      `/api/ai/jobs/${id}/published-date`,
-      undefined,
-      "GET"
-    );
-  };
-
-  const getJobAnalysisProgress = async (
-    id: string
-  ): Promise<{
-    progress: number;
-    analyzed: number;
-    total: number;
-  }> => {
-    return await apiCall(
-      apiClient,
-      `/api/ai/jobs/${id}/progress`,
-      undefined,
-      "GET"
-    );
-  };
-
-  const getJobTotalProcessedVideos = async (
-    id: string
-  ): Promise<{
-    total: number;
-  }> => {
-    return await apiCall(
-      apiClient,
-      `/api/ai/jobs/${id}/total-processed-videos`,
-      undefined,
-      "GET"
-    );
-  };
-
-  const runJobAnalysis = async (
-    id: string
-  ): Promise<{
-    total: number;
-    dispatched: number;
-  }> => {
-    return await apiCall(
-      apiClient,
-      `/api/ai/jobs/${id}/run-job`,
-      undefined,
-      "GET"
-    );
-  };
-
   const getPublishedDateByShortcode = async (
     shortcode: string
   ): Promise<Date> => {
     return await apiCall(
       apiClient,
       `/api/content/get-published-date/${shortcode}`,
-      undefined,
-      "GET"
-    );
-  };
-
-  const aiJob = async (id: string): Promise<AiJob> => {
-    return await apiCall(apiClient, `/api/ai/jobs/${id}`, undefined, "GET");
-  };
-
-  const aiJobByCode = async (code: string): Promise<AiJob> => {
-    return await apiCall(
-      apiClient,
-      `/api/ai/jobs/code/${code}`,
-      undefined,
-      "GET"
-    );
-  };
-
-  const aiJobState = async (id: string): Promise<{ state: string }> => {
-    return await apiCall(
-      apiClient,
-      `/api/ai/jobs/${id}/state`,
       undefined,
       "GET"
     );
@@ -519,54 +401,189 @@ const apiGet = (
     );
   };
 
+  const handlesRefreshProgress = async (): Promise<{
+    progress: number;
+  }> => {
+    return await apiCall(
+      apiClient,
+      `/api/handle-scheduler/refresh-progress`,
+      undefined,
+      "GET"
+    );
+  };
+
+  const getVideosImage = async (
+    code: string,
+    frameNumber: number
+  ): Promise<string> => {
+    return await apiCall(
+      apiClient,
+      `/api/content/get-frames-image/${code}/${frameNumber}`,
+      undefined,
+      "GET"
+    );
+  };
+
+  const getExtractionState = async (
+    code: string
+  ): Promise<{
+    state: string;
+  }> => {
+    return await apiCall(
+      apiClient,
+      `/api/extraction/frames/${code}/state`,
+      undefined,
+      "GET"
+    );
+  };
+
+  const lastAcquisitionTimestamp = async (): Promise<string> => {
+    return await apiCall(apiClient, `/api/acquisition/last-acquisition-timestamp`, undefined, "GET");
+  };
+
+  const lastExtractionTimestamp = async (): Promise<string> => {
+    return await apiCall(apiClient, `/api/extraction/frames/last-extraction-timestamp`, undefined, "GET");
+  };
+
+  const aiJobs = async (
+    offset = 0,
+    limit = 50,
+    searchTerm?: string
+  ): Promise<any> => {
+    return await apiCall(
+      apiClient,
+      `/api/ai-jobs?offset=${offset}&limit=${limit}&search=${searchTerm}`,
+      undefined,
+      "GET"
+    );
+  };
+
+  const aiJob = async (id: string): Promise<AiJob> => {
+    return await apiCall(apiClient, `/api/ai-jobs/${id}`, undefined, "GET");
+  };
+
+  const aiJobByCode = async (code: string): Promise<AiJob> => {
+    return await apiCall(
+      apiClient,
+      `/api/ai-jobs/code/${code}`,
+      undefined,
+      "GET"
+    );
+  };
+
+  const aiJobPublishedDate = async (
+    id: string
+  ): Promise<{
+    published_date: Date;
+  }> => {
+    return await apiCall(
+      apiClient,
+      `/api/ai-jobs/${id}/published-date`,
+      undefined,
+      "GET"
+    );
+  };
+
+  
+  const aiJobThresholds = async (): Promise<Record<string, number>> => {
+    return await apiCall(
+      apiClient,
+      `/api/ai-jobs/all-thresholds`,
+      undefined,
+      "GET"
+    );
+  };
+
+  const aiJobThreshold = async (jobId: string): Promise<number> => {
+    return await apiCall(
+      apiClient,
+      `/api/ai-jobs/${jobId}/threshold`,
+      undefined,
+      "GET"
+    );
+  };
+
+  const aiJobRuns = async (jobId: string): Promise<AiJobRuns> => {
+    return await apiCall(apiClient, `/api/ai-jobs/${jobId}/runs`, undefined, "GET");
+  };
+
+  const aiJobEstimatedCost = async (jobId: string): Promise<number> => {
+    return await apiCall(apiClient, `/api/ai-jobs/${jobId}/estimated-cost`, undefined, "GET");
+  };
+
+  const aiJobRunEstimatedCost = async (runId: string): Promise<number> => {
+    return await apiCall(apiClient, `/api/ai-jobs/${runId}/estimated-cost`, undefined, "GET");
+  };
+
+  const aiJobEstimatedCostByComparisons = async (comparisons: number): Promise<number> => {
+    return await apiCall(apiClient, `/api/ai-jobs/estimated-cost?comparisons=${comparisons}`, undefined, "GET");
+  };
+
+  const aiJobNewContents = async (jobId: string): Promise<{ total: number, downloaded: number, extracted: number }> => {
+    return await apiCall(apiClient, `/api/ai-jobs/${jobId}/new-contents`, undefined, "GET");
+  };
+
+  const aiJobUsername = async (jobId: string): Promise<string> => {
+    return await apiCall(apiClient, `/api/ai-jobs/${jobId}/username`, undefined, "GET");
+  };
+
   return {
-    refreshAllHandles,
-    refreshWatchedContentByUser,
-    refreshContentByCode,
+    orianeUsers,
+    orianeUser,
+    instagramUsers,
+    getUserMedias,
+    getMediaComments,
+    getUserClips,
+    getMediaLikers,
+    getMediaInfoByUrl,
+    getMediaInfoByCode,
+    getMediaInfoById,
+    fetchContent,
+    getContentsCount,
+    getMonitoredContentsCount,
+    getWatchedContentsCount,
+    getContentsDownloadedCount,
+    getContentsExtractedCount,
     fetchAIResults,
     fetchAIMatches,
     getNumberOfMatches,
-    orianeUsers,
-    getUserMedias,
-    getMediaLikers,
-    getMediaInfoByCode,
-    instagramUsers,
-    getMediaInfoByUrl,
-    getMediaInfoById,
-    fetchContent,
     auth,
     runUserScraping,
-    getMediaComments,
-    getUserClips,
-    orianeUser,
+    runAcquisitionByUsername,
+    runAcquistion,
+    acquistionProgress,
     runScheduleHandles,
-    monitoredVideosByUsernames,
+    monitoredVideosByUsernamesOrCodes,
     allVideoCodes,
-    aiJobs,
-    contentRefresh,
-    contentRefreshProgress,
-    contentUpdate,
-    contentUpdateProgress,
-    watchedVideosStatsByShortcode,
+    videosToCompareStatsByShortcode,
+    runExtractVideosAll,
+    runExtractVideosByCode,
     verifyExtractionByCode,
-    runExtractFramesByCode,
-    getRunExtractFramesByCodeProgress,
-    getRunExtractFramesByCodeState,
-    runExtractFramesByPublishedDate,
-    getRunExtractFramesByPublishedDateProgress,
-    runExtractFramesAll,
-    getRunExtractFramesAllProgress,
+    getExtractionProgress,
     getImageUrl,
-    getPublishedDate,
-    getJobAnalysisProgress,
-    getJobTotalProcessedVideos,
-    runJobAnalysis,
     getPublishedDateByShortcode,
+    getWatchedAndExtractedStats,
+    refreshContentByCode,
+    refreshAllHandles,
+    handlesRefreshProgress,
+    getVideosImage,
+    getExtractionState,
+    lastAcquisitionTimestamp,
+    lastExtractionTimestamp,
+    aiJobs,
     aiJob,
     aiJobByCode,
-    aiJobState,
-    getWatchedAndExtractedStats,
+    aiJobPublishedDate,
+    aiJobThresholds,
+    aiJobThreshold,
+    aiJobRuns,
+    aiJobEstimatedCost,
+    aiJobRunEstimatedCost,
+    aiJobEstimatedCostByComparisons,
+    aiJobNewContents,
+    aiJobUsername,
   };
+  
 };
 
 export default apiGet;

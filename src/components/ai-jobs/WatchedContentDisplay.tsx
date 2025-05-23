@@ -1,10 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import { Loader2, CheckCircle2, RefreshCcw } from 'lucide-react';
+import { Label } from '@/components/ui/label';
 import useApi from '@/hooks/useApi';
 
 interface WatchedContentInfo {
   published_at: Date;
-  watched_videos: number;
+  total: number;
+  downloaded: number;
   extracted: number;
 }
 
@@ -12,20 +14,21 @@ interface WatchedContentDisplayProps {
   monitoredVideo: string;
   isLoading: boolean;
   setIsLoading: (isLoading: boolean) => void;
-  setPublishedDate: (publishedDate: Date) => void;
-  onStatsUpdate?: (stats: { watched_videos: number; fetched: number; extracted: number }) => void;
+  onStatsUpdate?: (stats: { total: number; downloaded: number; extracted: number }) => void;
+  getEstimatedCost: (num_of_videos: number) => Promise<number>;
 }
 
 export const WatchedContentDisplay: React.FC<WatchedContentDisplayProps> = ({
   monitoredVideo,
   isLoading,
   setIsLoading,
-  setPublishedDate,
-  onStatsUpdate
+  onStatsUpdate,
+  getEstimatedCost
 }) => {
   const { get } = useApi();
   const [watchedContentInfo, setWatchedContentInfo] = useState<WatchedContentInfo | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [estimatedCost, setEstimatedCost] = useState<number>(0);
 
   const fetchWatchedContent = async () => {
     if (!monitoredVideo) {
@@ -35,16 +38,15 @@ export const WatchedContentDisplay: React.FC<WatchedContentDisplayProps> = ({
     setIsLoading(true);
     setError(null);
     try {
-      const info = await get.watchedVideosStatsByShortcode(monitoredVideo);
+      const info = await get.videosToCompareStatsByShortcode(monitoredVideo);
       setWatchedContentInfo(info);
       onStatsUpdate?.({
-        watched_videos: info.watched_videos,
-        fetched: info.fetched,
+        total: info.total,
+        downloaded: info.downloaded,
         extracted: info.extracted
       });
-      if (watchedContentInfo) {
-        setPublishedDate(watchedContentInfo.published_at);
-      }
+      const cost = await getEstimatedCost(info.total);
+      setEstimatedCost(cost);
     } catch (error) {
       console.error("Error fetching watched content:", error);
       setError("Failed to fetch watched content. Please try again.");
@@ -62,10 +64,10 @@ export const WatchedContentDisplay: React.FC<WatchedContentDisplayProps> = ({
     <div className="space-y-2">
       <div className="text-sm text-gray-600 flex items-center gap-2">
         {isLoading ? (
-          <>
-            <Loader2 className="w-4 h-4 animate-spin text-gray-500" />
-            <span className="text-gray-500 italic">Loading watched content...</span>
-          </>
+          <div className="flex items-center my-2">
+            <Loader2 className="w-4 h-4 animate-spin text-primary" />
+            <span className="text-primary italic ml-2">Loading watched content...</span>
+          </div>
         ) : error ? (
           <div className="flex items-center gap-2">
             <span className="text-red-500">{error}</span>
@@ -79,11 +81,18 @@ export const WatchedContentDisplay: React.FC<WatchedContentDisplayProps> = ({
           </div>
         ) : watchedContentInfo ? (
           <div className="space-y-1">
+            <div className="text-gray-500">
+              Published at {new Date(watchedContentInfo.published_at).toLocaleString()}
+            </div>
+            <div className="pt-2">
+              <Label className="text-sm font-medium text-gray-700">
+                Watched Videos
+              </Label>
+            </div>
             <div className="flex items-center gap-2">
               <CheckCircle2 className="w-4 h-4 text-green-500" />
               <span>
-                {watchedContentInfo.watched_videos.toLocaleString()} videos after{' '}
-                {new Date(watchedContentInfo.published_at).toLocaleString()}
+                {watchedContentInfo.extracted.toLocaleString()} newer videos ready to be compared.
               </span>
               <button
                 onClick={() => fetchWatchedContent()}
@@ -93,8 +102,12 @@ export const WatchedContentDisplay: React.FC<WatchedContentDisplayProps> = ({
                 <RefreshCcw className="w-4 h-4 text-gray-500" />
               </button>
             </div>
-            <div className="ml-6 text-gray-500">
-              <span>{watchedContentInfo.extracted.toLocaleString()} videos with extracted frames</span>
+            <div className="text-gray-600">
+              🔎 
+              <span className="ml-2">
+                Analysis estimated cost: 
+                <span className="font-semibold ml-2">${estimatedCost.toFixed(2)}</span>
+              </span>
             </div>
           </div>
         ) : (

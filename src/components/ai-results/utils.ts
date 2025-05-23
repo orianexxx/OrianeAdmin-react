@@ -2,11 +2,11 @@ import { AIResult, FrameResult } from "./types";
 import { toast } from "sonner";
 
 export function getSimilarityColor(similarity: number): string {
-  if (similarity >= 90) return "bg-green-100 text-green-700 border-green-200";
-  if (similarity >= 70)
-    return "bg-yellow-100 text-yellow-700 border-yellow-200";
-  if (similarity >= 50) return "bg-blue-100 text-blue-700 border-blue-200";
-  return "bg-red-100 text-red-700 border-red-200";
+  if (similarity >= 90) return "bg-red-100 text-red-700 border-red-200";
+  if (similarity >= 80) return "bg-orange-100 text-orange-700 border-orange-200";
+  if (similarity >= 70) return "bg-amber-100 text-amber-700 border-amber-200";
+  if (similarity >= 60) return "bg-yellow-100 text-yellow-700 border-yellow-200";
+  return "bg-gray-100 text-gray-700 border-gray-200";
 }
 
 export function getSimilarityGradient(similarity: number): string {
@@ -48,8 +48,6 @@ export function calculatePagination(
 
 export function downloadResultAsCSV(result: AIResult) {
   try {
-    console.log("Starting download for result:", result.id);
-
     const headers = [
       "Job ID",
       "Monitored Video",
@@ -85,15 +83,13 @@ export function downloadResultAsCSV(result: AIResult) {
                 typeof frame === "object" &&
                 "similarity" in frame &&
                 "frame_number" in frame &&
-                frame.similarity > 0.7
+                frame.similarity > 0.5
             )
             .map((frame: FrameResult) => frame.similarity)
             .join(", ")
         : "",
       new Date(result.created_at).toLocaleString(),
     ];
-
-    console.log("CSV content prepared:", { headers, row });
 
     const csvContent = [
       headers.join(","),
@@ -113,8 +109,6 @@ export function downloadResultAsCSV(result: AIResult) {
     document.body.removeChild(link);
 
     URL.revokeObjectURL(url);
-
-    console.log("Download triggered for:", result.id);
   } catch (error) {
     console.error("Error downloading CSV:", error);
     toast.error("Error", {

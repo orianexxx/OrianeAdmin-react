@@ -54,7 +54,7 @@ const Router = () => {
                       initial="initial"
                       animate="animate"
                       exit="exit"
-                      className="h-[93vh] w-full overflow-y-scroll"
+                      className="h-[90vh] w-full overflow-y-scroll"
                     >
                       <item.component />
                     </motion.div>

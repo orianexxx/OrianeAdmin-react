@@ -6,6 +6,8 @@ export const useContentUpdate = () => {
   const { get } = useApi();
   const [isUpdating, setIsUpdating] = useState(false);
   const [updateProgress, setUpdateProgress] = useState<string>("0%");
+  const [total, setTotal] = useState<number>(0);
+  const [fetched, setFetched] = useState<number>(0);
 
   const isAcquisitionRunning = (progressValue: number): boolean =>
     progressValue > 0 && progressValue < 100;
@@ -13,17 +15,17 @@ export const useContentUpdate = () => {
   useEffect(() => {
     const checkUpdateProgress = async () => {
       try {
-        const progressResponse = await get.contentUpdateProgress();
-        console.log("Progress response:", progressResponse);
-
+        const progressResponse = await get.acquistionProgress();
         const progressValue = progressResponse.progress;
         const progressWithPercent = progressValue.toFixed(2) + "%";
         setUpdateProgress(progressWithPercent);
+        setTotal(progressResponse.total);
+        setFetched(progressResponse.fetched);
         setIsUpdating(isAcquisitionRunning(progressValue));
 
         if (progressValue === 100) {
-          console.log("Clearing interval - reached 100%");
           clearInterval(interval);
+          setIsUpdating(false);
         }
       } catch (error) {
         console.error("Error checking update progress:", error);
@@ -34,7 +36,6 @@ export const useContentUpdate = () => {
     checkUpdateProgress();
 
     return () => {
-      console.log("Cleaning up interval");
       if (interval) {
         clearInterval(interval);
       }
@@ -45,10 +46,11 @@ export const useContentUpdate = () => {
     try {
       setIsUpdating(true);
       setUpdateProgress("0%");
-      const response = await get.contentUpdate();
+      const response = await get.runAcquistion();
 
       if (response) {
         toast.info("Content update started", {});
+        return response;
       } else {
         toast.error("Error", {
           description: "Failed to start content update",
@@ -66,6 +68,8 @@ export const useContentUpdate = () => {
   return {
     isUpdating,
     updateProgress,
+    total,
+    fetched,
     handleContentUpdate,
   };
 };

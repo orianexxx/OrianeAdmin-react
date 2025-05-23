@@ -56,13 +56,24 @@ export const useAuth = () => {
     isAuthenticated: !!token && !!user,
     user,
     isLoading,
-    login: (newToken: string) => {
-      localStorage.setItem("access_token", newToken);
-      setToken(newToken);
-      setUser(decodeToken(newToken));
+    login: (tokens: {
+      accessToken: string;
+      idToken: string;
+      refreshToken: string;
+    }) => {
+      // Store all tokens in localStorage
+      localStorage.setItem("access_token", tokens.accessToken);
+      localStorage.setItem("id_token", tokens.idToken);
+      localStorage.setItem("refresh_token", tokens.refreshToken);
+
+      // Set the access token as the main token for authentication
+      setToken(tokens.accessToken);
+      setUser(decodeToken(tokens.accessToken));
     },
     logout: () => {
       localStorage.removeItem("access_token");
+      localStorage.removeItem("id_token");
+      localStorage.removeItem("refresh_token");
       setToken(null);
       setUser(null);
     },
