@@ -15,7 +15,7 @@ interface WatchedContentDisplayProps {
   isLoading: boolean;
   setIsLoading: (isLoading: boolean) => void;
   onStatsUpdate?: (stats: { total: number; downloaded: number; extracted: number }) => void;
-  getEstimatedCost: (num_of_videos: number) => Promise<number>;
+  getEstimatedCost: (num_of_videos: number) => Promise<number | null>;
 }
 
 export const WatchedContentDisplay: React.FC<WatchedContentDisplayProps> = ({
@@ -46,7 +46,7 @@ export const WatchedContentDisplay: React.FC<WatchedContentDisplayProps> = ({
         extracted: info.extracted
       });
       const cost = await getEstimatedCost(info.total);
-      setEstimatedCost(cost);
+      setEstimatedCost(cost || 0);
     } catch (error) {
       console.error("Error fetching watched content:", error);
       setError("Failed to fetch watched content. Please try again.");
@@ -82,7 +82,11 @@ export const WatchedContentDisplay: React.FC<WatchedContentDisplayProps> = ({
         ) : watchedContentInfo ? (
           <div className="space-y-1">
             <div className="text-gray-500">
-              Published at {new Date(watchedContentInfo.publishedAt).toLocaleString()}
+              {watchedContentInfo?.publishedAt ? (
+                `Published at ${new Date(watchedContentInfo.publishedAt)?.toLocaleString()}`
+              ) : (
+                'Publication date not available'
+              )}
             </div>
             <div className="pt-2">
               <Label className="text-sm font-medium text-gray-700">
@@ -92,7 +96,7 @@ export const WatchedContentDisplay: React.FC<WatchedContentDisplayProps> = ({
             <div className="flex items-center gap-2">
               <CheckCircle2 className="w-4 h-4 text-green-500" />
               <span>
-                {watchedContentInfo.extracted.toLocaleString()} newer videos ready to be compared.
+                {watchedContentInfo?.extracted?.toLocaleString() ?? 0} newer videos ready to be compared.
               </span>
               <button
                 onClick={() => fetchWatchedContent()}

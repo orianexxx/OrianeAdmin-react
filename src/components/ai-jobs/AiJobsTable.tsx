@@ -178,7 +178,7 @@ export default function AiJobsTable() {
     try {
       /* Convert percentage input back to decimal (60 -> 0.6) */
       const decimalThreshold = newThreshold / 100;
-      const success = await api.put.updateAiJobThreshold(jobId, decimalThreshold);
+      const success = await api.patch.updateAiJobThreshold(jobId, decimalThreshold);
       if (success) {
         toast.success('Threshold updated successfully');
         setEditingThreshold(null);
@@ -389,7 +389,7 @@ export default function AiJobsTable() {
                                 <div className="w-full border border-gray-200 rounded-full pl-1 pr-2 py-0.5 flex items-center gap-1">
                                   <Check className="h-3 w-3 text-green-500" />
                                   <span className="text-xs text-gray-700">
-                                    {totalProcessed[item.id]?.toLocaleString()}
+                                    {totalProcessed[item.id]}
                                   </span>
                                 </div>
                                 <div className="w-full border border-gray-200 rounded-full pl-1 pr-2 py-0.5 flex items-center gap-1">
