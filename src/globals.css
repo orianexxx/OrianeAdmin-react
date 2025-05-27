@@ -36,7 +36,20 @@
 }
 
 #root {
-  height: 100%;
+  min-height: 100vh;
+  min-width: 100vw;
+}
+
+body {
+  min-height: 100vh;
+  min-width: 100vw;
+  overflow-y: hidden !important;
+  overflow-x: hidden !important;
+}
+
+main {
+  overflow-y: hidden !important;
+  overflow-x: hidden !important;
 }
 
 thead.sticky {

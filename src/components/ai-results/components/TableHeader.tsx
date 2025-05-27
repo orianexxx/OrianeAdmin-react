@@ -18,19 +18,19 @@ export function TableHeaderComponent({ order, setOrder, sortBy, setSortBy }: Tab
   return (
     <TableHeader className="bg-gray-50/80">
       <TableRow className="border-b">
-        <TableHead className="text-center p-4 font-medium text-gray-500">
+        <TableHead className="text-center p-4 font-medium text-gray-500 min-w-40">
           Job ID
         </TableHead>
-        <TableHead className="text-center p-4 font-medium text-gray-500">
+        <TableHead className="text-center p-4 font-medium text-gray-500 min-w-40">
           Monitored
         </TableHead>
-        <TableHead className="text-center p-4 font-medium text-gray-500">
+        <TableHead className="text-center p-4 font-medium text-gray-500 min-w-44">
           Watched
         </TableHead>
-        <TableHead className="text-center p-4 font-medium text-gray-500">
+        <TableHead className="text-center p-4 font-medium text-gray-500 min-w-44">
           Monitored by
         </TableHead>
-        <TableHead className="text-center p-4 font-medium text-gray-500">
+        <TableHead className="text-center p-4 font-medium text-gray-500 min-w-60">
           AI Model
         </TableHead>
         <TableHead 
@@ -75,7 +75,7 @@ export function TableHeaderComponent({ order, setOrder, sortBy, setSortBy }: Tab
             />
           </div>
         </TableHead>
-        <TableHead className="text-center p-4 font-medium text-gray-500">
+        <TableHead className="text-center p-4 font-medium text-gray-500 min-w-60">
           Matching Videos
         </TableHead>
         <TableHead 
@@ -92,7 +92,7 @@ export function TableHeaderComponent({ order, setOrder, sortBy, setSortBy }: Tab
             />
           </div>
         </TableHead>
-        <TableHead className="text-center p-4 font-medium text-gray-500">
+        <TableHead className="text-center p-4 font-medium text-gray-500 min-w-28">
           Actions
         </TableHead>
       </TableRow>

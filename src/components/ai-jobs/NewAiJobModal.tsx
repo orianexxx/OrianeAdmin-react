@@ -18,7 +18,7 @@ interface NewJobModalProps {
   isModalOpen: boolean;
   onClose: () => void;
   startAiJob: (monitored_video_code: string, model: string) => Promise<void>;
-  getEstimatedCost: (comparisons: number) => Promise<number>;
+  getEstimatedCost: (comparisons: number) => Promise<number | null>;
   onSuccess?: () => void;
 }
 
@@ -40,7 +40,7 @@ export const NewAiJobModal: React.FC<NewJobModalProps> = ({
 
   const getSingleComparisonCost = async () => {
     const cost = await getEstimatedCost(1);
-    setSingleComparisonCost(cost);
+    setSingleComparisonCost(cost || 0);
   }
 
   useEffect(() => {

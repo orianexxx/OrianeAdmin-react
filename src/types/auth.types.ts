@@ -1,5 +1,6 @@
 export type LoginResponse = {
-  access_token: string;
+  accessToken: string;
+  refreshToken: string;
   user: {
     id: string;
     email: string;
@@ -8,7 +9,9 @@ export type LoginResponse = {
 
 export interface AuthContextType {
   token: string | null;
+  refreshToken: string | null;
   setToken: (token: string | null) => void;
+  setRefreshToken: (refreshToken: string | null) => void;
   isLoading: boolean;
 }
 
@@ -16,6 +19,6 @@ export interface AuthenticatedUser {
   id: string;
   email: string;
   name?: string;
-  created_at: string;
-  updated_at: string;
+  createdAt: string;
+  updatedAt: string;
 }

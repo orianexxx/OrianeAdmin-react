@@ -7,9 +7,11 @@ interface User {
 }
 
 interface AuthState {
-  token: string | null;
+  accessToken: string | null;
+  refreshToken: string | null;
   user: User | null;
-  setToken: (token: string) => void;
+  setAccessToken: (accessToken: string) => void;
+  setRefreshToken: (refreshToken: string) => void;
   setUser: (user: User) => void;
   clearSession: () => void;
 }
@@ -18,13 +20,16 @@ const envName = (import.meta.env.VITE_ENV as string) || 'production';
 const name = 'oriane.auth';
 
 const storeCreator: StateCreator<AuthState> = (set) => ({
-  token: null,
+  accessToken: null,
+  refreshToken: null,
   user: null,
-  setToken: (token: string) => set({ token }),
+  setAccessToken: (accessToken: string) => set({ accessToken }),
+  setRefreshToken: (refreshToken: string) => set({ refreshToken }),
   setUser: (user: User) => set({ user }),
   clearSession: () =>
     set({
-      token: null,
+      accessToken: null,
+      refreshToken: null,
       user: null,
     }),
 });

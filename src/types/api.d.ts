@@ -5,9 +5,9 @@ interface ApiFilter {
 }
 
 interface isAuditable {
-  created_at: Date;
-  updated_at?: Date;
-  is_removed?: boolean; // Logical deletion (optional)
+  createdAt: Date;
+  updatedAt?: Date;
+  isRemoved?: boolean; // Logical deletion (optional)
 }
 
 /*** ai-jobs controller interfaces ***/
@@ -16,11 +16,11 @@ type AiJobState = 'STARTING' | 'RUNNING' | 'FINISHED' | 'FAILED' | 'COMPLETED' |
 
 interface AiJob {
   id: string;
-  created_at: Date;
+  createdAt: Date;
   model: string;
-  use_gpu: boolean;
-  monitored_video: string;
-  published_date: Date;
+  useGpu: boolean;
+  monitoredVideo: string;
+  publishedDate: Date;
   threshold: number;
 }
 type AiJobs = AiJob[];
@@ -28,50 +28,50 @@ type AiJobPost = Omit<AiJob, 'id' | 'created_at'>;
 
 interface AiJobRun {
   id: string;
-  created_at: Date;
-  job_id: string;
-  comparisons_to_process: number;
-  comparisons_processed: number;
-  comparisons_failed: number;
-  warnings_count: number;
-  last_video_code: string | null;
-  last_published_date: Date | null;
-  started_at: Date | null;
-  finished_at: Date | null;
+  createdAt: Date;
+  jobId: string;
+  comparisonsToProcess: number;
+  comparisonsProcessed: number;
+  comparisonsFailed: number;
+  warningsCount: number;
+  lastVideoCode: string | null;
+  lastPublishedDate: Date | null;
+  startedAt: Date | null;
+  finishedAt: Date | null;
   state: AiJobState;
-  estimated_cost: number;
+  estimatedCost: number;
 }
-type AiJobRuns = AiJobRun[];
-type AiJobRunPost = Omit<AiJobRun, 'id' | 'created_at'>;
+type AiJobRuns = { data: AiJobRun[], totalInJob: number };
+type AiJobRunPost = Omit<AiJobRun, 'id' | 'createdAt'>;
 
 
 interface AiError {
   id: string;
-  created_at: Date;
-  job_id: string;
-  job_run_id: string;
-  watched_video: string; // shortcode
-  error_message: string;
+  createdAt: Date;
+  jobId: string;
+  jobRunId: string;
+  watchedVideo: string; // shortcode
+  errorMessage: string;
 }
 type AiErrors = AiError[];
-type AiErrorPost = Omit<AiError, 'id' | 'created_at'>;
+type AiErrorPost = Omit<AiError, 'id' | 'createdAt'>;
 
 interface AiResult {
   id: string;
-  created_at: Date;
-  job_id: string;
-  job_run_id: string;
+  createdAt: Date;
+  jobId: string;
+  jobRunId: string;
   model: string;
-  monitored_video: string; // shortcode
-  watched_video: string; // shortcode
+  monitoredVideo: string; // shortcode
+  watchedVideo: string; // shortcode
   similarity: number; // 0-1 model similarity score
-  avg_similarity: number; // 0-1 frames similarity average
-  std_similarity: number; // 0-1 frames similarity standard deviation
-  max_similarity: number; // 0-1 frames similarity max
-  frame_results: JSON[]; // array of JSON objects with frame_number and similarity score
-  processed_in_secs: number; // time taken to process the video
+  avgSimilarity: number; // 0-1 frames similarity average
+  stdSimilarity: number; // 0-1 frames similarity standard deviation
+  maxSimilarity: number; // 0-1 frames similarity max
+  frameResults: JSON[]; // array of JSON objects with frame_number and similarity score
+  processedInSecs: number; // time taken to process the video
 }
 
 type AiResults = AiResult[];
-type AiResultPost = Omit<AiResult, 'id' | 'created_at'>;
+type AiResultPost = Omit<AiResult, 'id' | 'createdAt'>;
 

@@ -8,7 +8,6 @@ const apiGet = (
   navigate?: (path: string) => void
 ) => {
   const orianeUsers = async (
-    environment: string,
     type: "users" | "watched",
     offset = 0,
     limit = 50,
@@ -18,9 +17,7 @@ const apiGet = (
     data: OrianeUser[];
     total: number;
   }> => {
-    let url = `/api/handles/get?environment=${encodeURIComponent(
-      environment
-    )}&offset=${offset}&limit=${limit}&user_type=${type}`;
+    let url = `/api/handles/all?offset=${offset}&limit=${limit}&user_type=${type}`;
     if (searchTerm?.trim()) {
       url += `&search=${encodeURIComponent(searchTerm.trim())}`;
     }
@@ -31,9 +28,7 @@ const apiGet = (
   };
 
   const orianeUser = async (username: string): Promise<any> => {
-    const url = `/api/handles/get/username?username=${encodeURIComponent(
-      username
-    )}`;
+    const url = `/api/handles/${encodeURIComponent(username)}`;
     return await apiCall(apiClient, url, navigate);
   };
 
@@ -48,7 +43,7 @@ const apiGet = (
     userId: string,
     pageId?: string
   ): Promise<any> => {
-    const url = `/api/tasks/hiker-api-client/user/medias?user_id=${encodeURIComponent(
+    const url = `/api/instagram-collector/user/medias?user_id=${encodeURIComponent(
       userId
     )}${pageId ? `&page_id=${encodeURIComponent(pageId)}` : ""}`;
     return await apiCall(apiClient, url, navigate);
@@ -58,7 +53,7 @@ const apiGet = (
     mediaId: string,
     pageId?: string
   ): Promise<any> => {
-    const url = `/api/tasks/hiker-api-client/media/comments?id=${encodeURIComponent(
+    const url = `/api/instagram-collector/media/comments?id=${encodeURIComponent(
       mediaId
     )}${pageId ? `&page_id=${encodeURIComponent(pageId)}` : ""}`;
     return await apiCall(apiClient, url, navigate);
@@ -68,35 +63,35 @@ const apiGet = (
     userId: string,
     pageId?: string
   ): Promise<any> => {
-    const url = `/api/tasks/hiker-api-client/user/clips?user_id=${encodeURIComponent(
+    const url = `/api/instagram-collector/user/clips?user_id=${encodeURIComponent(
       userId
     )}${pageId ? `&page_id=${encodeURIComponent(pageId)}` : ""}`;
     return await apiCall(apiClient, url, navigate);
   };
 
   const getMediaLikers = async (mediaId: string): Promise<any> => {
-    const url = `/api/tasks/hiker-api-client/media/likers?id=${encodeURIComponent(
+    const url = `/api/instagram-collector/media/likers?id=${encodeURIComponent(
       mediaId
     )}`;
     return await apiCall(apiClient, url, navigate);
   };
 
   const getMediaInfoByUrl = async (url: string): Promise<any> => {
-    const query = `/api/tasks/hiker-api-client/media/info/by-url?url=${encodeURIComponent(
+    const query = `/api/instagram-collector/media/info/by-url?url=${encodeURIComponent(
       url
     )}`;
     return await apiCall(apiClient, query, navigate);
   };
 
   const getMediaInfoByCode = async (code: string): Promise<any> => {
-    const query = `/api/tasks/hiker-api-client/media/info/by-code?code=${encodeURIComponent(
+    const query = `/api/instagram-collector/media/info/by-code?code=${encodeURIComponent(
       code
     )}`;
     return await apiCall(apiClient, query, navigate);
   };
 
   const getMediaInfoById = async (mediaId: string): Promise<any> => {
-    const url = `/api/tasks/hiker-api-client/media/info/by-id?id=${encodeURIComponent(
+    const url = `/api/instagram-collector/media/info/by-id?id=${encodeURIComponent(
       mediaId
     )}`;
     return await apiCall(apiClient, url, navigate);
@@ -144,7 +139,7 @@ const apiGet = (
   ): Promise<{ data: any[]; total: number }> => {
     let url = `/api/ai-results/all?offset=${offset}&limit=${limit}`;
     if (order) {
-      url += `&order=${order}&sort_by=${sortBy || "created_at"}`;
+      url += `&order=${order}&sortBy=${sortBy || "createdAt"}`;
     }
     if (searchTerm?.trim()) {
       url += `&search=${encodeURIComponent(searchTerm.trim())}`;
@@ -161,7 +156,7 @@ const apiGet = (
   ): Promise<{ data: any[]; total: number }> => {
     let url = `/api/ai-results/matches?offset=${offset}&limit=${limit}`;
     if (order) {
-      url += `&order=${order}&sort_by=${sortBy || "created_at"}`;
+      url += `&order=${order}&sortBy=${sortBy || "createdAt"}`;
     }
     if (searchTerm?.trim()) {
       url += `&search=${encodeURIComponent(searchTerm.trim())}`;
@@ -173,7 +168,7 @@ const apiGet = (
     jobId: string,
     threshold: number
   ): Promise<{ matches: number }> => {
-    const url = `/api/ai-results/matches/number/${jobId}?threshold=${threshold}`;
+    const url = `/api/ai-results/matches/count/${jobId}?threshold=${threshold}`;
     return await apiCall(apiClient, url, navigate);
   };
 
@@ -257,7 +252,7 @@ const apiGet = (
     limit = 500,
     searchTerm?: string
   ): Promise<{
-    data: { username: string; number_of_videos: number }[];
+    data: { username: string; numberOfVideos: number }[];
     total: number;
   }> => {
     const queryParams = new URLSearchParams({
@@ -265,7 +260,7 @@ const apiGet = (
       limit: String(limit),
       ...(searchTerm && { search: searchTerm }),
     });
-    const url = `/api/ai-jobs/monitored-videos-by-usernames-or-codes?${String(
+    const url = `/api/ai-jobs/stats/monitored-content-groups?${String(
       queryParams
     )}`;
     return await apiCall(apiClient, url, navigate, "GET");
@@ -281,14 +276,14 @@ const apiGet = (
   const videosToCompareStatsByShortcode = async (
     shortcode: string
   ): Promise<{
-    published_at: Date;
+    publishedAt: Date;
     total: number;
     downloaded: number;
     extracted: number;
   }> => {
     return await apiCall(
       apiClient,
-      `/api/ai-jobs/videos-to-compare-stats/${shortcode}`,
+      `/api/ai-jobs/stats/videos-to-compare/${shortcode}`,
       undefined,
       "GET"
     );
@@ -332,9 +327,9 @@ const apiGet = (
     downloaded: number;
     extracted: number;
     embedded: number;
-    download_progress: number;
-    extraction_progress: number;
-    embeddings_progress: number;
+    downloadProgress: number;
+    extractionProgress: number;
+    embeddingsProgress: number;
   }> => {
     return await apiCall(
       apiClient,
@@ -367,8 +362,8 @@ const apiGet = (
   const getWatchedAndExtractedStats = async (
     publishDate: Date
   ): Promise<{
-    watched_count: number;
-    extracted_count: number;
+    watchedCount: number;
+    extractedCount: number;
   }> => {
     return await apiCall(
       apiClient,
@@ -488,7 +483,7 @@ const apiGet = (
   const aiJobThresholds = async (): Promise<Record<string, number>> => {
     return await apiCall(
       apiClient,
-      `/api/ai-jobs/all-thresholds`,
+      `/api/ai-jobs/thresholds/all-active`,
       undefined,
       "GET"
     );
@@ -515,8 +510,9 @@ const apiGet = (
     return await apiCall(apiClient, `/api/ai-jobs/${runId}/estimated-cost`, undefined, "GET");
   };
 
-  const aiJobEstimatedCostByComparisons = async (comparisons: number): Promise<number> => {
-    return await apiCall(apiClient, `/api/ai-jobs/estimated-cost?comparisons=${comparisons}`, undefined, "GET");
+  const aiJobEstimatedCostByComparisons = async (comparisons: number): Promise<number | null> => {
+    if (!comparisons) { return null; }
+    return await apiCall(apiClient, `/api/ai-jobs/costs/estimate-by-comparisons?comparisons=${comparisons}`, undefined, "GET");
   };
 
   const aiJobNewContents = async (jobId: string): Promise<{ total: number, downloaded: number, extracted: number }> => {
