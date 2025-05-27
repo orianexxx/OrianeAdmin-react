@@ -188,6 +188,15 @@ const apiPost = (
     );
   };
 
+  const runExtractVideoByCode = async (shortcode: string): Promise<void> => {
+    return await apiCall(
+      apiClient,
+      `/api/extraction/run/${shortcode}`,
+      undefined,
+      "POST"
+    );
+  };
+
   return {
     login,
     signUp,
@@ -206,6 +215,7 @@ const apiPost = (
     runAiJob,
     confirmRegistration,
     runExtractVideosAll,
+    runExtractVideoByCode,
   };
 };
 

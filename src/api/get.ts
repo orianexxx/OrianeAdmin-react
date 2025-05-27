@@ -289,34 +289,23 @@ const apiGet = (
     );
   };
 
-  const runExtractVideosAll = async (): Promise<{
-    message: string;
-    total: number;
-    dispatched: number;
-  }> => {
-    return await apiCall(
-      apiClient,
-      `/api/extraction/frames/run/all`,
-      undefined,
-      "GET"
-    );
-  };
-
-  const runExtractVideosByCode = async (shortcode: string): Promise<void> => {
-    return await apiCall(
-      apiClient,
-      `/api/extraction/frames/run/${shortcode}`,
-      undefined,
-      "GET"
-    );
-  };
-
-  const verifyExtractionByCode = async (
+  const verifyFramesExtractionByCode = async (
     shortcode: string
   ): Promise<boolean> => {
     return await apiCall(
       apiClient,
-      `/api/extraction/frames/verify-extraction/${shortcode}`,
+      `/api/extraction/verify-extraction/frames/${shortcode}`,
+      undefined,
+      "GET"
+    );
+  };
+
+  const verifyEmbeddingsExtractionByCode = async (
+    shortcode: string
+  ): Promise<boolean> => {
+    return await apiCall(
+      apiClient,
+      `/api/extraction/verify-extraction/frames/${shortcode}`,
       undefined,
       "GET"
     );
@@ -333,7 +322,7 @@ const apiGet = (
   }> => {
     return await apiCall(
       apiClient,
-      `/api/extraction/frames/progress`,
+      `/api/extraction/progress`,
       undefined,
       "GET"
     );
@@ -419,25 +408,12 @@ const apiGet = (
     );
   };
 
-  const getExtractionState = async (
-    code: string
-  ): Promise<{
-    state: string;
-  }> => {
-    return await apiCall(
-      apiClient,
-      `/api/extraction/frames/${code}/state`,
-      undefined,
-      "GET"
-    );
-  };
-
   const lastAcquisitionTimestamp = async (): Promise<string> => {
     return await apiCall(apiClient, `/api/acquisition/last-acquisition-timestamp`, undefined, "GET");
   };
 
   const lastExtractionTimestamp = async (): Promise<string> => {
-    return await apiCall(apiClient, `/api/extraction/frames/last-extraction-timestamp`, undefined, "GET");
+    return await apiCall(apiClient, `/api/extraction/last-extraction-timestamp`, undefined, "GET");
   };
 
   const aiJobs = async (
@@ -524,6 +500,7 @@ const apiGet = (
   };
 
   return {
+    auth,
     orianeUsers,
     orianeUser,
     instagramUsers,
@@ -543,7 +520,6 @@ const apiGet = (
     fetchAIResults,
     fetchAIMatches,
     getNumberOfMatches,
-    auth,
     runUserScraping,
     runAcquisitionByUsername,
     runAcquistion,
@@ -552,9 +528,8 @@ const apiGet = (
     monitoredVideosByUsernamesOrCodes,
     allVideoCodes,
     videosToCompareStatsByShortcode,
-    runExtractVideosAll,
-    runExtractVideosByCode,
-    verifyExtractionByCode,
+    verifyFramesExtractionByCode,
+    verifyEmbeddingsExtractionByCode,
     getExtractionProgress,
     getImageUrl,
     getPublishedDateByShortcode,
@@ -563,7 +538,6 @@ const apiGet = (
     refreshAllHandles,
     handlesRefreshProgress,
     getVideosImage,
-    getExtractionState,
     lastAcquisitionTimestamp,
     lastExtractionTimestamp,
     aiJobs,
