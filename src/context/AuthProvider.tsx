@@ -37,9 +37,19 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
     }
     setTokenState(newToken);
   };
+  const [refreshToken, setRefreshTokenState] = useState<string | null>(null);
+
+  const updateRefreshToken = (newRefreshToken: string | null) => {
+    if (newRefreshToken) {
+      localStorage.setItem("refresh_token", newRefreshToken);
+    } else {
+      localStorage.removeItem("refresh_token");
+    }
+    setRefreshTokenState(newRefreshToken);
+  };
 
   return (
-    <AuthContext.Provider value={{ token, setToken: updateToken, isLoading }}>
+    <AuthContext.Provider value={{ token, setToken: updateToken, refreshToken, setRefreshToken: updateRefreshToken, isLoading }}>
       {children}
     </AuthContext.Provider>
   );
