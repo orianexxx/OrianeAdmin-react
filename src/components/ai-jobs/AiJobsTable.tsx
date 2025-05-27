@@ -299,7 +299,7 @@ export default function AiJobsTable() {
                               <Film className="h-4 w-4 text-violet-600" />
                             </div>
                             <span className="font-mono text-sm text-violet-600 ml-2">
-                              {item.monitored_video}
+                              {item.monitoredVideo}
                             </span>
                           </div>
                           <div className="flex items-center justify-start text-xs text-gray-700 mt-1">
@@ -310,7 +310,7 @@ export default function AiJobsTable() {
                               <Calendar className="h-3 w-3" />
                             </div>
                             <span className="font-mono ml-2">
-                              {getDate(String(item.published_date))}
+                              {getDate(String(item.publishedDate))}
                             </span>
                           </div>
                           <div className="flex items-center justify-start text-xs mt-1 text-gray-700">
@@ -318,14 +318,14 @@ export default function AiJobsTable() {
                               <Clock className="h-3 w-3" />
                             </div>
                             <span className="font-mono ml-2">
-                              {getTime(String(item.published_date))}
+                              {getTime(String(item.publishedDate))}
                             </span>
                           </div>
                         </TableCell>
                         {/* Monitored Video */}
                         <TableCell className="text-center relative p-1">
                           <div className="mx-auto w-fit my-2">
-                            <VideoMobile code={item.monitored_video} caption={null} size="md" />
+                            <VideoMobile code={item.monitoredVideo} caption={null} size="md" />
                           </div>
                         </TableCell>
                         {/* Job Details */}
@@ -349,7 +349,7 @@ export default function AiJobsTable() {
                                     variant="outline"
                                     className="bg-gray-50 text-gray-600 border-gray-200 px-2.5 py-1 font-mono text-xs !m-0 !-my-0"
                                   >
-                                    {item.use_gpu ? "YES" : "NO"}
+                                    {item.useGpu ? "YES" : "NO"}
                                   </Badge>
                                 </div>
                               </div>
@@ -362,7 +362,7 @@ export default function AiJobsTable() {
                                 {new Intl.DateTimeFormat('en-US', {
                                   dateStyle: 'full',
                                   timeStyle: 'short'
-                                }).format(new Date(item.created_at))}
+                                }).format(new Date(item.createdAt))}
                               </span>
                             </div>
                             <div className="flex">
@@ -421,7 +421,7 @@ export default function AiJobsTable() {
                             <div className="relative space-y-2 flex flex-col align-top w-full justify-center">
                               <AiJobRuns
                                 jobId={item.id}
-                                publishedDate={item.published_date}
+                                publishedDate={item.publishedDate}
                                 setTotalEstimatedCost={setTotalEstimatedCost}
                                 setTotalProcessed={setTotalProcessed}
                                 setTotalFailed={setTotalFailed}

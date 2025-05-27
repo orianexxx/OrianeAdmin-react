@@ -47,43 +47,46 @@ export const AiJobRuns: React.FC<AiJobRunsProps> = ({
 }) => {
   const { get } = useApi();
   const { copyToClipboard } = useClipboard();
-  const [runs, setRuns] = useState<AiJobRuns>([]);
+  const [runs, setRuns] = useState<AiJobRun[]>([]);
 
   const fetchRuns = async () => {
     const res = await get.aiJobRuns(jobId);
-    setRuns(res);
-    const jobTotalCost = res.reduce((acc, run) => acc + (run.estimated_cost || 0), 0);      
-    setTotalEstimatedCost(prevCosts => ({
-      ...prevCosts,
-      [jobId]: jobTotalCost
-    }));
-    const jobTotalProcessed = res.reduce((acc, run) => acc + (run.comparisons_processed || 0), 0);
-    setTotalProcessed(prevProcessed => ({
-      ...prevProcessed,
-      [jobId]: jobTotalProcessed
-    }));
-    const jobTotalFailed = res.reduce((acc, run) => acc + (run.comparisons_failed || 0), 0);
-    setTotalFailed(prevFailed => ({
-      ...prevFailed,
-      [jobId]: jobTotalFailed
-    }));
-    const jobTotalWarnings = res.reduce((acc, run) => acc + (run.warnings_count || 0), 0);
-    setTotalWarnings(prevWarnings => ({
-      ...prevWarnings,
-      [jobId]: jobTotalWarnings
-    }));
-    const jobTotalSeconds = res.reduce((acc, run) => acc + (run.finished_at 
-      ? new Date(run.finished_at).getTime() - new Date(run.started_at || run.created_at).getTime() : 
-      new Date().getTime() - new Date(run.started_at || run.created_at).getTime()
-    ), 0);
-    setTotalSeconds(prevSeconds => ({
-      ...prevSeconds,
-      [jobId]: Math.round(jobTotalSeconds / 1000)
-    }));
-    setLastPublishedDates(prevDates => ({
-      ...prevDates,
-      [jobId]: runs.find(run => run.last_published_date)?.last_published_date || publishedDate
-    }));
+    if (res?.data) {
+      const data = res.data;
+      setRuns(data);
+      const jobTotalCost = data.reduce((acc, run) => acc + (run.estimatedCost || 0), 0);      
+      setTotalEstimatedCost(prevCosts => ({
+        ...prevCosts,
+        [jobId]: jobTotalCost
+      }));
+      const jobTotalProcessed = data.reduce((acc, run) => acc + (run.comparisonsProcessed || 0), 0);
+      setTotalProcessed(prevProcessed => ({
+        ...prevProcessed,
+        [jobId]: jobTotalProcessed
+      }));
+      const jobTotalFailed = data.reduce((acc, run) => acc + (run.comparisonsFailed || 0), 0);
+      setTotalFailed(prevFailed => ({
+        ...prevFailed,
+        [jobId]: jobTotalFailed
+      }));
+      const jobTotalWarnings = data.reduce((acc, run) => acc + (run.warningsCount || 0), 0);
+      setTotalWarnings(prevWarnings => ({
+        ...prevWarnings,
+        [jobId]: jobTotalWarnings
+      }));
+      const jobTotalSeconds = data.reduce((acc, run) => acc + (run.finishedAt 
+        ? new Date(run.finishedAt).getTime() - new Date(run.startedAt || run.createdAt).getTime() : 
+        new Date().getTime() - new Date(run.startedAt || run.createdAt).getTime()
+      ), 0);
+      setTotalSeconds(prevSeconds => ({
+        ...prevSeconds,
+        [jobId]: Math.round(jobTotalSeconds / 1000)
+      }));
+      setLastPublishedDates(prevDates => ({
+        ...prevDates,
+        [jobId]: runs.find(run => run.lastPublishedDate)?.lastPublishedDate || publishedDate
+      }));
+    }
   };
 
   useEffect(() => {
@@ -189,7 +192,7 @@ export const AiJobRuns: React.FC<AiJobRunsProps> = ({
     >
       {runs?.map((run, i) => (
         <div 
-          key={`${run.job_id}-${run.id}`}
+          key={`${run.jobId}-${run.id}`}
           className={`bg-white rounded-xl px-4 py-2.5 w-full flex flex-col gap-2 justify-start flex-shrink-0 snap-start`}
         >
           <div className="flex justify-between items-center gap-2">
@@ -211,12 +214,12 @@ export const AiJobRuns: React.FC<AiJobRunsProps> = ({
                   >
                     <DollarSign className="!h-3 !w-3" />
                     <span className="text-xs -ml-2">
-                      {run.estimated_cost?.toFixed(2)}
+                      {run.estimatedCost?.toFixed(2)}
                     </span>
                   </Button>
                 </TooltipTrigger>
                 <TooltipContent side="bottom" align="center" className="bg-gray-800">
-                  <AiJobRunDuration startDate={run.created_at} endDate={run.finished_at} />
+                  <AiJobRunDuration startDate={run.createdAt} endDate={run.finishedAt} />
                 </TooltipContent>
               </Tooltip>
               <Tooltip>
@@ -239,12 +242,12 @@ export const AiJobRuns: React.FC<AiJobRunsProps> = ({
           <div className="items-center w-full justify-start text-[14px] text-gray-600">
             <ProgressMultiColor 
               values={[
-                getProgress(run.comparisons_processed, run.comparisons_to_process),
-                getProgress(run.warnings_count, run.comparisons_to_process),
-                getProgress(run.comparisons_failed, run.comparisons_to_process)
+                getProgress(run.comparisonsProcessed, run.comparisonsToProcess),
+                getProgress(run.warningsCount, run.comparisonsToProcess),
+                getProgress(run.comparisonsFailed, run.comparisonsToProcess)
               ]}
               colors={['green-500', 'yellow-300', 'red-500']}
-              label={`${run.comparisons_to_process.toLocaleString()} videos`}
+              label={`${run.comparisonsToProcess.toLocaleString()} videos`}
               height="h-1"
               textSize="text-xs"
             />
@@ -252,19 +255,19 @@ export const AiJobRuns: React.FC<AiJobRunsProps> = ({
               <div className="min-w-20 lg:min-w-24 border border-gray-200 rounded-full px-1 py-0.5 flex items-center gap-1">
                 <Check className="h-3 w-3 text-green-500" />
                 <span className="text-xs text-gray-700">
-                  {run.comparisons_processed.toLocaleString()}
+                  {run.comparisonsProcessed.toLocaleString()}
                 </span>
               </div>
               <div className="min-w-16 lg:min-w-20 border border-gray-200 rounded-full px-1 py-0.5 flex items-center gap-1">
                 <AlertTriangle className="h-3 w-3 text-yellow-500" />
                 <span className="text-xs text-gray-700">
-                  {run.warnings_count.toLocaleString()}
+                  {run.warningsCount.toLocaleString()}
                 </span>
               </div>
               <div className="min-w-16 lg:min-w-20 border border-gray-200 rounded-full px-1 py-0.5 flex items-center gap-1">
                 <Bug className="h-3 w-3 text-red-500" />
                 <span className="text-xs text-gray-700">
-                  {run.comparisons_failed.toLocaleString()}
+                  {run.comparisonsFailed.toLocaleString()}
                 </span>
               </div>
             </div>
@@ -272,14 +275,14 @@ export const AiJobRuns: React.FC<AiJobRunsProps> = ({
               <Tooltip>
                 <TooltipTrigger asChild>
                   <div className="flex items-center gap-1">
-                    {run.created_at && <CheckCircle className="h-3 w-3 text-green-400" />}
+                    {run.createdAt && <CheckCircle className="h-3 w-3 text-green-400" />}
                     <span className="text-xs text-gray-700 cursor-default">
                       Initiated
                     </span>
                   </div>
                 </TooltipTrigger>
                 <TooltipContent side="bottom" align="start" className="bg-gray-800">
-                  {formatDate(run.created_at)}
+                  {formatDate(run.createdAt)}
                 </TooltipContent>
               </Tooltip>
               <span className="text-xs">
@@ -288,9 +291,9 @@ export const AiJobRuns: React.FC<AiJobRunsProps> = ({
               <Tooltip>
                 <TooltipTrigger asChild>
                   <div className="flex items-center gap-1">
-                    {run.started_at ? 
+                    {run.startedAt ? 
                       <CheckCircle className="h-3 w-3 text-green-400" /> 
-                      : run.created_at
+                      : run.createdAt
                         ? <Clock className="h-3 w-3 text-gray-400" />
                         : <Loader2 className="h-2.5 w-2.5 text-gray-400 animate-spin" />
                     }
@@ -300,10 +303,10 @@ export const AiJobRuns: React.FC<AiJobRunsProps> = ({
                   </div>
                 </TooltipTrigger>
                 <TooltipContent side="bottom" align="center" className="bg-gray-800">
-                  {formatDate(run.started_at)} 
-                  {run.created_at && run.started_at && (
+                  {formatDate(run.startedAt)} 
+                  {run.createdAt && run.startedAt && (
                   <div className="text-xs">
-                    Started in {formatTimeDifference(run.created_at, run.started_at)}.
+                    Started in {formatTimeDifference(run.createdAt, run.startedAt)}.
                   </div>)}
                 </TooltipContent>
               </Tooltip>
@@ -313,9 +316,9 @@ export const AiJobRuns: React.FC<AiJobRunsProps> = ({
               <Tooltip>
                 <TooltipTrigger asChild>
                   <div className="flex items-center gap-1">
-                    {run.finished_at
+                    {run.finishedAt
                       ? <CheckCircle className="h-3 w-3 text-green-400" />
-                      : run.started_at 
+                      : run.startedAt 
                         ? <Loader2 className="h-2.5 w-2.5 text-gray-400 animate-spin" />
                         : <Clock className="h-3 w-3 text-gray-400" />
                     }
@@ -325,10 +328,10 @@ export const AiJobRuns: React.FC<AiJobRunsProps> = ({
                   </div>
                 </TooltipTrigger>
                 <TooltipContent side="bottom" align="end" className="bg-gray-800">
-                  {formatDate(run.finished_at)}
-                  {run.started_at && run.finished_at && (
+                  {formatDate(run.finishedAt)}
+                  {run.startedAt && run.finishedAt && (
                   <div className="text-xs">
-                    Finished in {formatTimeDifference(run.started_at, run.finished_at)}.
+                    Finished in {formatTimeDifference(run.startedAt, run.finishedAt)}.
                   </div>)}
                 </TooltipContent>
               </Tooltip>
@@ -347,7 +350,7 @@ export const AiJobRuns: React.FC<AiJobRunsProps> = ({
                   Analyzed until: 
                 </div>
                 <div className="text-xs">
-                  {run.last_published_date ? formatDate(run.last_published_date) : 'N/A'}
+                  {run.lastPublishedDate ? formatDate(run.lastPublishedDate) : 'N/A'}
                 </div>
               </div>
             </div>

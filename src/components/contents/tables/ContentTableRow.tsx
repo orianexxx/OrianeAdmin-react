@@ -86,25 +86,25 @@ export const ContentTableRow = ({
         <div className="flex items-center gap-2 text-gray-700">
           <BarChart3 className="h-4 w-4 text-blue-500" />
           <span className="font-medium text-left">
-            {formatNumber(item.ig_play_count)} views
+            {formatNumber(item.igPlayCount)} views
           </span>
         </div>
         <div className="flex items-center gap-2 text-gray-700">
           <MessageSquare className="h-4 w-4 text-orange-500" />
           <span className="text-left">
-            {formatNumber(item.comment_count)} comments
+            {formatNumber(item.commentCount)} comments
           </span>
         </div>
         <div className="flex items-center gap-2 text-gray-700">
           <Share2 className="h-4 w-4 text-green-500" />
           <span className="text-left">
-            {formatNumber(item.reshare_count)} shares
+            {formatNumber(item.reshareCount)} shares
           </span>
         </div>
         <div className="flex items-center gap-2 text-gray-700">
           <Heart className="h-4 w-4 text-red-500" />
           <span className="text-left">
-            {formatNumber(item.like_count)} likes
+            {formatNumber(item.likeCount)} likes
           </span>
         </div>
       </div>
@@ -112,11 +112,11 @@ export const ContentTableRow = ({
   };
 
   const getMonitoredByArray = () => {
-    if (Array.isArray(item.monitored_by)) {
-      return item.monitored_by;
+    if (Array.isArray(item.monitoredBy)) {
+      return item.monitoredBy;
     }
-    if (typeof item.monitored_by === "string") {
-      return item.monitored_by
+    if (typeof item.monitoredBy === "string") {
+      return item.monitoredBy
         .replace(/[{}]/g, "")
         .split(",")
         .map((username: string) => username.trim());
@@ -137,9 +137,9 @@ export const ContentTableRow = ({
     }
   };
 
-  const formattedPublishDate = formatDate(item.publish_date);
-  const formattedCreatedDate = formatDate(item.created_at);
-  const formattedUpdatedDate = formatDate(item.updated_at);
+  const formattedPublishDate = formatDate(item.publishDate);
+  const formattedCreatedDate = formatDate(item.createdAt);
+  const formattedUpdatedDate = formatDate(item.updatedAt);
 
   return (
     <>
@@ -199,11 +199,11 @@ export const ContentTableRow = ({
           </TableCell>
         )}
         <TableCell className="text-center align-middle">
-          {item.is_watched && item.is_monitored ? (
+          {item.isWatched && item.isMonitored ? (
             <Badge className="px-3 py-1 rounded-full text-white bg-pink-500 border-pink-500 shadow-gray-500/50 shadow-lg hover:shadow-pink-300 hover:bg-pink-500 transition-all">
               Both
             </Badge>
-          ) : item.is_watched ? (
+          ) : item.isWatched ? (
             <Badge className="px-3 py-1 rounded-full text-white bg-cyan-500 border-cyan-500 shadow-gray-500/50 shadow-lg hover:shadow-cyan-300 hover:bg-cyan-500 transition-all">
               Watched
             </Badge>

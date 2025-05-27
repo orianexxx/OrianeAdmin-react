@@ -4,7 +4,7 @@ import { Label } from '@/components/ui/label';
 import useApi from '@/hooks/useApi';
 
 interface WatchedContentInfo {
-  published_at: Date;
+  publishedAt: Date;
   total: number;
   downloaded: number;
   extracted: number;
@@ -82,7 +82,7 @@ export const WatchedContentDisplay: React.FC<WatchedContentDisplayProps> = ({
         ) : watchedContentInfo ? (
           <div className="space-y-1">
             <div className="text-gray-500">
-              Published at {new Date(watchedContentInfo.published_at).toLocaleString()}
+              Published at {new Date(watchedContentInfo.publishedAt).toLocaleString()}
             </div>
             <div className="pt-2">
               <Label className="text-sm font-medium text-gray-700">

@@ -8,7 +8,6 @@ const apiGet = (
   navigate?: (path: string) => void
 ) => {
   const orianeUsers = async (
-    environment: string,
     type: "users" | "watched",
     offset = 0,
     limit = 50,
@@ -18,9 +17,7 @@ const apiGet = (
     data: OrianeUser[];
     total: number;
   }> => {
-    let url = `/api/handles/get?environment=${encodeURIComponent(
-      environment
-    )}&offset=${offset}&limit=${limit}&user_type=${type}`;
+    let url = `/api/handles/all?offset=${offset}&limit=${limit}&user_type=${type}`;
     if (searchTerm?.trim()) {
       url += `&search=${encodeURIComponent(searchTerm.trim())}`;
     }
@@ -31,9 +28,7 @@ const apiGet = (
   };
 
   const orianeUser = async (username: string): Promise<any> => {
-    const url = `/api/handles/get/username?username=${encodeURIComponent(
-      username
-    )}`;
+    const url = `/api/handles/${encodeURIComponent(username)}`;
     return await apiCall(apiClient, url, navigate);
   };
 
@@ -257,7 +252,7 @@ const apiGet = (
     limit = 500,
     searchTerm?: string
   ): Promise<{
-    data: { username: string; number_of_videos: number }[];
+    data: { username: string; numberOfVideos: number }[];
     total: number;
   }> => {
     const queryParams = new URLSearchParams({
@@ -281,7 +276,7 @@ const apiGet = (
   const videosToCompareStatsByShortcode = async (
     shortcode: string
   ): Promise<{
-    published_at: Date;
+    publishedAt: Date;
     total: number;
     downloaded: number;
     extracted: number;
@@ -332,9 +327,9 @@ const apiGet = (
     downloaded: number;
     extracted: number;
     embedded: number;
-    download_progress: number;
-    extraction_progress: number;
-    embeddings_progress: number;
+    downloadProgress: number;
+    extractionProgress: number;
+    embeddingsProgress: number;
   }> => {
     return await apiCall(
       apiClient,
@@ -367,8 +362,8 @@ const apiGet = (
   const getWatchedAndExtractedStats = async (
     publishDate: Date
   ): Promise<{
-    watched_count: number;
-    extracted_count: number;
+    watchedCount: number;
+    extractedCount: number;
   }> => {
     return await apiCall(
       apiClient,
