@@ -46,17 +46,11 @@ const apiPut = (
     });
   };
 
-  const updateAiJobThreshold = async (id: string, threshold: number): Promise<boolean> =>
-    await apiCall(apiClient, `/api/ai-jobs/${id}/update-threshold`, navigate, "PUT", {
-      threshold,
-    });
-
   return {
     updateInstagramUser,
     updateProtectedContent,
     updateWatchedContentStatusById,
     updateProtectedContentStatusById,
-    updateAiJobThreshold,
   };
 };
 

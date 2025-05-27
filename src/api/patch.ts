@@ -66,6 +66,11 @@ const apiPatch = (
     });
   };
 
+  const updateAiJobThreshold = async (id: string, threshold: number): Promise<boolean> =>
+    await apiCall(apiClient, `/api/ai-jobs/${id}/update-threshold`, navigate, "PATCH", {
+      threshold,
+    });
+
   return {
     patchInstagramUser,
     patchWatchedContent,
@@ -73,6 +78,7 @@ const apiPatch = (
     toggleDeactivate,
     toggleActivate,
     patchOrianeUser,
+    updateAiJobThreshold,
   };
 };
 

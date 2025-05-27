@@ -1,141 +1,141 @@
 export interface OrianeUser {
   id: string;
   username: string;
-  is_creator: boolean;
-  is_watched: boolean;
-  check_frequency: number;
+  isCreator: boolean;
+  isWatched: boolean;
+  checkFrequency: number;
 
   priority: string;
   environment: string;
 
-  next_check_at: string;
-  last_cursor?: string;
-  last_checked: string;
+  nextCheckAt: string;
+  lastCursor?: string;
+  lastChecked: string;
 
-  is_deactivated: boolean;
-  state_error: boolean;
-  account_status: string;
+  isDeactivated: boolean;
+  stateError: boolean;
+  accountStatus: string;
 
-  error_message?: string;
+  errorMessage?: string;
 }
 
 export interface InstagramProfile {
   id: string;
   username: string;
   platform: string;
-  is_verified: boolean;
+  isVerified: boolean;
 
   biography?: string;
-  profile_pic?: string;
-  followers_count: number;
-  following_count: number;
+  profilePic?: string;
+  followersCount: number;
+  followingCount: number;
 
-  created_at: string;
-  updated_at: string;
-  engagement_rate: number;
+  createdAt: string;
+  updatedAt: string;
+  engagementRate: number;
 
-  average_likes: number;
-  average_comments: number;
+  averageLikes: number;
+  averageComments: number;
 
-  account_type: string;
-  is_business_account: boolean;
+  accountType: string;
+  isBusinessAccount: boolean;
 
   category?: string;
-  external_url?: string;
-  public_email?: string;
+  externalUrl?: string;
+  publicEmail?: string;
 
-  last_post_date?: string;
-  account_ref?: string;
-  last_updated: string;
+  lastPostDate?: string;
+  accountRef?: string;
+  lastUpdated: string;
 
-  is_tracked: boolean;
-  is_onboarded: boolean;
+  isTracked: boolean;
+  isOnboarded: boolean;
 
-  full_name: string;
-  is_private: boolean;
-  media_count: number;
+  fullName: string;
+  isPrivate: boolean;
+  mediaCount: number;
 
-  oriane_user_id: string;
-  user_id: string;
+  orianeUserId: string;
+  userId: string;
 }
 
 export interface WatchedContent {
   id: string;
-  media_id: string;
-  user_id: string;
+  mediaId: string;
+  userId: string;
   username: string;
 
-  thumbnail_url: string;
-  video_url: string;
+  thumbnailUrl: string;
+  videoUrl: string;
   caption?: string;
-  created_at: string;
-  updated_at: string;
+  createdAt: string;
+  updatedAt: string;
   alerts: number;
 
-  engagement_rate: number;
-  like_count: number;
-  comment_count: number;
-  views_count: number;
-  play_count: number;
-  reshare_count?: number;
+  engagementRate: number;
+  likeCount: number;
+  commentCount: number;
+  viewsCount: number;
+  playCount: number;
+  reshareCount?: number;
 
-  fb_play_count?: number;
-  ig_play_count?: number;
-  media_type: number;
+  fbPlayCount?: number;
+  igPlayCount?: number;
+  mediaType: number;
 
   status: string;
   duration?: number;
 
-  watched_date?: string;
-  watched_by?: string;
-  last_updated: string;
+  watchedDate?: string;
+  watchedBy?: string;
+  lastUpdated: string;
 
-  location_pk?: string;
-  location_name?: string;
-  location_address?: string;
-  location_city?: string;
+  locationPk?: string;
+  locationName?: string;
+  locationAddress?: string;
+  locationCity?: string;
 
-  owner_pk?: string;
-  owner_id?: string;
-  owner_username?: string;
-  owner_full_name?: string;
-  owner_is_private?: boolean;
-  owner_is_verified?: boolean;
+  ownerPk?: string;
+  ownerId?: string;
+  ownerUsername?: string;
+  ownerFullName?: string;
+  ownerIsPrivate?: boolean;
+  ownerIsVerified?: boolean;
 
   code: string;
 
   usertags?: string[];
-  usertag_user_pk?: string;
-  usertag_user_username?: string;
-  usertag_user_full_name?: string;
-  usertag_position_x?: number;
-  usertag_position_y?: number;
-  usertag_categories?: string[];
+  usertagUserPk?: string;
+  usertagUserUsername?: string;
+  usertagUserFullName?: string;
+  usertagPositionX?: number;
+  usertagPositionY?: number;
+  usertagCategories?: string[];
 
-  original_width?: number;
-  original_height?: number;
-  video_type?: number;
-  video_width?: number;
-  video_height?: number;
+  originalWidth?: number;
+  originalHeight?: number;
+  videoType?: number;
+  videoWidth?: number;
+  videoHeight?: number;
 
-  clips_original_sound_title?: string;
-  clips_original_sound?: string;
-  clips_duration_ms?: number;
-  clips_audio_asset_id?: string;
+  clipsOriginalSoundTitle?: string;
+  clipsOriginalSound?: string;
+  clipsDurationMs?: number;
+  clipsAudioAssetId?: string;
 
-  music_canonical_id?: string;
-  music_audio_type?: string;
-  music_is_explicit?: boolean;
-  music_artist?: string;
-  music_album?: string;
+  musicCanonicalId?: string;
+  musicAudioType?: string;
+  musicIsExplicit?: boolean;
+  musicArtist?: string;
+  musicAlbum?: string;
 
-  mezql_token?: string;
-  integrity_review_decision?: string;
-  is_visual_reply_commenter_notice_enabled?: boolean;
+  mezqlToken?: string;
+  integrityReviewDecision?: string;
+  isVisualReplyCommenterNoticeEnabled?: boolean;
 
-  video_dash_manifest?: string;
-  scrubber_spritesheet_info_candidates?: JSON;
-  is_monitorized?: boolean;
+  videoDashManifest?: string;
+  scrubberSpritesheetInfoCandidates?: JSON;
+  isMonitorized?: boolean;
 
   coauthor_producers?: {
     username: string;
@@ -144,16 +144,16 @@ export interface WatchedContent {
 }
 
 export interface ProtectedContent extends WatchedContent {
-  protected_date?: string;
-  protected_by?: string;
-  is_watched?: boolean;
+  protectedDate?: string;
+  protectedBy?: string;
+  isWatched?: boolean;
 }
 export interface Comments {
   id: string;
   text: string;
-  created_at: Date;
-  media_id: number;
-  user_id: number;
+  createdAt: Date;
+  mediaId: number;
+  userId: number;
   username: string;
 }
 
@@ -173,21 +173,21 @@ export interface InstagramContent {
   status: string;
   code: string;
   caption: string;
-  created_at: string;
-  publish_date: string;
-  is_monitored: boolean;
-  is_watched: boolean;
-  ig_play_count: number;
-  reshare_count: number;
-  comment_count: number;
-  like_count: number;
-  video_url: string;
-  is_extracted: boolean;
-  is_removed: boolean;
-  image_url: string;
-  coauthor_producers: string;
-  last_refreshed_at: string;
-  updated_at: string;
-  monitored_by: string;
-  search_text: string;
+  createdAt: string;
+  publishDate: string;
+  isMonitored: boolean;
+  isWatched: boolean;
+  igPlayCount: number;
+  reshareCount: number;
+  commentCount: number;
+  likeCount: number;
+  videoUrl: string;
+  isExtracted: boolean;
+  isRemoved: boolean;
+  imageUrl: string;
+  coauthorProducers: string;
+  lastRefreshedAt: string;
+  updatedAt: string;
+  monitoredBy: string;
+  searchText: string;
 }

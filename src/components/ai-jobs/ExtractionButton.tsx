@@ -63,13 +63,13 @@ const animationStyles = {
 export function ExtractionButton() {
   const { get } = useApi();
   const [lastExtractionTimestamp, setLastExtractionTimestamp] = useState<string | null>(null);
-  const [total, setTotal] = useState<number>(0);
   const [downloadProgress, setDownloadProgress] = useState<number>(0);
   const [extractionProgress, setExtractionProgress] = useState<number>(0);
   const [embeddingsProgress, setEmbeddingsProgress] = useState<number>(0);
+  const [total, setTotal] = useState<number>(0);
+  const [downloaded, setDownloaded] = useState<number>(0);
   const [extracted, setExtracted] = useState<number>(0);
   const [embedded, setEmbedded] = useState<number>(0);
-  const [downloaded, setDownloaded] = useState<number>(0);
   const [extractionStatus, setExtractionStatus] = useState<
     "running" | "completed" | "ready"
   >("ready");
@@ -110,9 +110,9 @@ export function ExtractionButton() {
       try {
         const progressData = await get.getExtractionProgress();
         if (progressData) {
-          setDownloadProgress(progressData.download_progress);
-          setExtractionProgress(progressData.extraction_progress);
-          setEmbeddingsProgress(progressData.embeddings_progress);
+          setDownloadProgress(progressData.downloadProgress);
+          setExtractionProgress(progressData.extractionProgress);
+          setEmbeddingsProgress(progressData.embeddingsProgress);
           setTotal(progressData.total);
           setDownloaded(progressData.downloaded);
           setExtracted(progressData.extracted);
@@ -370,7 +370,7 @@ export function ExtractionButton() {
 
                       <div className="flex justify-between text-xs">
                         <span>Total videos acquired:</span>
-                        <span className="font-medium">{total.toLocaleString()}
+                        <span className="font-medium">{total?.toLocaleString()}
                           <span className="font-normal"> videos</span>
                         </span>
                       </div>
@@ -383,38 +383,7 @@ export function ExtractionButton() {
                               {downloadProgress.toFixed(2)}%
                             </span>
                           </span>
-                          <span className="font-medium">{downloaded.toLocaleString()}
-                            <span className="font-normal"> videos</span>
-                          </span>
-                        </div>
-                        <Progress.Root
-                          value={Math.min(downloadProgress, 100)}
-                          className="mt-1 h-1 w-full bg-gray-300 overflow-hidden rounded"
-                        >
-                          <Progress.Indicator
-                            className={`bg-purple-500 h-full ${
-                              extractionStatus === "running"
-                                ? "animate-pulse"
-                                : extractionStatus === "completed"
-                                ? "animate-none bg-green-500"
-                                : ""
-                            }`}
-                            style={{
-                              width: `${Math.min(downloadProgress, 100)}%`,
-                              transition: "width 0.3s ease",
-                            }}
-                          />
-                        </Progress.Root>
-                      </div>
-
-                      <div className="w-full">
-                        <div className="flex justify-between text-xs">
-                          <span>Videos cropped &nbsp;
-                            <span className="font-medium">
-                              {downloadProgress.toFixed(2)}%
-                            </span>
-                          </span>
-                          <span className="font-medium">{downloaded.toLocaleString()}
+                          <span className="font-medium">{downloaded?.toLocaleString()}
                             <span className="font-normal"> videos</span>
                           </span>
                         </div>
@@ -445,7 +414,7 @@ export function ExtractionButton() {
                               {extractionProgress.toFixed(2)}%
                             </span>
                           </span>
-                          <span className="font-medium">{extracted.toLocaleString()}
+                          <span className="font-medium">{extracted?.toLocaleString()}
                             <span className="font-normal"> videos</span>
                           </span>
                         </div>
@@ -476,7 +445,7 @@ export function ExtractionButton() {
                               {embeddingsProgress.toFixed(2)}%
                             </span>
                           </span>
-                          <span className="font-medium">{embedded.toLocaleString()}
+                          <span className="font-medium">{embedded?.toLocaleString()}
                             <span className="font-normal"> videos</span>
                           </span>
                         </div>

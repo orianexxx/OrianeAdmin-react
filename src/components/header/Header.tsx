@@ -56,7 +56,7 @@ const formatPathName = (path: string): string => {
 
 const Header: React.FC = () => {
   const location = useLocation();
-  const { token, user, logout } = useAuth();
+  const { accessToken, user, logout } = useAuth();
   const { sidebarOpen, setSidebarOpen } = useUIStore();
   const currentTitle = routesMap[location.pathname] || formatPathName(location.pathname) || "Unknown";
   // const [notifications] = useState(3);
@@ -75,10 +75,10 @@ const Header: React.FC = () => {
 
   useEffect(() => {
     if (DEBUG) {
-      console.log("Header -> Token:", token);
+      console.log("Header -> Token:", accessToken);
       console.log("Header -> User:", user);
     }
-  }, [token, user]);
+  }, [accessToken, user]);
 
   return (
     <TooltipProvider>

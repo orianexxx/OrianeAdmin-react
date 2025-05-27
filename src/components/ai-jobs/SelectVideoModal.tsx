@@ -286,7 +286,7 @@ export const SelectVideoModal: React.FC<SelectVideoProps> = ({
               className="border shadow-inner h-96 overflow-y-scroll rounded-xl"
             >
               {error ? (
-                <div className="flex flex-col items-center justify-center h-full p-4">
+                <div key="error-container" className="flex flex-col items-center justify-center h-full p-4">
                   <p className="text-red-500 mb-4">{error}</p>
                   <Button 
                     onClick={handleRetry}
@@ -308,10 +308,11 @@ export const SelectVideoModal: React.FC<SelectVideoProps> = ({
                             searchShortcode && video.code.includes(searchShortcode);
                           const hasExistingJob = existingJobs[video.code];
                           return (
-                            <TooltipProvider key={video.code} delayDuration={100}>
+                            <TooltipProvider key={`tooltip-${video.code}`} delayDuration={100}>
                               <Tooltip>
                                 <TooltipTrigger asChild>
                                   <span
+                                    key={`video-${video.code}`}
                                     onClick={() =>
                                       !hasExistingJob && handleVideoClick(video)
                                     }
@@ -342,6 +343,7 @@ export const SelectVideoModal: React.FC<SelectVideoProps> = ({
                                       !extractionStatus[video.code] &&
                                       !hasExistingJob && (
                                         <IconDownload
+                                          key={`download-${video.code}`}
                                           className="w-4 h-4 ml-1"
                                           title="Click to extract frames"
                                         />
@@ -349,6 +351,7 @@ export const SelectVideoModal: React.FC<SelectVideoProps> = ({
                                     {extractionStatus[video.code] === "running" &&
                                       !hasExistingJob && (
                                         <IconLoader
+                                          key={`loader-${video.code}`}
                                           className="w-4 h-4 ml-1 animate-spin"
                                           title="Extraction in progress"
                                         />
@@ -357,6 +360,7 @@ export const SelectVideoModal: React.FC<SelectVideoProps> = ({
                                       extractionStatus[video.code] === "done") &&
                                       !hasExistingJob && (
                                         <IconCheck
+                                          key={`check-${video.code}`}
                                           className={`w-4 h-4 ml-1 text-green-500 ${
                                             isSelected ? "text-white" : ""
                                           }`}
@@ -365,6 +369,7 @@ export const SelectVideoModal: React.FC<SelectVideoProps> = ({
                                       )}
                                     {hasExistingJob && (
                                       <IconBrain
+                                        key={`brain-${video.code}`}
                                         className="w-4 h-4 ml-1 text-blue-500"
                                         title="Video already analyzed"
                                       />
@@ -372,6 +377,7 @@ export const SelectVideoModal: React.FC<SelectVideoProps> = ({
                                   </span>
                                 </TooltipTrigger>
                                 <TooltipContent
+                                  key={`tooltip-content-${video.code}`}
                                   side="bottom"
                                   align="center"
                                   className="bg-gray-200 text-gray-800"
@@ -390,7 +396,7 @@ export const SelectVideoModal: React.FC<SelectVideoProps> = ({
                     </div>
                   ))}
                   {loading && (
-                    <div className="text-center py-4 text-primary font-bold h-full flex items-center justify-center">
+                    <div key="loading-container" className="text-center py-4 text-primary font-bold h-full flex items-center justify-center">
                       <Loader2 className="w-4 h-4 animate-spin text-primary -ml-4" />
                       <span className="ml-2">Loading...</span>
                     </div>

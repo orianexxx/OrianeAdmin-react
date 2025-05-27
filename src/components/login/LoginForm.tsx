@@ -274,11 +274,10 @@ export default function LoginForm({
 
     try {
       const response = await api.post.login(email, password);
-      console.log("Login response:", response);
 
       if (response.success) {
-        const { accessToken, idToken, refreshToken } = response.data;
-        login({ accessToken, idToken, refreshToken });
+        const { idToken, refreshToken } = response.data;
+        login({ accessToken: idToken, refreshToken });
 
         toast.success("Login Successful", {
           description: "You have been logged in successfully.",

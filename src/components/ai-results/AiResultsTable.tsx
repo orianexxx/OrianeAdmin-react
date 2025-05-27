@@ -35,7 +35,7 @@ export default function AIResultsTable() {
   });
   const [loading, setLoading] = useState(false);
   const [order, setOrder] = useState<"asc" | "desc" | null>('desc');
-  const [sortBy, setSortBy] = useState<string>('created_at');
+  const [sortBy, setSortBy] = useState<string>('createdAt');
   const [thresholds, setThresholds] = useState<Record<string, number>>({});
 
   useEffect(() => {
