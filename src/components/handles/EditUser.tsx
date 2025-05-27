@@ -31,11 +31,11 @@ const EditUserModal: React.FC<EditUserModalProps> = ({
     if (user) {
       setUsername(user.username || "");
       setPriority(user.priority || "low");
-      if (user.is_creator && user.is_watched) {
+      if (user.isCreator && user.isWatched) {
         setRole("both");
-      } else if (user.is_creator) {
+      } else if (user.isCreator) {
         setRole("creator");
-      } else if (user.is_watched) {
+      } else if (user.isWatched) {
         setRole("watched");
       } else {
         setRole("none");
@@ -69,9 +69,9 @@ const EditUserModal: React.FC<EditUserModalProps> = ({
     if (
       username === user?.username &&
       priority === user.priority &&
-      ((user.is_creator && user.is_watched && role === "both") ||
-        (user.is_creator && !user.is_watched && role === "creator") ||
-        (!user.is_creator && user.is_watched && role === "watched"))
+      ((user.isCreator && user.isWatched && role === "both") ||
+        (user.isCreator && !user.isWatched && role === "creator") ||
+        (!user.isCreator && user.isWatched && role === "watched"))
     ) {
       setValidationErrors({ username: "No changes were made." });
       return;
@@ -82,8 +82,8 @@ const EditUserModal: React.FC<EditUserModalProps> = ({
         ...user!,
         username,
         priority,
-        is_creator: role === "creator" || role === "both",
-        is_watched: role === "watched" || role === "both",
+        isCreator: role === "creator" || role === "both",
+        isWatched: role === "watched" || role === "both",
       };
 
       await onSave(updatedUser);

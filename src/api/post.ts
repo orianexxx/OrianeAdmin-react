@@ -175,6 +175,19 @@ const apiPost = (
     );
   };
 
+  const runExtractVideosAll = async (): Promise<{
+    message: string;
+    total: number;
+    dispatched: number;
+  }> => {
+    return await apiCall(
+      apiClient,
+      `/api/extraction/run/all`,
+      undefined,
+      "POST"
+    );
+  };
+
   return {
     login,
     signUp,
@@ -192,6 +205,7 @@ const apiPost = (
     startAiJob,
     runAiJob,
     confirmRegistration,
+    runExtractVideosAll,
   };
 };
 

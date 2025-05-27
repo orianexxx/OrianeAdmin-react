@@ -12,8 +12,8 @@ interface AddUserProps {
   onUserAdded: (newUser: {
     username: string;
     priority: string;
-    is_creator: boolean;
-    is_watched: boolean;
+    isCreator: boolean;
+    isWatched: boolean;
     environment: string;
   }) => Promise<void>;
   existingUsers: OrianeUser[];
@@ -56,7 +56,7 @@ const AddUser: React.FC<AddUserProps> = ({
       (existingUser) =>
         existingUser.username === username &&
         existingUser.id !== user?.id &&
-        existingUser.is_creator
+        existingUser.isCreator
     );
 
     if (isDuplicate) {
@@ -68,8 +68,8 @@ const AddUser: React.FC<AddUserProps> = ({
       await onUserAdded({
         username,
         priority,
-        is_creator: true,
-        is_watched: false,
+        isCreator: true,
+        isWatched: false,
         environment: "dev",
       });
       onClose();
