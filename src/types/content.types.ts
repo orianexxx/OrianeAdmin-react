@@ -4,18 +4,18 @@ export interface BaseContent {
   status: string;
   caption: string;
   username: string;
-  image_url: string;
-  publish_date: string;
-  created_at: string;
-  updated_at: string;
-  ig_play_count: number;
-  comment_count: number;
-  reshare_count: number;
-  like_count: number;
+  imageUrl: string;
+  publishDate: string;
+  createdAt: string;
+  updatedAt: string;
+  igPlayCount: number;
+  commentCount: number;
+  reshareCount: number;
+  likeCount: number;
   nbAlerts: number;
-  is_watched: boolean;
-  is_monitored: boolean;
-  monitored_by: string[] | string;
+  isWatched: boolean;
+  isMonitored: boolean;
+  monitoredBy: string[] | string;
 }
 
 export interface ContentTableProps {
