@@ -139,7 +139,7 @@ const apiGet = (
   ): Promise<{ data: any[]; total: number }> => {
     let url = `/api/ai-results/all?offset=${offset}&limit=${limit}`;
     if (order) {
-      url += `&order=${order}&sort_by=${sortBy || "created_at"}`;
+      url += `&order=${order}&sortBy=${sortBy || "createdAt"}`;
     }
     if (searchTerm?.trim()) {
       url += `&search=${encodeURIComponent(searchTerm.trim())}`;
@@ -156,7 +156,7 @@ const apiGet = (
   ): Promise<{ data: any[]; total: number }> => {
     let url = `/api/ai-results/matches?offset=${offset}&limit=${limit}`;
     if (order) {
-      url += `&order=${order}&sort_by=${sortBy || "created_at"}`;
+      url += `&order=${order}&sortBy=${sortBy || "createdAt"}`;
     }
     if (searchTerm?.trim()) {
       url += `&search=${encodeURIComponent(searchTerm.trim())}`;
@@ -483,7 +483,7 @@ const apiGet = (
   const aiJobThresholds = async (): Promise<Record<string, number>> => {
     return await apiCall(
       apiClient,
-      `/api/ai-jobs/all-thresholds`,
+      `/api/ai-jobs/thresholds/all-active`,
       undefined,
       "GET"
     );

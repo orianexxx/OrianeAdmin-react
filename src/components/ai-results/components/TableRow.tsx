@@ -142,7 +142,7 @@ export function TableRow({
         {/* Job ID & Copy */}
         <TableCell className="text-center align-middle">
           <div className="flex items-center justify-center gap-2">
-            {/* <span className="text-sm font-mono text-gray-600 max-w-[70px] truncate">
+            {/* <span className="text-sm font-mono text-gray-600  truncate">
               {result.job_id}
             </span> */}
             <Tooltip>
@@ -165,14 +165,14 @@ export function TableRow({
           </div>
         </TableCell>
         {/* Monitored Video */}
-        <TableCell className="text-center align-middle px-4">
+        <TableCell className="text-center align-middle px-4 min-w-44">
           <motion.div
-            className="flex flex-col items-center justify-center space-y-2 max-w-[70px] mx-auto"
+            className="flex flex-col items-center justify-center space-y-2 mx-auto"
             whileHover={{ scale: 1.1 }}
             transition={{ type: "spring", stiffness: 400, damping: 10 }}
           >
             <div
-              className="relative w-full max-w-[70px]"
+              className="relative w-full "
               onClick={() =>
                 window.open(
                   `https://www.instagram.com/reel/${result.monitored_video}`,
@@ -192,14 +192,14 @@ export function TableRow({
           </motion.div>
         </TableCell>
         {/* Watched Video */}
-        <TableCell className="text-center align-middle px-4">
+        <TableCell className="text-center align-middle px-4 min-w-44">
           <motion.div
-            className="flex flex-col items-center justify-center space-y-2 max-w-[70px] mx-auto"
+            className="flex flex-col items-center justify-center space-y-2 mx-auto"
             whileHover={{ scale: 1.1 }}
             transition={{ type: "spring", stiffness: 400, damping: 10 }}
           >
             <div
-              className="relative w-full max-w-[70px]"
+              className="relative w-full "
               onClick={() =>
                 window.open(
                   `https://www.instagram.com/reel/${result.watched_video}`,
@@ -219,7 +219,7 @@ export function TableRow({
           </motion.div>
         </TableCell>
         {/* Monitored By */}
-        <TableCell className="text-center align-middle">
+        <TableCell className="text-center align-middle min-w-40">
           {Array.isArray(result.monitored_monitored_by) &&
             result.monitored_monitored_by.length > 0 && (
               <div className="mt-1 inline-flex flex-col gap-1">
@@ -236,7 +236,7 @@ export function TableRow({
             )}
         </TableCell>
         {/* Model Badge */}
-        <TableCell className="text-center">
+        <TableCell className="text-center !min-w-60 w-96">
           <div className="flex items-center justify-center h-full">
             {getModelBadge(result.model.toUpperCase())}
           </div>
