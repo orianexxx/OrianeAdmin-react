@@ -71,11 +71,11 @@ export default function InstagramContentModal({
         <div className="w-1/2 bg-black flex flex-col">
           <div className="flex-1 relative">
             <ImageWithProxy
-              imageUrl={content.thumbnail_url || "/placeholder.svg"}
+              imageUrl={content.thumbnailUrl || "/placeholder.svg"}
               altText={content.caption}
               className="object-contain"
             />
-            {content.media_type === 2 && (
+            {content.mediaType === 2 && (
               <div className="absolute inset-0 flex items-center justify-center">
                 <Play className="w-16 h-16 text-white opacity-75" />
               </div>
@@ -85,24 +85,24 @@ export default function InstagramContentModal({
             <div className="flex space-x-4">
               <div className="flex items-center">
                 <Heart className="w-6 h-6 text-gray-600 mr-2" />
-                <span>{content.like_count}</span>
+                <span>{content.likeCount}</span>
               </div>
               <div className="flex items-center">
                 <MessageCircle className="w-6 h-6 text-gray-600 mr-2" />
-                <span>{content.comment_count}</span>
+                <span>{content.commentCount}</span>
               </div>
               <div className="flex items-center">
                 <Eye className="w-6 h-6 text-gray-600 mr-2" />
-                <span>{content.views_count}</span>
+                <span>{content.viewsCount}</span>
               </div>
               <div className="flex items-center">
                 <Share2 className="w-6 h-6 text-gray-600 mr-2" />
-                <span>{content.reshare_count}</span>
+                <span>{content.reshareCount}</span>
               </div>
             </div>
             <div>
               <span className="font-medium">Engagement Rate: </span>
-              <span>{content.engagement_rate}%</span>
+              <span>{content.engagementRate}%</span>
             </div>
           </div>
         </div>
@@ -132,30 +132,30 @@ export default function InstagramContentModal({
                 </p>
                 <p>
                   <span className="font-medium">Media ID:</span>{" "}
-                  {content.media_id}
+                  {content.mediaId}
                 </p>
                 <p>
                   <span className="font-medium">Media Type:</span>{" "}
-                  {content.media_type}
+                  {content.mediaType}
                 </p>
                 <p>
                   <span className="font-medium">Status:</span> {content.status}
                 </p>
                 <p>
                   <span className="font-medium">Created At:</span>{" "}
-                  {content.created_at}
+                  {content.createdAt}
                 </p>
                 <p>
                   <span className="font-medium">Updated At:</span>{" "}
-                  {content.updated_at}
+                  {content.updatedAt}
                 </p>
                 <p>
                   <span className="font-medium">Protected Date:</span>{" "}
-                  {content.protected_date}
+                  {content.protectedDate}
                 </p>
                 <p>
                   <span className="font-medium">Protected By:</span>{" "}
-                  {content.protected_by}
+                  {content.protectedBy}
                 </p>
                 <p>
                   <span className="font-medium">Code:</span> {content.code}
@@ -166,7 +166,7 @@ export default function InstagramContentModal({
               <div className="space-y-2">
                 <p>
                   <span className="font-medium">User ID:</span>{" "}
-                  {content.user_id}
+                  {content.userId}
                 </p>
                 <p>
                   <span className="font-medium">Username:</span>{" "}
@@ -174,23 +174,23 @@ export default function InstagramContentModal({
                 </p>
                 <p>
                   <span className="font-medium">Owner PK:</span>{" "}
-                  {content.owner_pk}
+                  {content.ownerPk}
                 </p>
                 <p>
                   <span className="font-medium">Owner Username:</span>{" "}
-                  {content.owner_username}
+                  {content.ownerUsername}
                 </p>
                 <p>
                   <span className="font-medium">Owner Full Name:</span>{" "}
-                  {content.owner_full_name}
+                  {content.ownerFullName}
                 </p>
                 <p>
                   <span className="font-medium">Is Private:</span>{" "}
-                  {content.owner_is_private ? "Yes" : "No"}
+                  {content.ownerIsPrivate ? "Yes" : "No"}
                 </p>
                 <p>
                   <span className="font-medium">Is Verified:</span>{" "}
-                  {content.owner_is_verified ? "Yes" : "No"}
+                  {content.ownerIsVerified ? "Yes" : "No"}
                 </p>
               </div>
             </Accordion>
@@ -198,7 +198,7 @@ export default function InstagramContentModal({
               <div className="space-y-2">
                 <p>
                   <span className="font-medium">Video URL:</span>{" "}
-                  {content.video_url}
+                  {content.videoUrl}
                 </p>
                 <p>
                   <span className="font-medium">Duration:</span>{" "}
@@ -206,19 +206,19 @@ export default function InstagramContentModal({
                 </p>
                 <p>
                   <span className="font-medium">Video Type:</span>{" "}
-                  {content.video_type}
+                  {content.videoType}
                 </p>
                 <p>
                   <span className="font-medium">Video Width:</span>{" "}
-                  {content.video_width}
+                  {content.videoWidth}
                 </p>
                 <p>
                   <span className="font-medium">Video Height:</span>{" "}
-                  {content.video_height}
+                  {content.videoHeight}
                 </p>
                 <p>
                   <span className="font-medium">Video Dash Manifest:</span>{" "}
-                  {content.video_dash_manifest}
+                  {content.videoDashManifest}
                 </p>
               </div>
             </Accordion>
@@ -226,19 +226,19 @@ export default function InstagramContentModal({
               <div className="space-y-2">
                 <p>
                   <span className="font-medium">Location PK:</span>{" "}
-                  {content.location_pk}
+                  {content.locationPk}
                 </p>
                 <p>
                   <span className="font-medium">Location Name:</span>{" "}
-                  {content.location_name}
+                  {content.locationName}
                 </p>
                 <p>
                   <span className="font-medium">Address:</span>{" "}
-                  {content.location_address}
+                  {content.locationAddress}
                 </p>
                 <p>
                   <span className="font-medium">City:</span>{" "}
-                  {content.location_city}
+                  {content.locationCity}
                 </p>
               </div>
             </Accordion>
@@ -246,23 +246,23 @@ export default function InstagramContentModal({
               <div className="space-y-2">
                 <p>
                   <span className="font-medium">Canonical ID:</span>{" "}
-                  {content.music_canonical_id}
+                  {content.musicCanonicalId}
                 </p>
                 <p>
                   <span className="font-medium">Audio Type:</span>{" "}
-                  {content.music_audio_type}
+                  {content.musicAudioType}
                 </p>
                 <p>
                   <span className="font-medium">Explicit:</span>{" "}
-                  {content.music_is_explicit ? "Yes" : "No"}
+                  {content.musicIsExplicit ? "Yes" : "No"}
                 </p>
                 <p>
                   <span className="font-medium">Artist:</span>{" "}
-                  {content.music_artist}
+                  {content.musicArtist}
                 </p>
                 <p>
                   <span className="font-medium">Album:</span>{" "}
-                  {content.music_album}
+                  {content.musicAlbum}
                 </p>
               </div>
             </Accordion>
@@ -270,15 +270,15 @@ export default function InstagramContentModal({
               <div className="space-y-2">
                 <p>
                   <span className="font-medium">Original Sound:</span>{" "}
-                  {content.clips_original_sound}
+                  {content.clipsOriginalSound}
                 </p>
                 <p>
                   <span className="font-medium">Duration (ms):</span>{" "}
-                  {content.clips_duration_ms}
+                  {content.clipsDurationMs}
                 </p>
                 <p>
                   <span className="font-medium">Audio Asset ID:</span>{" "}
-                  {content.clips_audio_asset_id}
+                  {content.clipsAudioAssetId}
                 </p>
               </div>
             </Accordion>
@@ -286,19 +286,19 @@ export default function InstagramContentModal({
               <div className="space-y-2">
                 <p>
                   <span className="font-medium">Mezql Token:</span>{" "}
-                  {content.mezql_token}
+                  {content.mezqlToken}
                 </p>
                 <p>
                   <span className="font-medium">
                     Integrity Review Decision:
                   </span>{" "}
-                  {content.integrity_review_decision}
+                  {content.integrityReviewDecision}
                 </p>
                 <p>
                   <span className="font-medium">
                     Visual Reply Notice Enabled:
                   </span>{" "}
-                  {content.is_visual_reply_commenter_notice_enabled
+                  {content.isVisualReplyCommenterNoticeEnabled
                     ? "Yes"
                     : "No"}
                 </p>
