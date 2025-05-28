@@ -115,19 +115,39 @@ const apiGet = (
   };
 
   const getMonitoredContentsCount = async (): Promise<number> => {
-    return await apiCall(apiClient, `/api/content/monitored/count`, undefined, "GET");
+    return await apiCall(
+      apiClient,
+      `/api/content/monitored/count`,
+      undefined,
+      "GET"
+    );
   };
 
   const getWatchedContentsCount = async (): Promise<number> => {
-    return await apiCall(apiClient, `/api/content/watched/count`, undefined, "GET");
+    return await apiCall(
+      apiClient,
+      `/api/content/watched/count`,
+      undefined,
+      "GET"
+    );
   };
 
   const getContentsDownloadedCount = async (): Promise<number> => {
-    return await apiCall(apiClient, `/api/content/all/downloaded/count`, undefined, "GET");
+    return await apiCall(
+      apiClient,
+      `/api/content/all/downloaded/count`,
+      undefined,
+      "GET"
+    );
   };
 
   const getContentsExtractedCount = async (): Promise<number> => {
-    return await apiCall(apiClient, `/api/content/all/extracted/count`, undefined, "GET");
+    return await apiCall(
+      apiClient,
+      `/api/content/all/extracted/count`,
+      undefined,
+      "GET"
+    );
   };
 
   const fetchAIResults = async (
@@ -383,7 +403,12 @@ const apiGet = (
   };
 
   const lastAcquisitionTimestamp = async (): Promise<string> => {
-    return await apiCall(apiClient, `/api/acquisition/last-acquisition-timestamp`, undefined, "GET");
+    return await apiCall(
+      apiClient,
+      `/api/acquisition/last-acquisition-timestamp`,
+      undefined,
+      "GET"
+    );
   };
 
   const lastExtractionTimestamp = async (): Promise<string> => {
@@ -429,7 +454,6 @@ const apiGet = (
     );
   };
 
-  
   const aiJobThresholds = async (): Promise<Record<string, number>> => {
     return await apiCall(
       apiClient,
@@ -449,28 +473,64 @@ const apiGet = (
   };
 
   const aiJobRuns = async (jobId: string): Promise<AiJobRuns> => {
-    return await apiCall(apiClient, `/api/ai-jobs/${jobId}/runs`, undefined, "GET");
+    return await apiCall(
+      apiClient,
+      `/api/ai-jobs/${jobId}/runs`,
+      undefined,
+      "GET"
+    );
   };
 
   const aiJobEstimatedCost = async (jobId: string): Promise<number> => {
-    return await apiCall(apiClient, `/api/ai-jobs/${jobId}/estimated-cost`, undefined, "GET");
+    return await apiCall(
+      apiClient,
+      `/api/ai-jobs/${jobId}/estimated-cost`,
+      undefined,
+      "GET"
+    );
   };
 
   const aiJobRunEstimatedCost = async (runId: string): Promise<number> => {
-    return await apiCall(apiClient, `/api/ai-jobs/${runId}/estimated-cost`, undefined, "GET");
+    return await apiCall(
+      apiClient,
+      `/api/ai-jobs/${runId}/estimated-cost`,
+      undefined,
+      "GET"
+    );
   };
 
-  const aiJobEstimatedCostByComparisons = async (comparisons: number): Promise<number | null> => {
-    if (!comparisons) { return null; }
-    return await apiCall(apiClient, `/api/ai-jobs/costs/estimate-by-comparisons?comparisons=${comparisons}`, undefined, "GET");
+  const aiJobEstimatedCostByComparisons = async (
+    comparisons: number
+  ): Promise<number | null> => {
+    if (!comparisons) {
+      return null;
+    }
+    return await apiCall(
+      apiClient,
+      `/api/ai-jobs/costs/estimate-by-comparisons?comparisons=${comparisons}`,
+      undefined,
+      "GET"
+    );
   };
 
-  const aiJobNewContents = async (jobId: string): Promise<{ total: number, downloaded: number, extracted: number }> => {
-    return await apiCall(apiClient, `/api/ai-jobs/${jobId}/new-contents`, undefined, "GET");
+  const aiJobNewContents = async (
+    jobId: string
+  ): Promise<{ total: number; downloaded: number; extracted: number }> => {
+    return await apiCall(
+      apiClient,
+      `/api/ai-jobs/${jobId}/new-contents`,
+      undefined,
+      "GET"
+    );
   };
 
   const aiJobUsername = async (jobId: string): Promise<string> => {
-    return await apiCall(apiClient, `/api/ai-jobs/${jobId}/username`, undefined, "GET");
+    return await apiCall(
+      apiClient,
+      `/api/ai-jobs/${jobId}/username`,
+      undefined,
+      "GET"
+    );
   };
 
   return {
@@ -525,7 +585,6 @@ const apiGet = (
     aiJobNewContents,
     aiJobUsername,
   };
-  
 };
 
 export default apiGet;

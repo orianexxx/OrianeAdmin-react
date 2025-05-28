@@ -103,22 +103,24 @@ export default function HandlesTable() {
   const [pageNumber, setPageNumber] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
   const [count, setCount] = useState(0);
-  
+
   const getDefaultTab = () => {
     const storedTab = localStorage.getItem("activeTab");
     return storedTab === "users" || storedTab === "watched"
-    ? storedTab
-    : "users";
+      ? storedTab
+      : "users";
   };
-  
-  const [displayedTabData, setDisplayedTabData] = useState<"users" | "watched">(getDefaultTab());
+
+  const [displayedTabData, setDisplayedTabData] = useState<"users" | "watched">(
+    getDefaultTab()
+  );
   const [activeTab, setActiveTab] = useState<"users" | "watched">(
     getDefaultTab()
   );
 
   const tabs = [
     { value: "users", label: "Users" },
-    { value: "watched", label: "Watched" }
+    { value: "watched", label: "Watched" },
   ];
 
   const closeEditModal = () => {
@@ -475,7 +477,7 @@ export default function HandlesTable() {
     setLoadingScraping(username);
 
     try {
-      const result = await api.get.runUserScraping(username);
+      const result = await api.post.runUserScraping(username);
 
       if (result.success) {
         toast.success("Success", {
@@ -806,18 +808,20 @@ export default function HandlesTable() {
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
           />
-           <div className="flex items-center gap-2 align-bottom">
-          <Badge
-            variant="outline"
-            className="bg-blue-50 text-blue-600 border-blue-200 px-2.5 py-1"
-          >
+          <div className="flex items-center gap-2 align-bottom">
+            <Badge
+              variant="outline"
+              className="bg-blue-50 text-blue-600 border-blue-200 px-2.5 py-1"
+            >
               {isLoading ? (
                 <span className="inline-flex items-center">
                   <Loader2 className="h-3 w-3 mr-1 animate-spin" />
                   <span>Loading records...</span>
                 </span>
               ) : (
-                `${formatNumber(count)} ${displayedTabData === "users" ? "users" : "watched users"}`
+                `${formatNumber(count)} ${
+                  displayedTabData === "users" ? "users" : "watched users"
+                }`
               )}
             </Badge>
             <Button
@@ -917,13 +921,10 @@ export default function HandlesTable() {
                           </div>
                           <div className="flex items-center text-sm text-gray-500">
                             <Clock className="h-3.5 w-3.5 mr-1.5 text-gray-400" />
-                            {new Date(user.lastChecked).toLocaleTimeString(
-                              [],
-                              {
-                                hour: "2-digit",
-                                minute: "2-digit",
-                              }
-                            )}
+                            {new Date(user.lastChecked).toLocaleTimeString([], {
+                              hour: "2-digit",
+                              minute: "2-digit",
+                            })}
                           </div>
                         </div>
                       </TableCell>
@@ -931,19 +932,14 @@ export default function HandlesTable() {
                         <div className="flex flex-col space-y-1 mx-auto w-fit">
                           <div className="flex items-center text-sm text-gray-700">
                             <Calendar className="h-3.5 w-3.5 mr-1.5 text-gray-500" />
-                            {new Date(
-                              user.nextCheckAt
-                            ).toLocaleDateString()}
+                            {new Date(user.nextCheckAt).toLocaleDateString()}
                           </div>
                           <div className="flex items-center text-sm text-gray-500">
                             <Clock className="h-3.5 w-3.5 mr-1.5 text-gray-400" />
-                            {new Date(user.nextCheckAt).toLocaleTimeString(
-                              [],
-                              {
-                                hour: "2-digit",
-                                minute: "2-digit",
-                              }
-                            )}
+                            {new Date(user.nextCheckAt).toLocaleTimeString([], {
+                              hour: "2-digit",
+                              minute: "2-digit",
+                            })}
                           </div>
                         </div>
                       </TableCell>
@@ -1002,9 +998,7 @@ export default function HandlesTable() {
                                 <span>Refresh Profile</span>
                               </DropdownMenuItem>
                               <DropdownMenuItem
-                                onClick={() =>
-                                  openProfileModal(user.username)
-                                }
+                                onClick={() => openProfileModal(user.username)}
                                 disabled={user.accountStatus !== "Checked"}
                                 className="flex items-center gap-2"
                               >
@@ -1111,13 +1105,10 @@ export default function HandlesTable() {
                           </div>
                           <div className="flex items-center text-sm text-gray-500">
                             <Clock className="h-3.5 w-3.5 mr-1.5 text-gray-400" />
-                            {new Date(user.lastChecked).toLocaleTimeString(
-                              [],
-                              {
-                                hour: "2-digit",
-                                minute: "2-digit",
-                              }
-                            )}
+                            {new Date(user.lastChecked).toLocaleTimeString([], {
+                              hour: "2-digit",
+                              minute: "2-digit",
+                            })}
                           </div>
                         </div>
                       </TableCell>
@@ -1125,19 +1116,14 @@ export default function HandlesTable() {
                         <div className="flex flex-col space-y-1 mx-auto w-fit">
                           <div className="flex items-center text-sm text-gray-700">
                             <Calendar className="h-3.5 w-3.5 mr-1.5 text-gray-500" />
-                            {new Date(
-                              user.nextCheckAt
-                            ).toLocaleDateString()}
+                            {new Date(user.nextCheckAt).toLocaleDateString()}
                           </div>
                           <div className="flex items-center text-sm text-gray-500">
                             <Clock className="h-3.5 w-3.5 mr-1.5 text-gray-400" />
-                            {new Date(user.nextCheckAt).toLocaleTimeString(
-                              [],
-                              {
-                                hour: "2-digit",
-                                minute: "2-digit",
-                              }
-                            )}
+                            {new Date(user.nextCheckAt).toLocaleTimeString([], {
+                              hour: "2-digit",
+                              minute: "2-digit",
+                            })}
                           </div>
                         </div>
                       </TableCell>
@@ -1218,9 +1204,7 @@ export default function HandlesTable() {
                                 </span>
                               </DropdownMenuItem>
                               <DropdownMenuItem
-                                onClick={() =>
-                                  openProfileModal(user.username)
-                                }
+                                onClick={() => openProfileModal(user.username)}
                                 disabled={user.accountStatus !== "Checked"}
                                 className="flex items-center gap-2"
                               >

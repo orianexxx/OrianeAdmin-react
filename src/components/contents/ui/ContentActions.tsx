@@ -26,8 +26,10 @@ export const ContentActions = ({
 }: ContentActionsProps) => {
   const { get } = useApi();
   const { lastAcquisitionTimestamp } = get;
-  const [lastAcquisitionDate, setLastAcquisitionDate] = useState<Date | null>(null);
-  
+  const [lastAcquisitionDate, setLastAcquisitionDate] = useState<Date | null>(
+    null
+  );
+
   // Fetch the last acquisition timestamp
   useEffect(() => {
     const fetchLastTimestamp = async () => {
@@ -47,31 +49,34 @@ export const ContentActions = ({
   // Check if the last acquisition was today
   const isLastAcquisitionToday = () => {
     if (!lastAcquisitionDate) return false;
-    
+
     const today = new Date();
-    
+
     return (
       lastAcquisitionDate.getDate() === today.getDate() &&
       lastAcquisitionDate.getMonth() === today.getMonth() &&
       lastAcquisitionDate.getFullYear() === today.getFullYear()
     );
   };
-  
+
   // IMPORTANT: We only consider progress values if the acquisition is from today
   // This prevents old progress values from affecting the button state
-  const progressValue = isLastAcquisitionToday() ? parseFloat(updateProgress) : 0;
-  
+  const progressValue = isLastAcquisitionToday()
+    ? parseFloat(updateProgress)
+    : 0;
+
   // Button states
   const isActivelyRefreshing = isRefreshing;
   const isTodayAndComplete = isLastAcquisitionToday() && progressValue >= 100;
-  const isTodayAndProcessing = isLastAcquisitionToday() && progressValue > 0 && progressValue < 100;
-  
+  const isTodayAndProcessing =
+    isLastAcquisitionToday() && progressValue > 0 && progressValue < 100;
+
   // Determine button state and text
-  let buttonState: 'ready' | 'processing' | 'completed' = 'ready';
+  let buttonState: "ready" | "processing" | "completed" = "ready";
   if (isActivelyRefreshing || isTodayAndProcessing) {
-    buttonState = 'processing';
+    buttonState = "processing";
   } else if (isTodayAndComplete) {
-    buttonState = 'completed';
+    buttonState = "completed";
   }
 
   return (
@@ -88,20 +93,20 @@ export const ContentActions = ({
         <div className="flex items-center gap-3">
           <Button
             onClick={handleContentUpdate}
-            disabled={buttonState !== 'ready'}
+            disabled={buttonState !== "ready"}
             className={`${
-              buttonState === 'processing'
+              buttonState === "processing"
                 ? "bg-yellow-500 text-white"
-                : buttonState === 'completed'
+                : buttonState === "completed"
                 ? "bg-gray-400 text-white cursor-not-allowed"
                 : "bg-blue-500 hover:bg-blue-600 text-white"
             }`}
           >
-            {buttonState === 'processing' 
-              ? "Processing..." 
-              : buttonState === 'completed'
-                ? "Already Acquired Today" 
-                : "Launch Acquisition"}
+            {buttonState === "processing"
+              ? "Processing..."
+              : buttonState === "completed"
+              ? "Already Acquired Today"
+              : "Launch Acquisition"}
           </Button>
         </div>
       )}
