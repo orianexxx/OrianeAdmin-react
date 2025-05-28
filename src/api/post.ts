@@ -31,7 +31,7 @@ const apiPost = (
   ): Promise<{ success: boolean; message: string }> => {
     return await apiCall(
       apiClient,
-      `/api/handle-scheduler/run-user-processing?username=${username}`,
+      "/api/handle-scheduler/run-user-processing",
       undefined,
       "POST",
       { username }
