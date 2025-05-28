@@ -26,6 +26,18 @@ const apiPost = (
     });
   };
 
+  const runUserScraping = async (
+    username: string
+  ): Promise<{ success: boolean; message: string }> => {
+    return await apiCall(
+      apiClient,
+      "/api/handle-scheduler/run-user-processing",
+      undefined,
+      "POST",
+      { username }
+    );
+  };
+
   const confirmEmail = async (email: string, code: string): Promise<any> => {
     return await apiCall(
       apiClient,
@@ -192,6 +204,7 @@ const apiPost = (
     login,
     signUp,
     forgotPassword,
+    runUserScraping,
     confirmEmail,
     confirmForgotPassword,
     instagramUsers,
