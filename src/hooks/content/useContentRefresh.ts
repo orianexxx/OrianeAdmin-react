@@ -3,14 +3,14 @@ import useApi from "@/hooks/useApi";
 import { toast } from "sonner";
 
 export const useContentRefresh = (onRefreshComplete: () => void) => {
-  const { get } = useApi();
+  const { get, post } = useApi();
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [refreshProgress, setRefreshProgress] = useState<string>("");
 
   const handleContentRefresh = async () => {
     try {
       setIsRefreshing(true);
-      const response = await get.runAcquistion();
+      const response = await post.runAcquistion();
 
       if (response.success) {
         toast.success("Content refresh started", {

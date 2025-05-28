@@ -175,6 +175,31 @@ const apiPost = (
     );
   };
 
+  const runAcquisitionByUsername = async (
+    username: string
+  ): Promise<{ success: boolean; message: string }> => {
+    return await apiCall(
+      apiClient,
+      `/api/acquisition/run-acquisition/${username}`,
+      undefined,
+      "POST"
+    );
+  };
+
+  const runAcquistion = async (): Promise<{
+    total: number;
+    dispatched: number;
+    success: boolean;
+    message: string;
+  }> => {
+    return await apiCall(
+      apiClient,
+      `/api/acquisition/run-acquisition`,
+      undefined,
+      "POST"
+    );
+  };
+
   const runExtractVideosAll = async (): Promise<{
     message: string;
     total: number;
@@ -214,6 +239,8 @@ const apiPost = (
     startAiJob,
     runAiJob,
     confirmRegistration,
+    runAcquisitionByUsername,
+    runAcquistion,
     runExtractVideosAll,
     runExtractVideoByCode,
   };

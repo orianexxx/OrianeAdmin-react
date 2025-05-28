@@ -196,32 +196,6 @@ const apiGet = (
     );
   };
 
-  const runAcquisitionByUsername = async (
-    username: string
-  ): Promise<{ success: boolean; message: string }> => {
-    return await apiCall(
-      apiClient,
-      `/api/acquisition/run-acquisition/${username}`,
-      undefined,
-      "GET"
-    );
-  };
-
-
-  const runAcquistion = async (): Promise<{
-    total: number;
-    dispatched: number;
-    success: boolean;
-    message: string;
-  }> => {
-    return await apiCall(
-      apiClient,
-      `/api/acquisition/run-acquisition`,
-      undefined,
-      "GET"
-    );
-  };
-
   const acquistionProgress = async (): Promise<{
     progress: number;
     fetched: number;
@@ -521,8 +495,6 @@ const apiGet = (
     fetchAIMatches,
     getNumberOfMatches,
     runUserScraping,
-    runAcquisitionByUsername,
-    runAcquistion,
     acquistionProgress,
     runScheduleHandles,
     monitoredVideosByUsernamesOrCodes,

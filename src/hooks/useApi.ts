@@ -67,12 +67,6 @@ const useApi = () => {
     put,
     patch,
     del,
-    runAcquistion: () =>
-      apiClient.get<{ success: boolean; message: string }>(
-        "/api/content/update"
-      ),
-    acquistionProgress: () =>
-      apiClient.get<{ progress: number }>("/api/content/update/progress"),
   };
 };
 

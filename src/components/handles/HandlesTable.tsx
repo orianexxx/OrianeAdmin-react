@@ -540,7 +540,7 @@ export default function HandlesTable() {
       // Set loading state for this specific user's content refresh
       setContentRefreshStates((prev) => ({ ...prev, [username]: true }));
 
-      const result = await api.get.runAcquisitionByUsername(username);
+      const result = await api.post.runAcquisitionByUsername(username);
 
       if (result.success) {
         toast.info("Success", {

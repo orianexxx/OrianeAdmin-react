@@ -441,7 +441,7 @@ export function ContentHeader({
                     <DownloadCloud
                       className={`h-4 w-4 ${
                         isLaunching || acquisitionStatus === "ongoing"
-                          ? "animate-spin-slow"
+                          ? "animate-pulse-fast"
                           : acquisitionStatus === "ready"
                           ? "animate-pulse"
                           : ""
