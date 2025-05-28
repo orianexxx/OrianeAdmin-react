@@ -41,7 +41,7 @@ export const SelectVideoModal: React.FC<SelectVideoProps> = ({
   onSelect,
   initialSelectedVideoCode,
 }) => {
-  const { get } = useApi();
+  const { get, post } = useApi();
   const [searchTerm, setSearchTerm] = useState("");
   const [searchShortcode, setSearchShortcode] = useState("");
   const [usersVideos, setUsersVideos] = useState<UsersVideos>([]);
@@ -171,11 +171,11 @@ export const SelectVideoModal: React.FC<SelectVideoProps> = ({
 
   const runExtraction = async (videoCode: string) => {
     try {
-      await get.runExtractVideosByCode(videoCode);
+      await post.runExtractVideoByCode(videoCode);
       setExtractionStatus((prev) => ({ ...prev, [videoCode]: "running" }));
       const intervalId = setInterval(async () => {
         try {
-          const verifiedRes = await get.verifyExtractionByCode(videoCode);
+          const verifiedRes = await get.verifyFramesExtractionByCode(videoCode); // TODO: change to embeddings or both
           if (verifiedRes === true) {
             clearInterval(extractionIntervalsRef.current[videoCode]);
             delete extractionIntervalsRef.current[videoCode];

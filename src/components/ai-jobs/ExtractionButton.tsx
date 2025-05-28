@@ -61,7 +61,7 @@ const animationStyles = {
 };
 
 export function ExtractionButton() {
-  const { get } = useApi();
+  const { get, post } = useApi();
   const [lastExtractionTimestamp, setLastExtractionTimestamp] = useState<string | null>(null);
   const [downloadProgress, setDownloadProgress] = useState<number>(0);
   const [extractionProgress, setExtractionProgress] = useState<number>(0);
@@ -189,7 +189,7 @@ export function ExtractionButton() {
     });
     try {
       await new Promise(resolve => setTimeout(resolve, 100));
-      const response = await get.runExtractVideosAll();
+      const response = await post.runExtractVideosAll();
       toast.dismiss(loadingToastId);
       await new Promise(resolve => setTimeout(resolve, 50));
       if (response && response.dispatched !== undefined && response.total !== undefined) {

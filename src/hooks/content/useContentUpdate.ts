@@ -3,7 +3,7 @@ import useApi from "@/hooks/useApi";
 import { toast } from "sonner";
 
 export const useContentUpdate = () => {
-  const { get } = useApi();
+  const { get, post } = useApi();
   const [isUpdating, setIsUpdating] = useState(false);
   const [updateProgress, setUpdateProgress] = useState<string>("0%");
   const [total, setTotal] = useState<number>(0);
@@ -46,7 +46,7 @@ export const useContentUpdate = () => {
     try {
       setIsUpdating(true);
       setUpdateProgress("0%");
-      const response = await get.runAcquistion();
+      const response = await post.runAcquistion();
 
       if (response) {
         toast.info("Content update started", {});

@@ -26,6 +26,18 @@ const apiPost = (
     });
   };
 
+  const runUserScraping = async (
+    username: string
+  ): Promise<{ success: boolean; message: string }> => {
+    return await apiCall(
+      apiClient,
+      "/api/handle-scheduler/run-user-processing",
+      undefined,
+      "POST",
+      { username }
+    );
+  };
+
   const confirmEmail = async (email: string, code: string): Promise<any> => {
     return await apiCall(
       apiClient,
@@ -175,6 +187,31 @@ const apiPost = (
     );
   };
 
+  const runAcquisitionByUsername = async (
+    username: string
+  ): Promise<{ success: boolean; message: string }> => {
+    return await apiCall(
+      apiClient,
+      `/api/acquisition/run-acquisition/${username}`,
+      undefined,
+      "POST"
+    );
+  };
+
+  const runAcquistion = async (): Promise<{
+    total: number;
+    dispatched: number;
+    success: boolean;
+    message: string;
+  }> => {
+    return await apiCall(
+      apiClient,
+      `/api/acquisition/run-acquisition`,
+      undefined,
+      "POST"
+    );
+  };
+
   const runExtractVideosAll = async (): Promise<{
     message: string;
     total: number;
@@ -188,10 +225,20 @@ const apiPost = (
     );
   };
 
+  const runExtractVideoByCode = async (shortcode: string): Promise<void> => {
+    return await apiCall(
+      apiClient,
+      `/api/extraction/run/${shortcode}`,
+      undefined,
+      "POST"
+    );
+  };
+
   return {
     login,
     signUp,
     forgotPassword,
+    runUserScraping,
     confirmEmail,
     confirmForgotPassword,
     instagramUsers,
@@ -205,7 +252,10 @@ const apiPost = (
     startAiJob,
     runAiJob,
     confirmRegistration,
+    runAcquisitionByUsername,
+    runAcquistion,
     runExtractVideosAll,
+    runExtractVideoByCode,
   };
 };
 
