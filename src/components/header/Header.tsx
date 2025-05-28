@@ -96,7 +96,7 @@ const Header: React.FC = () => {
           <Breadcrumb>
             <BreadcrumbList>
               <BreadcrumbItem>
-                <BreadcrumbPage>Admin</BreadcrumbPage>
+                <BreadcrumbPage>OrianeAdmin</BreadcrumbPage>
               </BreadcrumbItem>
               <BreadcrumbSeparator />
               <BreadcrumbItem>
@@ -273,8 +273,8 @@ const Header: React.FC = () => {
             </SheetContent>
           </Sheet> */}
         </div>
-        <div className="hidden md:flex items-center gap-4">
-          <span className="text-sm text-muted-foreground">
+        <div className="flex items-center gap-4">
+          <span className="hidden md:block text-sm text-muted-foreground">
             Welcome, <span className="text-foreground">{user?.email}</span>
           </span>
           <DropdownMenu>
