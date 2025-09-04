@@ -219,7 +219,7 @@ export function ContentHeader({
     : 'No previous acquisition';
   
   // Revised logic - make sure the button is enabled if not acquired today
-  const isButtonDisabled = isLaunching || (isToday && acquisitionStatus !== "ready");
+  const isButtonDisabled = false; // isLaunching || (isToday && acquisitionStatus !== "ready");
 
   // Handler for launching acquisition with loading state
   const handleLaunchAcquisition = async () => {

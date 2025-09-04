@@ -83,7 +83,9 @@ export const ContentActions = ({
     <div className="flex items-center gap-4">
       {activeTab === "monitored" && (
         <Button
-          className="bg-gradient-to-r from-[#833ab4] via-[#fd1d1d] to-[#fcb045] hover:from-[#9946c7] hover:via-[#fd3434] hover:to-[#fcbc5c] text-white shadow-md hover:shadow-lg transition-all duration-200"
+          className="bg-gradient-to-r from-[#833ab4] via-[#fd1d1d] to-[#fcb045] hover:from-[#9946c7] 
+            hover:via-[#fd3434] hover:to-[#fcbc5c] text-white shadow-md hover:shadow-lg transition-all
+            duration-200"
           onClick={onModalOpen}
         >
           Add Content
@@ -93,7 +95,10 @@ export const ContentActions = ({
         <div className="flex items-center gap-3">
           <Button
             onClick={handleContentUpdate}
-            disabled={buttonState !== "ready"}
+            disabled={
+              //buttonState !== "ready"
+              false
+            }
             className={`${
               buttonState === "processing"
                 ? "bg-yellow-500 text-white"
@@ -117,7 +122,10 @@ export const ContentActions = ({
               variant="ghost"
               size="icon"
               onClick={handleContentUpdate}
-              disabled={isRefreshing}
+              disabled={
+                //isRefreshing
+                false
+              }
               className={`${isRefreshing ? "animate-spin" : ""}`}
             >
               <RefreshCw className="h-5 w-5" />
