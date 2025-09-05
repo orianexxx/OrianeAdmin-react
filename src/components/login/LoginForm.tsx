@@ -33,6 +33,8 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 
+const appVersion = import.meta.env.VITE_APP_VERSION || "0.0.0";
+
 export default function LoginForm({
   className,
   ...props
@@ -773,7 +775,7 @@ export default function LoginForm({
         <CardContent>{renderForm()}</CardContent>
         <CardFooter className="flex justify-center">
           <p className="text-xs text-gray-600 font-mono bg-gray-100 px-2 py-1 rounded-md">
-            v0.6.1
+            { appVersion }
           </p>
         </CardFooter>
       </Card>

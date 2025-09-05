@@ -10,8 +10,6 @@ import { useAuthStore } from "@/stores/auth";
 
 const baseURL = import.meta.env.VITE_API_URL || "No API URL set";
 
-
-
 export const apiClient = axios.create({
   baseURL: normalizeUrl(baseURL),
   timeout: 1000000,
