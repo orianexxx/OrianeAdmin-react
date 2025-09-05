@@ -8,7 +8,7 @@ import apiDel from "@/api/del";
 import { normalizeUrl } from "@/lib/utils";
 import { useAuthStore } from "@/stores/auth";
 
-const baseURL = import.meta.env.VITE_API_URL || "No API URL set";
+const baseURL = import.meta.env.VITE_API_URL || "VITE_API_URL unset";
 
 export const apiClient = axios.create({
   baseURL: normalizeUrl(baseURL),
