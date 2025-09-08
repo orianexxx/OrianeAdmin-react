@@ -14,7 +14,6 @@ interface AddUserProps {
     priority: string;
     isCreator: boolean;
     isWatched: boolean;
-    environment: string;
   }) => Promise<void>;
   existingUsers: OrianeUser[];
 }
@@ -70,7 +69,6 @@ const AddUser: React.FC<AddUserProps> = ({
         priority,
         isCreator: true,
         isWatched: false,
-        environment: "dev",
       });
       onClose();
     } catch (err: unknown) {
@@ -139,14 +137,6 @@ const AddUser: React.FC<AddUserProps> = ({
             </select>
           </div>
 
-          <div className="mb-4">
-            <label className="block text-gray-700">Environment</label>
-            <Input
-              value="dev"
-              disabled
-              className="cursor-not-allowed bg-gray-100"
-            />
-          </div>
 
           {error && (
             <Alert variant="destructive">
