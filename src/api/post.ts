@@ -91,7 +91,6 @@ const apiPost = (
   const addUser = async (data: {
     username: string;
     priority: string;
-    environment: string;
   }) => {
     return await apiCall(
       apiClient,
