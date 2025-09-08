@@ -29,7 +29,7 @@ export default function ProcessingModal({
   useEffect(() => {
     if (processingList.length > MAX_VISIBLE_HANDLES && !autoHidden) {
       setAutoHidden(true);
-      toast.info("Processing in background. You can continue working. ✅");
+      toast.info("Handles will be added in background. You can close this window and continue working. ✅");
     }
   }, [processingList.length, autoHidden]);
 
@@ -44,21 +44,16 @@ export default function ProcessingModal({
         const successCount = processingList.filter(item => item.status === "success").length;
         const errorCount = processingList.filter(item => item.status === "error").length;
         
-        // Show completion toast
+        // Show completion toast (but don't auto-close)
         if (successCount > 0) {
           toast.success(`Processing complete! ${successCount} handles added successfully.`);
         }
         if (errorCount > 0) {
           toast.warning(`${errorCount} handles failed to process.`);
         }
-        
-        // Auto-close after a short delay
-        setTimeout(() => {
-          onClose();
-        }, 2000);
       }
     }
-  }, [processingList, onClose]);
+  }, [processingList]);
   const StatusIcon = ({
     status,
   }: {

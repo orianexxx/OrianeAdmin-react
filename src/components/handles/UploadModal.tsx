@@ -63,6 +63,13 @@ export default function UploadModal({
       }))
     );
 
+    // Show initial processing message
+    if (usernameList.length > 50) {
+      toast.info(`Processing ${usernameList.length} handles. You can close this window and continue working.`);
+    } else {
+      toast.info(`Processing ${usernameList.length} handles...`);
+    }
+
     for (let i = 0; i < usernameList.length; i++) {
       const username = usernameList[i];
 
