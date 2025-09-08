@@ -303,7 +303,6 @@ export default function HandlesTable() {
   const handleAddUser = async (newUser: {
     username: string;
     priority: string;
-    environment: string;
   }) => {
     try {
       let existingUser = null;
