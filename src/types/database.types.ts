@@ -6,7 +6,6 @@ export interface OrianeUser {
   checkFrequency: number;
 
   priority: string;
-  environment: string;
 
   nextCheckAt: string;
   lastCursor?: string;
