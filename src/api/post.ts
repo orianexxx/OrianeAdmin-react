@@ -205,7 +205,7 @@ const apiPost = (
   }> => {
     return await apiCall(
       apiClient,
-      `/api/acquisition/run-acquisition`,
+      `/api/acquisition/run-acquisition-fast`,
       undefined,
       "POST"
     );
