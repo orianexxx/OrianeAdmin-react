@@ -82,18 +82,36 @@ export default function UploadModal({
           )
         );
       } catch (err: any) {
+        let errorMessage = "Unexpected error while processing user.";
+        
+        if (err.response?.status === 404) {
+          errorMessage = "Handle not found or doesn't exist";
+        } else if (err.response?.status === 409) {
+          errorMessage = "Handle already exists in watchlist";
+        } else if (err.response?.status === 400) {
+          errorMessage = "Invalid handle or handle not found on Instagram";
+        } else if (err.response?.data?.message) {
+          errorMessage = err.response.data.message;
+        } else if (err.message) {
+          errorMessage = err.message;
+        }
+        
         setProcessingList((prev) =>
           prev.map((item, index) =>
             index === i
               ? {
                   ...item,
                   status: "error",
-                  error:
-                    err.message || "Unexpected error while processing user.",
+                  error: errorMessage,
                 }
               : item
           )
         );
+      }
+      
+      // Add a small delay between requests to avoid overwhelming the backend
+      if (i < usernameList.length - 1) {
+        await new Promise(resolve => setTimeout(resolve, 100));
       }
     }
   };

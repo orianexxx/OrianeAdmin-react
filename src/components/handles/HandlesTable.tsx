@@ -224,7 +224,16 @@ export default function HandlesTable() {
     username: string
   ): Promise<{ success: boolean; message: string }> => {
     try {
-      const existingUser = await api.get.orianeUser(username);
+      // First, try to get existing user
+      let existingUser = null;
+      try {
+        existingUser = await api.get.orianeUser(username);
+      } catch (getError: any) {
+        // 404 is expected for new users, so we continue with adding them
+        if (getError.response?.status !== 404) {
+          throw getError; // Re-throw if it's not a 404
+        }
+      }
 
       if (existingUser) {
         if (existingUser.is_creator && !existingUser.is_watched) {
@@ -245,40 +254,37 @@ export default function HandlesTable() {
         }
       }
 
-      await api.post.addWatchedHandle({
-        username,
-      });
+      // Add new watched handle
+      try {
+        await api.post.addWatchedHandle({
+          username,
+        });
 
-      return {
-        success: true,
-        message: "Handle successfully added to the watchlist.",
-      };
+        return {
+          success: true,
+          message: "Handle successfully added to the watchlist.",
+        };
+      } catch (addError: any) {
+        console.error(`Error adding watched handle ${username}:`, addError);
+        throw addError; // Re-throw to be handled by outer catch
+      }
     } catch (error: any) {
       console.error(`Error processing username: ${username}`, error);
 
-      if (error.response?.status === 404) {
-        try {
-          await api.post.addWatchedHandle({
-            username,
-          });
-
-          return {
-            success: true,
-            message: "Handle successfully added to the watchlist.",
-          };
-        } catch (addError) {
-          console.error(`Error adding new user: ${username}`, addError);
-          return { success: false, message: "Failed to add new user." };
-        }
-      } else if (error.response?.status === 409) {
+      if (error.response?.status === 409) {
         return {
           success: false,
           message: "This handle is already being watched.",
         };
+      } else if (error.response?.status === 400) {
+        return {
+          success: false,
+          message: "Invalid handle or handle not found on Instagram.",
+        };
       } else {
         return {
           success: false,
-          message: "Unexpected error while processing user.",
+          message: error.response?.data?.message || "Failed to add handle to watchlist.",
         };
       }
     }
@@ -818,7 +824,7 @@ export default function HandlesTable() {
                   <span>Loading records...</span>
                 </span>
               ) : (
-                `${formatNumber(count)} ${
+                `${count.toLocaleString()} ${
                   displayedTabData === "users" ? "users" : "watched users"
                 }`
               )}

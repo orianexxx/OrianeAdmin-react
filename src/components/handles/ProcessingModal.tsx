@@ -24,12 +24,41 @@ export default function ProcessingModal({
   processingList,
 }: ProcessingModalProps) {
   const [autoHidden, setAutoHidden] = useState(false);
+  
+  // Auto-hide for large lists
   useEffect(() => {
     if (processingList.length > MAX_VISIBLE_HANDLES && !autoHidden) {
       setAutoHidden(true);
       toast.info("Processing in background. You can continue working. ✅");
     }
   }, [processingList.length, autoHidden]);
+
+  // Auto-close when all processing is complete
+  useEffect(() => {
+    if (processingList.length > 0) {
+      const allProcessed = processingList.every(
+        (item) => item.status === "success" || item.status === "error"
+      );
+      
+      if (allProcessed) {
+        const successCount = processingList.filter(item => item.status === "success").length;
+        const errorCount = processingList.filter(item => item.status === "error").length;
+        
+        // Show completion toast
+        if (successCount > 0) {
+          toast.success(`Processing complete! ${successCount} handles added successfully.`);
+        }
+        if (errorCount > 0) {
+          toast.warning(`${errorCount} handles failed to process.`);
+        }
+        
+        // Auto-close after a short delay
+        setTimeout(() => {
+          onClose();
+        }, 2000);
+      }
+    }
+  }, [processingList, onClose]);
   const StatusIcon = ({
     status,
   }: {
@@ -139,6 +168,11 @@ export default function ProcessingModal({
                     .length
                 }
               </p>
+              <div className="flex justify-end mt-4">
+                <Button onClick={onClose} variant="outline">
+                  Close
+                </Button>
+              </div>
             </div>
           </motion.div>
         </motion.div>
