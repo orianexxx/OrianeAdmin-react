@@ -14,6 +14,7 @@ interface ProcessingModalProps {
     error?: string;
     message?: string;
   }[];
+  isPaused?: boolean;
 }
 
 const MAX_VISIBLE_HANDLES = 50;
@@ -22,6 +23,7 @@ export default function ProcessingModal({
   isOpen,
   onClose,
   processingList,
+  isPaused = false,
 }: ProcessingModalProps) {
   // Show background processing message for large lists
   useEffect(() => {
@@ -162,7 +164,7 @@ export default function ProcessingModal({
               </p>
               <div className="flex justify-end mt-4">
                 <Button onClick={onClose} variant="outline">
-                  Close
+                  {isPaused ? "Resume Job" : "Close"}
                 </Button>
               </div>
             </div>

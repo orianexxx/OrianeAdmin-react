@@ -20,7 +20,6 @@ interface UploadModalProps {
   ) => Promise<{ success: boolean; message: string }>;
   refreshUsers: () => Promise<void>;
   onProcessingUpdate?: (processingList: ProcessingStatus[]) => void;
-  onProcessingComplete?: () => void;
 }
 
 type ProcessingStatus = {
@@ -37,7 +36,6 @@ export default function UploadModal({
   onProcessUsername,
   refreshUsers,
   onProcessingUpdate,
-  onProcessingComplete,
 }: UploadModalProps) {
   const api = useApi();
   const [usernames, setUsernames] = useState("");
@@ -158,11 +156,17 @@ export default function UploadModal({
       toast.error("Error", {
         description: "Please enter at least one username.",
       });
+      setIsProcessing(false);
       return;
     }
+    
+    // Start processing and close this modal
     await processUsernames(usernameList);
     await refreshUsers();
     setIsProcessing(false);
+    
+    // Close the UploadModal and let ProcessingModal handle the rest
+    onClose();
   };
 
   const handleFileSubmit = async (e: React.FormEvent) => {
@@ -322,10 +326,8 @@ export default function UploadModal({
                 setIsProcessingModalOpen(false);
                 setProcessingList([]);
                 
-                // Notify parent component about processing completion
-                if (onProcessingComplete) {
-                  onProcessingComplete();
-                }
+                // Don't notify completion here - let HandlesTable handle it
+                // The processing state should be preserved
               }}
               processingList={processingList}
             />

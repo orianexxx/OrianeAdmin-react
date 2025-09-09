@@ -105,6 +105,7 @@ export default function HandlesTable() {
     error?: string;
     message?: string;
   }[]>([]);
+  const [isProcessingPaused, setIsProcessingPaused] = useState(false);
   const LIMIT = 50;
   const [offset, setOffset] = useState(0);
   const [nextPage, setNextPage] = useState(false);
@@ -322,11 +323,41 @@ export default function HandlesTable() {
     message?: string;
   }[]) => {
     setOngoingProcessingList(processingList);
+    
+    // Check if all processing is complete
+    const allProcessed = processingList.every(
+      (item) => item.status === "success" || item.status === "error"
+    );
+    
+    if (allProcessed) {
+      // All jobs are complete, auto-close after a delay
+      setTimeout(() => {
+        setOngoingProcessingList([]);
+        setIsProcessingModalOpen(false);
+        setIsProcessingPaused(false);
+        
+        const successCount = processingList.filter(item => item.status === "success").length;
+        const errorCount = processingList.filter(item => item.status === "error").length;
+        
+        if (successCount > 0) {
+          toast.success(`Processing complete! ${successCount} handles added successfully.`);
+        }
+        if (errorCount > 0) {
+          toast.warning(`${errorCount} handles failed to process.`);
+        }
+      }, 2000);
+    }
   };
 
-  const handleProcessingComplete = () => {
-    setOngoingProcessingList([]);
+  const handleProcessingPause = () => {
+    setIsProcessingPaused(true);
     setIsProcessingModalOpen(false);
+    toast.info("Processing paused. You can resume anytime using the 'Resume Job' button.");
+  };
+
+  const handleProcessingResume = () => {
+    setIsProcessingPaused(false);
+    setIsProcessingModalOpen(true);
   };
 
   const handleAddUser = async (newUser: {
@@ -820,6 +851,7 @@ export default function HandlesTable() {
           <div className="flex gap-2 ml-4">
             <Button
               className="bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:from-violet-700 hover:to-fuchsia-700 text-white shadow-md"
+              disabled={activeTab === "watched" && ongoingProcessingList.length > 0}
               onClick={() =>
                 activeTab === "users"
                   ? setIsAddModalOpen(true)
@@ -833,10 +865,16 @@ export default function HandlesTable() {
               <Button
                 variant="outline"
                 className="border-orange-300 text-orange-600 hover:bg-orange-50"
-                onClick={() => setIsProcessingModalOpen(true)}
+                onClick={() => {
+                  if (isProcessingPaused) {
+                    handleProcessingResume();
+                  } else {
+                    setIsProcessingModalOpen(true);
+                  }
+                }}
               >
                 <Activity className="h-4 w-4 mr-2" />
-                Processing ({ongoingProcessingList.length})
+                {isProcessingPaused ? "Resume Job" : "Processing"} ({ongoingProcessingList.length})
               </Button>
             )}
           </div>
@@ -1434,12 +1472,12 @@ export default function HandlesTable() {
         onProcessUsername={handleProcessUsername}
         refreshUsers={() => fetchUsersData(activeTab, 0, LIMIT, searchTerm)}
         onProcessingUpdate={handleProcessingUpdate}
-        onProcessingComplete={handleProcessingComplete}
       />
       <ProcessingModal
         isOpen={isProcessingModalOpen}
-        onClose={handleProcessingComplete}
+        onClose={handleProcessingPause}
         processingList={ongoingProcessingList}
+        isPaused={isProcessingPaused}
       />
     </div>
   );
