@@ -19,6 +19,8 @@ interface UploadModalProps {
     username: string
   ) => Promise<{ success: boolean; message: string }>;
   refreshUsers: () => Promise<void>;
+  onProcessingUpdate?: (processingList: ProcessingStatus[]) => void;
+  onProcessingComplete?: () => void;
 }
 
 type ProcessingStatus = {
@@ -34,6 +36,8 @@ export default function UploadModal({
   onSubmit,
   onProcessUsername,
   refreshUsers,
+  onProcessingUpdate,
+  onProcessingComplete,
 }: UploadModalProps) {
   const api = useApi();
   const [usernames, setUsernames] = useState("");
@@ -53,15 +57,20 @@ export default function UploadModal({
   };
 
   const processUsernames = async (usernameList: string[]) => {
+    const initialProcessingList = usernameList.map((username) => ({
+      username,
+      status: "pending" as const,
+      error: undefined,
+      message: undefined,
+    }));
+
     setIsProcessingModalOpen(true);
-    setProcessingList(
-      usernameList.map((username) => ({
-        username,
-        status: "pending",
-        error: undefined,
-        message: undefined,
-      }))
-    );
+    setProcessingList(initialProcessingList);
+    
+    // Notify parent component about processing start
+    if (onProcessingUpdate) {
+      onProcessingUpdate(initialProcessingList);
+    }
 
     // Show initial processing message
     if (usernameList.length > 50) {
@@ -76,18 +85,25 @@ export default function UploadModal({
       try {
         const result = await onProcessUsername(username);
 
-        setProcessingList((prev) =>
-          prev.map((item, index) =>
+        setProcessingList((prev) => {
+          const updatedList = prev.map((item, index) =>
             index === i
               ? {
                   ...item,
-                  status: result.success ? "success" : "error",
+                  status: result.success ? ("success" as const) : ("error" as const),
                   message: result.message,
                   error: result.success ? undefined : result.message,
                 }
               : item
-          )
-        );
+          );
+          
+          // Notify parent component about processing update
+          if (onProcessingUpdate) {
+            onProcessingUpdate(updatedList);
+          }
+          
+          return updatedList;
+        });
       } catch (err: any) {
         let errorMessage = "Unexpected error while processing user.";
         
@@ -103,17 +119,24 @@ export default function UploadModal({
           errorMessage = err.message;
         }
         
-        setProcessingList((prev) =>
-          prev.map((item, index) =>
+        setProcessingList((prev) => {
+          const errorList = prev.map((item, index) =>
             index === i
               ? {
                   ...item,
-                  status: "error",
+                  status: "error" as const,
                   error: errorMessage,
                 }
               : item
-          )
-        );
+          );
+          
+          // Notify parent component about processing update
+          if (onProcessingUpdate) {
+            onProcessingUpdate(errorList);
+          }
+          
+          return errorList;
+        });
       }
       
       // Add a small delay between requests to avoid overwhelming the backend
@@ -298,7 +321,11 @@ export default function UploadModal({
                 onSubmit(successfulUsers);
                 setIsProcessingModalOpen(false);
                 setProcessingList([]);
-                onClose();
+                
+                // Notify parent component about processing completion
+                if (onProcessingComplete) {
+                  onProcessingComplete();
+                }
               }}
               processingList={processingList}
             />

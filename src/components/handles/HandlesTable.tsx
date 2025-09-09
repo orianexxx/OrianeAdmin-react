@@ -21,6 +21,7 @@ import {
   BarChart3,
   RefreshCw,
   Plus,
+  Activity,
 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import UploadModal from "./UploadModal";
@@ -49,6 +50,7 @@ import useApi from "@/hooks/useApi";
 import { OrianeUser, InstagramProfile } from "@/types/database.types";
 import AddUser from "@/components/handles/AddUser";
 import EditUserModal from "./EditUser";
+import ProcessingModal from "./ProcessingModal";
 import { Pencil } from "lucide-react";
 import { AxiosError } from "axios";
 import ImageWithProxy from "../common/ImageWithProxy";
@@ -96,6 +98,13 @@ export default function HandlesTable() {
   }>({});
   const [_hoveredRow, setHoveredRow] = useState<string | null>(null);
   const [isUploadModalOpen, setIsUploadModalOpen] = useState(false);
+  const [isProcessingModalOpen, setIsProcessingModalOpen] = useState(false);
+  const [ongoingProcessingList, setOngoingProcessingList] = useState<{
+    username: string;
+    status: "pending" | "success" | "error";
+    error?: string;
+    message?: string;
+  }[]>([]);
   const LIMIT = 50;
   const [offset, setOffset] = useState(0);
   const [nextPage, setNextPage] = useState(false);
@@ -304,6 +313,20 @@ export default function HandlesTable() {
         description: "No profiles were successfully processed.",
       });
     }
+  };
+
+  const handleProcessingUpdate = (processingList: {
+    username: string;
+    status: "pending" | "success" | "error";
+    error?: string;
+    message?: string;
+  }[]) => {
+    setOngoingProcessingList(processingList);
+  };
+
+  const handleProcessingComplete = () => {
+    setOngoingProcessingList([]);
+    setIsProcessingModalOpen(false);
   };
 
   const handleAddUser = async (newUser: {
@@ -794,17 +817,29 @@ export default function HandlesTable() {
             storeValueInLocalStorage={true}
             localStorageKey="activeTab"
           />
-          <Button
-            className="bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:from-violet-700 hover:to-fuchsia-700 text-white shadow-md ml-4"
-            onClick={() =>
-              activeTab === "users"
-                ? setIsAddModalOpen(true)
-                : setIsUploadModalOpen(true)
-            }
-          >
-            <Plus className="h-4 w-4 mr-2" />
-            {activeTab === "users" ? "Add User" : "Add Watched Handle"}
-          </Button>
+          <div className="flex gap-2 ml-4">
+            <Button
+              className="bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:from-violet-700 hover:to-fuchsia-700 text-white shadow-md"
+              onClick={() =>
+                activeTab === "users"
+                  ? setIsAddModalOpen(true)
+                  : setIsUploadModalOpen(true)
+              }
+            >
+              <Plus className="h-4 w-4 mr-2" />
+              {activeTab === "users" ? "Add User" : "Add Watched Handle"}
+            </Button>
+            {activeTab === "watched" && ongoingProcessingList.length > 0 && (
+              <Button
+                variant="outline"
+                className="border-orange-300 text-orange-600 hover:bg-orange-50"
+                onClick={() => setIsProcessingModalOpen(true)}
+              >
+                <Activity className="h-4 w-4 mr-2" />
+                Processing ({ongoingProcessingList.length})
+              </Button>
+            )}
+          </div>
         </div>
         <div className="flex flex-wrap justify-between items-center mb-4 gap-4">
           <Input
@@ -1398,6 +1433,13 @@ export default function HandlesTable() {
         onSubmit={handleWatchlistSubmit}
         onProcessUsername={handleProcessUsername}
         refreshUsers={() => fetchUsersData(activeTab, 0, LIMIT, searchTerm)}
+        onProcessingUpdate={handleProcessingUpdate}
+        onProcessingComplete={handleProcessingComplete}
+      />
+      <ProcessingModal
+        isOpen={isProcessingModalOpen}
+        onClose={handleProcessingComplete}
+        processingList={ongoingProcessingList}
       />
     </div>
   );
