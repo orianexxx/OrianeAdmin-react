@@ -10,6 +10,7 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { toast } from "sonner";
 import ProcessingModal from "@/components/handles/ProcessingModal";
 import useApi from "@/hooks/useApi";
+import { sleep } from "@/utils";
 
 interface UploadModalProps {
   isOpen: boolean;
@@ -183,7 +184,8 @@ export default function UploadModal({
     try {
       await api.post.uploadCSV(file);
       toast.success("CSV uploaded successfully");
-      toast.info("Handles will be processed on the background");
+      await sleep(1000);
+      toast.info("Handles will be processed in the background");
       await refreshUsers();
       setFile(null);
       setTimeout(() => {

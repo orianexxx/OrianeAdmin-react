@@ -24,7 +24,7 @@ import { Button } from "@/components/ui/button";
 import { useContentData } from "@/hooks/content/useContentData";
 import { usePagination } from "@/hooks/content/usePagination";
 import { useContentUpdate } from "@/hooks/content/useContentUpdate";
-import { formatNumber } from "@/utils/content/formatters";
+// import { formatNumber } from "@/utils/content/formatters";
 import type { BaseContent } from "@/types/content.types";
 import useApi from "@/hooks/useApi";
 import { ContentHeader } from "./ui/ContentHeader";
@@ -191,7 +191,7 @@ export default function ContentsTables() {
                     <span>Loading contents...</span>
                   </span>
                 ) : (
-                  `${formatNumber(count)} monitored videos`
+                  `${count.toLocaleString()} monitored videos`
                 )}
               </Badge>
               <Button
@@ -240,7 +240,7 @@ export default function ContentsTables() {
                     <span>Loading contents...</span>
                   </span>
                 ) : (
-                  `${formatNumber(count)} watched videos`
+                  `${count.toLocaleString()} watched videos`
                 )}
               </Badge>
               <Button
