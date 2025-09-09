@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { X, Loader2, CheckCircle2, XCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -23,17 +23,14 @@ export default function ProcessingModal({
   onClose,
   processingList,
 }: ProcessingModalProps) {
-  const [autoHidden, setAutoHidden] = useState(false);
-  
-  // Auto-hide for large lists
+  // Show background processing message for large lists
   useEffect(() => {
-    if (processingList.length > MAX_VISIBLE_HANDLES && !autoHidden) {
-      setAutoHidden(true);
+    if (processingList.length > MAX_VISIBLE_HANDLES) {
       toast.info("Handles will be added in background. You can close this window and continue working. ✅");
     }
-  }, [processingList.length, autoHidden]);
+  }, [processingList.length]);
 
-  // Auto-close when all processing is complete
+  // Show completion notification when all processing is complete
   useEffect(() => {
     if (processingList.length > 0) {
       const allProcessed = processingList.every(
@@ -73,7 +70,7 @@ export default function ProcessingModal({
 
   return (
     <AnimatePresence>
-      {isOpen && !autoHidden && (
+      {isOpen && (
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
